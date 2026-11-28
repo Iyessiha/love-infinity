@@ -1,6 +1,8 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { supabaseBrowser } from '@/lib/supabase/client';
+import { listePays } from '@/lib/pays';
 import { Chips } from '@/components/Chips';
 import { ProfilShell } from '@/components/ProfilShell';
 import { sauverEtape } from '@/lib/save';
@@ -9,9 +11,18 @@ import { useT } from '@/components/I18n';
 export default function Bases() {
   const router = useRouter();
   const t = useT();
-  const [f, setF] = useState({ prenom: '', nom: '', birth_date: '', ville: 'Abidjan', genre: '' as '' | 'homme' | 'femme', recherche: '' as '' | 'homme' | 'femme' });
+  const [f, setF] = useState({ prenom: '', nom: '', birth_date: '', ville: '', pays: 'CI', genre: '' as '' | 'homme' | 'femme', recherche: '' as '' | 'homme' | 'femme' });
   const [erreur, setErreur] = useState<string>();
   const [envoi, setEnvoi] = useState(false);
+  const liste = listePays(t.lang);
+  // Le pays proposé est celui du numéro de téléphone saisi à l'étape précédente (modifiable).
+  useEffect(() => {
+    supabaseBrowser().auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: p } = await supabaseBrowser().from('profiles').select('pays').eq('id', data.user.id).maybeSingle();
+      if (p?.pays) setF((s) => ({ ...s, pays: p.pays as string }));
+    }).catch(() => {});
+  }, []);
   const set = (k: keyof typeof f) => (v: string) => setF((s) => ({ ...s, [k]: v }));
   const pret = f.prenom.length > 1 && f.nom.length > 1 && f.birth_date && f.ville && f.genre && f.recherche;
 
@@ -37,7 +48,15 @@ export default function Bases() {
         <span className="hint" style={{ marginTop: -6 }}>{t('pf.nameHint')}</span>
         <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
           <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="naiss">{t('pf.birth')}</label><input id="naiss" className="in" type="date" value={f.birth_date} onChange={(e) => set('birth_date')(e.target.value)} autoComplete="bday" /></div>
-          <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="ville">{t('pf.city')}</label><input id="ville" className="in" value={f.ville} onChange={(e) => set('ville')(e.target.value)} /></div>
+          <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="pays">{t('pf.country')}</label>
+            <select id="pays" className="in" value={f.pays} onChange={(e) => set('pays')(e.target.value)} autoComplete="country">
+              {liste.tete.map((c) => <option key={c.code} value={c.code}>{c.nom}</option>)}
+              <option disabled>──────────</option>
+              {liste.reste.map((c) => <option key={c.code} value={c.code}>{c.nom}</option>)}
+            </select></div>
+        </div>
+        <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
+          <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="ville">{t('pf.city')}</label><input id="ville" className="in" value={f.ville} onChange={(e) => set('ville')(e.target.value)} autoComplete="address-level2" placeholder={t('pf.cityPh')} /></div>
         </div>
         <span className="hint" style={{ marginTop: -6 }}>{t('pf.ageHint')}</span>
         <div className="field"><span className="lbl">{t('pf.iam')}</span><Chips options={[['homme', 'Un homme'], ['femme', 'Une femme']] as const} value={f.genre || undefined} onChange={set('genre')} /></div>

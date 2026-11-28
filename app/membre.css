@@ -604,3 +604,17 @@
 
 /* Variables propres à la barre du bas (hors .mb) */
 .nav{--prune:#4A0E2E;--or:#E8873A;--ligne:#E6D6CC}
+
+/* Filtres : en-tête et boutons toujours visibles, seul le contenu défile */
+.feuille.filtres{padding:10px 0 0;gap:0;overflow:hidden;height:min(88dvh,720px)}
+.flt-tete{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 10px}
+.flt-tete h2{display:flex;align-items:center;gap:10px;margin:0}
+.flt-n{min-width:24px;height:24px;border-radius:12px;background:var(--prune);color:var(--creme);font:800 13px Nunito,sans-serif;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
+.flt-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--ligne);background:#fff;color:var(--prune);display:grid;place-items:center;cursor:pointer}
+.flt-corps{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 18px;display:flex;flex-direction:column;gap:14px}
+.flt-bloc{background:#fff;border:1px solid var(--ligne);border-radius:18px;padding:14px}
+.flt-adv{background:#fff;border:1px solid var(--ligne);border-radius:18px;padding:14px;border-top:1px solid var(--ligne)}
+.flt-pied{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--creme);border-top:1px solid var(--ligne);box-shadow:0 -10px 24px -16px rgba(51,8,31,.35)}
+.flt-pied .cta{height:50px;font-size:15.5px}
+.flt-pied .cta.ghost:disabled{opacity:.45}
+.flt-select{width:100%;height:50px;border:1.5px solid #8E7A82;border-radius:14px;padding:0 14px;font:700 16px Nunito,sans-serif;background:#fff;color:var(--txt)}

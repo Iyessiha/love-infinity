@@ -7,6 +7,7 @@ import type { Carte } from '@/components/Pile';
 import { useDefilement } from '@/components/useDefilement';
 import { themeEffectif } from '@/lib/themes';
 import Link from 'next/link';
+import { lieu } from '@/lib/pays';
 
 const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
 
@@ -41,7 +42,7 @@ export function FicheProfil({ voyeurPremium = true, c, occupe, onClose, onPass, 
 
   const depuis = t.date(c.membre_depuis, { month: 'long', year: 'numeric' });
   const infos: { icone: React.ReactNode; label: string; val: string; large?: boolean }[] = [
-    { icone: <PinIcon />, label: t('fiche.city'), val: c.ville },
+    { icone: <PinIcon />, label: t('fiche.city'), val: lieu(c.ville, c.pays, t.lang) },
     c.profession ? { icone: <BriefcaseIcon />, label: t('fiche.job'), val: c.profession } : null,
     c.etudes ? { icone: <CapIcon />, label: t('fiche.studies'), val: t.v(c.etudes) } : null,
     c.taille_cm ? { icone: <RulerIcon />, label: t('fiche.height'), val: `${c.taille_cm} cm` } : null,
@@ -63,7 +64,7 @@ export function FicheProfil({ voyeurPremium = true, c, occupe, onClose, onPass, 
         <div className="fiche-corps">
           <div>
             <div className="fiche-nom">{c.prenom}<span>{c.age}</span>{c.premium && <em className="badge-prem"><CrownIcon size={13} />{t('badge.premium')}</em>}</div>
-            <div className="fiche-sous"><PinIcon />{c.ville}</div>
+            <div className="fiche-sous"><PinIcon />{lieu(c.ville, c.pays, t.lang)}</div>
           </div>
 
           {c.bio && <section><h3>{t('fiche.about')}</h3><p className="fiche-bio">{c.bio}</p></section>}

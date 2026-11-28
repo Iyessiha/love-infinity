@@ -5,11 +5,12 @@ import { useState } from 'react';
 import { useT } from '@/components/I18n';
 import { LockIcon } from '@/components/Icons';
 import { QUESTIONS, THEMES } from '@/lib/dict';
+import { lieu } from '@/lib/pays';
 
 export type Prompt = { q: string; a: string };
 
 /** Édition du style du profil : questions signature (tous) et thème (Premium). */
-export function StyleProfil({ theme: t0, prompts: p0, premium, apercu }: { theme: string; prompts: Prompt[]; premium: boolean; apercu?: { photo: string | null; prenom: string; age: number | null; ville: string | null } }) {
+export function StyleProfil({ theme: t0, prompts: p0, premium, apercu }: { theme: string; prompts: Prompt[]; premium: boolean; apercu?: { photo: string | null; prenom: string; age: number | null; ville: string; pays?: string | null } }) {
   const t = useT();
   const router = useRouter();
   const [theme, setTheme] = useState(t0);
@@ -55,7 +56,7 @@ export function StyleProfil({ theme: t0, prompts: p0, premium, apercu }: { theme
             <div className="dk-ph">{/* eslint-disable-next-line @next/next/no-img-element */ apercu.photo && <img className="dk-img on" src={apercu.photo} alt="" />}</div>
             <div className="dk-info">
               <div className="dk-nom">{apercu.prenom}{apercu.age ? <span>{apercu.age}</span> : null}</div>
-              {apercu.ville && <div className="dk-ligne">{apercu.ville}</div>}
+              {apercu.ville && <div className="dk-ligne">{lieu(apercu.ville, apercu.pays, t.lang)}</div>}
             </div>
           </div>
         </div>

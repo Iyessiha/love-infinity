@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { HeartIcon, LockIcon, XIcon } from '@/components/Icons';
 import { useT } from '@/components/I18n';
 
-export type LikeRecu = { id: string; prenom: string | null; age: number | null; ville: string | null; photo: string | null; note: string | null };
+export type LikeRecu = { id: string; prenom: string | null; age: number | null; ville: string | null; pays?: string | null; photo: string | null; note: string | null };
 
 export function LikesGrille({ likes, premium }: { likes: LikeRecu[]; premium: boolean }) {
   const router = useRouter();

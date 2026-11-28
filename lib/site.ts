@@ -23,7 +23,7 @@ export const FAQ: Record<Lang, { groupe: string; items: QR[] }[]> = {
     ] },
     { groupe: 'Mon compte', items: [
       { q: 'Quel âge faut-il avoir ?', r: 'Il faut avoir 18 ans révolus. Un compte dont le titulaire est mineur est supprimé.' },
-      { q: 'Dans quels pays Love Infinity est-il disponible ?', r: 'Nous ouvrons pays par pays et ville par ville. Crée ton compte : nous te prévenons dès l’ouverture chez toi.' },
+      { q: 'Dans quels pays Love Infinity est-il disponible ?', r: 'Dans tous les pays. Love Infinity s’adresse aux Africains d’Afrique et de la diaspora : tu indiques ton pays et ta ville à l’inscription, et tu peux filtrer les profils par pays dans Découvrir.' },
       { q: 'Dans quelles langues est le service ?', r: 'En français et en anglais. Tu peux changer de langue à tout moment.' },
       { q: 'Comment supprimer mon compte ?', r: 'Écris-nous à l’adresse de contact indiquée sur la page Confidentialité. Nous supprimons ton compte et tes données, sauf ce que la loi nous oblige à conserver.' },
     ] },
@@ -46,7 +46,7 @@ export const FAQ: Record<Lang, { groupe: string; items: QR[] }[]> = {
     ] },
     { groupe: 'My account', items: [
       { q: 'How old do I need to be?', r: 'You must be 18 or older. An account held by a minor is deleted.' },
-      { q: 'In which countries is Love Infinity available?', r: 'We open country by country and city by city. Create your account and we will let you know as soon as we open where you live.' },
+      { q: 'In which countries is Love Infinity available?', r: 'In every country. Love Infinity is for Africans on the continent and in the diaspora: you choose your country and city when you sign up, and you can filter profiles by country in Discover.' },
       { q: 'Which languages does the service support?', r: 'French and English. You can switch language at any time.' },
       { q: 'How do I delete my account?', r: 'Write to the contact address shown on the Privacy page. We delete your account and data, except what the law requires us to keep.' },
     ] },

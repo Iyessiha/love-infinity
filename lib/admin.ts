@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
-import { COUNTRIES } from '@/lib/phone';
+import { nomPays } from '@/lib/pays';
 
 /** Réservé aux administrateurs : toute autre personne voit une page introuvable. */
 export async function requireAdmin() {
@@ -12,7 +12,7 @@ export async function requireAdmin() {
 
 export const nombre = (n: number | string | null | undefined) => new Intl.NumberFormat('fr-FR').format(Number(n ?? 0));
 export const fcfa = (n: number | string | null | undefined) => `${nombre(n)} FCFA`;
-export const pays = (code: string | null | undefined) => COUNTRIES.find((c) => c.code === code)?.nom ?? code ?? '—';
+export const pays = (code: string | null | undefined) => (code ? nomPays(code, 'fr') || code : '—');
 export const dateCourte = (d: string | null | undefined) => (d ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'Africa/Abidjan' }) : '—');
 export const dateHeure = (d: string | null | undefined) =>
   d ? new Date(d).toLocaleString('fr-FR', { timeZone: 'Africa/Abidjan', dateStyle: 'short', timeStyle: 'short' }) : '—';

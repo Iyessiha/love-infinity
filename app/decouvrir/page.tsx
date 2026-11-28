@@ -6,6 +6,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { MemberNav } from '@/components/MemberNav';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
+import { estPays } from '@/lib/pays';
 import { ENFANTS, ETUDES, RELIGIONS } from '@/lib/profile';
 import { Stories } from '@/components/Stories';
 import { chargerStories } from '@/lib/stories';
@@ -13,7 +14,7 @@ import '@/app/membre.css';
 
 export const dynamic = 'force-dynamic';
 
-type SP = { min?: string; max?: string; ville?: string; but?: string; tmin?: string; tmax?: string; etu?: string; enf?: string; rel?: string; vf?: string };
+type SP = { pays?: string; min?: string; max?: string; ville?: string; but?: string; tmin?: string; tmax?: string; etu?: string; enf?: string; rel?: string; vf?: string };
 
 export default async function Decouvrir({ searchParams }: { searchParams: Promise<SP> }) {
   const { supabase, user, profil } = await requireComplet();
@@ -41,6 +42,7 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
     age_min: Math.max(18, Math.min(99, parseInt(sp.min ?? '', 10) || 18)),
     age_max: Math.max(18, Math.min(99, parseInt(sp.max ?? '', 10) || 99)),
     ville: (sp.ville ?? '').slice(0, 60),
+    pays: estPays(sp.pays) ? sp.pays!.toUpperCase() : '',
     intention: ['relation_serieuse', 'mariage', 'amitie', 'decouverte'].includes(sp.but ?? '') ? (sp.but as string) : '',
     tmin: parseInt(sp.tmin ?? '', 10) >= 120 ? parseInt(sp.tmin!, 10) : undefined,
     tmax: parseInt(sp.tmax ?? '', 10) >= 120 && parseInt(sp.tmax ?? '', 10) <= 230 ? parseInt(sp.tmax!, 10) : undefined,
@@ -51,7 +53,7 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
   };
 
   const [{ data: profils }, { data: restants }, { data: moiPhoto }, { data: moiProfil }, { data: abo }, { data: boostEtat }, groupesStories] = await Promise.all([
-    supabase.rpc('decouvrir', { p_limit: 15, p_age_min: f.age_min, p_age_max: f.age_max, p_ville: f.ville || null, p_intention: f.intention || null, p_taille_min: f.tmin ?? null, p_taille_max: f.tmax ?? null, p_etudes: f.etu ?? null, p_enfants: f.enf ?? null, p_religion: f.rel ?? null, p_verif_min: f.vf ? 2 : null }),
+    supabase.rpc('decouvrir', { p_limit: 15, p_age_min: f.age_min, p_age_max: f.age_max, p_ville: f.ville || null, p_pays: f.pays || null, p_intention: f.intention || null, p_taille_min: f.tmin ?? null, p_taille_max: f.tmax ?? null, p_etudes: f.etu ?? null, p_enfants: f.enf ?? null, p_religion: f.rel ?? null, p_verif_min: f.vf ? 2 : null }),
     supabase.rpc('likes_restants'),
     supabase.from('profile_photos').select('path').eq('user_id', user.id).order('position').limit(1),
     supabase.from('profiles').select('prenom,verification_level').eq('id', user.id).single(),

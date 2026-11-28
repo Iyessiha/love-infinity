@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useT } from '@/components/I18n';
+import { lieu } from '@/lib/pays';
 import { CrownIcon, HeartIcon, LockIcon, ShieldIcon } from '@/components/Icons';
 
-export type VipCarte = { id: string; prenom: string; age: number; ville: string; niveau: number; photo: string | null };
+export type VipCarte = { id: string; prenom: string; age: number; ville: string; pays?: string; niveau: number; photo: string | null };
 
 export function VipGrille({ cartes, premium }: { cartes: VipCarte[]; premium: boolean }) {
   const t = useT();
@@ -46,7 +47,7 @@ export function VipGrille({ cartes, premium }: { cartes: VipCarte[]; premium: bo
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={c.photo} alt="" loading="lazy" />
                 : <span className="vip-lock"><LockIcon size={26} /><b>{t('vip.locked')}</b><small>{t('vip.tapUnlock')}</small></span>}
-              <span className="vip-nom">{c.prenom}, {c.age}<small><span>{c.ville}</span>{c.niveau >= 3 && <span className="vip-ok"><ShieldIcon size={12} /> {t('vip.idOk')}</span>}</small></span>
+              <span className="vip-nom">{c.prenom}, {c.age}<small><span>{lieu(c.ville, c.pays, t.lang)}</span>{c.niveau >= 3 && <span className="vip-ok"><ShieldIcon size={12} /> {t('vip.idOk')}</span>}</small></span>
             </>
           );
           return (

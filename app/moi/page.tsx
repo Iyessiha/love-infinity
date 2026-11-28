@@ -6,6 +6,7 @@ import { CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, Setting
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
+import { lieu } from '@/lib/pays';
 import '@/app/membre.css';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,7 @@ export default async function Moi() {
   const { supabase, user } = await requireComplet();
   const t = await getT();
   const [{ data: p }, { data: photos }, { data: abo }, { data: restants }, { data: likes }, { data: matchs }, { data: boost }] = await Promise.all([
-    supabase.from('profiles').select('prenom,birth_date,ville,bio,intention,profession,verification_level,account_status,taille_cm,etudes,langues,interets,theme').eq('id', user.id).single(),
+    supabase.from('profiles').select('prenom,birth_date,ville,pays,bio,intention,profession,verification_level,account_status,taille_cm,etudes,langues,interets,theme').eq('id', user.id).single(),
     supabase.from('profile_photos').select('path').eq('user_id', user.id).order('position'),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
     supabase.rpc('likes_restants'),
@@ -56,7 +57,7 @@ export default async function Moi() {
           {actif && abo?.plan === 'premium' && <em className="badge-prem moi-prem"><CrownIcon size={13} />{t('badge.premium')}</em>}
           <div className="t">
             <b>{p?.prenom}{age ? `, ${age}` : ''}</b>
-            <span style={{ fontSize: 14, fontWeight: 700 }}>{[p?.ville, p?.profession].filter(Boolean).join(' · ')}</span>
+            <span style={{ fontSize: 14, fontWeight: 700 }}>{[lieu(p?.ville, p?.pays, t.lang), p?.profession].filter(Boolean).join(' · ')}</span>
           </div>
         </div>
 

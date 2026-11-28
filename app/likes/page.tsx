@@ -10,7 +10,7 @@ import '@/app/membre.css';
 
 export const dynamic = 'force-dynamic';
 
-type Ligne = { id: string; prenom: string; age: number; ville: string; verification_level: number; photo_path: string | null; note: string | null };
+type Ligne = { id: string; prenom: string; age: number; ville: string; pays: string; verification_level: number; photo_path: string | null; note: string | null };
 
 export default async function Likes() {
   const { supabase, user } = await requireComplet();
@@ -25,8 +25,8 @@ export default async function Likes() {
   // Sans offre Premium, ni nom ni photo n’est envoyé au navigateur : le flou ne peut pas être contourné.
   const urls = premium ? await urlsPhotos(supabase, liste.map((l) => l.photo_path)) : new Map<string, string>();
   const likes: LikeRecu[] = liste.map((l) => premium
-    ? { id: l.id, prenom: l.prenom, age: l.age, ville: l.ville, note: l.note, photo: l.photo_path ? urls.get(l.photo_path) ?? null : null }
-    : { id: l.id, prenom: null, age: null, ville: null, note: l.note ? t('likes.msgIn') : null, photo: null });
+    ? { id: l.id, prenom: l.prenom, age: l.age, ville: l.ville, pays: l.pays, note: l.note, photo: l.photo_path ? urls.get(l.photo_path) ?? null : null }
+    : { id: l.id, prenom: null, age: null, ville: null, pays: null, note: l.note ? t('likes.msgIn') : null, photo: null });
 
   return (
     <>

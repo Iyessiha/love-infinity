@@ -120,7 +120,7 @@ export async function Home({ lang }: { lang: Lang }) {
         <div className="lp-wrap lp-ville-grille">
           <div>
             <h2 id="t5">{t('Une communauté qui s’agrandit', 'A growing community')}</h2>
-            <p className="lp-intro">{t('Nous ouvrons pays par pays et ville par ville. Crée ton compte : tu es prévenu(e) dès l’ouverture chez toi.', 'We open country by country and city by city. Create your account and we’ll let you know as soon as we open where you live.')}</p>
+            <p className="lp-intro">{t('Ouvert à tous les pays : tu choisis ton pays et ta ville, et tu peux rencontrer des profils près de chez toi ou ailleurs dans le monde.', 'Open to every country: you choose your country and city, and you can meet people near you or anywhere in the world.')}</p>
             <div className="lp-actions" style={{ marginTop: 28 }}><Link href="/inscription" className="lp-btn or">{t('Rejoindre Love Infinity', 'Join Love Infinity')}</Link></div>
           </div>
           <div className="lp-pays" aria-label={t('Pays', 'Countries')}>

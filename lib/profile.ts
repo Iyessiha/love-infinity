@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { estPays } from '@/lib/pays';
 
 const ageMin = (d: string) => {
   const n = new Date(d);
@@ -12,6 +13,7 @@ export const Etape1 = z.object({
   nom: z.string().trim().min(2).max(60),
   birth_date: z.string().refine(ageMin, '18 ans minimum'),
   ville: z.string().trim().min(2).max(60),
+  pays: z.string().toUpperCase().refine((c) => estPays(c), 'Pays invalide'),
   genre: z.enum(['homme', 'femme']),
   recherche: z.enum(['homme', 'femme']),
 });

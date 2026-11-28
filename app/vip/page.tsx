@@ -8,7 +8,7 @@ import '@/app/membre.css';
 
 export const dynamic = 'force-dynamic';
 
-type Ligne = { id: string; prenom: string; age: number; ville: string; verification_level: number; photo_path: string | null; premium: boolean };
+type Ligne = { id: string; prenom: string; age: number; ville: string; pays: string; verification_level: number; photo_path: string | null; premium: boolean };
 
 export default async function Vip() {
   const { supabase, user } = await requireComplet();
@@ -22,7 +22,7 @@ export default async function Vip() {
   const liste = (data ?? []) as Ligne[];
   // Sans offre Premium, aucune photo n'est envoyée au navigateur : le flou ne peut pas être contourné.
   const urls = premium ? await urlsPhotos(supabase, liste.map((l) => l.photo_path)) : new Map<string, string>();
-  const cartes: VipCarte[] = liste.map((l) => ({ id: l.id, prenom: l.prenom, age: l.age, ville: l.ville, niveau: l.verification_level, photo: premium && l.photo_path ? urls.get(l.photo_path) ?? null : null }));
+  const cartes: VipCarte[] = liste.map((l) => ({ id: l.id, prenom: l.prenom, age: l.age, ville: l.ville, pays: l.pays, niveau: l.verification_level, photo: premium && l.photo_path ? urls.get(l.photo_path) ?? null : null }));
 
   return (
     <>

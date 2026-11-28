@@ -6,6 +6,7 @@ import { ENFANTS, ETUDES, RELIGIONS } from '@/lib/profile';
 import { FicheProfil } from '@/components/FicheProfil';
 import { useDefilement } from '@/components/useDefilement';
 import { aMotif, themeEffectif } from '@/lib/themes';
+import { lieu, listePays } from '@/lib/pays';
 import { LockIcon, CrownIcon, HeartIcon, InfoIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, XIcon, SendIcon, UndoIcon, BoltIcon } from '@/components/Icons';
 import { useT } from '@/components/I18n';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -13,11 +14,11 @@ import '@/app/membre.css';
 
 export type Carte = {
   id: string; prenom: string; age: number; ville: string; bio: string | null; intention: string | null;
-  profession: string | null; interets: string[]; langues: string[]; verification_level: number;
+  profession: string | null; pays?: string; interets: string[]; langues: string[]; verification_level: number;
   taille_cm: number | null; etudes: string | null; membre_depuis: string; photos: string[];
   theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean;
 };
-export type Filtres = { age_min: number; age_max: number; ville: string; intention: string; tmin?: number; tmax?: number; etu?: string; enf?: string; rel?: string; vf?: boolean };
+export type Filtres = { age_min: number; age_max: number; ville: string; pays?: string; intention: string; tmin?: number; tmax?: number; etu?: string; enf?: string; rel?: string; vf?: boolean };
 type Action = 'like' | 'pass';
 
 const SEUIL = 110;
@@ -46,7 +47,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const suivante = cartes[i + 1];
   const th = c ? themeEffectif(c) : null;
   useDefilement(c?.photos.length ?? 0, photo, setPhoto, Boolean(c) && !fiche && !ecrire && !filtreOuvert && !match && mode === '' && !envoi);
-  const nbFiltres = (filtres.age_min > 18 ? 1 : 0) + (filtres.age_max < 99 ? 1 : 0) + (filtres.ville ? 1 : 0) + (filtres.intention ? 1 : 0) + (filtres.tmin ? 1 : 0) + (filtres.tmax ? 1 : 0) + (filtres.etu ? 1 : 0) + (filtres.enf ? 1 : 0) + (filtres.rel ? 1 : 0) + (filtres.vf ? 1 : 0);
+  const nbFiltres = (filtres.age_min > 18 ? 1 : 0) + (filtres.age_max < 99 ? 1 : 0) + (filtres.ville ? 1 : 0) + (filtres.pays ? 1 : 0) + (filtres.intention ? 1 : 0) + (filtres.tmin ? 1 : 0) + (filtres.tmax ? 1 : 0) + (filtres.etu ? 1 : 0) + (filtres.enf ? 1 : 0) + (filtres.rel ? 1 : 0) + (filtres.vf ? 1 : 0);
 
   const agir = useCallback(async (action: Action, note?: string): Promise<boolean> => {
     if (!c || envoi) return false;
@@ -226,7 +227,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
           <span className="dk-stamp p" style={{ opacity: dx < 0 ? p : 0 }}>{t('pile.pass')}</span>
           <div className="dk-info">
             <div className="dk-nom">{c.prenom}<span>{c.age}</span>{c.premium && <em className="badge-prem"><CrownIcon size={12} />{t('badge.premium')}</em>}</div>
-            <div className="dk-ligne"><PinIcon size={15} />{c.ville}{c.profession ? ` · ${c.profession}` : ''}</div>
+            <div className="dk-ligne"><PinIcon size={15} />{lieu(c.ville, c.pays, t.lang)}{c.profession ? ` · ${c.profession}` : ''}</div>
             <div className="dk-chips">
               {c.intention && <span>{t.v(c.intention)}</span>}
               {c.interets.slice(0, 2).map((x) => <span key={x}>{t.v(x)}</span>)}
@@ -297,6 +298,8 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
   const [min, setMin] = useState(String(f.age_min));
   const [max, setMax] = useState(String(f.age_max));
   const [ville, setVille] = useState(f.ville);
+  const [pays, setPays] = useState(f.pays ?? '');
+  const liste = listePays(t.lang);
   const [intention, setIntention] = useState(f.intention);
   const [tmin, setTmin] = useState(f.tmin ? String(f.tmin) : '');
   const [tmax, setTmax] = useState(f.tmax ? String(f.tmax) : '');
@@ -305,6 +308,11 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
   const [rel, setRel] = useState(f.rel ?? '');
   const [vf, setVf] = useState(Boolean(f.vf));
 
+  const nActifs = [
+    (parseInt(min, 10) || 18) > 18 || (parseInt(max, 10) || 99) < 99, ville.trim() !== '', pays !== '', intention !== '',
+    ...(premium ? [Boolean(parseInt(tmin, 10) || parseInt(tmax, 10)), etu !== '', enf !== '', rel !== '', vf] : []),
+  ].filter(Boolean).length;
+
   function appliquer(reset = false) {
     const q = new URLSearchParams();
     if (!reset) {
@@ -312,6 +320,7 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
       const b = Math.max(a, Math.min(99, parseInt(max, 10) || 99));
       if (a > 18) q.set('min', String(a));
       if (b < 99) q.set('max', String(b));
+      if (pays) q.set('pays', pays);
       if (ville.trim()) q.set('ville', ville.trim());
       if (intention) q.set('but', intention);
       if (premium) {
@@ -330,18 +339,29 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
 
   return (
     <div className="voile" onClick={onClose}>
-      <div className="feuille" role="dialog" aria-modal="true" aria-label={t('flt.title')} onClick={(e) => e.stopPropagation()}>
+      <div className="feuille filtres" role="dialog" aria-modal="true" aria-label={t('flt.title')} onClick={(e) => e.stopPropagation()}>
         <div className="poignee" />
-        <h2>{t('flt.title')}</h2>
-        <div>
+        <header className="flt-tete">
+          <h2>{t('flt.title')}{nActifs > 0 && <span className="flt-n" aria-label={`${nActifs}`}>{nActifs}</span>}</h2>
+          <button type="button" className="flt-x" onClick={onClose} aria-label={t('flt.close')}><XIcon size={20} /></button>
+        </header>
+        <div className="flt-corps">
+        <div className="flt-bloc">
           <label className="small" style={{ fontWeight: 800, display: 'block', marginBottom: 6 }} htmlFor="f-min">{t('flt.age')}</label>
-          <div className="champ-num"><input id="f-min" inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value.replace(/\D/g, '').slice(0, 2))} aria-label={t('flt.min')} /><span>{t('flt.to')}</span><input inputMode="numeric" value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, '').slice(0, 2))} aria-label={t('flt.max')} /></div>
+          <div className="champ-num"><input id="f-min" inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value.replace(/\D/g, '').slice(0, 2))} placeholder="18" aria-label={t('flt.min')} /><span>{t('flt.to')}</span><input inputMode="numeric" value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, '').slice(0, 2))} aria-label={t('flt.max')} /></div>
         </div>
-        <div>
-          <label className="small" style={{ fontWeight: 800, display: 'block', marginBottom: 6 }} htmlFor="f-ville">{t('flt.city')}</label>
-          <div className="champ-num"><input id="f-ville" value={ville} onChange={(e) => setVille(e.target.value)} placeholder="Abidjan, Bouaké…" /></div>
+        <div className="flt-bloc">
+          <label className="small" style={{ fontWeight: 800, display: 'block', marginBottom: 6 }} htmlFor="f-pays">{t('flt.country')}</label>
+          <select id="f-pays" className="flt-select" value={pays} onChange={(e) => setPays(e.target.value)}>
+            <option value="">{t('flt.allCountries')}</option>
+            {liste.tete.map((c) => <option key={c.code} value={c.code}>{c.nom}</option>)}
+            <option disabled>──────────</option>
+            {liste.reste.map((c) => <option key={c.code} value={c.code}>{c.nom}</option>)}
+          </select>
+          <label className="small" style={{ fontWeight: 800, display: 'block', margin: '12px 0 6px' }} htmlFor="f-ville">{t('flt.city')}</label>
+          <div className="champ-num"><input id="f-ville" value={ville} onChange={(e) => setVille(e.target.value)} placeholder="Abidjan, Paris, Dakar…" /></div>
         </div>
-        <div>
+        <div className="flt-bloc">
           <span className="small" style={{ fontWeight: 800, display: 'block', marginBottom: 6 }}>{t('flt.looking')}</span>
           <div className="pastilles">
             <button className={`pastille${intention === '' ? ' on' : ''}`} onClick={() => setIntention('')}>{t('flt.any')}</button>
@@ -362,8 +382,11 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
             <label className="check"><input type="checkbox" checked={vf} onChange={(e) => setVf(e.target.checked)} /><span>{t('flt.verified')}</span></label>
           </fieldset>
         </div>
-        <button className="cta" onClick={() => appliquer()}>{t('flt.apply')}</button>
-        <button className="cta ghost" onClick={() => appliquer(true)}>{t('flt.reset')}</button>
+        </div>
+        <footer className="flt-pied">
+          <button className="cta ghost" onClick={() => appliquer(true)} disabled={nActifs === 0}>{t('flt.reset')}</button>
+          <button className="cta" onClick={() => appliquer()}>{t('flt.apply')}</button>
+        </footer>
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ export default async function MonStyle() {
   const { supabase, user } = await requireComplet();
   const t = await getT();
   const [{ data: p }, { data: abo }, { data: photos }] = await Promise.all([
-    supabase.from('profiles').select('theme,prompts,prenom,birth_date,ville').eq('id', user.id).single(),
+    supabase.from('profiles').select('theme,prompts,prenom,birth_date,ville,pays').eq('id', user.id).single(),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
     supabase.from('profile_photos').select('path').eq('user_id', user.id).order('position').limit(1),
   ]);
@@ -24,7 +24,7 @@ export default async function MonStyle() {
     <>
       <main className="mb">
         <header className="mb-top"><Link className="mb-ico" href="/moi" aria-label={t('c.back')}><ChevronLeft /></Link><h1 style={{ fontSize: 24 }}>{t('me.styleT')}</h1></header>
-        <StyleProfil theme={p?.theme ?? 'classique'} prompts={(p?.prompts as { q: string; a: string }[]) ?? []} premium={premium} apercu={{ photo: photos?.[0]?.path ? urls.get(photos[0].path) ?? null : null, prenom: p?.prenom ?? '', age, ville: p?.ville ?? null }} />
+        <StyleProfil theme={p?.theme ?? 'classique'} prompts={(p?.prompts as { q: string; a: string }[]) ?? []} premium={premium} apercu={{ photo: photos?.[0]?.path ? urls.get(photos[0].path) ?? null : null, prenom: p?.prenom ?? '', age, ville: p?.ville ?? null, pays: p?.pays }} />
       </main>
       <MemberNav actif="moi" />
     </>

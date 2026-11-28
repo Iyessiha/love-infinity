@@ -300,7 +300,7 @@ export const D: Record<string, [string, string]> = {
 
   // Téléphone
   'ph.soonT': ['Bientôt chez toi', 'Coming to you soon'],
-  'ph.soonP': ['Nous ouvrons pays par pays. Nous gardons ton email et te prévenons dès l’ouverture chez toi.', 'We’re opening country by country. We’ll keep your email and let you know as soon as we open where you live.'],
+  'ph.soonP': ['Love Infinity est ouvert à tous les pays.', 'We’re opening country by country. We’ll keep your email and let you know as soon as we open where you live.'],
   'ph.title': ['Ton numéro de téléphone', 'Your phone number'],
   'ph.intro': ['Un numéro ne peut servir qu’à un seul compte. Il nous permet de te contacter si besoin. Aucun SMS ne t’est envoyé.', 'A number can only be used for one account. It lets us reach you if needed. No SMS is sent to you.'],
   'ph.country': ['Ton pays', 'Your country'],
@@ -688,6 +688,14 @@ D['ph.max'] = ['6 photos maximum.', '6 photos maximum.'];
 D['ph.err'] = ['Action impossible. Réessaie.', 'Couldn’t do that. Try again.'];
 D['ph.hint'] = ['La première photo est celle qu’on voit en premier.', 'The first photo is the one people see first.'];
 // Filtres avancés, boost, vue anonyme
+D['flt.close'] = ['Fermer les filtres', 'Close filters'];
+D['pf.country'] = ['Pays', 'Country'];
+D['pf.cityPh'] = ['Ex. Abidjan, Paris, Montréal…', 'E.g. Abidjan, Paris, Montreal…'];
+D['flt.country'] = ['Pays', 'Country'];
+D['flt.allCountries'] = ['Tous les pays', 'All countries'];
+D['ed.place'] = ['Où tu vis', 'Where you live'];
+D['ed.placeSave'] = ['Enregistrer mon lieu', 'Save my location'];
+D['ed.placeOk'] = ['Lieu mis à jour.', 'Location updated.'];
 D['flt.adv'] = ['Filtres avancés', 'Advanced filters'];
 D['flt.advLock'] = ['Réservés à Premium', 'Premium only'];
 D['flt.advUnlock'] = ['Débloquer avec Premium', 'Unlock with Premium'];
