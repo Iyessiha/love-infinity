@@ -19,6 +19,7 @@ export async function Home({ lang }: { lang: Lang }) {
           <SiteNav lang={lang} path="/" />
           <div className="lp2-hero-grille">
             <div className="lp2-hero-txt">
+              <a href="#fil" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('Le Fil, à la TikTok', 'The feed, TikTok-style')}</a>
               <h1>{t('Ici, tout le monde est vrai.', 'Here, everyone is real.')}</h1>
               <p className="lp2-sous">{t('Photos contrôlées, selfie vidéo, pièce d’identité : notre équipe vérifie chaque profil. Tu rencontres de vraies personnes, sans faux comptes ni arnaques.', 'Photos checked, video selfie, ID: our team verifies every profile. You meet real people, with no fake accounts or scams.')}</p>
               <div className="lp-actions">
@@ -33,7 +34,6 @@ export async function Home({ lang }: { lang: Lang }) {
             </div>
 
             <div className="lp2-scene" aria-label={t('Aperçu de l’application', 'App preview')}>
-              <div className="lp2-duo">
               <div className="lp2-tel">
                 <div className="lp2-ecran">
                   <div className="lp2-haut"><b>{t('Découvrir', 'Discover')}</b><span /></div>
@@ -48,21 +48,6 @@ export async function Home({ lang }: { lang: Lang }) {
                   </div>
                   <div className="lp2-actions"><span className="x"><XIcon size={22} /></span><span className="m"><MsgIcon size={20} /></span><span className="c"><HeartIcon size={26} /></span></div>
                 </div>
-              </div>
-              <div className="lp2-tel lp2-tel-fil" aria-hidden="true">
-                <div className="fl-ecran">
-              <img src={`https://images.unsplash.com/${MEDIA.profils[7].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} />
-              <div className="fl-degrade" />
-              <div className="fl-switch"><span>{t('Découvrir', 'Discover')}</span><b>{t('Fil', 'Feed')}</b></div>
-              <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
-              <div className="fl-bas">
-                <strong>{MEDIA.profils[7].nom} <em><ShieldIcon size={11} /> {t('Identité vérifiée', 'Identity verified')}</em></strong>
-                <p>{t('Samedi au marché de Ouaga 🌶️', 'Saturday at the Ouaga market 🌶️')}</p>
-                <small>{t('Il y a 2 h', '2 h ago')}</small>
-              </div>
-              <img className="fl-suite" src={`https://images.unsplash.com/${MEDIA.profils[8].id}?auto=format&fit=crop&crop=faces,top&w=540&h=200&q=70`} alt="" width={540} height={200} />
-            </div>
-              </div>
               </div>
               <div className="lp2-flotte f1"><span className="ok"><Check size={14} /></span><div><b>{t('Selfie vérifié', 'Selfie verified')}</b><small>{t('Par notre équipe', 'By our team')}</small></div></div>
               <div className="lp2-flotte f2"><span className="coeur"><HeartIcon size={16} /></span><div><b>{t('C’est un match !', 'It’s a match!')}</b><small>{t('Aïcha et Moussa', 'Aïcha and Moussa')}</small></div></div>
@@ -79,6 +64,35 @@ export async function Home({ lang }: { lang: Lang }) {
             <li><span><Check size={18} /></span><div><b>{t('Ta vie privée protégée', 'Your privacy protected')}</b><small>{t('Ton nom et ton numéro ne sont jamais affichés sur ton profil.', 'Your name and number are never shown on your profile.')}</small></div></li>
             <li><span><HeartIcon size={18} /></span><div><b>{t('Gratuit pour commencer', 'Free to start')}</b><small>{t('5 likes par jour, sans carte bancaire. Abonnement sans renouvellement automatique.', '5 likes a day, no card needed. Subscriptions never renew automatically.')}</small></div></li>
           </ul>
+        </div>
+      </section>
+
+      <section id="fil" className="fl-section" aria-labelledby="fl1">
+        <div className="lp-wrap fl-grille">
+          <div className="fl-tel" aria-hidden="true">
+                <div className="fl-ecran">
+              <img src={`https://images.unsplash.com/${MEDIA.profils[7].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} />
+              <div className="fl-degrade" />
+              <div className="fl-switch"><span>{t('Découvrir', 'Discover')}</span><b>{t('Fil', 'Feed')}</b></div>
+              <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
+              <div className="fl-bas">
+                <strong>{MEDIA.profils[7].nom} <em><ShieldIcon size={11} /> {t('Identité vérifiée', 'Identity verified')}</em></strong>
+                <p>{t('Samedi au marché de Ouaga 🌶️', 'Saturday at the Ouaga market 🌶️')}</p>
+                <small>{t('Il y a 2 h', '2 h ago')}</small>
+              </div>
+              <img className="fl-suite" src={`https://images.unsplash.com/${MEDIA.profils[8].id}?auto=format&fit=crop&crop=faces,top&w=540&h=200&q=70`} alt="" width={540} height={200} />
+            </div>
+          </div>
+          <div>
+            <h2 id="fl1" className="lp2-h2">{t('Un Fil à la TikTok, pour de vraies rencontres', 'A TikTok-style feed, for real connections')}</h2>
+            <p className="lp-intro">{t('Fais défiler les photos et vidéos des membres, du haut vers le bas. Un geste pour aimer, un autre pour écrire.', 'Scroll through members’ photos and videos, top to bottom. One tap to like, one to write.')}</p>
+            <ul className="fl-liste">
+              <li><span><MsgIcon size={20} /></span><div><b>{t('Un membre par écran', 'One member per screen')}</b><small>{t('Plein écran, avec le son des vidéos quand tu le veux.', 'Full screen, with video sound when you want it.')}</small></div></li>
+              <li><span><HeartIcon size={20} /></span><div><b>{t('Stories de 24 h, posts de 7 jours', '24-hour stories, 7-day posts')}</b><small>{t('Montre ton quotidien, ou publie un moment à garder plus longtemps avec une légende.', 'Share your day, or post a moment that stays longer with a caption.')}</small></div></li>
+              <li><span><ShieldIcon size={20} /></span><div><b>{t('Rien d’anonyme', 'Nothing anonymous')}</b><small>{t('Seuls les profils à identité ou selfie vérifié y apparaissent, et chaque publication se signale en un tap.', 'Only profiles with a verified ID or selfie appear, and every post can be reported in one tap.')}</small></div></li>
+            </ul>
+            <div className="lp-actions" style={{ marginTop: 24 }}><Link href="/inscription" className="lp-btn or">{t('Voir le Fil', 'See the feed')}</Link></div>
+          </div>
         </div>
       </section>
 
@@ -179,21 +193,6 @@ export async function Home({ lang }: { lang: Lang }) {
                 ))}
               </div>
             </article>
-          </div>
-        </div>
-      </section>
-
-      <section className="fl-section" aria-labelledby="fl1">
-        <div className="lp-wrap fl-grille">
-          <div>
-            <h2 id="fl1" className="lp2-h2">{t('Un Fil à la TikTok, pour de vraies rencontres', 'A TikTok-style feed, for real connections')}</h2>
-            <p className="lp-intro">{t('Fais défiler les photos et vidéos des membres, du haut vers le bas. Un geste pour aimer, un autre pour écrire.', 'Scroll through members’ photos and videos, top to bottom. One tap to like, one to write.')}</p>
-            <ul className="fl-liste">
-              <li><span><MsgIcon size={20} /></span><div><b>{t('Un membre par écran', 'One member per screen')}</b><small>{t('Plein écran, avec le son des vidéos quand tu le veux.', 'Full screen, with video sound when you want it.')}</small></div></li>
-              <li><span><HeartIcon size={20} /></span><div><b>{t('Stories de 24 h, posts de 7 jours', '24-hour stories, 7-day posts')}</b><small>{t('Montre ton quotidien, ou publie un moment à garder plus longtemps avec une légende.', 'Share your day, or post a moment that stays longer with a caption.')}</small></div></li>
-              <li><span><ShieldIcon size={20} /></span><div><b>{t('Rien d’anonyme', 'Nothing anonymous')}</b><small>{t('Seuls les profils à identité ou selfie vérifié y apparaissent, et chaque publication se signale en un tap.', 'Only profiles with a verified ID or selfie appear, and every post can be reported in one tap.')}</small></div></li>
-            </ul>
-            <div className="lp-actions" style={{ marginTop: 24 }}><Link href="/inscription" className="lp-btn or">{t('Voir le Fil', 'See the feed')}</Link></div>
           </div>
         </div>
       </section>
