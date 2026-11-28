@@ -54,10 +54,9 @@ export function SiteFooter({ lang, path, credits }: { lang: Lang; path: string; 
           <Link href={href(lang, '/remboursement')}>{t('Remboursement', 'Refunds')}</Link>
           <Link href={href(lang, '/mentions-legales')}>{t('Mentions légales', 'Legal notice')}</Link>
           <Link href={href(lang, '/contact')}>{t('Nous contacter', 'Contact us')}</Link>
-          <span>{SITE.editeur}</span>
         </div>
       </div>
-      {credits && <div className="lp-wrap"><p className="lp-credits">{credits}</p></div>}
+      <div className="lp-wrap"><p className="lp-credits">© {new Date().getFullYear()} {SITE.nom} · {t('Service édité et exploité par', 'A service published and operated by')} <b>{SITE.editeur}</b>, {t('Nouveau-Mexique, États-Unis', 'New Mexico, United States')}.{credits ? ` ${credits}` : ''}</p></div>
     </footer>
   );
 }
