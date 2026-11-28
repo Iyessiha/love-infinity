@@ -10,8 +10,8 @@ import '@/app/offres.css';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Abonnement({ searchParams }: { searchParams: Promise<{ paiement?: string }> }) {
-  const { paiement } = await searchParams;
+export default async function Abonnement({ searchParams }: { searchParams: Promise<{ paiement?: string; plan?: string }> }) {
+  const { paiement, plan: planDemande } = await searchParams;
   const { supabase, user } = await requireComplet();
   const t = await getT();
   const [{ data: plans }, { data: durees }, { data: abo }] = await Promise.all([
@@ -36,7 +36,7 @@ export default async function Abonnement({ searchParams }: { searchParams: Promi
       {paiement === 'ok' && <div className="alert" role="status">{t('ab.ok')}</div>}
       {paiement === 'echec' && <div className="alert" role="alert">{t('ab.fail')}</div>}
       {actif && <div className="card">{t('ab.active', { plan: nomPlan, date: t.date(abo.expires_at, { day: 'numeric', month: 'long', year: 'numeric' }) })}</div>}
-      <div id="choix"><ChoixAbonnement initial={abo?.plan === 'essentiel' ? 'essentiel' : 'premium'} mensuels={mensuels} remises={remises} labelRenew={Boolean(actif)} /></div>
+      <div id="choix"><ChoixAbonnement initial={planDemande === 'essentiel' || planDemande === 'premium' ? planDemande : abo?.plan === 'essentiel' ? 'essentiel' : 'premium'} mensuels={mensuels} remises={remises} labelRenew={Boolean(actif)} /></div>
       <Offres lang={t.lang} plans={prix} actif={actif ? (abo?.plan as 'essentiel' | 'premium') : null} cartes={false} cta={() => null} />
       <p className="of-pay">{t('ab.methods')}</p>
     </main>

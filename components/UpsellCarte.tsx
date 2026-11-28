@@ -11,7 +11,7 @@ export function UpsellCarte({ plan, prix, t }: { plan: 'gratuit' | 'essentiel'; 
       <p>{t(gratuit ? 'up.freeA' : 'up.essA')}</p>
       <p>{t(gratuit ? 'up.freeB' : 'up.essB')}</p>
       <p className="up-prix">{t('up.from', { prix: prix.toLocaleString(t.lang === 'en' ? 'en-GB' : 'fr-FR') })}</p>
-      <Link className="cta" href="/abonnement#choix">{t('up.cta')}</Link>
+      <Link className="cta" href="/abonnement?plan=essentiel#choix">{t('up.cta')}</Link>
     </section>
   );
 }

@@ -74,7 +74,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
 
   async function annuler() {
     if (i === 0 || envoi) return;
-    if (!abonne) { router.push('/abonnement#choix'); return; }
+    if (!abonne) { router.push('/abonnement?plan=essentiel#choix'); return; }
     setEnvoi(true); setErreur(undefined);
     const { error } = await supabaseBrowser().rpc('annuler_swipe', { p_to: cartes[i - 1].id });
     setEnvoi(false);
@@ -250,7 +250,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
         <button className="rond msg" disabled={envoi} onClick={() => setEcrire(true)} aria-label={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={24} /></button>
         <button className="rond like" disabled={envoi} onClick={() => envoler('like')} aria-label={t('pile.likeAria', { name: c.prenom })}><HeartIcon size={34} /></button>
       </div>
-      <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}{!abonne && <> · <Link href="/abonnement#choix" className="dk-up">{t('up.tip')}</Link></>}</>}</p>
+      <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}{!abonne && <> · <Link href="/abonnement?plan=essentiel#choix" className="dk-up">{t('up.tip')}</Link></>}</>}</p>
 
       {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setI((n) => n + 1); }} />}
       {ecrire && <FeuilleMessage c={c} peutEcrire={peutEcrire} envoi={envoi} erreur={erreur?.message} onClose={() => setEcrire(false)} onEnvoyer={envoyerMessage} />}
@@ -371,7 +371,7 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
           </div>
         </div>
         <div className="flt-adv">
-          <div className="row"><b className="small" style={{ fontWeight: 800 }}>{t('flt.adv')}</b><span className="sp" />{!premium && <Link className="flt-lock" href="/abonnement">{t('flt.advUnlock')}</Link>}</div>
+          <div className="row"><b className="small" style={{ fontWeight: 800 }}>{t('flt.adv')}</b><span className="sp" />{!premium && <Link className="flt-lock" href="/abonnement?plan=essentiel#choix">{t('flt.advUnlock')}</Link>}</div>
           <fieldset disabled={!premium} className="flt-set">
             <label className="small" style={{ fontWeight: 800 }}>{t('flt.height')}</label>
             <div className="champ-num"><input inputMode="numeric" value={tmin} onChange={(e) => setTmin(e.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="150" aria-label={t('flt.min')} /><span>{t('flt.to')}</span><input inputMode="numeric" value={tmax} onChange={(e) => setTmax(e.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="200" aria-label={t('flt.max')} /></div>
@@ -422,7 +422,7 @@ function FeuilleLimite({ onClose }: { onClose: () => void }) {
         <div className="tuto-rond" aria-hidden="true"><HeartIcon size={32} /></div>
         <h2 id="up-t">{t('up.likesT')}</h2>
         <p className="tuto-intro">{t('up.likesP')}</p>
-        <Link className="cta or" href="/abonnement#choix">{t('up.cta')}</Link>
+        <Link className="cta or" href="/abonnement?plan=essentiel#choix">{t('up.cta')}</Link>
         <button type="button" className="up-later" onClick={onClose}>{t('up.later')}</button>
       </div>
     </div>

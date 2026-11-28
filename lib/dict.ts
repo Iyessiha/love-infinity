@@ -198,6 +198,7 @@ export const D: Record<string, [string, string]> = {
   // Mon profil
   'me.title': ['Mon profil', 'My profile'],
   'me.mainPhoto': ['Ma photo principale', 'My main photo'],
+  'me.addPhoto': ['Ajouter ma photo', 'Add my photo'],
   'me.matches': ['Matchs', 'Matches'],
   'me.likesIn': ['Likes reçus', 'Likes received'],
   'me.likesLeft': ['Likes restants', 'Likes left'],

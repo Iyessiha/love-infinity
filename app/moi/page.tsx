@@ -57,6 +57,7 @@ export default async function Moi() {
         <div className="moi-carte" data-theme={actif && abo?.plan === 'premium' && p?.theme && p.theme !== 'classique' ? p.theme : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <div className="moi-ph">{photo && <img src={photo} alt={t('me.mainPhoto')} />}</div>
+          {!photo && <Link className="moi-addph" href="/moi/modifier">{t('me.addPhoto')}</Link>}
           {actif && abo?.plan === 'premium' && <em className="badge-prem moi-prem"><CrownIcon size={13} />{t('badge.premium')}</em>}
           <div className="t">
             <b>{p?.prenom}{age ? `, ${age}` : ''}</b>
