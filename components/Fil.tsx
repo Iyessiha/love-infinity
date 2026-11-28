@@ -109,11 +109,11 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
                 <div className="fil-bas">
                   <b>{e.it.prenom}{e.it.niveau >= 2 && <span className="fil-badge"><ShieldIcon size={12} /> {e.it.niveau >= 3 ? t('fil.id') : t('fil.selfie')}</span>}</b>
                   <small>{depuis(e.it.created_at, t)}</small>
-                  {!e.it.est_moi && <button type="button" className="fil-ecrire" onClick={() => aimer(e.it)}>{t('fil.write')}</button>}
                 </div>
                 {!e.it.est_moi && (
                   <div className="fil-rail">
                     <button type="button" className={likes.has(e.it.user_id) ? 'on' : ''} aria-label={t('fil.like')} aria-pressed={likes.has(e.it.user_id)} onClick={() => aimer(e.it)}><HeartIcon filled={likes.has(e.it.user_id)} size={28} /></button>
+                    <button type="button" aria-label={t('fil.write')} onClick={() => aimer(e.it)}><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg></button>
                     {e.it.kind === 'video' && <button type="button" aria-label={muet ? t('fil.unmute') : t('fil.mute')} onClick={() => setMuet((m) => !m)}>{muet ? '🔇' : '🔊'}</button>}
                     <button type="button" aria-label={t('fil.report')} onClick={() => setSignal(e.it)}>⚑</button>
                   </div>

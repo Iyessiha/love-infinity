@@ -699,7 +699,7 @@
 .fil-texte{position:absolute;inset:0;display:grid;place-items:center;padding:32px;text-align:center}
 .fil-texte p{font:700 28px/1.25 'Playfair Display',Georgia,serif;overflow-wrap:anywhere}
 .fil-degrade{position:absolute;inset:auto 0 0 0;height:48%;background:linear-gradient(transparent,rgba(20,4,12,.85));pointer-events:none}
-.fil-bas{position:absolute;left:16px;right:84px;bottom:18px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fil-bas{position:absolute;left:16px;right:84px;bottom:22px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .fil-bas b{font:800 20px Nunito,sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fil-bas p{font-weight:700;font-size:16px}
 .fil-bas small{opacity:.85;font-size:13.500px}
