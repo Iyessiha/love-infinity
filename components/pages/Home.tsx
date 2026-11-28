@@ -66,6 +66,46 @@ export async function Home({ lang }: { lang: Lang }) {
         </div>
       </section>
 
+      <section className="pf-section" aria-labelledby="pf1">
+        <div className="lp-wrap">
+          <h2 id="pf1" className="lp2-h2">{t('Des profils vrais, qui te ressemblent', 'Real profiles, people like you')}</h2>
+          <p className="lp-intro">{t('Fais défiler, like, et écris : chaque personne a passé la vérification avant d’apparaître.', 'Swipe, like and write: everyone passed verification before appearing.')}</p>
+        </div>
+        <ul className="pf-rail" aria-label={t('Exemples de profils', 'Example profiles')}>
+          {MEDIA.profils.map((m) => (
+            <li key={m.nom} className="pf-carte">
+              <img src={`https://images.unsplash.com/${m.id}?auto=format&fit=crop&crop=faces,top&w=520&h=700&q=72`} alt="" width={520} height={700} loading="lazy" decoding="async" />
+              <span className="pf-badge"><ShieldIcon size={12} /> {m.niveau >= 3 ? t('Identité vérifiée', 'Identity verified') : t('Selfie vérifié', 'Selfie verified')}</span>
+              <div className="pf-info">
+                <b>{m.nom} <em>{m.age}</em></b>
+                <span><PinIcon size={13} /> {m.ville}</span>
+                <div>{(lang === 'en' ? m.en : m.fr).map((x, i) => <i key={x}><span aria-hidden="true">{m.emo[i]}</span> {x}</i>)}</div>
+              </div>
+              <span className="pf-coeur" aria-hidden="true"><HeartIcon size={20} /></span>
+            </li>
+          ))}
+        </ul>
+        <div className="lp-wrap">
+          <p className="pf-note">{t('Exemples de profils : photos d’illustration, prénoms fictifs.', 'Example profiles: illustration photos, fictional first names.')}</p>
+          <div className="lp-actions" style={{ marginTop: 18 }}>
+            <Link href="/inscription" className="lp-btn or">{t('Créer mon profil gratuit', 'Create my free profile')}</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="lp2-section it-section" aria-labelledby="it1">
+        <div className="lp-wrap">
+          <h2 id="it1" className="lp2-h2">{t('Qu’est-ce que tu cherches ?', 'What are you looking for?')}</h2>
+          <p className="lp-intro">{t('Choisis ton intention à l’inscription : tu ne vois que des personnes qui cherchent la même chose.', 'Pick your intention when you sign up: you only see people who want the same thing.')}</p>
+          <ul className="it-grille">
+            <li><Link href="/inscription"><span aria-hidden="true">💍</span><b>{t('Relation sérieuse', 'Serious relationship')}</b><small>{t('Construire quelque chose de durable.', 'Build something that lasts.')}</small></Link></li>
+            <li><Link href="/inscription"><span aria-hidden="true">💒</span><b>{t('Mariage', 'Marriage')}</b><small>{t('Trouver la personne avec qui avancer.', 'Find the person to share a life with.')}</small></Link></li>
+            <li><Link href="/inscription"><span aria-hidden="true">🤝</span><b>{t('Amitié', 'Friendship')}</b><small>{t('Rencontrer des gens près de chez toi.', 'Meet people near you.')}</small></Link></li>
+            <li><Link href="/inscription"><span aria-hidden="true">✨</span><b>{t('Découverte', 'Discovery')}</b><small>{t('Voir ce qui se présente, sans pression.', 'See what comes your way, no pressure.')}</small></Link></li>
+          </ul>
+        </div>
+      </section>
+
       <section className="lp2-section" aria-labelledby="d1">
         <div className="lp-wrap">
           <h2 id="d1" className="lp2-h2">{t('Ce qu’on fait autrement', 'What we do differently')}</h2>
@@ -100,6 +140,25 @@ export async function Home({ lang }: { lang: Lang }) {
               <p>{t('Montre ton quotidien en photo, en vidéo de 10 s ou en texte. Ça disparaît tout seul.', 'Share your day in a photo, a 10 s video or text. It disappears on its own.')}</p>
               <div className="lp2-stories"><i /><i /><i /><i /></div>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-bande" aria-labelledby="mt1">
+        <div className="lp-wrap mt-grille">
+          <div className="mt-duo" aria-hidden="true">
+            <img src={`https://images.unsplash.com/${MEDIA.profils[0].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" />
+            <span className="mt-coeur"><HeartIcon size={26} /></span>
+            <img src={`https://images.unsplash.com/${MEDIA.profils[1].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" />
+          </div>
+          <div>
+            <h2 id="mt1" className="lp2-h2">{t('C’est un match, et la conversation s’ouvre', 'It’s a match, and the conversation opens')}</h2>
+            <div className="mt-chat">
+              <p className="a">{t('Ton profil m’a fait sourire. Ta semaine ?', 'Your profile made me smile. How’s your week?')}</p>
+              <p className="b">{t('Chargée, mais je cherche un café sympa pour samedi ☕', 'Busy, but I’m looking for a nice café for Saturday ☕')}</p>
+              <p className="s">{t('📅 Sortie proposée : Café du coin, samedi 16 h', '📅 Outing suggested: Café du coin, Saturday 4 pm')}</p>
+            </div>
+            <div className="lp-actions" style={{ marginTop: 24 }}><Link href="/inscription" className="lp-btn or">{t('Je crée mon profil', 'Create my profile')}</Link></div>
           </div>
         </div>
       </section>
