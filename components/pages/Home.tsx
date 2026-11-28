@@ -5,6 +5,7 @@ import { Offres } from '@/components/Offres';
 import { href, tr, type Lang } from '@/lib/i18n';
 import { lireTarifs } from '@/lib/tarifs';
 import { HeroVideo } from '@/components/HeroVideo';
+import { HeroTel } from '@/components/HeroTel';
 import { MEDIA } from '@/lib/media';
 import { StickyCta } from '@/components/StickyCta';
 
@@ -34,9 +35,11 @@ export async function Home({ lang }: { lang: Lang }) {
             </div>
 
             <div className="lp2-scene" aria-label={t('Aperçu de l’application', 'App preview')}>
-              <div className="lp2-tel">
-                <div className="lp2-ecran">
-                  <div className="lp2-haut"><b>{t('Découvrir', 'Discover')}</b><span /></div>
+              <HeroTel
+                labels={{ d: t('Découvrir', 'Discover'), f: t('Fil', 'Feed') }}
+                decouvrir={(
+                  <div className="lp2-ecran">
+                  <div className="lp2-haut"><span /></div>
                   <div className="lp2-profil">
                     <div className="lp2-portrait"><img src={MEDIA.aicha.src} alt={MEDIA.aicha.alt} width={700} height={1100} fetchPriority="high" /></div>
                     <span className="lp2-badge"><ShieldIcon size={13} /> {t('Identité vérifiée', 'Identity verified')}</span>
@@ -48,7 +51,34 @@ export async function Home({ lang }: { lang: Lang }) {
                   </div>
                   <div className="lp2-actions"><span className="x"><XIcon size={22} /></span><span className="m"><MsgIcon size={20} /></span><span className="c"><HeartIcon size={26} /></span></div>
                 </div>
-              </div>
+                )}
+                fil={(
+                  <div className="fl-ecran">
+                    <div className="fl-piste">
+                      <div className="fl-slide">
+                        <img src={`https://images.unsplash.com/${MEDIA.profils[7].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} />
+                        <div className="fl-degrade" />
+                        <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
+                        <div className="fl-bas">
+                          <strong>{MEDIA.profils[7].nom} <em><ShieldIcon size={11} /> {t('Identité vérifiée', 'Identity verified')}</em></strong>
+                          <p>{t('Samedi au marché de Ouaga 🌶️', 'Saturday at the Ouaga market 🌶️')}</p>
+                          <small>{t('Il y a 2 h', '2 h ago')}</small>
+                        </div>
+                      </div>
+                      <div className="fl-slide">
+                        <img src={`https://images.unsplash.com/${MEDIA.profils[8].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} loading="lazy" />
+                        <div className="fl-degrade" />
+                        <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
+                        <div className="fl-bas">
+                          <strong>{MEDIA.profils[8].nom} <em><ShieldIcon size={11} /> {t('Selfie vérifié', 'Selfie verified')}</em></strong>
+                          <p>{t('Pause café à Accra ☕', 'Coffee break in Accra ☕')}</p>
+                          <small>{t('Il y a 5 h', '5 h ago')}</small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              />
               <div className="lp2-flotte f1"><span className="ok"><Check size={14} /></span><div><b>{t('Selfie vérifié', 'Selfie verified')}</b><small>{t('Par notre équipe', 'By our team')}</small></div></div>
               <div className="lp2-flotte f2"><span className="coeur"><HeartIcon size={16} /></span><div><b>{t('C’est un match !', 'It’s a match!')}</b><small>{t('Aïcha et Moussa', 'Aïcha and Moussa')}</small></div></div>
               <div className="lp2-flotte f3"><small>{t('Mon dimanche idéal…', 'My ideal Sunday…')}</small><b>{t('Marché, attiéké poisson, plage.', 'Market, grilled fish, beach.')}</b></div>
@@ -69,21 +99,7 @@ export async function Home({ lang }: { lang: Lang }) {
 
       <section id="fil" className="fl-section" aria-labelledby="fl1">
         <div className="lp-wrap fl-grille">
-          <div className="fl-tel" aria-hidden="true">
-                <div className="fl-ecran">
-              <img src={`https://images.unsplash.com/${MEDIA.profils[7].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} />
-              <div className="fl-degrade" />
-              <div className="fl-switch"><span>{t('Découvrir', 'Discover')}</span><b>{t('Fil', 'Feed')}</b></div>
-              <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
-              <div className="fl-bas">
-                <strong>{MEDIA.profils[7].nom} <em><ShieldIcon size={11} /> {t('Identité vérifiée', 'Identity verified')}</em></strong>
-                <p>{t('Samedi au marché de Ouaga 🌶️', 'Saturday at the Ouaga market 🌶️')}</p>
-                <small>{t('Il y a 2 h', '2 h ago')}</small>
-              </div>
-              <img className="fl-suite" src={`https://images.unsplash.com/${MEDIA.profils[8].id}?auto=format&fit=crop&crop=faces,top&w=540&h=200&q=70`} alt="" width={540} height={200} />
-            </div>
-          </div>
-          <div>
+                    <div>
             <h2 id="fl1" className="lp2-h2">{t('Un Fil à la TikTok, pour de vraies rencontres', 'A TikTok-style feed, for real connections')}</h2>
             <p className="lp-intro">{t('Fais défiler les photos et vidéos des membres, du haut vers le bas. Un geste pour aimer, un autre pour écrire.', 'Scroll through members’ photos and videos, top to bottom. One tap to like, one to write.')}</p>
             <ul className="fl-liste">

@@ -445,7 +445,7 @@
 
 /* ===== Section Fil ===== */
 .fl-section{background:var(--prune);color:var(--creme);padding-block:80px}
-.fl-grille{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:center}
+.fl-grille{display:block}
 .fl-section .lp2-h2{color:var(--creme)}
 .fl-section .lp-intro{color:#E9D6DF}
 .fl-tel{justify-self:center;width:min(290px,100%);aspect-ratio:9/18;border-radius:42px;background:#14040C;padding:9px;box-shadow:0 40px 70px -30px rgba(0,0,0,.7),0 0 0 2px #6B3A52}
@@ -473,3 +473,35 @@
 .lp2-nouveau{display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;padding:5px 16px 5px 5px;border-radius:24px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:var(--creme);font:700 14.5px Nunito,sans-serif;text-decoration:none}
 .lp2-nouveau b{background:var(--or);color:var(--encre);padding:4px 11px;border-radius:18px;font-weight:800}
 .fl-section{scroll-margin-top:12px}
+
+/* Section Fil : trois cartes (la maquette est dans l'accueil) */
+.fl-section .lp2-h2{max-width:26ch}
+.fl-liste{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:none;margin-top:34px}
+.fl-liste li{flex-direction:column;gap:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:22px}
+@media (max-width:860px){.fl-liste{grid-template-columns:1fr}}
+/* Maquette interactive */
+.hero-tel{position:relative}
+.ht-scene{position:relative;height:100%;border-radius:36px;overflow:hidden;background:#000}
+.ht-couche{position:absolute;inset:0;transition:opacity .5s ease,transform .5s ease}
+.ht-couche>.lp2-ecran{height:100%}
+.ht-f{opacity:0;transform:translateY(14px);pointer-events:none}
+.vue-f .ht-d{opacity:0;transform:translateY(-14px);pointer-events:none}
+.vue-f .ht-f{opacity:1;transform:none}
+.ht-switch{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:2px;padding:3px;border-radius:22px;background:#F2E8E0;transition:background .4s}
+.vue-f .ht-switch{background:rgba(0,0,0,.5)}
+.ht-switch button{border:0;background:none;cursor:pointer;padding:8px 16px;border-radius:19px;font:800 14px Nunito,sans-serif;color:#5E4A53;min-height:36px;transition:background .3s,color .3s}
+.vue-f .ht-switch button{color:#fff}
+.ht-switch button.on{background:var(--prune);color:#fff}
+.vue-f .ht-switch button.on{background:#fff;color:var(--prune)}
+.hero-tel .lp2-haut{justify-content:flex-end;min-height:40px}
+.hero-tel .fl-ecran{height:100%;border-radius:0}
+.fl-piste{height:200%}
+.fl-slide{position:relative;height:50%;overflow:hidden}
+.fl-slide>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fl-slide .fl-bas{bottom:22px}
+.fl-slide .fl-rail{bottom:56px}
+@media (prefers-reduced-motion:no-preference){
+  .vue-f .fl-piste{animation:fl-defile 5s .6s cubic-bezier(.6,0,.2,1) both}
+}
+@keyframes fl-defile{0%,25%{transform:translateY(0)}55%,100%{transform:translateY(-50%)}}
+.ht-indice{margin-top:14px;text-align:center;font-size:13px;color:#E6D3CC}
