@@ -282,14 +282,26 @@
 .lp2-qa small{font:800 12px Nunito,sans-serif;color:var(--doux)}
 .lp2-qa b{font:700 19px/1.25 'Playfair Display',serif;color:var(--prune)}
 .lp2-bulle{background:linear-gradient(145deg,#6B1744,#4A0E2E);color:var(--creme);border-bottom-right-radius:6px;font-size:15px;align-self:flex-end;max-width:90%}
-.lp2-themes,.lp2-stories{margin-top:auto;display:flex;gap:10px}
-.lp2-themes i{width:46px;height:46px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--trait)}
-.lp2-themes .t1{background:linear-gradient(135deg,#101B3B 55%,#E9D9A6 55%)}
-.lp2-themes .t2{background:linear-gradient(135deg,#14110D 55%,#F0CE76 55%)}
-.lp2-themes .t3{background:linear-gradient(135deg,#FFF4E2 55%,#B53A12 55%)}
-.lp2-themes .t4{background:linear-gradient(135deg,#EAF6F3 55%,#0B5A52 55%)}
-.lp2-stories i{width:52px;height:52px;border-radius:50%;background:linear-gradient(160deg,#E8B4B8,#E8873A);box-shadow:0 0 0 3px #fff,0 0 0 5px #E8873A}
-.lp2-stories i:nth-child(2){background:linear-gradient(160deg,#B5D7CF,#0B5A52)}.lp2-stories i:nth-child(3){background:linear-gradient(160deg,#F5C9A8,#B53A12)}.lp2-stories i:nth-child(4){background:linear-gradient(160deg,#B9C3E8,#101B3B)}
+.lp2-themes,.lp2-stories{margin-top:auto;display:flex;gap:12px}
+.lp2-themes figure,.lp2-stories figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0}
+.lp2-themes figcaption,.lp2-stories figcaption{font:800 12px Nunito,sans-serif;color:var(--doux)}
+.th-carte{position:relative;width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:1px solid var(--trait);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:8px 6px;box-shadow:0 10px 18px -12px rgba(74,14,46,.5)}
+.th-carte img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff;position:relative;z-index:1;background:#E8B4B8}
+.th-carte span{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.9);position:relative;z-index:1;width:70%}
+.th-carte span+span{width:46%;opacity:.75}
+.t1 .th-carte{background-color:#101B3B;background-image:linear-gradient(45deg,transparent 44%,#E9D9A6 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#E9D9A6 44% 56%,transparent 56%);background-size:18px 18px}
+.t2 .th-carte{background:repeating-linear-gradient(90deg,#14110D 0 8px,#C0392B 8px 12px,#14110D 12px 20px,#F0CE76 20px 24px,#1F6B3A 24px 28px)}
+.t3 .th-carte{background:conic-gradient(#FFF4E2 0 25%,#B53A12 0 50%,#FFF4E2 0 75%,#B53A12 0);background-size:22px 22px}
+.t4 .th-carte{background:radial-gradient(circle at 50% 38%,#EAF6F3 0 12%,#0B5A52 13% 24%,#EAF6F3 25% 36%,#0B5A52 37% 48%,#EAF6F3 49%)}
+.lk-bloc{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.lk-ligne{display:flex;align-items:flex-end;gap:10px}
+.lk-ligne img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 0 0 2px var(--or);flex:none;background:#E8B4B8}
+.lk-ligne .lp2-bulle{margin:0;align-self:auto;border-bottom-right-radius:20px;border-bottom-left-radius:6px;max-width:none}
+.lk-match{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;background:#F2FAF5;border:1.5px solid #2F7D4F;color:#1F5C3A;font:800 12.5px Nunito,sans-serif;padding:6px 11px;border-radius:14px;max-width:none}
+.lk-match svg{color:var(--or)}
+.st-anneau{position:relative;display:block;width:100%;max-width:70px;aspect-ratio:1;border-radius:50%;padding:3px;background:conic-gradient(#E8873A,#F7B042,#B53A12,#E8873A)}
+.st-anneau img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff;display:block;background:#E8B4B8}
+.st-anneau em{position:absolute;right:-6px;bottom:-2px;font:800 11px Nunito,sans-serif;font-style:normal;background:#fff;border:1px solid var(--trait);border-radius:10px;padding:1px 6px;color:var(--prune);white-space:nowrap}
 .lp2-sombre{background:var(--prune-deep);color:var(--creme);padding-block:96px}
 .lp2-sombre .lp2-h2{color:#fff}
 .lp2-etapes{list-style:none;margin:48px 0 36px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0;counter-reset:e}

@@ -128,17 +128,40 @@ export async function Home({ lang }: { lang: Lang }) {
             <article className="b">
               <h3>{t('Un profil à ton image', 'A profile that looks like you')}</h3>
               <p>{t('Thèmes Premium à motifs africains : Berbère, Zellige, Kente, Mandala…', 'Premium African pattern themes: Berber, Zellige, Kente, Mandala…')}</p>
-              <div className="lp2-themes"><i className="t1" /><i className="t2" /><i className="t3" /><i className="t4" /></div>
+              <div className="lp2-themes">
+                {[['t1', t('Berbère', 'Berber')], ['t2', 'Kente'], ['t3', 'Zellige'], ['t4', 'Mandala']].map(([c, n], i) => (
+                  <figure key={c} className={c}>
+                    <div className="th-carte">
+                      <img src={`https://images.unsplash.com/${MEDIA.profils[[1,3,2,4][i]].id}?auto=format&fit=crop&crop=faces,top&w=120&h=120&q=70`} alt="" width={120} height={120} loading="lazy" />
+                      <span /><span />
+                    </div>
+                    <figcaption>{n}</figcaption>
+                  </figure>
+                ))}
+              </div>
             </article>
             <article className="b">
               <h3>{t('Un message avec ton like', 'A message with your like')}</h3>
               <p>{t('Si c’est réciproque, ton message devient le début de la conversation.', 'If it’s mutual, your message becomes the start of the conversation.')}</p>
-              <div className="lp2-bulle">{t('Ton profil m’a fait sourire. Ta semaine ?', 'Your profile made me smile. How’s your week?')}</div>
+              <div className="lk-bloc">
+                <div className="lk-ligne">
+                  <img src={`https://images.unsplash.com/${MEDIA.profils[0].id}?auto=format&fit=crop&crop=faces,top&w=120&h=120&q=70`} alt="" width={120} height={120} loading="lazy" />
+                  <div className="lp2-bulle">{t('Ton profil m’a fait sourire. Ta semaine ?', 'Your profile made me smile. How’s your week?')}</div>
+                </div>
+                <p className="lk-match"><HeartIcon size={14} /> {t('C’est réciproque : la conversation s’ouvre', 'It’s mutual: the conversation opens')}</p>
+              </div>
             </article>
             <article className="b">
               <h3>{t('Stories de 24 h', '24-hour Stories')}</h3>
               <p>{t('Montre ton quotidien en photo, en vidéo de 10 s ou en texte. Ça disparaît tout seul.', 'Share your day in a photo, a 10 s video or text. It disappears on its own.')}</p>
-              <div className="lp2-stories"><i /><i /><i /><i /></div>
+              <div className="lp2-stories">
+                {[[0, 'Awa', '🍲'], [1, 'Éric', '▶ 10 s'], [2, 'Camille', '☕'], [4, 'Fatou', '📷']].map(([i, n, b]) => (
+                  <figure key={String(n)}>
+                    <span className="st-anneau"><img src={`https://images.unsplash.com/${MEDIA.profils[i as number].id}?auto=format&fit=crop&crop=faces,top&w=140&h=140&q=70`} alt="" width={70} height={70} loading="lazy" /><em>{b}</em></span>
+                    <figcaption>{n}</figcaption>
+                  </figure>
+                ))}
+              </div>
             </article>
           </div>
         </div>
