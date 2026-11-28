@@ -709,10 +709,10 @@
 .fil-rail button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,.42);color:#fff;font-size:22px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .fil-rail button.on{color:#E8873A}
 .fil-sponsor{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.92);color:#4A0E2E;font:800 12px Nunito,sans-serif;padding:4px 11px;border-radius:12px}
-.fil-info{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:60;background:#fff;color:#2B1B22;border-radius:16px;padding:12px 38px 12px 16px;font:700 14px Nunito,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:min(92vw,440px)}
+.fil-info{font-family:Nunito,sans-serif;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:60;background:#fff;color:#2B1B22;border-radius:16px;padding:12px 38px 12px 16px;font:700 14px Nunito,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:min(92vw,440px)}
 .fil-info a{color:#4A0E2E;text-decoration:underline}
 .fil-info button{position:absolute;right:6px;top:6px;border:0;background:none;font-size:22px;width:32px;height:32px;cursor:pointer;color:#5E4A53}
-.fil-feuille{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.fil-feuille{font-family:Nunito,sans-serif;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .fil-feuille-in{background:#fff;color:#2B1B22;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 .fil-feuille-in h2{font:700 20px 'Playfair Display',Georgia,serif;color:#4A0E2E}
 .fil-feuille-in button{border:1.500px solid #E6D6CC;background:#fff;border-radius:14px;padding:13px;font:800 15px Nunito,sans-serif;min-height:48px;cursor:pointer;color:#2B1B22;text-align:left}

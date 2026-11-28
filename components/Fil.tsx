@@ -56,8 +56,8 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
     const e = entrees[actif];
     if (!e || vus.current.has(e.type === 'story' ? e.it.id : e.a.id)) return;
     const sb = supabaseBrowser();
-    if (e.type === 'story') { vus.current.add(e.it.id); if (!e.it.est_moi) void sb.rpc('marquer_story_vue', { p_story: e.it.id }); }
-    else { vus.current.add(e.a.id); void sb.rpc('compter_annonce', { p_id: e.a.id, p_type: 'vue' }); }
+    if (e.type === 'story') { vus.current.add(e.it.id); if (!e.it.est_moi) void sb.rpc('marquer_story_vue', { p_story: e.it.id }).then(() => undefined); }
+    else { vus.current.add(e.a.id); void sb.rpc('compter_annonce', { p_id: e.a.id, p_type: 'vue' }).then(() => undefined); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actif, muet]);
 
@@ -129,7 +129,7 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
                   <b>{e.a.annonceur}</b>
                   <p>{e.a.titre}</p>
                   {e.a.texte && <small>{e.a.texte}</small>}
-                  <a className="fil-ecrire pub" href={e.a.lien} target="_blank" rel="sponsored noopener noreferrer" onClick={() => void supabaseBrowser().rpc('compter_annonce', { p_id: e.a.id, p_type: 'clic' })}>{e.a.cta}</a>
+                  <a className="fil-ecrire pub" href={e.a.lien} target="_blank" rel="sponsored noopener noreferrer" onClick={() => void supabaseBrowser().rpc('compter_annonce', { p_id: e.a.id, p_type: 'clic' }).then(() => undefined)}>{e.a.cta}</a>
                 </div>
               </>
             )}
