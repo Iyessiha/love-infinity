@@ -732,4 +732,4 @@
 .fil-haut{position:absolute;top:12px;left:0;right:0;z-index:5;display:flex;justify-content:center;pointer-events:none}
 .fil-haut .sw-fil{pointer-events:auto}
 .fil-vide .fil-haut{position:absolute}
-.fil-page{position:fixed;display:block}
+.fil-page{position:fixed;display:block;min-height:0;height:auto;top:0;bottom:calc(77px + env(safe-area-inset-bottom))}
