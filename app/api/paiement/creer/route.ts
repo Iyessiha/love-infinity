@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   try {
     const g = await creerPaiement({
       amount: montant, description: `Love Infinity – ${plan.nom} (${p.data.mois} mois)`, email: user.email, pays: profilPays?.pays,
-      successUrl: `${site}/abonnement?paiement=ok`, errorUrl: `${site}/abonnement?paiement=echec`,
+      successUrl: `${site}/moi?paiement=ok`, errorUrl: `${site}/abonnement?paiement=echec`,
       metadata: { paiement_id: ligne.id, user_id: user.id, plan: plan.code },
     });
     await admin.from('paiements').update({ genius_id: String(g.id), genius_reference: g.reference }).eq('id', ligne.id);

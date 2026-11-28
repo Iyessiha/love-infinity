@@ -929,3 +929,4 @@ D['nt.compte'] = ['Compte : vérification, abonnement, vues de story', 'Account:
 D['nt.indispo'] = ['Ton navigateur ne permet pas les notifications ici. Sur iPhone, ajoute d’abord Love Infinity à l’écran d’accueil.', 'Your browser does not allow notifications here. On iPhone, first add Love Infinity to your home screen.'];
 D['nt.refuse'] = ['Les notifications sont bloquées dans ton navigateur. Autorise-les dans les réglages du site, puis reviens ici.', 'Notifications are blocked in your browser. Allow them in the site settings, then come back.'];
 D['nt.err'] = ['Impossible d’activer les notifications. Réessaie.', 'Could not turn on notifications. Try again.'];
+D['ab.done'] = ['Paiement confirmé : ton abonnement {plan} est actif. Merci !', 'Payment confirmed: your {plan} subscription is active. Thank you!'];

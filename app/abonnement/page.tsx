@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { ChoixAbonnement } from '@/components/ChoixAbonnement';
 import { Offres, type PlanPrix } from '@/components/Offres';
 import { Chevron } from '@/components/Icons';
@@ -12,6 +13,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function Abonnement({ searchParams }: { searchParams: Promise<{ paiement?: string; plan?: string }> }) {
   const { paiement, plan: planDemande } = await searchParams;
+  if (paiement === 'ok') redirect('/moi?paiement=ok');
   const { supabase, user } = await requireComplet();
   const t = await getT();
   const [{ data: plans }, { data: durees }, { data: abo }] = await Promise.all([
@@ -33,7 +35,6 @@ export default async function Abonnement({ searchParams }: { searchParams: Promi
         <h1>{t('ab.heroT')}</h1>
         <p>{t('ab.heroP')}</p>
       </header>
-      {paiement === 'ok' && <div className="alert" role="status">{t('ab.ok')}</div>}
       {paiement === 'echec' && <div className="alert" role="alert">{t('ab.fail')}</div>}
       {actif && <div className="card">{t('ab.active', { plan: nomPlan, date: t.date(abo.expires_at, { day: 'numeric', month: 'long', year: 'numeric' }) })}</div>}
       <div id="choix"><ChoixAbonnement initial={planDemande === 'essentiel' || planDemande === 'premium' ? planDemande : abo?.plan === 'essentiel' ? 'essentiel' : 'premium'} mensuels={mensuels} remises={remises} labelRenew={Boolean(actif)} /></div>

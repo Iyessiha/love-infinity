@@ -4,6 +4,7 @@ import { BoostCarte } from '@/components/BoostCarte';
 import { UpsellCarte } from '@/components/UpsellCarte';
 import { lireTarifs } from '@/lib/tarifs';
 import { MemberNav } from '@/components/MemberNav';
+import { PaiementBandeau } from '@/components/PaiementBandeau';
 import { CompassIcon, CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, ChevronRight } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
@@ -14,7 +15,8 @@ import '@/app/membre.css';
 export const dynamic = 'force-dynamic';
 
 
-export default async function Moi() {
+export default async function Moi({ searchParams }: { searchParams: Promise<{ paiement?: string }> }) {
+  const { paiement } = await searchParams;
   const { supabase, user } = await requireComplet();
   const t = await getT();
   const [{ data: p }, { data: photos }, { data: abo }, { data: restants }, { data: likes }, { data: matchs }, { data: boost }] = await Promise.all([
@@ -53,6 +55,8 @@ export default async function Moi() {
     <>
       <main className="mb">
         <header className="mb-top"><Logo width={34} /><h1>{t('me.title')}</h1><span className="sp" /><Link className="mb-ico" href="/moi/parametres" aria-label={t('me.settings')}><SettingsIcon /></Link></header>
+
+        {paiement === 'ok' && <PaiementBandeau actif={actif} plan={abo?.plan === 'premium' ? t('me.premium') : t('me.essential')} />}
 
         <div className="moi-carte" data-theme={actif && abo?.plan === 'premium' && p?.theme && p.theme !== 'classique' ? p.theme : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
