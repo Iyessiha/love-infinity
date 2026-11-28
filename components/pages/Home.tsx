@@ -6,6 +6,7 @@ import { href, tr, type Lang } from '@/lib/i18n';
 import { lireTarifs } from '@/lib/tarifs';
 import { HeroVideo } from '@/components/HeroVideo';
 import { MEDIA } from '@/lib/media';
+import { StickyCta } from '@/components/StickyCta';
 
 export async function Home({ lang }: { lang: Lang }) {
   const t = tr(lang);
@@ -19,7 +20,7 @@ export async function Home({ lang }: { lang: Lang }) {
           <div className="lp2-hero-grille">
             <div className="lp2-hero-txt">
               <h1>{t('Ici, tout le monde est vrai.', 'Here, everyone is real.')}</h1>
-              <p className="lp2-sous">{t('L’application de rencontres où chaque profil est vérifié : photos, selfie vidéo, pièce d’identité. Fini les faux comptes et les arnaques.', 'The dating app where every profile is verified: photos, video selfie, ID. No more fake accounts and scams.')}</p>
+              <p className="lp2-sous">{t('Photos contrôlées, selfie vidéo, pièce d’identité : notre équipe vérifie chaque profil. Tu rencontres de vraies personnes, sans faux comptes ni arnaques.', 'Photos checked, video selfie, ID: our team verifies every profile. You meet real people, with no fake accounts or scams.')}</p>
               <div className="lp-actions">
                 <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
                 <Link href={href(lang, '/comment-ca-marche')} className="lp-lien">{t('Voir comment ça marche', 'See how it works')}</Link>
@@ -54,6 +55,16 @@ export async function Home({ lang }: { lang: Lang }) {
           </div>
         </div>
       </header>
+
+      <section className="cf-bande" aria-label={t('Nos engagements', 'Our commitments')}>
+        <div className="lp-wrap">
+          <ul>
+            <li><span><ShieldIcon size={18} /></span><div><b>{t('Profils vérifiés par une équipe', 'Profiles verified by a team')}</b><small>{t('Photos, selfie vidéo et pièce d’identité contrôlés à la main.', 'Photos, video selfie and ID checked by hand.')}</small></div></li>
+            <li><span><Check size={18} /></span><div><b>{t('Ta vie privée protégée', 'Your privacy protected')}</b><small>{t('Ton nom et ton numéro ne sont jamais affichés sur ton profil.', 'Your name and number are never shown on your profile.')}</small></div></li>
+            <li><span><HeartIcon size={18} /></span><div><b>{t('Gratuit pour commencer', 'Free to start')}</b><small>{t('5 likes par jour, sans carte bancaire. Abonnement sans renouvellement automatique.', '5 likes a day, no card needed. Subscriptions never renew automatically.')}</small></div></li>
+          </ul>
+        </div>
+      </section>
 
       <section className="lp2-section" aria-labelledby="d1">
         <div className="lp-wrap">
@@ -116,6 +127,20 @@ export async function Home({ lang }: { lang: Lang }) {
         </div>
       </section>
 
+
+      <section className="lp2-section" aria-labelledby="q1">
+        <div className="lp-wrap">
+          <h2 id="q1" className="lp2-h2">{t('Avant de te lancer', 'Before you start')}</h2>
+          <div className="qs-liste">
+            <details><summary>{t('C’est vraiment gratuit ?', 'Is it really free?')}</summary><p>{t('Oui. Le plan Gratuit te donne 5 likes par jour, tous les profils vérifiés, tes matchs et tes messages. Essentiel et Premium sont facultatifs.', 'Yes. The Free plan gives you 5 likes a day, every verified profile, your matches and your messages. Essential and Premium are optional.')}</p></details>
+            <details><summary>{t('Pourquoi dois-je me faire vérifier ?', 'Why do I have to be verified?')}</summary><p>{t('Pour que chacun sache qu’il parle à une vraie personne. Notre équipe contrôle tes photos, ton selfie vidéo et ta pièce d’identité, puis supprime la vidéo et la pièce.', 'So everyone knows they are talking to a real person. Our team checks your photos, video selfie and ID, then deletes the video and the ID.')}</p></details>
+            <details><summary>{t('Mon nom et mon numéro sont-ils visibles ?', 'Are my name and number visible?')}</summary><p>{t('Non. Seul ton prénom apparaît. Ton nom et ton numéro de téléphone restent privés.', 'No. Only your first name appears. Your last name and phone number stay private.')}</p></details>
+            <details><summary>{t('Comment payer un abonnement ?', 'How do I pay for a subscription?')}</summary><p>{t('Par Mobile Money (Wave, Orange Money, MTN, Moov) ou par carte bancaire. Pas de renouvellement automatique : tu choisis 1, 3, 6 ou 12 mois.', 'By Mobile Money (Wave, Orange Money, MTN, Moov) or bank card. No automatic renewal: you choose 1, 3, 6 or 12 months.')}</p></details>
+          </div>
+          <div className="lp-actions" style={{ marginTop: 28 }}><Link href={href(lang, '/faq')} className="lp-lien">{t('Voir toutes les questions', 'See all questions')}</Link></div>
+        </div>
+      </section>
+
       <section className="lp-section lp-ville" aria-labelledby="t5">
         <div className="lp-wrap lp-ville-grille">
           <div>
@@ -130,7 +155,7 @@ export async function Home({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="lp-final" aria-labelledby="t6">
+      <section id="cta-final" className="lp-final" aria-labelledby="t6">
         <div className="lp-wrap">
           <h2 id="t6">{t('Prêt(e) à rencontrer quelqu’un de vrai ?', 'Ready to meet someone real?')}</h2>
           <div className="lp-actions" style={{ marginTop: 30 }}>
@@ -141,6 +166,7 @@ export async function Home({ lang }: { lang: Lang }) {
       </section>
 
       <SiteFooter lang={lang} path="/" />
+      <StickyCta label={t('Créer mon compte gratuit', 'Create my free account')} />
     </main>
   );
 }

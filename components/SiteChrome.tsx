@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Logo, Wordmark } from '@/components/Logo';
+import { Logo } from '@/components/Logo';
+import { NavMenu } from '@/components/NavMenu';
 import { LangSetter } from '@/components/LangSetter';
 import { SITE } from '@/lib/site';
 import { href, tr, type Lang } from '@/lib/i18n';
@@ -7,17 +8,22 @@ import '@/app/landing.css';
 
 export function SiteNav({ lang, path, sombre = false }: { lang: Lang; path: string; sombre?: boolean }) {
   const t = tr(lang);
-  const autre: Lang = lang === 'fr' ? 'en' : 'fr';
+  const liens = [
+    { href: href(lang, '/comment-ca-marche'), label: t('Comment ça marche', 'How it works') },
+    { href: href(lang, '/securite'), label: t('Sécurité', 'Safety') },
+    { href: href(lang, '/tarifs'), label: t('Tarifs', 'Pricing') },
+    { href: href(lang, '/faq'), label: t('Questions', 'FAQ') },
+  ];
   return (
-    <nav className={`lp-nav${sombre ? ' sombre' : ''}`} aria-label={t('Principal', 'Main')}>
+    <div className={`lp-nav${sombre ? ' sombre' : ''}`}>
       <LangSetter lang={lang} />
-      <Link href={href(lang, '/')} className="lp-marque" aria-label={SITE.nom}><Logo width={48} /><Wordmark height={40} clair /></Link>
-      <div className="lp-nav-liens">
-        <Link href={href(lang, '/comment-ca-marche')} className="lp-nav-lien">{t('Comment ça marche', 'How it works')}</Link>
-        <Link href={href(autre, path)} className="lp-nav-lien lp-langue" hrefLang={autre} lang={autre} aria-label={autre === 'en' ? 'Read in English' : 'Lire en français'}>{autre.toUpperCase()}</Link>
-        <Link href="/connexion" className="lp-lien">{t('Me connecter', 'Log in')}</Link>
-      </div>
-    </nav>
+      <Link href={href(lang, '/')} className="lp-marque" aria-label={`${SITE.nom} – ${t('accueil', 'home')}`}>
+        <Logo width={40} blanc /><span>Love Infinity</span>
+      </Link>
+      <NavMenu liens={liens} lang={lang} hrefFr={href('fr', path)} hrefEn={href('en', path)}
+        connexion={t('Me connecter', 'Log in')} cta={t('Créer mon compte', 'Sign up')}
+        menu={t('Menu', 'Menu')} fermer={t('Fermer le menu', 'Close menu')} langue={t('Langue', 'Language')} />
+    </div>
   );
 }
 
