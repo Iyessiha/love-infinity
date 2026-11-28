@@ -863,3 +863,7 @@ D['e.soDate'] = ['Choisis une date au moins 30 minutes à l’avance.', 'Pick a 
 D['e.soDup'] = ['Une proposition est déjà en attente dans cette conversation.', 'A suggestion is already pending in this conversation.'];
 D['e.soData'] = ['Vérifie le type, le lieu (3 à 120 caractères) et la date.', 'Check the type, the place (3 to 120 characters) and the date.'];
 D['e.soDone'] = ['Cette sortie n’est plus modifiable.', 'This outing can no longer be changed.'];
+D['so.autoProposed'] = ['📅 Sortie proposée', '📅 Outing suggested'];
+D['so.autoAccepted'] = ['📅 Sortie acceptée', '📅 Outing accepted'];
+D['so.autoDeclined'] = ['📅 Sortie refusée', '📅 Outing declined'];
+D['so.autoCancelled'] = ['📅 Sortie annulée', '📅 Outing cancelled'];

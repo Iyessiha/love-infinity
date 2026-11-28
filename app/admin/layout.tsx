@@ -8,9 +8,10 @@ export const metadata = { title: 'Administration · Love Infinity', robots: { in
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { supabase } = await requireAdmin();
-  const [{ count: verifs }, { count: signalements }] = await Promise.all([
+  const [{ count: verifs }, { count: signalements }, { count: alertes }] = await Promise.all([
     supabase.from('verifications').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+    supabase.from('sorties').select('id', { count: 'exact', head: true }).eq('statut', 'accepte').eq('aide_traitee', false).or('bilan_proposeur.eq.aide,bilan_autre.eq.aide'),
   ]);
 
   return (
@@ -23,6 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               { href: '/admin', label: 'Vue d’ensemble' },
               { href: '/admin/verifications', label: 'Vérifications', badge: verifs ?? 0 },
               { href: '/admin/signalements', label: 'Signalements', badge: signalements ?? 0 },
+              { href: '/admin/securite', label: 'Sécurité', badge: alertes ?? 0 },
               { href: '/admin/membres', label: 'Membres' },
               { href: '/admin/stories', label: 'Stories' },
               { href: '/admin/attente', label: 'Liste d’attente' },

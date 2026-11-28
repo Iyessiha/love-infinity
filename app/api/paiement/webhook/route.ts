@@ -30,7 +30,7 @@ export async function POST(req: Request) {
       after(async () => {
         const { data: p } = await admin.from('paiements').select('user_id,plan').eq('id', paiementId).maybeSingle();
         const { data: a } = p ? await admin.from('subscriptions').select('expires_at').eq('user_id', p.user_id).maybeSingle() : { data: null };
-        if (p && a) await emailPaiement(p.user_id, p.plan === 'premium' ? 'Premium' : 'Essentiel', new Date(a.expires_at).toLocaleDateString('fr-FR', { timeZone: 'Africa/Abidjan' }));
+        if (p && a) await emailPaiement(p.user_id, p.plan === 'premium' ? 'premium' : 'essentiel', a.expires_at);
       });
     }
     return NextResponse.json({ ok: true, resultat: data });

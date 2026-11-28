@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { AUTO } from '@/lib/auto';
 import { useState } from 'react';
 import { useT } from '@/components/I18n';
 
@@ -31,7 +32,7 @@ export function ListeConvs({ items }: { items: ConvItem[] }) {
           <div style={{ minWidth: 0, flex: 1 }}>
             <b>{m.prenom}</b>
             <p className={`dern${m.nonLus ? ' nl' : ''}`}>
-              {m.supprime ? <em>{t('chat.deleted')}</em> : <>{m.moi && <span className="toi">{t('msgs.youPrefix')}</span>}{m.dernier}</>}
+              {m.supprime ? <em>{t('chat.deleted')}</em> : <>{m.moi && <span className="toi">{t('msgs.youPrefix')}</span>}{AUTO[m.dernier] ? t(AUTO[m.dernier]) : m.dernier}</>}
             </p>
           </div>
           <div className="meta">{m.quand}{m.nonLus > 0 && <span className="pastille-nl">{m.nonLus}</span>}</div>

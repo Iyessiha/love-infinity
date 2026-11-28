@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 import { getT } from '@/lib/lang';
+import { PastilleNav } from '@/components/PastilleNav';
 import { CrownIcon, CompassIcon, HeartIcon, MsgIcon, UserIcon } from '@/components/Icons';
 
 export type Onglet = 'decouvrir' | 'likes' | 'vip' | 'matchs' | 'moi';
@@ -13,11 +14,11 @@ export async function MemberNav({ actif }: { actif: Onglet }) {
   const c = (data ?? [])[0] as { likes: number; non_lus: number } | undefined;
   const nbLikes = c?.likes ?? 0;
   const nbMsgs = c?.non_lus ?? 0;
-  const items: { id: Onglet; href: string; label: string; icone: React.ReactNode; n: number }[] = [
+  const items: { id: Onglet; href: string; label: string; icone: React.ReactNode; n: number; quoi?: 'likes' | 'non_lus' }[] = [
     { id: 'decouvrir', href: '/decouvrir', label: t('nav.discover'), icone: <CompassIcon />, n: 0 },
-    { id: 'likes', href: '/likes', label: t('nav.likes'), icone: <HeartIcon filled={false} />, n: nbLikes },
+    { id: 'likes', href: '/likes', label: t('nav.likes'), icone: <HeartIcon filled={false} />, n: nbLikes, quoi: 'likes' },
     { id: 'vip', href: '/vip', label: t('nav.vip'), icone: <CrownIcon size={24} />, n: 0 },
-    { id: 'matchs', href: '/matchs', label: t('nav.messages'), icone: <MsgIcon />, n: nbMsgs },
+    { id: 'matchs', href: '/matchs', label: t('nav.messages'), icone: <MsgIcon />, n: nbMsgs, quoi: 'non_lus' },
     { id: 'moi', href: '/moi', label: t('nav.me'), icone: <UserIcon />, n: 0 },
   ];
   return (
@@ -27,7 +28,7 @@ export async function MemberNav({ actif }: { actif: Onglet }) {
           <Link key={it.id} href={it.href} className={it.id === actif ? 'on' : ''} aria-current={it.id === actif ? 'page' : undefined}>
             {it.icone}
             {it.label}
-            {it.n > 0 && <span className="pt" aria-label={t('nav.badge', { n: it.n })}>{it.n > 9 ? '9+' : it.n}</span>}
+            {it.quoi && <PastilleNav quoi={it.quoi} initial={it.n} />}
           </Link>
         ))}
       </div>

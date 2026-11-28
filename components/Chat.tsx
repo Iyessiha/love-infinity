@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
+import { AUTO } from '@/lib/auto';
 import { PhotoChat, Vocal, formatAudio, reduirePhoto } from '@/components/MediaChat';
 
 export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; edited_at?: string | null; media_path?: string | null; media_type?: 'audio' | 'image' | null; media_ms?: number | null; etat?: 'envoi' | 'echec' };
@@ -423,7 +424,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
                       )}
                       {m.media_type === 'audio' && m.media_path ? <Vocal path={m.media_path} ms={m.media_ms ?? 1000} />
                         : m.media_type === 'image' && m.media_path ? <PhotoChat path={m.media_path} />
-                        : m.body}
+                        : (AUTO[m.body] ? t(AUTO[m.body]) : m.body)}
                     </>
                   )}
                   <span className="heure">{m.edited_at && !supprime ? `${t('chat.edited')} · ` : ''}{t.time(m.created_at)}{m.etat === 'envoi' ? ` · ${t('chat.sending')}` : mien && m.read_at && !supprime ? t('chat.read') : ''}</span>

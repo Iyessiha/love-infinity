@@ -4,13 +4,13 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://loveinfinity.app').replace(/\/$/, '');
 const DE = () => process.env.EMAIL_FROM ?? 'Love Infinity <onboarding@resend.dev>';
 
-export type Mail = { to: string; sujet: string; titre: string; texte: string; bouton?: { label: string; href: string } };
+export type Mail = { lang?: 'fr' | 'en'; to: string; sujet: string; titre: string; texte: string; bouton?: { label: string; href: string } };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 
 function html(m: Mail) {
   const bouton = m.bouton ? `<p style="margin:26px 0 0"><a href="${esc(m.bouton.href)}" style="display:inline-block;background:#E8873A;color:#33081F;font-weight:800;text-decoration:none;border-radius:999px;padding:14px 28px">${esc(m.bouton.label)}</a></p>` : '';
-  return `<!doctype html><html lang="fr"><body style="margin:0;background:#FBF6EE;font-family:Nunito,Arial,sans-serif;color:#2B1B22">
+  return `<!doctype html><html lang="${m.lang ?? 'fr'}"><body style="margin:0;background:#FBF6EE;font-family:Nunito,Arial,sans-serif;color:#2B1B22">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" style="max-width:520px;background:#fff;border-radius:20px;overflow:hidden">
 <tr><td style="background:#4A0E2E;padding:22px 28px;color:#F7B042;font:700 22px Georgia,serif">Love Infinity</td></tr>
@@ -18,7 +18,7 @@ function html(m: Mail) {
 <h1 style="margin:0 0 12px;font:700 24px Georgia,serif;color:#4A0E2E">${esc(m.titre)}</h1>
 <p style="margin:0;font-size:16px;line-height:1.55">${esc(m.texte).replace(/\n/g, '<br>')}</p>${bouton}
 </td></tr>
-<tr><td style="padding:16px 28px 24px;font-size:12px;color:#8A7780">Ici, tout le monde est vrai. Tu reçois cet email parce que tu as un compte Love Infinity.</td></tr>
+<tr><td style="padding:16px 28px 24px;font-size:12px;color:#8A7780">${m.lang === 'en' ? 'Here, everyone is real. You are receiving this email because you have a Love Infinity account.' : 'Ici, tout le monde est vrai. Tu reçois cet email parce que tu as un compte Love Infinity.'}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -35,29 +35,49 @@ export async function envoyer(m: Mail): Promise<boolean> {
   } catch { return false; }
 }
 
-async function adresse(userId: string): Promise<{ email: string; prenom: string } | null> {
+type Dest = { email: string; prenom: string; lang: 'fr' | 'en' };
+async function adresse(userId: string): Promise<Dest | null> {
   try {
     const db = supabaseAdmin();
-    const [{ data: u }, { data: p }] = await Promise.all([db.auth.admin.getUserById(userId), db.from('profiles').select('prenom').eq('id', userId).maybeSingle()]);
-    return u.user?.email ? { email: u.user.email, prenom: p?.prenom ?? '' } : null;
+    const [{ data: u }, { data: p }] = await Promise.all([db.auth.admin.getUserById(userId), db.from('profiles').select('prenom,lang').eq('id', userId).maybeSingle()]);
+    return u.user?.email ? { email: u.user.email, prenom: p?.prenom ?? '', lang: p?.lang === 'en' ? 'en' : 'fr' } : null;
   } catch { return null; }
 }
 
-const salut = (prenom: string) => (prenom ? `Bonjour ${prenom},` : 'Bonjour,');
+const salut = (a: Dest) => (a.lang === 'en' ? (a.prenom ? `Hi ${a.prenom},` : 'Hi,') : (a.prenom ? `Bonjour ${a.prenom},` : 'Bonjour,'));
+const choix = <T,>(a: Dest, fr: T, en: T) => (a.lang === 'en' ? en : fr);
 
 export async function emailBienvenue(userId: string) {
   const a = await adresse(userId); if (!a) return;
-  await envoyer({ to: a.email, sujet: 'Bienvenue sur Love Infinity', titre: 'Bienvenue !', texte: `${salut(a.prenom)}\nTon compte est créé. Il te reste à vérifier ton numéro, puis ton profil : c’est ce qui rend Love Infinity différent. Ici, tout le monde est vrai.`, bouton: { label: 'Continuer mon inscription', href: `${SITE()}/espace` } });
+  await envoyer({ lang: a.lang, to: a.email,
+    sujet: choix(a, 'Bienvenue sur Love Infinity', 'Welcome to Love Infinity'),
+    titre: choix(a, 'Bienvenue !', 'Welcome!'),
+    texte: `${salut(a)}\n${choix(a, 'Ton compte est créé. Il te reste à vérifier ton numéro, puis ton profil : c’est ce qui rend Love Infinity différent. Ici, tout le monde est vrai.', 'Your account is created. You still need to verify your number, then your profile: that is what makes Love Infinity different. Here, everyone is real.')}`,
+    bouton: { label: choix(a, 'Continuer mon inscription', 'Continue signing up'), href: `${SITE()}/espace` } });
 }
 export async function emailMatch(userId: string, avec: string, matchId: string | null) {
   const a = await adresse(userId); if (!a) return;
-  await envoyer({ to: a.email, sujet: `Vous avez un match avec ${avec} 💕`, titre: 'C’est un match !', texte: `${salut(a.prenom)}\nToi et ${avec} vous êtes plu. Brise la glace, un premier message suffit.`, bouton: { label: `Écrire à ${avec}`, href: `${SITE()}/matchs${matchId ? `/${matchId}` : ''}` } });
+  await envoyer({ lang: a.lang, to: a.email,
+    sujet: choix(a, `Vous avez un match avec ${avec} 💕`, `You have a match with ${avec} 💕`),
+    titre: choix(a, 'C’est un match !', 'It’s a match!'),
+    texte: `${salut(a)}\n${choix(a, `Toi et ${avec} vous êtes plu. Brise la glace, un premier message suffit.`, `You and ${avec} liked each other. Break the ice, one message is enough.`)}`,
+    bouton: { label: choix(a, `Écrire à ${avec}`, `Message ${avec}`), href: `${SITE()}/matchs${matchId ? `/${matchId}` : ''}` } });
 }
 export async function emailVerification(userId: string) {
   const a = await adresse(userId); if (!a) return;
-  await envoyer({ to: a.email, sujet: 'Ta vérification est validée', titre: 'Vérification validée ✔', texte: `${salut(a.prenom)}\nBonne nouvelle : ta vérification est validée. Ton profil gagne en confiance et tu peux aller plus loin dans l’application.`, bouton: { label: 'Ouvrir Love Infinity', href: `${SITE()}/decouvrir` } });
+  await envoyer({ lang: a.lang, to: a.email,
+    sujet: choix(a, 'Ta vérification est validée', 'Your verification is approved'),
+    titre: choix(a, 'Vérification validée ✔', 'Verification approved ✔'),
+    texte: `${salut(a)}\n${choix(a, 'Bonne nouvelle : ta vérification est validée. Ton profil gagne en confiance et tu peux aller plus loin dans l’application.', 'Good news: your verification is approved. Your profile gains trust and you can go further in the app.')}`,
+    bouton: { label: choix(a, 'Ouvrir Love Infinity', 'Open Love Infinity'), href: `${SITE()}/decouvrir` } });
 }
-export async function emailPaiement(userId: string, plan: string, jusquau: string) {
+export async function emailPaiement(userId: string, planCode: 'essentiel' | 'premium', expire: string) {
   const a = await adresse(userId); if (!a) return;
-  await envoyer({ to: a.email, sujet: 'Paiement reçu, merci !', titre: 'Paiement confirmé', texte: `${salut(a.prenom)}\nNous avons bien reçu ton paiement. Ton offre ${plan} est active jusqu’au ${jusquau}.`, bouton: { label: 'Voir mon abonnement', href: `${SITE()}/abonnement` } });
+  const plan = planCode === 'premium' ? 'Premium' : choix(a, 'Essentiel', 'Essential');
+  const jusquau = new Date(expire).toLocaleDateString(a.lang === 'en' ? 'en-GB' : 'fr-FR', { timeZone: 'Africa/Abidjan' });
+  await envoyer({ lang: a.lang, to: a.email,
+    sujet: choix(a, 'Paiement reçu, merci !', 'Payment received, thank you!'),
+    titre: choix(a, 'Paiement confirmé', 'Payment confirmed'),
+    texte: `${salut(a)}\n${choix(a, `Nous avons bien reçu ton paiement. Ton offre ${plan} est active jusqu’au ${jusquau}.`, `We have received your payment. Your ${plan} plan is active until ${jusquau}.`)}`,
+    bouton: { label: choix(a, 'Voir mon abonnement', 'View my subscription'), href: `${SITE()}/abonnement` } });
 }

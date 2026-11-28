@@ -1,0 +1,2 @@
+/** Messages automatiques (vocal, photo, sorties) : affichés dans la langue de celui qui lit, quelle que soit celle de l'expéditeur. */
+export const AUTO: Record<string, string> = { '🎤 Vocal': 'chat.voiceBody', '🎤 Voice': 'chat.voiceBody', '📷 Photo': 'chat.photoBody', '📅 Sortie proposée': 'so.autoProposed', '📅 Sortie acceptée': 'so.autoAccepted', '📅 Sortie refusée': 'so.autoDeclined', '📅 Sortie annulée': 'so.autoCancelled' };
