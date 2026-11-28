@@ -23,8 +23,8 @@ type Action = 'like' | 'pass';
 
 const SEUIL = 110;
 
-export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, premium, boost }: {
-  cartes: Carte[]; restants: number | null; moi: { prenom: string; photo: string | null }; filtres: Filtres; peutEcrire: boolean; stories?: React.ReactNode; premium?: boolean; boost?: { actif_jusqua: string | null; prochain: string | null };
+export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, premium, abonne, boost }: {
+  cartes: Carte[]; restants: number | null; moi: { prenom: string; photo: string | null }; filtres: Filtres; peutEcrire: boolean; stories?: React.ReactNode; premium?: boolean; abonne?: boolean; boost?: { actif_jusqua: string | null; prochain: string | null };
 }) {
   const router = useRouter();
   const t = useT();
@@ -73,7 +73,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
 
   async function annuler() {
     if (i === 0 || envoi) return;
-    if (!premium) { router.push('/abonnement#choix'); return; }
+    if (!abonne) { router.push('/abonnement#choix'); return; }
     setEnvoi(true); setErreur(undefined);
     const { error } = await supabaseBrowser().rpc('annuler_swipe', { p_to: cartes[i - 1].id });
     setEnvoi(false);
@@ -170,7 +170,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
 
   const overlays = (
     <>
-      {filtreOuvert && <FeuilleFiltres f={filtres} premium={Boolean(premium)} onClose={() => setFiltreOuvert(false)} />}
+      {filtreOuvert && <FeuilleFiltres f={filtres} premium={Boolean(abonne)} onClose={() => setFiltreOuvert(false)} />}
       {match && <EcranMatch c={match.c} moi={moi} matchId={match.id} onClose={() => setMatch(null)} />}
     </>
   );
@@ -243,7 +243,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
         </div>
       )}
       <div className="dk-actions">
-        <button className="rond undo" disabled={envoi || i === 0} onClick={annuler} aria-label={t(premium ? 'pile.undo' : 'pile.undoLock')}><UndoIcon size={22} />{!premium && <span className="undo-lock"><LockIcon size={11} /></span>}</button>
+        <button className="rond undo" disabled={envoi || i === 0} onClick={annuler} aria-label={t(abonne ? 'pile.undo' : 'pile.undoLock')}><UndoIcon size={22} />{!abonne && <span className="undo-lock"><LockIcon size={11} /></span>}</button>
         <button className="rond pass" disabled={envoi} onClick={() => envoler('pass')} aria-label={t('pile.passAria', { name: c.prenom })}><XIcon size={28} /></button>
         <button className="rond msg" disabled={envoi} onClick={() => setEcrire(true)} aria-label={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={24} /></button>
         <button className="rond like" disabled={envoi} onClick={() => envoler('like')} aria-label={t('pile.likeAria', { name: c.prenom })}><HeartIcon size={34} /></button>

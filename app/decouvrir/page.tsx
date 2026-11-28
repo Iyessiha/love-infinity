@@ -61,6 +61,7 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
     supabase.rpc('etat_boost'),
     chargerStories(supabase),
   ]);
+  const abonne = Boolean(abo && new Date(abo.expires_at) > new Date());
   const premium = Boolean(abo && abo.plan === 'premium' && new Date(abo.expires_at) > new Date());
 
   type Ligne = Omit<Carte, 'photos'> & { photos: string[] | null };
@@ -76,7 +77,7 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
   return (
     <>
       <main className="mb" style={{ height: '100dvh' }}>
-        <Pile cartes={cartes} restants={restants ?? null} filtres={f} moi={{ prenom: moiProfil?.prenom ?? '', photo: moiPhoto?.[0]?.path ? urls.get(moiPhoto[0].path) ?? null : null }} peutEcrire={(moiProfil?.verification_level ?? 0) >= 2} stories={<Stories groupes={groupesStories} />} premium={premium} boost={(boostEtat ?? [])[0] ?? undefined} />
+        <Pile abonne={abonne} cartes={cartes} restants={restants ?? null} filtres={f} moi={{ prenom: moiProfil?.prenom ?? '', photo: moiPhoto?.[0]?.path ? urls.get(moiPhoto[0].path) ?? null : null }} peutEcrire={(moiProfil?.verification_level ?? 0) >= 2} stories={<Stories groupes={groupesStories} />} premium={premium} boost={(boostEtat ?? [])[0] ?? undefined} />
       </main>
       <MemberNav actif="decouvrir" />
     </>

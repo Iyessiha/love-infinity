@@ -11,22 +11,23 @@ const LIGNES: Ligne[] = [
   { fr: 'Profils 100 % vérifiés', en: '100% verified profiles', gratuit: true, essentiel: true, premium: true },
   { fr: 'Likes par jour', en: 'Likes per day', gratuit: '5', essentiel: '∞', premium: '∞' },
   { fr: 'Message d’intro avec ton like', en: 'Intro message with your like', gratuit: true, essentiel: true, premium: true },
+  { fr: 'Retour en arrière (annuler un swipe)', en: 'Go back (undo a swipe)', gratuit: false, essentiel: true, premium: true },
   { fr: 'Voir qui t’a liké', en: 'See who liked you', gratuit: false, essentiel: false, premium: true },
   { fr: 'Boost : en tête de la découverte (30 min / semaine)', en: 'Boost: top of discovery (30 min / week)', gratuit: false, essentiel: false, premium: true },
-  { fr: 'Filtres avancés (taille, études, religion…)', en: 'Advanced filters (height, studies, religion…)', gratuit: false, essentiel: false, premium: true },
+  { fr: 'Filtres avancés (taille, études, religion…)', en: 'Advanced filters (height, studies, religion…)', gratuit: false, essentiel: true, premium: true },
   { fr: 'Vue anonyme des stories', en: 'Anonymous story viewing', gratuit: false, essentiel: false, premium: true },
   { fr: 'Thèmes de profil à motifs (Berbère, Zellige, Kente, Mandala…)', en: 'Patterned profile themes (Berber, Zellige, Kente, Mandala…)', gratuit: false, essentiel: false, premium: true },
   { fr: 'Modifier ou supprimer un message envoyé', en: 'Edit or delete a sent message', gratuit: false, essentiel: false, premium: true },
   { fr: 'Profil mis en avant dans la découverte', en: 'Profile shown first in discovery', gratuit: false, essentiel: false, premium: true },
   { fr: 'Badge Premium sur ton profil', en: 'Premium badge on your profile', gratuit: false, essentiel: false, premium: true },
-  { fr: 'Stories de 24 h (photo, vidéo 10 s, texte)', en: '24-hour Stories (photo, 10 s video, text)', gratuit: '1', essentiel: '3', premium: '10' },
-  { fr: 'Qui a vu mes stories', en: 'Who viewed my stories', gratuit: false, essentiel: false, premium: true },
+  { fr: 'Stories de 24 h (photo, vidéo 10 s, texte)', en: '24-hour Stories (photo, 10 s video, text)', gratuit: '1', essentiel: '5', premium: '10' },
+  { fr: 'Qui a vu mes stories', en: 'Who viewed my stories', gratuit: false, essentiel: true, premium: true },
 ];
 
 const PLANS = {
   gratuit: { fr: 'Gratuit', en: 'Free', accroche: { fr: 'Pour découvrir', en: 'To get started' }, points: [{ fr: '5 likes par jour', en: '5 likes per day' }, { fr: 'Tous les profils vérifiés', en: 'All verified profiles' }, { fr: 'Tes matchs et messages', en: 'Your matches and messages' }] },
-  essentiel: { fr: 'Essentiel', en: 'Essential', accroche: { fr: 'Pour matcher sans limite', en: 'To match without limits' }, points: [{ fr: 'Likes illimités', en: 'Unlimited likes' }, { fr: '3 stories de 24 h', en: '3 stories of 24 h' }, { fr: 'Tout le plan Gratuit', en: 'Everything in Free' }] },
-  premium: { fr: 'Premium', en: 'Premium', accroche: { fr: 'Pour te démarquer', en: 'To stand out' }, points: [{ fr: 'Voir qui t’a liké', en: 'See who liked you' }, { fr: 'Boost chaque semaine', en: 'Weekly boost' }, { fr: 'Thèmes de profil exclusifs', en: 'Exclusive profile themes' }, { fr: 'Tout Essentiel', en: 'Everything in Essential' }] },
+  essentiel: { fr: 'Essentiel', en: 'Essential', accroche: { fr: 'Pour matcher sans limite', en: 'To match without limits' }, points: [{ fr: 'Likes illimités', en: 'Unlimited likes' }, { fr: 'Filtres avancés', en: 'Advanced filters' }, { fr: 'Retour en arrière', en: 'Go back' }, { fr: '5 stories de 24 h et qui les a vues', en: '5 stories a day, see who viewed them' }, { fr: 'Tout le plan Gratuit', en: 'Everything in Free' }] },
+  premium: { fr: 'Premium', en: 'Premium', accroche: { fr: 'Pour te démarquer', en: 'To stand out' }, points: [{ fr: 'Voir qui t’a liké', en: 'See who liked you' }, { fr: 'Boost chaque semaine', en: 'Weekly boost' }, { fr: 'Thèmes de profil exclusifs', en: 'Exclusive profile themes' }, { fr: 'Modifier ou supprimer tes messages', en: 'Edit or delete messages' }, { fr: '10 stories, vue anonyme, badge', en: '10 stories, anonymous view, badge' }, { fr: 'Tout Essentiel', en: 'Everything in Essential' }] },
 } as const;
 
 /** Offres Gratuit / Essentiel / Premium + tableau comparatif. `cta` fournit le bouton de chaque offre. */
