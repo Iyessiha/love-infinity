@@ -318,17 +318,15 @@
 .st-annule{background:none;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:12px 18px;min-height:44px;cursor:pointer}
 
 /* ===== Thèmes à motifs (Premium) ===== */
-.fiche[data-theme=kente],.theme[data-theme=kente]{--prune:#F7B042;--creme:#1B120A;--txt:#FBEFD5;--mute:#C9B58E;--ligne:#4A3A1E;--carte:#2A1D10;--or:#F7B042;
- --motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 3l17 17-17 17L3 20z' fill='none' stroke='%23F6C453' stroke-opacity='.22' stroke-width='2'/%3E%3Cpath d='M20 12l8 8-8 8-8-8z' fill='%23C8372D' fill-opacity='.16'/%3E%3Crect x='0' y='0' width='40' height='3' fill='%231B7F4B' fill-opacity='.28'/%3E%3C/svg%3E")}
 .fiche[data-theme=bogolan],.theme[data-theme=bogolan]{--prune:#5A3A1E;--creme:#F1E4CC;--txt:#2E2014;--mute:#7A6446;--ligne:#D9C39D;--carte:#FAF2E2;--or:#B5651D;
  --motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg stroke='%233B2A1A' stroke-opacity='.16' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cpath d='M22 9v26M9 22h26'/%3E%3Cpath d='M4 4h6M34 4h6M4 40h6M34 40h6'/%3E%3C/g%3E%3Ccircle cx='22' cy='22' r='3' fill='%233B2A1A' fill-opacity='.18'/%3E%3C/svg%3E")}
 .fiche[data-theme=wax],.theme[data-theme=wax]{--prune:#0F5E73;--creme:#FFF3DC;--txt:#2A1B18;--mute:#7A5D4E;--ligne:#F2CFA0;--carte:#FFFBF2;--or:#E8602C;
  --motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23E8602C' stroke-opacity='.18' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%230F5E73' stroke-opacity='.18' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23D6336C' fill-opacity='.16'/%3E%3C/svg%3E")}
 .fiche[data-theme=gentleman],.theme[data-theme=gentleman]{--prune:#D8C48A;--creme:#0E1014;--txt:#EDEAE2;--mute:#9A978D;--ligne:#2A2D34;--carte:#16191F;--or:#C9B27C;
  --motif:repeating-linear-gradient(90deg,rgba(216,196,138,.10) 0 1px,transparent 1px 12px)}
-.fiche[data-theme=kente] .fiche-corps,.fiche[data-theme=bogolan] .fiche-corps,.fiche[data-theme=wax] .fiche-corps,.fiche[data-theme=gentleman] .fiche-corps,
-.theme[data-theme=kente] .theme-demo,.theme[data-theme=bogolan] .theme-demo,.theme[data-theme=wax] .theme-demo,.theme[data-theme=gentleman] .theme-demo{background-image:var(--motif)}
-.fiche[data-theme=kente] .rond.pass,.fiche[data-theme=gentleman] .rond.pass{background:#2A2D34;color:#fff;border-color:transparent}
+.fiche[data-theme=bogolan] .fiche-corps,.fiche[data-theme=wax] .fiche-corps,.fiche[data-theme=gentleman] .fiche-corps,
+.theme[data-theme=bogolan] .theme-demo,.theme[data-theme=wax] .theme-demo,.theme[data-theme=gentleman] .theme-demo{background-image:var(--motif)}
+.fiche[data-theme=gentleman] .rond.pass{background:#2A2D34;color:#fff;border-color:transparent}
 .fiche[data-theme=gentleman] .fiche-nom,.fiche[data-theme=gentleman] .qa-bloc p{letter-spacing:.02em}
 
 /* Badge Premium */
@@ -428,3 +426,55 @@
 .nav-in{padding-top:4px}
 .nav a{font-size:11px;min-height:54px}
 .nav a svg{width:24px;height:24px;flex:none}
+
+/* ===== Thèmes à motifs : cadre photo, carte entière, reflet ===== */
+[data-theme=sahel]{--creme:#FFFBF2;--txt:#3B2A1A;--mute:#7A6446;--or:#B5651D;--prune:#6B3E14;--ligne:#EBDDC4;--carte:#FFFFFF;--img:url(/themes/sahel.jpg)}
+[data-theme=zellige]{--creme:#FFFFFF;--txt:#1F2A5C;--mute:#5B6384;--or:#C8721C;--prune:#1F2A5C;--ligne:#D5DAEC;--carte:#F6F8FF;--img:url(/themes/zellige.jpg)}
+[data-theme=berbere]{--creme:#2A1209;--txt:#FBEFD5;--mute:#D7BE97;--or:#E8873A;--prune:#F0A15C;--ligne:#5A3820;--carte:#3A1D10;--img:url(/themes/berbere.jpg)}
+[data-theme=vagues]{--creme:#14213D;--txt:#EEF0F8;--mute:#A9B2D1;--or:#D8B25A;--prune:#D8B25A;--ligne:#2F3F6B;--carte:#1D2E52;--img:url(/themes/vagues.jpg)}
+[data-theme=batik]{--creme:#3B2412;--txt:#F6E6C8;--mute:#CDB48A;--or:#D9A441;--prune:#D9A441;--ligne:#5E4026;--carte:#4A2E18;--img:url(/themes/batik.jpg)}
+[data-theme=pivoine]{--creme:#4A0E14;--txt:#FBEBC8;--mute:#DDBE95;--or:#F0C25E;--prune:#F0C25E;--ligne:#6E2A30;--carte:#5A1A20;--img:url(/themes/pivoine.jpg)}
+[data-theme=damas]{--creme:#3A0F2C;--txt:#F6E3D0;--mute:#D2B3A6;--or:#E3B778;--prune:#E3B778;--ligne:#62304F;--carte:#4A1A3A;--img:url(/themes/damas.jpg)}
+[data-theme=emeraude]{--creme:#0F2E1E;--txt:#F3EBCB;--mute:#BBC6A5;--or:#D9B454;--prune:#D9B454;--ligne:#2C5A41;--carte:#163C28;--img:url(/themes/emeraude.jpg)}
+[data-theme=mandala]{--creme:#3A1330;--txt:#F8E3CF;--mute:#D3B5A8;--or:#E8A869;--prune:#E8A869;--ligne:#63305A;--carte:#4A1D40;--img:url(/themes/mandala.jpg)}
+[data-theme=kente]{--creme:#2A1608;--txt:#FFF0D4;--mute:#D9BE90;--or:#F7B042;--prune:#F7B042;--ligne:#5C3A18;--carte:#3A200C;--img:url(/themes/kente.jpg)}
+
+/* sélecteur de thème */
+.theme[data-theme]:not([data-theme=classique]){background:var(--carte);color:var(--txt);border-color:var(--ligne)}
+.theme[data-theme]:not([data-theme=classique]).on{border-color:var(--or)}
+.theme[data-theme] .theme-demo{background-image:var(--img,var(--motif,none));background-size:cover;background-position:center}
+
+/* fiche : cadre autour de la photo, motif en fond fixe */
+.fiche:not([data-theme=classique]){background:var(--creme)}
+.fiche:not([data-theme=classique])::before{content:"";position:fixed;inset:0;z-index:0;background:var(--img,none) center/cover no-repeat;pointer-events:none}
+.fiche:not([data-theme=classique]) .fiche-in{z-index:1}
+.fiche:not([data-theme=classique]) .fiche-ph{margin:58px 14px 0;aspect-ratio:4/5;border-radius:24px;border:3px solid var(--or);box-shadow:0 0 0 6px color-mix(in srgb,var(--carte) 85%,transparent),0 18px 34px -18px rgba(0,0,0,.7)}
+.fiche:not([data-theme=classique]) .fiche-corps{margin-top:10px;background:transparent;border-radius:0;box-shadow:none;padding-top:14px}
+.fiche:not([data-theme=classique]) .fiche-corps>*{background:color-mix(in srgb,var(--creme) 88%,transparent);border-radius:20px;padding:14px 16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.fiche:not([data-theme=classique]) .fiche-photos img{border:2px solid var(--or)}
+.fiche:not([data-theme=classique]) .fiche-barre{background:linear-gradient(transparent,color-mix(in srgb,var(--creme) 92%,transparent) 30%)}
+.fiche-nudge{display:flex;align-items:center;gap:8px;font:700 14px Nunito,sans-serif;color:var(--prune);text-decoration:none}
+.fiche-nudge svg{flex:none;color:var(--or)}
+
+/* diaporama de photos */
+.dk-ph{position:absolute;inset:0;overflow:hidden}
+.dk-ph .dk-img{opacity:0;transition:opacity .6s ease}
+.dk-ph .dk-img.on{opacity:1}
+.fiche-ph img{opacity:0;transition:opacity .6s ease}
+.fiche-ph img.on{opacity:1}
+.fiche-bars{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:5px;z-index:3}
+.fiche-bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.4)}
+.fiche-bars i.on{background:#fff}
+
+/* carte Découvrir habillée par le thème du membre */
+.dk-card[data-theme]{background:var(--creme) var(--img,none) center/cover no-repeat}
+.dk-card[data-theme] .dk-ph{inset:11px;border-radius:19px;border:3px solid var(--or);box-shadow:0 0 0 5px color-mix(in srgb,var(--carte) 85%,transparent)}
+.dk-card[data-theme]::after{inset:auto 14px 14px 14px;height:48%;border-radius:0 0 17px 17px}
+.dk-card[data-theme] .dk-bars{top:22px;left:24px;right:24px}
+.dk-card[data-theme] .dk-verif{top:36px;left:24px}
+.dk-card[data-theme] .dk-info{padding:18px 80px 30px 28px}
+.dk-card[data-theme] .dk-more{right:26px;bottom:30px}
+.dk-pill{position:absolute;top:34px;right:24px;z-index:6;display:inline-flex;align-items:center;gap:5px;border:0;cursor:pointer;background:rgba(20,6,12,.62);color:#F7B042;font:800 11px Nunito,sans-serif;border-radius:999px;padding:5px 10px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.dk-card[data-theme]::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,236,190,.6) 50%,transparent 62%);transform:translateX(-130%);animation:reflet 1.15s ease-out .35s 1 both}
+@keyframes reflet{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
+@media (prefers-reduced-motion:reduce){.dk-card[data-theme]::before{display:none}.dk-ph .dk-img,.fiche-ph img{transition:none}}

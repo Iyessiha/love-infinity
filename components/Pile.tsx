@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ENFANTS, ETUDES, RELIGIONS } from '@/lib/profile';
 import { FicheProfil } from '@/components/FicheProfil';
+import { useDefilement } from '@/components/useDefilement';
+import { aMotif, themeEffectif } from '@/lib/themes';
 import { LockIcon, CrownIcon, HeartIcon, InfoIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, XIcon, SendIcon, UndoIcon, BoltIcon } from '@/components/Icons';
 import { useT } from '@/components/I18n';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -42,6 +44,8 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const bouge = useRef(false);
   const c = cartes[i];
   const suivante = cartes[i + 1];
+  const th = c ? themeEffectif(c) : null;
+  useDefilement(c?.photos.length ?? 0, photo, setPhoto, Boolean(c) && !fiche && !ecrire && !filtreOuvert && !match && mode === '' && !envoi);
   const nbFiltres = (filtres.age_min > 18 ? 1 : 0) + (filtres.age_max < 99 ? 1 : 0) + (filtres.ville ? 1 : 0) + (filtres.intention ? 1 : 0) + (filtres.tmin ? 1 : 0) + (filtres.tmax ? 1 : 0) + (filtres.etu ? 1 : 0) + (filtres.enf ? 1 : 0) + (filtres.rel ? 1 : 0) + (filtres.vf ? 1 : 0);
 
   const agir = useCallback(async (action: Action, note?: string): Promise<boolean> => {
@@ -198,18 +202,25 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
       <div className="dk-scene">
         {suivante && <div className="dk-next" aria-hidden="true" />}
         {/* eslint-disable-next-line @next/next/no-img-element */}
+        {suivante && aMotif(themeEffectif(suivante)) && <img src={`/themes/${themeEffectif(suivante)}.jpg`} alt="" width={1} height={1} decoding="async" style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }} />}
         {suivante?.photos[0] && <img src={suivante.photos[0]} alt="" width={1} height={1} decoding="async" style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }} />}
         <div
           key={c.id}
           className={`dk-card ${mode} ${mode === '' ? 'arrive' : ''}`}
+          data-theme={th ?? undefined}
           style={style}
           onPointerDown={bas} onPointerMove={deplace} onPointerUp={lache} onPointerCancel={lache}
           onClick={toucher}
           role="group" aria-label={t('pile.profileOf', { name: c.prenom, age: c.age })}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {c.photos[photo] && <img className="dk-img" src={c.photos[photo]} alt={t('pile.photoN', { n: photo + 1, name: c.prenom })} draggable={false} />}
+          <div className="dk-ph">
+            {c.photos.map((src, n) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={src} className={`dk-img${n === photo ? ' on' : ''}`} src={src} alt={n === photo ? t('pile.photoN', { n: n + 1, name: c.prenom }) : ''} aria-hidden={n === photo ? undefined : true} draggable={false} decoding="async" />
+            ))}
+          </div>
           {c.photos.length > 1 && <div className="dk-bars" aria-hidden="true">{c.photos.map((_, n) => <i key={n} className={n === photo ? 'on' : ''} />)}</div>}
+          {th && !premium && <button type="button" className="dk-pill" onClick={(e) => { e.stopPropagation(); router.push('/abonnement#choix'); }}><CrownIcon size={12} />{t('th.premiumPill')}</button>}
           {c.verification_level > 0 && <span className="dk-verif"><ShieldIcon size={14} />{t(`lvl.${c.verification_level}`)}</span>}
           <span className="dk-stamp l" style={{ opacity: dx > 0 ? p : 0 }}>{t('pile.like')}</span>
           <span className="dk-stamp p" style={{ opacity: dx < 0 ? p : 0 }}>{t('pile.pass')}</span>
@@ -238,7 +249,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
       </div>
       <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}</>}</p>
 
-      {fiche && <FicheProfil c={c} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setI((n) => n + 1); }} />}
+      {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setI((n) => n + 1); }} />}
       {ecrire && <FeuilleMessage c={c} peutEcrire={peutEcrire} envoi={envoi} erreur={erreur?.message} onClose={() => setEcrire(false)} onEnvoyer={envoyerMessage} />}
       {overlays}
     </div>

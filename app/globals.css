@@ -133,3 +133,17 @@ textarea.in{height:112px;padding:12px 14px;line-height:1.4;resize:none;align-ite
 .etat-actions .ghost{background:transparent;color:#FBF6EE;border:1.5px solid rgba(251,246,238,.5)}
 
 .marque-ph{display:flex;justify-content:center;margin:2px 0 6px}
+
+/* ===== Logo animé : ouverture et attentes ===== */
+.li-anim{position:relative;display:inline-grid;place-items:center}
+.li-anim img{position:relative;z-index:1;display:block;animation:li-bat 1.7s cubic-bezier(.4,0,.2,1) infinite;filter:drop-shadow(0 6px 14px rgba(232,135,58,.35))}
+.li-anim::before,.li-anim::after{content:"";position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;border-radius:50%;border:2px solid #F7B042;opacity:0;animation:li-onde 1.7s ease-out infinite}
+.li-anim::after{animation-delay:.85s}
+@keyframes li-bat{0%,56%,100%{transform:scale(1)}14%{transform:scale(1.13)}28%{transform:scale(1)}42%{transform:scale(1.07)}}
+@keyframes li-onde{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.3);opacity:0}}
+.li-attente{min-height:60dvh;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#6F5A63}
+.li-attente-t{font:700 15px 'Playfair Display',Georgia,serif;letter-spacing:.02em}
+.li-splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(circle at 50% 38%,#6B1744,#33081F 72%);color:#FBF6EE;transition:opacity .45s ease}
+.li-splash.out{opacity:0;pointer-events:none}
+.li-splash-t{font:700 24px 'Playfair Display',Georgia,serif;letter-spacing:.03em;color:#F7B042}
+@media (prefers-reduced-motion:reduce){.li-anim img{animation:none}.li-anim::before,.li-anim::after{display:none}.li-splash{transition:none}}

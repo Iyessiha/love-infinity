@@ -396,7 +396,9 @@ D['ab.current'] = ['Ton offre actuelle', 'Your current plan'];
 
 // Questions signature et thèmes
 export const QUESTIONS = ['dimanche', 'rire', 'simple', 'voyage', 'plat', 'qualite', 'fierte', 'rdv'] as const;
-export const THEMES = ['classique', 'nuit', 'or', 'soleil', 'lagune', 'kente', 'bogolan', 'wax', 'gentleman'] as const;
+export const THEMES = ['classique', 'sahel', 'zellige', 'berbere', 'vagues', 'batik', 'pivoine', 'damas', 'emeraude', 'mandala', 'kente', 'nuit', 'or', 'soleil', 'lagune', 'bogolan', 'wax', 'gentleman'] as const;
+/** Thèmes à motif : l'image /themes/<id>.jpg entoure les photos et habille toute la carte. */
+export const THEMES_MOTIF = ['sahel', 'zellige', 'berbere', 'vagues', 'batik', 'pivoine', 'damas', 'emeraude', 'mandala', 'kente'] as const;
 D['q.dimanche'] = ['Mon dimanche idéal…', 'My ideal Sunday…'];
 D['q.rire'] = ['Ce qui me fait rire…', 'What makes me laugh…'];
 D['q.simple'] = ['Une chose simple qui me rend heureux(se)…', 'A simple thing that makes me happy…'];
@@ -457,6 +459,17 @@ D['th.kente'] = ['Kente', 'Kente'];
 D['th.bogolan'] = ['Bogolan', 'Bogolan'];
 D['th.wax'] = ['Wax', 'Wax'];
 D['th.gentleman'] = ['Gentleman', 'Gentleman'];
+D['th.sahel'] = ['Sahel', 'Sahel'];
+D['th.zellige'] = ['Zellige', 'Zellige'];
+D['th.berbere'] = ['Berbère', 'Berber'];
+D['th.vagues'] = ['Vagues', 'Waves'];
+D['th.batik'] = ['Batik', 'Batik'];
+D['th.pivoine'] = ['Pivoine', 'Peony'];
+D['th.damas'] = ['Damas', 'Damask'];
+D['th.emeraude'] = ['Émeraude', 'Emerald'];
+D['th.mandala'] = ['Mandala', 'Mandala'];
+D['th.premiumPill'] = ['Thème Premium', 'Premium theme'];
+D['th.nudge'] = ['Passe Premium pour habiller ton profil comme celui-ci', 'Go Premium to style your profile like this one'];
 D['badge.premium'] = ['Premium', 'Premium'];
 D['me.styleT'] = ['Mon style', 'My style'];
 D['me.styleOn'] = ['Tu es Premium : choisis un thème et réponds aux questions signature pour te démarquer.', 'You’re Premium: pick a theme and answer the signature questions to stand out.'];
