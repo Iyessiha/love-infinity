@@ -126,3 +126,10 @@
 
 .of-dev{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--mu,#6F5A63)}
 .of-carte.premium .of-dev{color:rgba(251,246,238,.75)}
+
+.dev-bloc{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 18px}
+.dev-bloc p{margin:0;font-size:13px;color:var(--mu,#6F5A63);text-align:center}
+.dev-sel{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:#F1E7DD;border:1px solid #E7DBD2}
+.dev-sel button{min-height:44px;min-width:76px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:#4A0E2E;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}
+.dev-sel button.on{background:#4A0E2E;color:#FBF6EE}
+.dev-sel button:focus-visible{outline:3px solid #E8873A;outline-offset:2px}

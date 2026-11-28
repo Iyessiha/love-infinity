@@ -931,3 +931,4 @@ D['nt.refuse'] = ['Les notifications sont bloquées dans ton navigateur. Autoris
 D['nt.err'] = ['Impossible d’activer les notifications. Réessaie.', 'Could not turn on notifications. Try again.'];
 D['ab.done'] = ['Paiement confirmé : ton abonnement {plan} est actif. Merci !', 'Payment confirmed: your {plan} subscription is active. Thank you!'];
 D['ab.payfcfa'] = ['Tu paies en FCFA.', 'You pay in FCFA.'];
+D['ab.payfcfaN'] = ['Tu paies {n} FCFA.', 'You pay {n} FCFA.'];

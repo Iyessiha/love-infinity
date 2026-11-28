@@ -1,5 +1,5 @@
 'use client';
-import { equivalents } from '@/lib/devises';
+import { Montant, SelecteurDevise, convertir, useDevise } from '@/components/Devise';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/components/I18n';
 
@@ -32,6 +32,7 @@ export function ChoixAbonnement({ initial, mensuels, remises, labelRenew }: { in
     return () => clearTimeout(h);
   }, [plan, mois, code]);
 
+  const dev = useDevise();
   const f = (n: number) => n.toLocaleString(loc);
   const mensuelRemise = (m: Mois, p: Plan = plan) => Math.round((mensuels[p] * (100 - remises[m])) / 100 / 50) * 50;
 
@@ -74,14 +75,15 @@ export function ChoixAbonnement({ initial, mensuels, remises, labelRenew }: { in
         {code && prix && <small className={prix.code_ok ? 'ok' : 'ko'} role="status">{prix.code_ok ? t('pk.promoOk', { n: prix.remise_promo_pct }) : t('pk.promoKo')}</small>}
       </label>
 
+      <SelecteurDevise lang={t.lang} />
       <div className="pk-total" aria-live="polite">
         <div>
           <span>{t('pk.total')}</span>
-          {prix && prix.total < prix.brut && <s>{f(prix.brut)} FCFA</s>}
+          {prix && prix.total < prix.brut && <s><Montant xof={prix.brut} loc={loc} /></s>}
         </div>
-        <b>{prix ? f(prix.total) : '…'} <small>FCFA</small></b>
+        <b>{prix ? convertir(prix.total, dev, loc).nombre : '…'} <small>{convertir(0, dev, loc).unite}</small></b>
       </div>
-      {prix && <p className="of-dev" style={{ textAlign: 'right', margin: '4px 0 0' }}>≈ {equivalents(prix.total, loc).eur} · ≈ {equivalents(prix.total, loc).usd} <small>{t('ab.payfcfa')}</small></p>}
+      {prix && dev !== 'XOF' && <p className="pk-note" style={{ textAlign: 'right', margin: '4px 0 0' }}>{t('ab.payfcfaN', { n: f(prix.total) })}</p>}
 
       <button type="button" className="of-cta or pk-go" onClick={payer} disabled={envoi || !prix}>
         {envoi ? t('ab.redirect') : labelRenew ? t('pk.renew', { plan: nom }) : t('pk.go', { plan: nom })}
