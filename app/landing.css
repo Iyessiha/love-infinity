@@ -482,10 +482,10 @@
 /* Maquette interactive */
 .hero-tel{position:relative}
 .ht-scene{position:relative;height:100%;border-radius:36px;overflow:hidden;background:#000}
-.ht-couche{position:absolute;inset:0;transition:opacity .5s ease,transform .5s ease}
+.ht-couche{position:absolute;inset:0;transition:opacity .55s ease,transform .55s cubic-bezier(.3,.8,.3,1)}
 .ht-couche>.lp2-ecran{height:100%}
-.ht-f{opacity:0;transform:translateY(14px);pointer-events:none}
-.vue-f .ht-d{opacity:0;transform:translateY(-14px);pointer-events:none}
+.ht-f{opacity:0;transform:translateY(60px);pointer-events:none}
+.vue-f .ht-d{opacity:0;transform:translateY(-60px);pointer-events:none}
 .vue-f .ht-f{opacity:1;transform:none}
 .ht-switch{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:2px;padding:3px;border-radius:22px;background:#F2E8E0;transition:background .4s}
 .vue-f .ht-switch{background:rgba(0,0,0,.5)}

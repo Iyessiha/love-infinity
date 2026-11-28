@@ -9,8 +9,13 @@ export function HeroTel({ labels, decouvrir, fil }: { labels: { d: string; f: st
   useEffect(() => {
     if (!auto) return;
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = setInterval(() => setVue((v) => (v === 'd' ? 'f' : 'd')), 5200);
-    return () => clearInterval(id);
+    // Premier basculement vite (le visiteur voit tout de suite qu'il y a deux vues), puis toutes les 5 s.
+    let id: ReturnType<typeof setInterval> | undefined;
+    const debut = setTimeout(() => {
+      setVue((v) => (v === 'd' ? 'f' : 'd'));
+      id = setInterval(() => setVue((v) => (v === 'd' ? 'f' : 'd')), 5000);
+    }, 2500);
+    return () => { clearTimeout(debut); if (id) clearInterval(id); };
   }, [auto]);
 
   function choisir(v: 'd' | 'f') { setAuto(false); setVue(v); }
