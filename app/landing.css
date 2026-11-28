@@ -490,3 +490,4 @@
   .lp2-duo{zoom:.72}
   .lp2-duo .lp2-tel{width:250px;flex:none}
 }
+@media (max-width:600px){.lp2-scene .lp2-flotte{display:none}}
