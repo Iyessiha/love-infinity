@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import AdminNav from '@/components/AdminNav';
 import { requireAdmin } from '@/lib/admin';
 import './admin.css';
@@ -7,35 +6,46 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Administration · Love Infinity', robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { supabase } = await requireAdmin();
+  const admin = await requireAdmin();
+  const { supabase } = admin;
   const [{ count: verifs }, { count: signalements }, { count: alertes }] = await Promise.all([
     supabase.from('verifications').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
     supabase.from('sorties').select('id', { count: 'exact', head: true }).eq('statut', 'accepte').eq('aide_traitee', false).or('bilan_proposeur.eq.aide,bilan_autre.eq.aide'),
   ]);
 
+  const { user } = admin;
+  const groupes = [
+    { items: [{ href: '/admin', label: 'Vue d’ensemble', icon: 'accueil' }] },
+    {
+      titre: 'Modération',
+      items: [
+        { href: '/admin/verifications', label: 'Vérifications', icon: 'verif', badge: verifs ?? 0 },
+        { href: '/admin/signalements', label: 'Signalements', icon: 'alerte', badge: signalements ?? 0 },
+        { href: '/admin/securite', label: 'Sécurité', icon: 'bouclier', badge: alertes ?? 0 },
+      ],
+    },
+    {
+      titre: 'Communauté',
+      items: [
+        { href: '/admin/membres', label: 'Membres', icon: 'membres' },
+        { href: '/admin/stories', label: 'Stories', icon: 'stories' },
+        { href: '/admin/attente', label: 'Liste d’attente', icon: 'attente' },
+      ],
+    },
+    {
+      titre: 'Revenus',
+      items: [
+        { href: '/admin/paiements', label: 'Paiements', icon: 'paiements' },
+        { href: '/admin/offres', label: 'Offres et promos', icon: 'offres' },
+        { href: '/admin/annonces', label: 'Annonces', icon: 'annonces' },
+      ],
+    },
+  ];
+
   return (
     <div className="adm">
-      <header className="adm-top">
-        <div className="adm-top-in">
-          <Link href="/admin" className="adm-brand">Love Infinity<small>ADMIN</small></Link>
-          <AdminNav
-            items={[
-              { href: '/admin', label: 'Vue d’ensemble' },
-              { href: '/admin/verifications', label: 'Vérifications', badge: verifs ?? 0 },
-              { href: '/admin/signalements', label: 'Signalements', badge: signalements ?? 0 },
-              { href: '/admin/securite', label: 'Sécurité', badge: alertes ?? 0 },
-              { href: '/admin/membres', label: 'Membres' },
-              { href: '/admin/stories', label: 'Stories' },
-              { href: '/admin/annonces', label: 'Annonces' },
-              { href: '/admin/attente', label: 'Liste d’attente' },
-              { href: '/admin/paiements', label: 'Paiements' },
-              { href: '/admin/offres', label: 'Offres et promos' },
-            ]}
-          />
-          <form action="/auth/signout" method="post"><button className="adm-out" type="submit">Me déconnecter</button></form>
-        </div>
-      </header>
+      <AdminNav groupes={groupes} email={user.email} />
       <main className="adm-wrap">{children}</main>
     </div>
   );
