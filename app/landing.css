@@ -469,3 +469,20 @@
 .fl-liste b{display:block;font-size:17px;margin-bottom:2px}
 .fl-liste small{display:block;font-size:15px;line-height:1.45;color:#E9D6DF}
 @media (max-width:860px){.fl-grille{grid-template-columns:1fr;gap:36px}.fl-section{padding-block:56px}.fl-tel{order:2}}
+
+/* Hero : deux maquettes côte à côte (Découvrir + Fil) */
+.lp2-duo{display:flex;align-items:flex-start;justify-content:center}
+.lp2-duo .lp2-tel{width:min(250px,41vw)}
+.lp2-tel-fil{margin-left:-16px;margin-top:44px;transform:rotate(-3deg)}
+.lp2-tel-fil .fl-ecran{height:100%}
+@media (prefers-reduced-motion:no-preference){.lp2-tel-fil{animation:lp2-monte-fil .9s .15s cubic-bezier(.2,.8,.2,1) both}}
+@keyframes lp2-monte-fil{from{opacity:0;transform:translateY(40px) rotate(-3deg)}to{opacity:1;transform:rotate(-3deg)}}
+.lp2-scene .lp2-flotte.f3{display:none}
+.lp2-scene .lp2-flotte.f1{left:-3%;top:8%}
+.lp2-scene .lp2-flotte.f2{right:-3%;bottom:6%}
+/* Section Fil sans maquette : trois cartes */
+.fl-grille{display:block}
+.fl-section .lp2-h2{max-width:26ch}
+.fl-liste{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:none;margin-top:34px}
+.fl-liste li{flex-direction:column;gap:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:22px}
+@media (max-width:860px){.fl-liste{grid-template-columns:1fr}}
