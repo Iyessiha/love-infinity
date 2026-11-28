@@ -6,7 +6,7 @@ export type CreationPaiement = { id: string; reference: string; checkout_url?: s
 
 /** Crée un lien de paiement (page GeniusPay : Wave, Orange, MTN, Moov, carte). Serveur seulement. */
 export async function creerPaiement(args: {
-  amount: number; description: string; email?: string | null; successUrl: string; errorUrl: string; metadata: Record<string, string>;
+  amount: number; description: string; email?: string | null; pays?: string | null; successUrl: string; errorUrl: string; metadata: Record<string, string>;
 }): Promise<CreationPaiement> {
   const r = await fetch(`${BASE}/payments`, {
     method: 'POST',
@@ -17,7 +17,7 @@ export async function creerPaiement(args: {
     },
     body: JSON.stringify({
       amount: args.amount, currency: 'XOF', description: args.description,
-      customer: args.email ? { email: args.email, country: 'CI' } : undefined,
+      customer: args.email ? { email: args.email, country: args.pays && /^[A-Z]{2}$/.test(args.pays) ? args.pays : 'CI' } : undefined,
       success_url: args.successUrl, error_url: args.errorUrl, metadata: args.metadata,
     }),
     cache: 'no-store',

@@ -32,9 +32,10 @@ export async function POST(req: Request) {
   if (error || !ligne) return rep(500, { ok: false, message: t('err.pay') });
 
   const site = process.env.NEXT_PUBLIC_SITE_URL!;
+  const { data: profilPays } = await admin.from('profiles').select('pays').eq('id', user.id).maybeSingle();
   try {
     const g = await creerPaiement({
-      amount: montant, description: `Love Infinity – ${plan.nom} (${p.data.mois} mois)`, email: user.email,
+      amount: montant, description: `Love Infinity – ${plan.nom} (${p.data.mois} mois)`, email: user.email, pays: profilPays?.pays,
       successUrl: `${site}/abonnement?paiement=ok`, errorUrl: `${site}/abonnement?paiement=echec`,
       metadata: { paiement_id: ligne.id, user_id: user.id, plan: plan.code },
     });

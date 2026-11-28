@@ -29,7 +29,7 @@ export const FAQ: Record<Lang, { groupe: string; items: QR[] }[]> = {
     ] },
     { groupe: 'Abonnement', items: [
       { q: 'Que puis-je faire gratuitement ?', r: 'T’inscrire, te faire vérifier, découvrir des profils avec 5 likes par jour et recevoir tes matchs.' },
-      { q: 'Comment je paie ?', r: 'Par Mobile Money (Wave, Orange Money, MTN, Moov) ou par carte, sur la page de paiement sécurisée de notre partenaire GeniusPay. Les moyens proposés dépendent de ton pays. Nous ne voyons jamais ton code secret ni ton numéro de carte.' },
+      { q: 'Comment je paie ?', r: 'Par Mobile Money (Wave, Orange Money, MTN, Moov) ou par carte, sur la page de paiement sécurisée de notre partenaire GeniusPay. Tu peux payer depuis n’importe quel pays : Mobile Money en Afrique de l’Ouest, carte bancaire partout. Les prix sont en FCFA. Nous ne voyons jamais ton code secret ni ton numéro de carte.' },
       { q: 'L’abonnement se renouvelle-t-il tout seul ?', r: 'Non. Tu paies une période et tu choisis de renouveler. Si tu renouvelles avant la fin, les jours restants sont conservés.' },
     ] },
   ],
@@ -52,7 +52,7 @@ export const FAQ: Record<Lang, { groupe: string; items: QR[] }[]> = {
     ] },
     { groupe: 'Subscription', items: [
       { q: 'What can I do for free?', r: 'Sign up, get verified, discover profiles with 5 likes per day and receive your matches.' },
-      { q: 'How do I pay?', r: 'With Mobile Money (Wave, Orange Money, MTN, Moov) or by card, on the secure payment page of our partner GeniusPay. The options offered depend on your country. We never see your PIN or your card number.' },
+      { q: 'How do I pay?', r: 'With Mobile Money (Wave, Orange Money, MTN, Moov) or by card, on the secure payment page of our partner GeniusPay. You can pay from any country: Mobile Money in West Africa, bank card everywhere. Prices are in FCFA. We never see your PIN or your card number.' },
       { q: 'Does the subscription renew automatically?', r: 'No. You pay for a period and choose whether to renew. If you renew before it ends, your remaining days are kept.' },
     ] },
   ],

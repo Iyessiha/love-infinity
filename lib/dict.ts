@@ -339,7 +339,7 @@ export const D: Record<string, [string, string]> = {
   'ab.ok': ['Merci ! Ton paiement est en cours de confirmation. Ton abonnement s’active en quelques secondes.', 'Thank you! Your payment is being confirmed. Your subscription activates within seconds.'],
   'ab.fail': ['Le paiement n’a pas abouti. Aucun montant n’est débité en cas d’échec. Tu peux réessayer.', 'The payment didn’t go through. Nothing is charged if it fails. You can try again.'],
   'ab.active': ['Abonnement {plan} actif jusqu’au {date}. Renouveler ajoute 30 jours à cette date.', '{plan} subscription active until {date}. Renewing adds 30 days to that date.'],
-  'ab.methods': ['Paiement par Wave, Orange Money, MTN, Moov ou carte. Pas de pièces qui expirent.', 'Pay with Wave, Orange Money, MTN, Moov or card. No coins that expire.'],
+  'ab.methods': ['Paiement par Mobile Money (Wave, Orange Money, MTN, Moov) ou par carte bancaire, depuis n’importe quel pays. Pas de pièces qui expirent.', 'Pay with Mobile Money (Wave, Orange Money, MTN, Moov) or by bank card, from any country. No coins that expire.'],
   'ab.for': ['pour {n} jours', 'for {n} days'],
   'ab.renew': ['Renouveler', 'Renew'],
   'ab.choose': ['Choisir {plan}', 'Choose {plan}'],
