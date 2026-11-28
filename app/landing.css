@@ -486,3 +486,7 @@
 .fl-liste{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:none;margin-top:34px}
 .fl-liste li{flex-direction:column;gap:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:22px}
 @media (max-width:860px){.fl-liste{grid-template-columns:1fr}}
+@media (max-width:600px){
+  .lp2-duo{zoom:.72}
+  .lp2-duo .lp2-tel{width:250px;flex:none}
+}
