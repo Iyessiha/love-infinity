@@ -521,10 +521,11 @@
 .ht-b2{top:23%;height:9%}
 .ht-b3{top:34%;height:9%}
 .ht-b4{right:-3px;top:27%;height:14%;border-radius:0 2px 2px 0}
-.ht-ile{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:10;width:27%;height:26px;border-radius:15px;background:#000;display:flex;align-items:center;justify-content:flex-end;padding-right:9px}
-.ht-ile span{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2d3a5a,#0a0d18 70%)}
-.ht-statut{position:absolute;top:13px;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:0 20px 0 24px;color:#14040C;font:800 12.5px Nunito,sans-serif;transition:color .4s}
-.ht-statut span{display:flex;gap:5px;align-items:center}
+.ht-ile{position:absolute;top:9px;left:50%;transform:translateX(-50%);z-index:10;width:22%;height:20px;border-radius:12px;background:#000;display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+.ht-ile span{width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2d3a5a,#0a0d18 70%)}
+.ht-statut{position:absolute;top:11px;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:0 22px 0 26px;color:#14040C;font:800 11px Nunito,sans-serif;transition:color .4s}
+.ht-statut span{display:flex;gap:4px;align-items:center}
+.ht-statut svg{height:8px;width:auto}
 .vue-f .ht-statut{color:#fff}
 .ht-accueil{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);z-index:10;width:34%;height:4.5px;border-radius:3px;background:#14040C;opacity:.85;transition:background .4s}
 .vue-f .ht-accueil{background:#fff}
