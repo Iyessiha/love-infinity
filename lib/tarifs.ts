@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import type { PlanPrix } from '@/components/Offres';
 
@@ -9,7 +10,7 @@ const REMISES_DEF: Remises = { 1: 0, 3: 15, 6: 25, 12: 35 };
 export const mensuelRemise = (mensuel: number, remisePct: number) => Math.round((mensuel * (100 - remisePct)) / 100 / 50) * 50;
 
 /** Plans et remises lus dans la base (source unique) ; valeurs par défaut si la base est injoignable. */
-export async function lireTarifs(): Promise<{ plans: PlanPrix[]; remises: Remises }> {
+async function lire(): Promise<{ plans: PlanPrix[]; remises: Remises }> {
   try {
     const db = supabaseAdmin();
     const [{ data: p }, { data: d }] = await Promise.all([
@@ -24,3 +25,6 @@ export async function lireTarifs(): Promise<{ plans: PlanPrix[]; remises: Remise
     return { plans, remises };
   } catch { return { plans: PLANS_DEF, remises: REMISES_DEF }; }
 }
+
+/** Mis en cache 5 min (et invalidé à chaque changement dans l'admin) : les pages publiques restent statiques. */
+export const lireTarifs = unstable_cache(lire, ['tarifs'], { revalidate: 300, tags: ['tarifs'] });

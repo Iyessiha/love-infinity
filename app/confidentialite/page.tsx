@@ -1,3 +1,4 @@
+export const dynamic = 'force-static';
 import type { Metadata } from 'next';
 import { Confidentialite } from '@/components/pages/Confidentialite';
 import { alternates } from '@/lib/i18n';

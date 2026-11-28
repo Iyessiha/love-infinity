@@ -1,3 +1,4 @@
+export const dynamic = 'force-static';
 import type { Metadata } from 'next';
 import { Faq } from '@/components/pages/Faq';
 import { alternates } from '@/lib/i18n';

@@ -1,3 +1,4 @@
+export const dynamic = 'force-static';
 import type { Metadata } from 'next';
 import { CommentCaMarche } from '@/components/pages/CommentCaMarche';
 import { alternates } from '@/lib/i18n';

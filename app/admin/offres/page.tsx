@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { dateCourte, fcfa, requireAdmin } from '@/lib/admin';
 
@@ -20,6 +20,7 @@ async function majPrix(fd: FormData) {
   const prix = entier(fd.get('prix'), 1000, 100000);
   if (!['essentiel', 'premium'].includes(code) || prix === null) return fin('erreur');
   const { error } = await supabaseAdmin().from('plans').update({ prix_xof: prix, actif: fd.get('actif') === 'on' }).eq('code', code);
+  revalidateTag('tarifs');
   revalidatePath('/', 'layout');
   fin(error ? 'erreur' : 'prix');
 }
@@ -34,6 +35,7 @@ async function majRemises(fd: FormData) {
     const { error } = await db.from('plan_durees').update({ remise_pct: pct }).eq('mois', mois);
     if (error) return fin('erreur');
   }
+  revalidateTag('tarifs');
   revalidatePath('/', 'layout');
   fin('remises');
 }
