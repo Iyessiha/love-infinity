@@ -19,7 +19,7 @@ function html(m: Mail) {
   return `<!doctype html><html lang="${m.lang ?? 'fr'}"><body style="margin:0;background:#FBF6EE;font-family:Nunito,Arial,sans-serif;color:#2B1B22">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" style="max-width:520px;background:#fff;border-radius:20px;overflow:hidden">
-<tr><td style="background:#4A0E2E;padding:22px 28px;color:#F7B042;font:700 22px Georgia,serif">Love Infinity</td></tr>
+<tr><td style="background:#4A0E2E;padding:18px 28px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:12px"><img src="${SITE()}/icon-192.png" width="44" height="44" alt="Love Infinity" style="display:block;border-radius:11px"></td><td style="color:#F7B042;font:700 22px Georgia,serif">Love Infinity</td></tr></table></td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 12px;font:700 24px Georgia,serif;color:#4A0E2E">${esc(m.titre)}</h1>
 <p style="margin:0;font-size:16px;line-height:1.55">${esc(m.texte).replace(/\n/g, '<br>')}</p>${bouton}
