@@ -277,8 +277,11 @@ export async function Home({ lang }: { lang: Lang }) {
             <div className="lp-actions" style={{ marginTop: 28 }}><Link href="/inscription" className="lp-btn or">{t('Rejoindre Love Infinity', 'Join Love Infinity')}</Link></div>
           </div>
           <div className="lp-pays" aria-label={t('Pays', 'Countries')}>
-            <span className="on">{t('Côte d’Ivoire · ouvert', 'Côte d’Ivoire · open')}</span>
-            <span>Burkina Faso</span><span>{t('Sénégal', 'Senegal')}</span><span>Mali</span><span>Togo</span><span>{t('Bénin', 'Benin')}</span><span>Ghana</span><span>Nigeria</span><span>{t('Cameroun', 'Cameroon')}</span><span>{t('Diaspora', 'Diaspora')}</span>
+            {([['ci', 'Côte d’Ivoire', 'Côte d’Ivoire'], ['bf', 'Burkina Faso', 'Burkina Faso'], ['sn', 'Sénégal', 'Senegal'], ['ml', 'Mali', 'Mali'], ['tg', 'Togo', 'Togo'], ['bj', 'Bénin', 'Benin'], ['gh', 'Ghana', 'Ghana'], ['ng', 'Nigeria', 'Nigeria'], ['cm', 'Cameroun', 'Cameroon'], ['fr', 'France', 'France'], ['be', 'Belgique', 'Belgium'], ['ca', 'Canada', 'Canada'], ['us', 'États-Unis', 'United States'], ['gb', 'Royaume-Uni', 'United Kingdom'], ['ma', 'Maroc', 'Morocco'], ['br', 'Brésil', 'Brazil']] as const).map(([c, fr, en]) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <span key={c} className={`fg${c === 'ci' ? ' on' : ''}`} title={lang === 'en' ? en : fr}><img src={`https://flagcdn.com/w80/${c}.png`} srcSet={`https://flagcdn.com/w160/${c}.png 2x`} width={40} height={27} alt={lang === 'en' ? en : fr} loading="lazy" />{c === 'ci' && <b>{t('ouvert', 'open')}</b>}</span>
+            ))}
+            <span className="fg" title={t('Le monde entier', 'Worldwide')}><span aria-hidden="true" style={{ fontSize: 24, lineHeight: 1 }}>🌍</span><b>{t('Le monde entier', 'Worldwide')}</b></span>
           </div>
         </div>
       </section>

@@ -83,6 +83,9 @@
 .lp-ville-grille{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
 .lp-pays{display:flex;flex-wrap:wrap;gap:8px}
 .lp-pays span{border:1.5px solid rgba(251,246,238,.4);border-radius:20px;padding:6px 14px;font-weight:700;font-size:15px}
+.lp-pays span.fg{display:inline-flex;align-items:center;gap:8px;padding:6px 12px}
+.lp-pays .fg img{display:block;width:40px;height:27px;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.lp-pays .fg b{font-weight:800;font-size:14px}
 .lp-pays span.on{background:var(--or);border-color:var(--or);color:var(--encre)}
 
 /* Prix */
