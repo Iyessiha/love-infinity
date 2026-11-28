@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { emailPaiement } from '@/lib/email';
 import { signatureValide } from '@/lib/geniuspay';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
@@ -25,6 +26,13 @@ export async function POST(req: Request) {
     const montant = Number((d as { amount?: number }).amount);
     const { data, error } = await admin.rpc('activer_paiement', { p_paiement: paiementId, p_montant: montant });
     if (error) return NextResponse.json({ detail: 'Erreur' }, { status: 500 });
+    if (data === 'ok') {
+      after(async () => {
+        const { data: p } = await admin.from('paiements').select('user_id,plan').eq('id', paiementId).maybeSingle();
+        const { data: a } = p ? await admin.from('subscriptions').select('expires_at').eq('user_id', p.user_id).maybeSingle() : { data: null };
+        if (p && a) await emailPaiement(p.user_id, p.plan === 'premium' ? 'Premium' : 'Essentiel', new Date(a.expires_at).toLocaleDateString('fr-FR', { timeZone: 'Africa/Abidjan' }));
+      });
+    }
     return NextResponse.json({ ok: true, resultat: data });
   }
   const statut = STATUTS[type];
