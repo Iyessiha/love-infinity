@@ -68,7 +68,7 @@ export async function Home({ lang }: { lang: Lang }) {
 
       <section className="pf-section" aria-labelledby="pf1">
         <div className="lp-wrap">
-          <h2 id="pf1" className="lp2-h2">{t('Des profils vrais, qui te ressemblent', 'Real profiles, people like you')}</h2>
+          <h2 id="pf1" className="lp2-h2">{t('Des profils de partout, qui te ressemblent', 'Profiles from everywhere, people like you')}</h2>
           <p className="lp-intro">{t('Fais défiler, like, et écris : chaque personne a passé la vérification avant d’apparaître.', 'Swipe, like and write: everyone passed verification before appearing.')}</p>
         </div>
         <ul className="pf-rail" aria-label={t('Exemples de profils', 'Example profiles')}>
@@ -78,7 +78,7 @@ export async function Home({ lang }: { lang: Lang }) {
               <span className="pf-badge"><ShieldIcon size={12} /> {m.niveau >= 3 ? t('Identité vérifiée', 'Identity verified') : t('Selfie vérifié', 'Selfie verified')}</span>
               <div className="pf-info">
                 <b>{m.nom} <em>{m.age}</em></b>
-                <span><PinIcon size={13} /> {m.ville}</span>
+                <span><PinIcon size={13} /> {m.ville}, {lang === 'en' ? m.pays[1] : m.pays[0]} <span aria-hidden="true">{m.fl}</span></span>
                 <div>{(lang === 'en' ? m.en : m.fr).map((x, i) => <i key={x}><span aria-hidden="true">{m.emo[i]}</span> {x}</i>)}</div>
               </div>
               <span className="pf-coeur" aria-hidden="true"><HeartIcon size={20} /></span>
@@ -86,7 +86,7 @@ export async function Home({ lang }: { lang: Lang }) {
           ))}
         </ul>
         <div className="lp-wrap">
-          <p className="pf-note">{t('Exemples de profils : photos d’illustration, prénoms fictifs.', 'Example profiles: illustration photos, fictional first names.')}</p>
+          <p className="pf-note">{t('Exemples de profils : photos d’illustration, prénoms fictifs. Tu rencontres des gens d’Afrique, d’Europe et d’ailleurs.', 'Example profiles: illustration photos, fictional first names. Meet people from Africa, Europe and beyond.')}</p>
           <div className="lp-actions" style={{ marginTop: 18 }}>
             <Link href="/inscription" className="lp-btn or">{t('Créer mon profil gratuit', 'Create my free profile')}</Link>
           </div>
