@@ -18,7 +18,7 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
   if (!m) notFound();
 
   const [{ data: msgs }, urls] = await Promise.all([
-    supabase.from('messages').select('id,sender_id,body,created_at,read_at').eq('match_id', id).order('created_at', { ascending: true }).limit(200),
+    supabase.from('messages').select('id,sender_id,body,created_at,read_at,reply_to,deleted_at').eq('match_id', id).order('created_at', { ascending: true }).limit(200),
     urlsPhotos(supabase, [m.photo_path]),
   ]);
 

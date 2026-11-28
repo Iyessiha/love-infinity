@@ -6,13 +6,14 @@ import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
 import type { T } from '@/lib/dict';
+import { ListeConvs } from '@/components/ListeConvs';
 import { Stories } from '@/components/Stories';
 import { chargerStories } from '@/lib/stories';
 import '@/app/membre.css';
 
 export const dynamic = 'force-dynamic';
 
-type Match = { match_id: string; autre_id: string; prenom: string; photo_path: string | null; cree_le: string; dernier_message: string | null; dernier_le: string | null; non_lus: number };
+type Match = { match_id: string; autre_id: string; prenom: string; photo_path: string | null; cree_le: string; dernier_message: string | null; dernier_le: string | null; non_lus: number; dernier_moi: boolean; dernier_supprime: boolean };
 
 function quand(iso: string, t: T) {
   const d = new Date(iso);
@@ -68,21 +69,7 @@ export default async function Matchs() {
                 </div>
               </section>
             )}
-            {convs.length > 0 && (
-              <section aria-label={t('msgs.convs')} className="col" style={{ gap: 10 }}>
-                <h2 style={{ fontSize: 17 }}>{t('msgs.convs')}</h2>
-                {convs.map((m) => (
-                  <Link key={m.match_id} href={`/matchs/${m.match_id}`} className="conv">
-                    <div className="av">{/* eslint-disable-next-line @next/next/no-img-element */ img(m) && <img src={img(m)} alt="" />}</div>
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <b>{m.prenom}</b>
-                      <p className={`dern${m.non_lus ? ' nl' : ''}`}>{m.dernier_message}</p>
-                    </div>
-                    <div className="meta">{m.dernier_le && quand(m.dernier_le, t)}{m.non_lus > 0 && <span className="pastille-nl">{m.non_lus}</span>}</div>
-                  </Link>
-                ))}
-              </section>
-            )}
+            {convs.length > 0 && <ListeConvs items={convs.map((m) => ({ id: m.match_id, prenom: m.prenom, photo: img(m), dernier: m.dernier_message ?? '', quand: m.dernier_le ? quand(m.dernier_le, t) : '', nonLus: m.non_lus, moi: m.dernier_moi, supprime: m.dernier_supprime }))} />}
           </>
         )}
       </main>

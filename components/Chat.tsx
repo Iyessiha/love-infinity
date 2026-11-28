@@ -1,75 +1,178 @@
 'use client';
 import Link from 'next/link';
-import { ChevronLeft, FlagIcon, SendIcon } from '@/components/Icons';
+import { ChevronLeft, FlagIcon, SendIcon, XIcon } from '@/components/Icons';
 import '@/app/membre.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 
-type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null };
+export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; etat?: 'envoi' | 'echec' };
+type Reac = { message_id: string; user_id: string; emoji: string };
 
+const COLS = 'id,sender_id,body,created_at,read_at,reply_to,deleted_at';
 const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
 const ERREURS: Record<string, string> = { verification_requise: 'e.verif', trop_vite: 'e.fast', indisponible: 'e.gone', compte_inactif: 'e.inactive', contact_externe: 'e.contact', contenu_interdit: 'e.scam' };
+const REACTIONS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
+const EMOJIS = ['😊', '😂', '😍', '🥰', '😘', '😉', '🙂', '😅', '🤗', '🥹', '😎', '🤩', '👍', '🙏', '👏', '🔥', '❤️', '💕', '✨', '🌹', '☕', '🎶', '🌴', '🎉'];
 
 export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: { matchId: string; moi: string; prenom: string; autreId: string; initial: Msg[]; photo: string | null; depuis: string }) {
   const t = useT();
   const erreur = (m: string) => t(Object.entries(ERREURS).find(([k]) => m.includes(k))?.[1] ?? 'e.notSent');
   const sb = useRef(supabaseBrowser()).current;
   const [msgs, setMsgs] = useState<Msg[]>(initial);
+  const [reacs, setReacs] = useState<Reac[]>([]);
   const [texte, setTexte] = useState('');
   const [err, setErr] = useState<string>();
-  const [envoi, setEnvoi] = useState(false);
   const [menu, setMenu] = useState(false);
   const [raison, setRaison] = useState('');
   const [fini, setFini] = useState<string>();
+  const [actif, setActif] = useState<string | null>(null);
+  const [reponse, setReponse] = useState<Msg | null>(null);
+  const [emojis, setEmojis] = useState(false);
+  const [enLigne, setEnLigne] = useState(false);
+  const [ecrit, setEcrit] = useState(false);
+  const [nouveaux, setNouveaux] = useState(0);
+  const [copie, setCopie] = useState<string | null>(null);
+  const [confirme, setConfirme] = useState(false);
+  const fil = useRef<HTMLDivElement>(null);
   const bas = useRef<HTMLDivElement>(null);
+  const procheBas = useRef(true);
+  const canal = useRef<RealtimeChannel | null>(null);
+  const frappe = useRef<{ dernier: number; arret?: ReturnType<typeof setTimeout> }>({ dernier: 0 });
+  const zone = useRef<HTMLTextAreaElement>(null);
+
+  const chargerReacs = useCallback(async (ids: string[]) => {
+    if (!ids.length) return;
+    const { data } = await sb.from('message_reactions').select('message_id,user_id,emoji').in('message_id', ids);
+    if (data) setReacs(data as Reac[]);
+  }, [sb]);
 
   const charger = useCallback(async () => {
-    const { data } = await sb.from('messages').select('id,sender_id,body,created_at,read_at').eq('match_id', matchId).order('created_at', { ascending: true }).limit(200);
-    if (data) setMsgs(data as Msg[]);
+    const { data } = await sb.from('messages').select(COLS).eq('match_id', matchId).order('created_at', { ascending: true }).limit(200);
+    if (data) {
+      setMsgs((l) => [...(data as Msg[]), ...l.filter((x) => x.etat && !(data as Msg[]).some((d) => d.id === x.id))]);
+      void chargerReacs((data as Msg[]).map((m) => m.id));
+    }
     await sb.rpc('marquer_lus', { p_match: matchId });
-  }, [sb, matchId]);
+  }, [sb, matchId, chargerReacs]);
 
   useEffect(() => {
     charger();
-    // Temps réel : un nouveau message (ou un accusé de lecture) arrive aussitôt, sans attendre.
-    const canal = sb.channel(`chat-${matchId}`)
+    const ch = sb.channel(`chat-${matchId}`, { config: { presence: { key: moi } } })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, (p) => {
         const m = p.new as Msg;
         setMsgs((l) => (l.some((x) => x.id === m.id) ? l : [...l, m]));
-        if (m.sender_id !== moi) void sb.rpc('marquer_lus', { p_match: matchId });
+        if (m.sender_id !== moi) {
+          void sb.rpc('marquer_lus', { p_match: matchId });
+          if (!procheBas.current) setNouveaux((n) => n + 1);
+        }
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, (p) => {
         const m = p.new as Msg;
-        setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, read_at: m.read_at } : x)));
+        setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, read_at: m.read_at, deleted_at: m.deleted_at } : x)));
       })
-      .subscribe();
-    // Filet de sécurité : resynchronisation lente si la connexion temps réel tombe.
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, () => { void charger(); })
+      .on('presence', { event: 'sync' }, () => {
+        const autres = (ch.presenceState() as Record<string, { typing?: boolean }[]>)[autreId] ?? [];
+        setEnLigne(autres.length > 0);
+        setEcrit(autres.some((x) => x.typing));
+      })
+      .subscribe((statut) => { if (statut === 'SUBSCRIBED') void ch.track({ typing: false }); });
+    canal.current = ch;
     const filet = setInterval(() => { if (document.visibilityState === 'visible') charger(); }, 30000);
     const retour = () => { if (document.visibilityState === 'visible') charger(); };
     document.addEventListener('visibilitychange', retour);
-    return () => { clearInterval(filet); document.removeEventListener('visibilitychange', retour); void sb.removeChannel(canal); };
-  }, [charger, sb, matchId, moi]);
-  useEffect(() => { bas.current?.scrollIntoView({ block: 'end' }); }, [msgs.length]);
+    return () => { clearInterval(filet); document.removeEventListener('visibilitychange', retour); canal.current = null; void sb.removeChannel(ch); };
+  }, [charger, sb, matchId, moi, autreId]);
 
-  async function envoyer(e: React.FormEvent) {
-    e.preventDefault();
-    const body = texte.trim();
-    if (!body || envoi) return;
-    setEnvoi(true); setErr(undefined);
-    const { error } = await sb.from('messages').insert({ match_id: matchId, sender_id: moi, body });
-    setEnvoi(false);
-    if (error) return setErr(erreur(error.message));
-    setTexte('');
-    void charger();
+  const defiler = useCallback((doux = true) => { bas.current?.scrollIntoView({ block: 'end', behavior: doux ? 'smooth' : 'auto' }); setNouveaux(0); }, []);
+  useEffect(() => { if (procheBas.current) defiler(false); }, [msgs.length, ecrit, defiler]);
+  useEffect(() => {
+    if (!actif) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setActif(null); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [actif]);
+
+  function surDefilement() {
+    const el = fil.current; if (!el) return;
+    procheBas.current = el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+    if (procheBas.current) setNouveaux(0);
   }
+
+  function signalerFrappe(valeur: string) {
+    setTexte(valeur);
+    const ch = canal.current; if (!ch) return;
+    const f = frappe.current;
+    const maintenant = Date.now();
+    if (valeur && maintenant - f.dernier > 2000) { f.dernier = maintenant; void ch.track({ typing: true }); }
+    clearTimeout(f.arret);
+    f.arret = setTimeout(() => { f.dernier = 0; void ch.track({ typing: false }); }, 2500);
+    const el = zone.current; if (el) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 120)}px`; }
+  }
+
+  async function poster(body: string, cite: string | null, tmp: string) {
+    const { data, error } = await sb.from('messages').insert({ match_id: matchId, sender_id: moi, body, reply_to: cite }).select(COLS).single();
+    if (error || !data) {
+      setMsgs((l) => l.map((x) => (x.id === tmp ? { ...x, etat: 'echec' } : x)));
+      setErr(erreur(error?.message ?? ''));
+      return;
+    }
+    setMsgs((l) => {
+      const reel = data as Msg;
+      const sans = l.filter((x) => x.id !== tmp);
+      return sans.some((x) => x.id === reel.id) ? sans : [...sans, reel];
+    });
+  }
+
+  function envoyer(e?: React.FormEvent) {
+    e?.preventDefault();
+    const body = texte.trim();
+    if (!body) return;
+    setErr(undefined);
+    const tmp = `tmp-${Date.now()}`;
+    const cite = reponse?.id ?? null;
+    setMsgs((l) => [...l, { id: tmp, sender_id: moi, body, created_at: new Date().toISOString(), read_at: null, reply_to: cite, etat: 'envoi' }]);
+    setTexte(''); setReponse(null); setEmojis(false);
+    if (zone.current) zone.current.style.height = 'auto';
+    clearTimeout(frappe.current.arret); frappe.current.dernier = 0; void canal.current?.track({ typing: false });
+    procheBas.current = true;
+    void poster(body, cite, tmp);
+  }
+  function reessayer(m: Msg) {
+    setErr(undefined);
+    setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, etat: 'envoi' } : x)));
+    void poster(m.body, m.reply_to ?? null, m.id);
+  }
+
+  async function reagir(m: Msg, emoji: string) {
+    setActif(null);
+    setReacs((l) => {
+      const mienne = l.find((r) => r.message_id === m.id && r.user_id === moi);
+      const sans = l.filter((r) => !(r.message_id === m.id && r.user_id === moi));
+      return mienne?.emoji === emoji ? sans : [...sans, { message_id: m.id, user_id: moi, emoji }];
+    });
+    const { error } = await sb.rpc('reagir', { p_message: m.id, p_emoji: emoji });
+    if (error) void charger();
+  }
+  async function supprimer(m: Msg) {
+    setActif(null);
+    setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, deleted_at: new Date().toISOString() } : x)));
+    const { error } = await sb.rpc('supprimer_message', { p_message: m.id });
+    if (error) void charger();
+  }
+  async function copier(m: Msg) {
+    try { await navigator.clipboard.writeText(m.body); setCopie(m.id); setTimeout(() => setCopie(null), 1400); } catch { /* presse-papiers indisponible */ }
+    setActif(null);
+  }
+  function repondre(m: Msg) { setReponse(m); setActif(null); zone.current?.focus(); }
 
   async function bloquer() {
     const { error } = await sb.rpc('bloquer', { p_user: autreId });
     setFini(error ? undefined : t('chat.blocked', { name: prenom }));
     if (error) setErr(t('c.actionErr'));
   }
-  const [confirme, setConfirme] = useState(false);
   async function defaire() {
     const { error } = await sb.rpc('defaire_match', { p_match: matchId });
     if (error) return setErr(t('c.actionErr'));
@@ -92,14 +195,26 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
   }
 
   const idees = [t('chat.i1', { name: prenom }), t('chat.i2'), t('chat.i3')];
-  const jour = (iso: string) => t.date(iso, { weekday: 'long', day: 'numeric', month: 'long' });
+  const cle = (iso: string) => new Date(iso).toDateString();
+  const jour = (iso: string) => {
+    const d = new Date(iso); const auj = new Date();
+    if (d.toDateString() === auj.toDateString()) return t('chat.today');
+    if (d.toDateString() === new Date(auj.getTime() - 86400000).toDateString()) return t('chat.yesterday');
+    return t.date(iso, { weekday: 'long', day: 'numeric', month: 'long' });
+  };
+  const parId = new Map(msgs.map((m) => [m.id, m]));
+  const nomDe = (m: Msg) => (m.sender_id === moi ? t('chat.me') : prenom);
+  const pasMobile = typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
 
   return (
     <>
       <header className="chat-top">
         <Link className="mb-ico" href="/matchs" aria-label={t('chat.back')}><ChevronLeft /></Link>
-        <div className="chat-av">{/* eslint-disable-next-line @next/next/no-img-element */ photo && <img src={photo} alt="" />}</div>
-        <div style={{ minWidth: 0, flex: 1 }}><b className="chat-nom">{prenom}</b><span className="small">{t('chat.matchOn', { date: depuis })}</span></div>
+        <div className="chat-av">{/* eslint-disable-next-line @next/next/no-img-element */ photo && <img src={photo} alt="" />}{enLigne && <i className="chat-on" aria-hidden="true" />}</div>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <b className="chat-nom">{prenom}</b>
+          <span className={`small${enLigne ? ' chat-etat' : ''}`}>{ecrit ? t('chat.typing', { name: prenom }) : enLigne ? t('chat.online') : t('chat.matchOn', { date: depuis })}</span>
+        </div>
         <button className="mb-ico" aria-expanded={menu} aria-label={t('chat.options')} onClick={() => setMenu((v) => !v)}><FlagIcon size={18} /></button>
       </header>
       {menu && (
@@ -116,33 +231,89 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
           <button className="cta" style={{ height: 44, fontSize: 15 }} disabled={!raison} onClick={signaler}>{t('fiche.reportBtn')}</button>
         </div>
       )}
-      <div className="fil2" role="log" aria-live="polite" aria-label={t('chat.convWith', { name: prenom })}>
-        {msgs.length === 0 && (
-          <div className="vide" style={{ padding: '18px 4px' }}>
-            <h2>{t('chat.emptyT')}</h2>
-            <p>{t('chat.emptyP', { name: prenom })}</p>
-            <div className="pastilles" style={{ justifyContent: 'center' }}>{idees.map((t) => <button key={t} className="pastille" onClick={() => setTexte(t)}>{t}</button>)}</div>
-          </div>
-        )}
-        {msgs.map((m, n) => {
-          const nouveau = n === 0 || jour(m.created_at) !== jour(msgs[n - 1].created_at);
-          return (
-            <div key={m.id} style={{ display: 'contents' }}>
-              {nouveau && <div className="jour">{jour(m.created_at)}</div>}
-              <div className={`bulle2 ${m.sender_id === moi ? 'moi' : 'autre'}`}>
-                {m.body}
-                <span className="heure">{t.time(m.created_at)}{m.sender_id === moi && m.read_at ? t('chat.read') : ''}</span>
-              </div>
+      <div className="fil-wrap">
+        <div className="fil2" ref={fil} onScroll={surDefilement} onClick={() => setActif(null)} role="log" aria-live="polite" aria-label={t('chat.convWith', { name: prenom })}>
+          {msgs.length === 0 && (
+            <div className="vide" style={{ padding: '18px 4px' }}>
+              <h2>{t('chat.emptyT')}</h2>
+              <p>{t('chat.emptyP', { name: prenom })}</p>
+              <div className="pastilles" style={{ justifyContent: 'center' }}>{idees.map((x) => <button key={x} className="pastille" onClick={() => { setTexte(x); zone.current?.focus(); }}>{x}</button>)}</div>
             </div>
-          );
-        })}
-        <div ref={bas} />
+          )}
+          {msgs.map((m, n) => {
+            const nouveauJour = n === 0 || cle(m.created_at) !== cle(msgs[n - 1].created_at);
+            const mien = m.sender_id === moi;
+            const supprime = Boolean(m.deleted_at);
+            const cite = m.reply_to ? parId.get(m.reply_to) : undefined;
+            const rs = reacs.filter((r) => r.message_id === m.id);
+            const groupes = REACTIONS.map((e) => ({ e, n: rs.filter((r) => r.emoji === e).length, moi: rs.some((r) => r.emoji === e && r.user_id === moi) })).filter((g) => g.n > 0);
+            const ouvert = actif === m.id && !supprime && !m.etat;
+            return (
+              <div key={m.id} className={`msg-ligne ${mien ? 'moi' : 'autre'}`} id={`m-${m.id}`}>
+                {nouveauJour && <div className="jour">{jour(m.created_at)}</div>}
+                <div
+                  className={`bulle2 ${mien ? 'moi' : 'autre'}${supprime ? ' supprime' : ''}${m.etat === 'echec' ? ' echec' : ''}${m.etat === 'envoi' ? ' envoi' : ''}`}
+                  onClick={(e) => { e.stopPropagation(); if (!supprime && !m.etat) setActif(ouvert ? null : m.id); }}
+                  role={supprime ? undefined : 'button'} tabIndex={supprime || m.etat ? undefined : 0}
+                  onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !supprime && !m.etat) { e.preventDefault(); setActif(ouvert ? null : m.id); } }}
+                >
+                  {supprime ? <em>{t('chat.deleted')}</em> : (
+                    <>
+                      {cite && (
+                        <button type="button" className="citation" onClick={(e) => { e.stopPropagation(); document.getElementById(`m-${cite.id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }}>
+                          <b>{nomDe(cite)}</b><span>{cite.deleted_at ? t('chat.deleted') : cite.body}</span>
+                        </button>
+                      )}
+                      {m.body}
+                    </>
+                  )}
+                  <span className="heure">{t.time(m.created_at)}{m.etat === 'envoi' ? ` · ${t('chat.sending')}` : mien && m.read_at && !supprime ? t('chat.read') : ''}</span>
+                </div>
+                {!supprime && groupes.length > 0 && (
+                  <div className="reacs">
+                    {groupes.map((g) => <button key={g.e} type="button" className={g.moi ? 'on' : ''} onClick={() => reagir(m, g.e)} aria-label={`${g.e} ${g.n}`}>{g.e}{g.n > 1 && <small>{g.n}</small>}</button>)}
+                  </div>
+                )}
+                {m.etat === 'echec' && <button type="button" className="reessai" onClick={() => reessayer(m)}>{t('chat.failed')}</button>}
+                {ouvert && (
+                  <div className="actions-msg" role="menu" onClick={(e) => e.stopPropagation()}>
+                    <div className="react-barre" role="group" aria-label={t('chat.react')}>
+                      {REACTIONS.map((e) => <button key={e} type="button" onClick={() => reagir(m, e)} aria-label={e}>{e}</button>)}
+                    </div>
+                    <div className="act-liste">
+                      <button type="button" onClick={() => repondre(m)}>{t('chat.reply')}</button>
+                      <button type="button" onClick={() => copier(m)}>{t('chat.copy')}</button>
+                      {mien && <button type="button" className="danger" onClick={() => supprimer(m)}>{t('chat.del')}</button>}
+                    </div>
+                  </div>
+                )}
+                {copie === m.id && <span className="petit-toast" role="status">{t('chat.copied')}</span>}
+              </div>
+            );
+          })}
+          {ecrit && <div className="bulle2 autre ecrit" aria-hidden="true"><i /><i /><i /></div>}
+          <div ref={bas} />
+        </div>
+        {nouveaux > 0 && <button type="button" className="vers-bas" onClick={() => defiler()}>{t('chat.newMsgs')} · {nouveaux}</button>}
       </div>
       {err && <div className="erreur" role="alert">{err}</div>}
+      {reponse && (
+        <div className="reponse-barre">
+          <div><b>{t('chat.replyTo', { name: nomDe(reponse) })}</b><span>{reponse.body}</span></div>
+          <button type="button" onClick={() => setReponse(null)} aria-label={t('chat.cancelReply')}><XIcon size={18} /></button>
+        </div>
+      )}
+      {emojis && <div className="emoji-panneau" role="group" aria-label={t('chat.emoji')}>{EMOJIS.map((e) => <button key={e} type="button" onClick={() => { signalerFrappe(texte + e); zone.current?.focus(); }}>{e}</button>)}</div>}
       <form className="compo" onSubmit={envoyer}>
+        <button type="button" className="compo-emoji" aria-pressed={emojis} aria-label={t('chat.emoji')} onClick={() => setEmojis((v) => !v)}>😊</button>
         <label className="sr" htmlFor="msg">{t('chat.you')}</label>
-        <input id="msg" value={texte} maxLength={1000} onChange={(e) => setTexte(e.target.value)} placeholder={t('chat.ph', { name: prenom })} autoComplete="off" />
-        <button className="rond envoyer" disabled={envoi || !texte.trim()} aria-label={t('chat.send')}><SendIcon size={20} /></button>
+        <textarea
+          id="msg" ref={zone} rows={1} value={texte} maxLength={1000} placeholder={t('chat.ph', { name: prenom })} autoComplete="off"
+          onChange={(e) => signalerFrappe(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && pasMobile) { e.preventDefault(); envoyer(); } }}
+        />
+        {texte.length > 850 && <span className="compo-nb" aria-hidden="true">{texte.length}/1000</span>}
+        <button className="rond envoyer" disabled={!texte.trim()} aria-label={t('chat.send')}><SendIcon size={20} /></button>
       </form>
     </>
   );
