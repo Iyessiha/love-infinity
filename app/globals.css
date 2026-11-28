@@ -147,3 +147,17 @@ textarea.in{height:112px;padding:12px 14px;line-height:1.4;resize:none;align-ite
 .li-splash.out{opacity:0;pointer-events:none}
 .li-splash-t{font:700 24px 'Playfair Display',Georgia,serif;letter-spacing:.03em;color:#F7B042}
 @media (prefers-reduced-motion:reduce){.li-anim img{animation:none}.li-anim::before,.li-anim::after{display:none}.li-splash{transition:none}}
+
+/* Invite d'installation de l'application */
+.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:#33081F;color:#FBF6EE;box-shadow:0 10px 34px rgba(20,2,12,.45);font-family:Nunito,system-ui,sans-serif}
+.inst.membre{bottom:calc(84px + env(safe-area-inset-bottom))}
+.inst img{border-radius:10px;flex:none}
+.inst-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13.5px;line-height:1.35}
+.inst-txt strong{font-size:15px}
+.inst-txt span{color:#E8D9DD}
+.inst-txt ol{margin:4px 0 0;padding-left:18px;color:#E8D9DD}
+.inst-go{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#F7B042;color:#33081F;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}
+.inst-x{flex:none;width:44px;height:44px;border:0;background:none;color:#E8D9DD;font-size:26px;line-height:1;cursor:pointer;border-radius:22px}
+.inst button:focus-visible{outline:3px solid #F7B042;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.inst{animation:inst-in .3s ease}}
+@keyframes inst-in{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}

@@ -1,6 +1,16 @@
 /* Service worker Love Infinity : reçoit les notifications push et ouvre la bonne page au clic. */
-self.addEventListener('install', () => self.skipWaiting());
+const HORS_LIGNE = 'li-hors-ligne-v1';
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(HORS_LIGNE).then((c) => c.add('/offline.html')).catch(() => {}));
+  self.skipWaiting();
+});
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+
+// Pages : toujours depuis le réseau (données et sessions à jour) ; sans connexion, page d'attente.
+self.addEventListener('fetch', (event) => {
+  if (event.request.mode !== 'navigate') return;
+  event.respondWith(fetch(event.request).catch(async () => (await caches.match('/offline.html')) || Response.error()));
+});
 
 self.addEventListener('push', (event) => {
   let d = {};

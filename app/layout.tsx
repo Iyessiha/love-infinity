@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { InstallApp } from '@/components/InstallApp';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -8,6 +9,8 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
   description: 'Ici, tout le monde est vrai. Rencontres vérifiées à Abidjan.',
   manifest: '/manifest.webmanifest',
+  appleWebApp: { capable: true, title: 'Love Infinity', statusBarStyle: 'black-translucent' },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -26,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap"
         />
       </head>
-      <body>{children}</body>
+      <body>{children}<InstallApp /></body>
     </html>
   );
 }
