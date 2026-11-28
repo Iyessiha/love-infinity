@@ -19,5 +19,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/(decouvrir|likes|matchs|moi|vip|abonnement|verification|profil|telephone|admin|espace)(.*)'],
+  matcher: ['/(decouvrir|fil|likes|matchs|moi|vip|abonnement|verification|profil|telephone|admin|espace)(.*)'],
 };

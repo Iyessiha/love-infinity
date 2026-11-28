@@ -114,7 +114,7 @@
 
 /* Navigation basse */
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;justify-content:center;pointer-events:none}
-.nav-in{pointer-events:auto;width:100%;max-width:480px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--ligne);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav-in{pointer-events:auto;width:100%;max-width:480px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--ligne);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
 .nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:56px;justify-content:center;color:#8A7780;text-decoration:none;font:800 11.5px Nunito,sans-serif;position:relative;border-radius:14px;transition:color .2s}
 .nav a.on{color:var(--prune)}
 .nav a.on::before{content:"";position:absolute;top:0;width:26px;height:3px;border-radius:2px;background:var(--or)}
@@ -689,3 +689,36 @@
 /* Le thème Premium ne change que le motif de fond de la conversation : couleurs et typographie de l'interface restent celles de Love Infinity. */
 .mb.chat-themed{--prune:#4A0E2E;--prune2:#33081F;--or:#E8873A;--creme:#FBF6EE;--txt:#2B1B22;--mute:#5E4A53;--ligne:#E6D6CC;--carte:#fff}
 .mb.chat-themed::before{background:linear-gradient(rgba(251,246,238,.38),rgba(251,246,238,.38)),var(--img,none) center/cover no-repeat,var(--creme)}
+
+/* ===== Fil vertical ===== */
+.fil-page{position:fixed;inset:0 0 calc(62px + env(safe-area-inset-bottom)) 0;background:#000;z-index:10}
+.fil{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;max-width:480px;margin:0 auto;-webkit-overflow-scrolling:touch}
+.fil::-webkit-scrollbar{display:none}
+.fil-item{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#111;color:#fff}
+.fil-item>img,.fil-item>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fil-texte{position:absolute;inset:0;display:grid;place-items:center;padding:32px;text-align:center}
+.fil-texte p{font:700 28px/1.25 'Playfair Display',Georgia,serif;overflow-wrap:anywhere}
+.fil-degrade{position:absolute;inset:auto 0 0 0;height:48%;background:linear-gradient(transparent,rgba(20,4,12,.85));pointer-events:none}
+.fil-bas{position:absolute;left:16px;right:84px;bottom:18px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fil-bas b{font:800 20px Nunito,sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fil-bas p{font-weight:700;font-size:16px}
+.fil-bas small{opacity:.85;font-size:13.500px}
+.fil-badge{display:inline-flex;align-items:center;gap:4px;background:#236B43;font:800 11.500px Nunito,sans-serif;padding:3px 9px;border-radius:12px}
+.fil-ecrire{margin-top:6px;border:0;background:#E8873A;color:#2B1B22;font:800 15px Nunito,sans-serif;padding:11px 22px;border-radius:24px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.fil-rail{position:absolute;right:10px;bottom:24px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.fil-rail button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,.42);color:#fff;font-size:22px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.fil-rail button.on{color:#E8873A}
+.fil-sponsor{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.92);color:#4A0E2E;font:800 12px Nunito,sans-serif;padding:4px 11px;border-radius:12px}
+.fil-info{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:60;background:#fff;color:#2B1B22;border-radius:16px;padding:12px 38px 12px 16px;font:700 14px Nunito,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:min(92vw,440px)}
+.fil-info a{color:#4A0E2E;text-decoration:underline}
+.fil-info button{position:absolute;right:6px;top:6px;border:0;background:none;font-size:22px;width:32px;height:32px;cursor:pointer;color:#5E4A53}
+.fil-feuille{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.fil-feuille-in{background:#fff;color:#2B1B22;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.fil-feuille-in h2{font:700 20px 'Playfair Display',Georgia,serif;color:#4A0E2E}
+.fil-feuille-in button{border:1.500px solid #E6D6CC;background:#fff;border-radius:14px;padding:13px;font:800 15px Nunito,sans-serif;min-height:48px;cursor:pointer;color:#2B1B22;text-align:left}
+.fil-feuille-in button.annule{background:#F5EEE6;text-align:center}
+.fil-feuille-in p{font-size:13px;color:#5E4A53}
+.fil-vide{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px;text-align:center;color:#fff}
+.fil-vide h1{font:700 26px 'Playfair Display',Georgia,serif}
+.fil-vide p{max-width:34ch;opacity:.9}
+.fil-vide .cta{display:inline-flex;align-items:center;justify-content:center;padding:0 28px;text-decoration:none}

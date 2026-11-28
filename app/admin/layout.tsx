@@ -27,6 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               { href: '/admin/securite', label: 'Sécurité', badge: alertes ?? 0 },
               { href: '/admin/membres', label: 'Membres' },
               { href: '/admin/stories', label: 'Stories' },
+              { href: '/admin/annonces', label: 'Annonces' },
               { href: '/admin/attente', label: 'Liste d’attente' },
               { href: '/admin/paiements', label: 'Paiements' },
               { href: '/admin/offres', label: 'Offres et promos' },
