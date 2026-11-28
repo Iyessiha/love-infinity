@@ -57,7 +57,7 @@ export function Tutoriel({ initial = true }: { initial?: boolean }) {
 
   function fermer() {
     setOuvert(false);
-    void supabaseBrowser().rpc('tuto_termine');
+    void supabaseBrowser().rpc('tuto_termine').then(() => undefined);
   }
   const suivant = () => (dernier ? fermer() : setI(i + 1));
 

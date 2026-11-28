@@ -110,7 +110,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
         const m = p.new as Msg;
         setMsgs((l) => (l.some((x) => x.id === m.id) ? l : [...l, m]));
         if (m.sender_id !== moi) {
-          void sb.rpc('marquer_lus', { p_match: matchId });
+          void sb.rpc('marquer_lus', { p_match: matchId }).then(() => undefined);
           if (!procheBas.current) setNouveaux((n) => n + 1);
         }
       })

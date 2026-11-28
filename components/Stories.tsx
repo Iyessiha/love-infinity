@@ -139,7 +139,7 @@ export function Stories({ groupes }: { groupes: StoryGroup[] }) {
         const l = (data ?? []) as { nb: number; viewer_id: string | null; prenom: string | null }[];
         setVues({ nb: Number(l[0]?.nb ?? 0), noms: l.filter((x) => x.viewer_id).map((x) => ({ id: x.viewer_id!, prenom: x.prenom ?? '' })) });
       });
-    } else void sb.rpc('marquer_story_vue', { p_story: it.id });
+    } else void sb.rpc('marquer_story_vue', { p_story: it.id }).then(() => undefined);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [it?.id]);
 
