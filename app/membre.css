@@ -567,3 +567,11 @@
 .apercu-wrap .dk-info{padding-right:18px}
 .apercu-wrap .dk-card[data-theme] .dk-info{padding:14px 18px 28px 24px}
 .theme-ok{font:800 12.5px Nunito,sans-serif;color:#1F6B41}
+
+/* Le thème Premium prend tout le fond des pages « Moi » */
+.mb.moi-themed{background:transparent;isolation:auto}
+.mb.moi-themed::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--creme) var(--img,none) center/cover no-repeat;pointer-events:none}
+.mb.moi-themed>*:not(.mb-top):not(.moi-carte){--prune:#4A0E2E;--prune2:#33081F;--creme:#FBF6EE;--txt:#2B1B22;--mute:#5E4A53;--ligne:#E6D6CC;--carte:#fff;color:#2B1B22}
+.mb.moi-themed>.mb-top{background:color-mix(in srgb,var(--creme) 86%,transparent);border-radius:18px;padding:6px 10px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:var(--txt)}
+.mb.moi-themed>.mb-top .mb-ico{background:var(--carte,#fff);color:var(--prune)}
+.mb.moi-themed>.mb-top h1{color:var(--prune)}
