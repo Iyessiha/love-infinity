@@ -619,19 +619,23 @@
 .flt-pied .cta.ghost:disabled{opacity:.45}
 .flt-select{width:100%;height:50px;border:1.5px solid #8E7A82;border-radius:14px;padding:0 14px;font:700 16px Nunito,sans-serif;background:#fff;color:var(--txt)}
 
-/* Tutoriel d'accueil */
-.tuto-voile{align-items:center;padding:16px}
-.feuille.tuto{border-radius:26px;padding:18px 20px 20px;gap:12px;align-items:stretch;max-height:90dvh}
-.tuto-tete{display:flex;align-items:center}
+/* Tutoriel d'accueil : visite guidée en surimpression */
+.tr-fond{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(33,6,20,.72);animation:fond .2s}
+.tr-guide{background:transparent;display:block;padding:0}
+.tr-trou{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(33,6,20,.74);outline:3px solid var(--or);outline-offset:0;pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+.tr-centre,.tr-bulle{background:var(--creme);color:var(--txt);border-radius:20px;padding:16px 18px;box-shadow:0 12px 36px rgba(0,0,0,.35)}
+.tr-centre{width:100%;max-width:380px;max-height:88dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.tr-bulle{position:fixed;left:12px;right:12px;max-width:380px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.tr-centre h2,.tr-bulle h2{font-size:20px}
+.tr-centre p,.tr-bulle p{font-size:15px;font-weight:600;line-height:1.45;color:var(--mute)}
+.tr-pied{display:flex;align-items:center;gap:12px;margin-top:4px}
+.tr-suivant{height:42px;padding:0 22px;border-radius:21px;border:0;background:var(--prune);color:var(--creme);font:800 15px Nunito,sans-serif;cursor:pointer}
 .tuto-passer{background:none;border:0;color:var(--mute);font:800 14px Nunito,sans-serif;cursor:pointer;padding:6px 4px;text-decoration:underline}
-.tuto-rond{width:68px;height:68px;border-radius:50%;background:var(--prune);color:var(--creme);display:flex;align-items:center;justify-content:center;margin:2px auto 0}
-.feuille.tuto h2{text-align:center}
-.tuto-intro{text-align:center;color:var(--mute);font-weight:700;font-size:15px;line-height:1.4}
 .tuto-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.tuto-liste li{background:#fff;border:1px solid var(--ligne);border-radius:14px;padding:11px 13px;font-size:15px;font-weight:600;line-height:1.4;color:var(--txt)}
-.tuto-points{display:flex;gap:6px;justify-content:center;margin:2px 0}
-.tuto-points i{width:8px;height:8px;border-radius:50%;background:var(--ligne)}
-.tuto-points i.on{background:var(--prune);width:22px;border-radius:4px}
+.tuto-liste li{background:#fff;border:1px solid var(--ligne);border-radius:14px;padding:10px 12px;font-size:14.5px;font-weight:600;line-height:1.4;color:var(--txt)}
+@media (prefers-reduced-motion:reduce){.tr-fond{animation:none}.tr-trou{transition:none}}
+.tuto-rond{width:68px;height:68px;border-radius:50%;background:var(--prune);color:var(--creme);display:flex;align-items:center;justify-content:center;margin:2px auto 0}
+.tuto-intro{text-align:center;color:var(--mute);font-weight:700;font-size:15px;line-height:1.4}
 
 /* Mise en garde dans les conversations */
 .ch-tip{margin:8px 12px 0;padding:11px 13px;border-radius:14px;background:#FFF4DE;border:1px solid #EBCB8B;display:flex;gap:10px;align-items:flex-start;color:var(--txt)}
