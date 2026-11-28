@@ -233,7 +233,7 @@
 .reglage p{font-size:14px;color:var(--mute);line-height:1.45}
 .reglage.danger{border-color:#E8C5C5;background:#FFF8F8}
 .cta.rouge{background:#A32626;color:#fff}
-.cta.rouge:disabled{background:#E7CFCF;color:#fff}
+.cta.rouge:disabled{background:#E7CFCF;color:#7A2E2E}
 
 /* Thèmes de profil (Premium) */
 .fiche[data-theme=nuit],.theme[data-theme=nuit]{--prune:#E9D9A6;--creme:#101B3B;--txt:#EEF0F8;--mute:#A9B2D1;--ligne:#2B3A6B;--carte:#18274F;--or:#F7B042}
@@ -338,8 +338,8 @@
 .moi-style h2{font:700 20px 'Playfair Display',serif;color:#F7B042}
 .moi-style p{font-size:14.5px;line-height:1.45;color:#EBD9DF;margin:0}
 .moi-style .cta{background:#F7B042;color:#33081F;height:46px;font-size:15px;position:relative;z-index:1}
-.moi-motifs{display:flex;gap:6px;position:relative;z-index:1}
-.moi-motifs i{width:34px;height:34px;border-radius:10px;border:2px solid rgba(255,255,255,.25)}
+.moi-motifs{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.moi-motifs i{width:38px;height:38px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background-size:cover;background-position:center;background-color:#4A0E2E}
 .theme b{color:#2B1B22}
 
 .st-like{background:var(--or);color:#33081F;border:0;border-radius:999px;padding:12px 24px;min-height:48px;font-weight:800;cursor:pointer}
@@ -379,8 +379,9 @@
 .vip-lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#FBF6EE;text-align:center;padding:0 10px}
 .vip-lock svg{padding:12px;box-sizing:content-box;background:rgba(255,255,255,.16);border-radius:16px;margin-bottom:6px}
 .vip-lock b{font:800 16px Nunito,sans-serif}.vip-lock small{font-size:12px;opacity:.8}
-.vip-nom{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:30px 12px 12px;background:linear-gradient(transparent,rgba(30,5,18,.85));color:#fff;font:800 16px Nunito,sans-serif;display:flex;flex-direction:column;gap:1px}
-.vip-nom small{font-weight:700;font-size:12.5px;opacity:.9;display:flex;align-items:center;gap:4px}
+.vip-nom{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:30px 70px 12px 12px;background:linear-gradient(transparent,rgba(30,5,18,.85));color:#fff;font:800 16px Nunito,sans-serif;display:flex;flex-direction:column;gap:1px}
+.vip-nom small{font-weight:700;font-size:12.5px;opacity:.95;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;line-height:1.25}
+.vip-nom small .vip-ok{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .vip-like{position:absolute;right:10px;bottom:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#B3261E;display:grid;place-items:center;cursor:pointer}
 .vip-like.on{background:#B3261E;color:#fff}
 .vip-like:focus-visible{outline:3px solid #F7B042;outline-offset:2px}
@@ -590,8 +591,13 @@
 .chat-themed .zone{background:var(--carte);color:var(--txt);border-color:var(--ligne)}
 .chat-themed .vide{background:var(--carte);color:var(--txt);border-radius:20px;padding:22px 16px}
 .chat-themed .vide h2{color:var(--prune)}
-.chat-themed .erreur{color:#4A0E2E}
+.chat-themed .erreur{background:var(--carte);color:var(--txt);border:1px solid var(--ligne);border-radius:14px;padding:10px 12px}
+.chat-themed .erreur a{color:var(--prune)}
 .chat-themed .vocal button{color:#33081F}
 
 /* Modifier / supprimer : étiquette Premium dans le menu d'un message */
 .act-liste .tag-prem{margin-left:6px;font-size:.62rem;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--or);color:#33081F;vertical-align:middle}
+
+/* Conversation thémée : boutons désactivés et boutons du panneau lisibles */
+.chat-themed .cta:disabled,.chat-themed .cta.rouge:disabled{background:var(--ligne);color:var(--txt);opacity:.7}
+.chat-themed .cta.rouge:not(:disabled){background:#B3261E;color:#fff}

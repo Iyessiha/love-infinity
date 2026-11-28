@@ -72,7 +72,7 @@ export default async function Moi() {
           <h2>{t('me.styleT')}</h2>
           <p>{actif && abo?.plan === 'premium' ? t('me.styleOn') : t('me.styleOff')}</p>
           <div className="moi-motifs" aria-hidden="true">
-            {['#C8372D', '#F7B042', '#1B7F4B', '#0F5E73', '#D8C48A'].map((c) => <i key={c} style={{ background: c }} />)}
+            {['berbere', 'zellige', 'emeraude', 'vagues', 'pivoine', 'kente', 'mandala'].map((th) => <i key={th} style={{ backgroundImage: `url(/themes/${th}.jpg)` }} />)}
           </div>
           <Link className="cta" href={actif && abo?.plan === 'premium' ? '/moi/style' : '/abonnement'}>{actif && abo?.plan === 'premium' ? t('me.styleCta') : t('me.styleCtaOff')}</Link>
         </section>

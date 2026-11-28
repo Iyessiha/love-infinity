@@ -46,7 +46,7 @@ export function VipGrille({ cartes, premium }: { cartes: VipCarte[]; premium: bo
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={c.photo} alt="" loading="lazy" />
                 : <span className="vip-lock"><LockIcon size={26} /><b>{t('vip.locked')}</b><small>{t('vip.tapUnlock')}</small></span>}
-              <span className="vip-nom">{c.prenom}, {c.age}<small>{c.ville}{c.niveau >= 3 && <> · <ShieldIcon size={12} /> {t('vip.idOk')}</>}</small></span>
+              <span className="vip-nom">{c.prenom}, {c.age}<small><span>{c.ville}</span>{c.niveau >= 3 && <span className="vip-ok"><ShieldIcon size={12} /> {t('vip.idOk')}</span>}</small></span>
             </>
           );
           return (
