@@ -36,7 +36,7 @@
   .of-carte.premium{transform:none;order:-1}
   .of-tr{padding:0 8px;font-size:13px}
 }
-.of-page{min-height:100dvh;max-width:1040px;margin:0 auto;padding:20px 20px 48px;display:flex;flex-direction:column;gap:18px;background:var(--cr,#FBF6EE)}
+.of-page{--p:#4A0E2E;--p2:#33081F;--or:#E8873A;--gold:#F7B042;--cr:#FBF6EE;--tx:#2B1B22;--mu:#6F5A63;--li:#E7DBD2;font-family:Nunito,system-ui,sans-serif;color:#2B1B22;min-height:100dvh;max-width:1040px;margin:0 auto;padding:20px 20px 48px;display:flex;flex-direction:column;gap:18px;background:var(--cr,#FBF6EE)}
 .of-tete{text-align:center;max-width:620px;margin:6px auto 10px}
 .of-tete h1{font:700 clamp(30px,6vw,46px)/1.1 'Playfair Display',serif;color:#4A0E2E}
 .of-tete p{margin-top:12px;font-size:17px;line-height:1.5;color:#5E4A53}
@@ -103,11 +103,11 @@
   .pk-duree{min-height:96px;padding:16px 8px 10px}
   .pk-total b{font-size:28px}
   .of-table{border-radius:18px}
-  .of-tr{grid-template-columns:minmax(0,1fr) 40px 58px 54px;font-size:12.5px;min-height:48px}
+  .of-tr{grid-template-columns:minmax(0,1fr) 52px 64px 66px;font-size:12.5px;min-height:48px}
   .of-tr>span{padding:8px 2px}
   .of-tr>.of-lib{padding-left:12px;padding-right:6px;line-height:1.25;font-weight:600}
-  .of-th{font-size:11px}
-  .of-th>span{padding:8px 0;word-break:break-word}
+  .of-th{font-size:10.5px}
+  .of-th>span{padding:8px 0;white-space:nowrap}
   .of-titre{font-size:21px}
 }
 .of-dures{font-size:13px;line-height:1.4;color:var(--mu);margin:-4px 0 4px}
@@ -115,3 +115,8 @@
 .of-dures i{font:800 11px Nunito,system-ui,sans-serif;font-style:normal;background:#1F6B41;color:#fff;border-radius:10px;padding:2px 8px;margin-left:4px;white-space:nowrap}
 .of-carte.premium .of-dures{color:rgba(251,246,238,.8)}
 .of-carte.premium .of-dures b{color:#fff}
+
+.of-page .card{font-size:15.5px;line-height:1.5;color:#2B1B22}
+.of-page .of-th,.of-page .of-tr{font-family:Nunito,system-ui,sans-serif}
+.pk-code input::placeholder{color:#8A7780;font-weight:700;letter-spacing:0;opacity:1}
+.pk-note,.of-pay{font-family:Nunito,system-ui,sans-serif}

@@ -76,7 +76,7 @@ export async function Home({ lang }: { lang: Lang }) {
             </article>
             <article className="b">
               <h3>{t('Un profil à ton image', 'A profile that looks like you')}</h3>
-              <p>{t('Thèmes Premium inspirés d’Afrique : Kente, Wax, Bogolan, Nuit d’Abidjan, Gentleman…', 'Premium themes inspired by Africa: Kente, Wax, Bogolan, Abidjan Night, Gentleman…')}</p>
+              <p>{t('Thèmes Premium à motifs africains : Berbère, Zellige, Kente, Mandala…', 'Premium African pattern themes: Berber, Zellige, Kente, Mandala…')}</p>
               <div className="lp2-themes"><i className="t1" /><i className="t2" /><i className="t3" /><i className="t4" /></div>
             </article>
             <article className="b">
