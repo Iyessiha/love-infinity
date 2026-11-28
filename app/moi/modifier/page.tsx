@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { EditerProfil } from '@/components/EditerProfil';
 import { MemberNav } from '@/components/MemberNav';
 import { ChevronLeft } from '@/components/Icons';
-import { themeFond } from '@/lib/themes';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
@@ -29,7 +28,7 @@ export default async function Modifier() {
 
   return (
     <>
-      <main className={`mb${themeFond(p?.theme, premium) ? ' moi-themed' : ''}`} data-theme={themeFond(p?.theme, premium)}>
+      <main className="mb">
         <header className="mb-top"><Link className="mb-ico" href="/moi" aria-label={t('c.back')}><ChevronLeft /></Link><h1 style={{ fontSize: 24 }}>{t('ed.title')}</h1></header>
         <EditerProfil init={{
           bio: p?.bio ?? '', profession: p?.profession ?? '', taille: p?.taille_cm ? String(p.taille_cm) : '', etudes: p?.etudes ?? '',

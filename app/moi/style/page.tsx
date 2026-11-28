@@ -3,7 +3,6 @@ import { StyleProfil } from '@/components/StyleProfil';
 import { MemberNav } from '@/components/MemberNav';
 import { ChevronLeft } from '@/components/Icons';
 import { urlsPhotos } from '@/lib/photos';
-import { themeFond } from '@/lib/themes';
 import { requireComplet } from '@/lib/auth';
 import { getT } from '@/lib/lang';
 import '@/app/membre.css';
@@ -23,7 +22,7 @@ export default async function MonStyle() {
   const premium = Boolean(abo && abo.plan === 'premium' && new Date(abo.expires_at) > new Date());
   return (
     <>
-      <main className={`mb${themeFond(p?.theme, premium) ? ' moi-themed' : ''}`} data-theme={themeFond(p?.theme, premium)}>
+      <main className="mb">
         <header className="mb-top"><Link className="mb-ico" href="/moi" aria-label={t('c.back')}><ChevronLeft /></Link><h1 style={{ fontSize: 24 }}>{t('me.styleT')}</h1></header>
         <StyleProfil theme={p?.theme ?? 'classique'} prompts={(p?.prompts as { q: string; a: string }[]) ?? []} premium={premium} apercu={{ photo: photos?.[0]?.path ? urls.get(photos[0].path) ?? null : null, prenom: p?.prenom ?? '', age, ville: p?.ville ?? null }} />
       </main>

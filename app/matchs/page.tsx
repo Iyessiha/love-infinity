@@ -2,7 +2,6 @@ import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { MemberNav } from '@/components/MemberNav';
 import { MsgIcon, ShieldIcon } from '@/components/Icons';
-import { monThemeFond } from '@/lib/themes';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
@@ -25,8 +24,7 @@ function quand(iso: string, t: T) {
 }
 
 export default async function Matchs() {
-  const { supabase, user } = await requireComplet();
-  const themeF = await monThemeFond(supabase, user.id);
+  const { supabase } = await requireComplet();
   const t = await getT();
   const [{ data }, groupes] = await Promise.all([supabase.rpc('mes_matchs'), chargerStories(supabase)]);
   const liste = (data ?? []) as Match[];
@@ -37,7 +35,7 @@ export default async function Matchs() {
 
   return (
     <>
-      <main className={`mb${themeF ? ' moi-themed' : ''}`} data-theme={themeF}>
+      <main className="mb">
         <header className="mb-top"><Logo width={34} /><h1>{t('msgs.title')}</h1></header>
         <Stories groupes={groupes} />
         <Link href="/faq" className="conv officiel">

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { BoostCarte } from '@/components/BoostCarte';
 import { MemberNav } from '@/components/MemberNav';
 import { CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, ChevronRight } from '@/components/Icons';
-import { themeFond } from '@/lib/themes';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
@@ -48,7 +47,7 @@ export default async function Moi() {
 
   return (
     <>
-      <main className={`mb${themeFond(p?.theme, actif && abo?.plan === 'premium') ? ' moi-themed' : ''}`} data-theme={themeFond(p?.theme, actif && abo?.plan === 'premium')}>
+      <main className="mb">
         <header className="mb-top"><Logo width={34} /><h1>{t('me.title')}</h1><span className="sp" /><Link className="mb-ico" href="/moi/parametres" aria-label={t('me.settings')}><SettingsIcon /></Link></header>
 
         <div className="moi-carte" data-theme={actif && abo?.plan === 'premium' && p?.theme && p.theme !== 'classique' ? p.theme : undefined}>
