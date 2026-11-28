@@ -685,3 +685,7 @@
 .bulle2.moi .trad{border-top-color:rgba(255,255,255,.35)}
 
 .moi-addph{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);z-index:2;background:var(--creme);color:var(--prune);font-weight:800;font-size:15px;padding:12px 22px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.18);text-decoration:none;white-space:nowrap}
+
+/* Le thème Premium ne change que le motif de fond de la conversation : couleurs et typographie de l'interface restent celles de Love Infinity. */
+.mb.chat-themed{--prune:#4A0E2E;--prune2:#33081F;--or:#E8873A;--creme:#FBF6EE;--txt:#2B1B22;--mute:#5E4A53;--ligne:#E6D6CC;--carte:#fff}
+.mb.chat-themed::before{background:linear-gradient(rgba(251,246,238,.38),rgba(251,246,238,.38)),var(--img,none) center/cover no-repeat,var(--creme)}
