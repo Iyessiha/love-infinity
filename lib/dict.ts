@@ -880,6 +880,16 @@ D['tr.err'] = ['Traduction indisponible pour le moment.', 'Translation unavailab
 
 // Fil vertical
 D['nav.feed'] = ['Fil', 'Feed'];
+D['fil.del'] = ['Supprimer (touche encore pour confirmer)', 'Delete (tap again to confirm)'];
+D['fil.post'] = ['Publier sur le Fil', 'Post to the feed'];
+D['fil.postTitle'] = ['Publier sur le Fil', 'Post to the feed'];
+D['fil.postHint'] = ['Photo ou vidéo de 10 secondes max, visible 7 jours sur le Fil (contrairement à une story de 24 h).', 'Photo or video up to 10 seconds, visible for 7 days on the feed (unlike a 24-hour story).'];
+D['fil.postFile'] = ['▣ Choisir une photo ou une vidéo', '▣ Choose a photo or video'];
+D['fil.postCaption'] = ['Légende (facultatif, 150 caractères)', 'Caption (optional, 150 characters)'];
+D['fil.postPublish'] = ['Publier', 'Post'];
+D['fil.postErr'] = ['Publication impossible. Réessaie.', 'Could not post. Please try again.'];
+D['fil.postLimit'] = ['Limite de posts atteinte (3 actifs, 10 en Premium). Supprime-en un ou attends son expiration.', 'Post limit reached (3 active, 10 with Premium). Delete one or wait for it to expire.'];
+D['fil.postContact'] = ['Pas de numéro, lien ou identifiant dans la légende.', 'No phone number, link or handle in the caption.'];
 D['fil.now'] = ['À l’instant', 'Just now'];
 D['fil.ago'] = ['Il y a {h} h', '{h} h ago'];
 D['fil.id'] = ['Identité vérifiée', 'Identity verified'];

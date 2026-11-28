@@ -1,10 +1,12 @@
 'use client';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { SwitchFil } from '@/components/SwitchFil';
+import { PublierFil } from '@/components/PublierFil';
 import { HeartIcon, ShieldIcon } from '@/components/Icons';
 import type { StoryItem } from '@/components/Stories';
 
@@ -21,7 +23,7 @@ function depuis(d: string, t: ReturnType<typeof useT>) {
   return h < 1 ? t('fil.now') : t('fil.ago', { h });
 }
 
-export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[] }) {
+export function Fil({ items, annonces, debut }: { items: ItemFil[]; annonces: Annonce[]; debut?: string }) {
   const t = useT();
   const entrees: Entree[] = [];
   items.forEach((it, i) => {
@@ -35,6 +37,9 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
   const [info, setInfo] = useState<{ msg: string; lien?: string }>();
   const [signal, setSignal] = useState<ItemFil | null>(null);
   const [cache, setCache] = useState<Set<string>>(new Set());
+  const visibles = entrees.filter((e) => e.type === 'pub' || !cache.has(e.it.user_id));
+  const router = useRouter();
+  const [suppr, setSuppr] = useState<string | null>(null);
   const vus = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -45,7 +50,16 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
     }, { root: el, threshold: [0.65] });
     el.querySelectorAll('[data-i]').forEach((n) => obs.observe(n));
     return () => obs.disconnect();
-  }, [entrees.length]);
+  }, [visibles.length]);
+
+  // Arrivée depuis un anneau de story : on ouvre le Fil sur la première publication de cet auteur.
+  useEffect(() => {
+    const el = conteneur.current;
+    if (!el || !debut) return;
+    const idx = visibles.findIndex((e) => e.type === 'story' && e.it.user_id === debut);
+    if (idx > 0) { el.scrollTop = idx * el.clientHeight; setActif(idx); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     conteneur.current?.querySelectorAll('video').forEach((v) => {
@@ -53,13 +67,21 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
       v.muted = muet;
       if (i === actif) void v.play().catch(() => undefined); else { v.pause(); }
     });
-    const e = entrees[actif];
+    const e = visibles[actif];
     if (!e || vus.current.has(e.type === 'story' ? e.it.id : e.a.id)) return;
     const sb = supabaseBrowser();
     if (e.type === 'story') { vus.current.add(e.it.id); if (!e.it.est_moi) void sb.rpc('marquer_story_vue', { p_story: e.it.id }).then(() => undefined); }
     else { vus.current.add(e.a.id); void sb.rpc('compter_annonce', { p_id: e.a.id, p_type: 'vue' }).then(() => undefined); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actif, muet]);
+
+  async function supprimer(it: ItemFil) {
+    if (suppr !== it.id) { setSuppr(it.id); return; }
+    const sb = supabaseBrowser();
+    await sb.from('stories').delete().eq('id', it.id);
+    if (it.path) await sb.storage.from(it.kind === 'video' ? 'clips' : 'photos').remove([it.path]);
+    setSuppr(null); router.refresh();
+  }
 
   async function aimer(it: ItemFil) {
     setInfo(undefined);
@@ -82,11 +104,10 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
     setInfo({ msg: t('fil.reported') });
   }
 
-  const visibles = entrees.filter((e) => e.type === 'pub' || !cache.has(e.it.user_id));
   if (!visibles.length) {
     return (
       <div className="fil-vide">
-        <div className="fil-haut"><SwitchFil actif="fil" surFonce /></div>
+        <div className="fil-haut"><SwitchFil actif="fil" surFonce /><PublierFil /></div>
         <h1>{t('fil.emptyTitle')}</h1>
         <p>{t('fil.emptyText')}</p>
         <Link className="cta" href="/decouvrir">{t('fil.emptyCta')}</Link>
@@ -96,7 +117,7 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
 
   return (
     <>
-      <div className="fil-haut"><SwitchFil actif="fil" surFonce /></div>
+      <div className="fil-haut"><SwitchFil actif="fil" surFonce /><PublierFil /></div>
       <div className="fil" ref={conteneur}>
         {visibles.map((e, i) => (
           <section key={e.type === 'story' ? e.it.id : `${e.a.id}-${i}`} className="fil-item" data-i={i}>
@@ -108,8 +129,14 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
                 <div className="fil-degrade" />
                 <div className="fil-bas">
                   <b>{e.it.prenom}{e.it.niveau >= 2 && <span className="fil-badge"><ShieldIcon size={12} /> {e.it.niveau >= 3 ? t('fil.id') : t('fil.selfie')}</span>}</b>
+                  {e.it.legende && <p className="fil-legende">{e.it.legende}</p>}
                   <small>{depuis(e.it.created_at, t)}</small>
                 </div>
+                {e.it.est_moi && (
+                  <div className="fil-rail">
+                    <button type="button" className={suppr === e.it.id ? 'on' : ''} aria-label={t('fil.del')} onClick={() => void supprimer(e.it)}>{suppr === e.it.id ? '✓' : '🗑'}</button>
+                  </div>
+                )}
                 {!e.it.est_moi && (
                   <div className="fil-rail">
                     <button type="button" className={likes.has(e.it.user_id) ? 'on' : ''} aria-label={t('fil.like')} aria-pressed={likes.has(e.it.user_id)} onClick={() => aimer(e.it)}><HeartIcon filled={likes.has(e.it.user_id)} size={28} /></button>

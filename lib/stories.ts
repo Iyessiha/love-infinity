@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import type { StoryGroup } from '@/components/Stories';
 
-type Ligne = { user_id: string; prenom: string; story_id: string; path: string | null; created_at: string; est_moi: boolean; kind: string; texte: string | null; fond: number };
+type Ligne = { user_id: string; prenom: string; story_id: string; path: string | null; created_at: string; est_moi: boolean; kind: string; texte: string | null; fond: number; destination: string; legende: string | null };
 
 /** Stories actives visibles par le membre connecté, regroupées par auteur, avec liens signés. */
 export async function chargerStories(supabase: SupabaseClient): Promise<StoryGroup[]> {
@@ -21,7 +21,7 @@ export async function chargerStories(supabase: SupabaseClient): Promise<StoryGro
     if (url === undefined) continue;
     let g = groupes.find((x) => x.user_id === l.user_id);
     if (!g) groupes.push((g = { user_id: l.user_id, prenom: l.prenom, est_moi: l.est_moi, items: [] }));
-    g.items.push({ id: l.story_id, url, created_at: l.created_at, kind: l.kind === 'video' ? 'video' : l.kind === 'texte' ? 'texte' : 'photo', texte: l.texte, fond: l.fond, path: l.path ?? undefined });
+    g.items.push({ id: l.story_id, url, created_at: l.created_at, kind: l.kind === 'video' ? 'video' : l.kind === 'texte' ? 'texte' : 'photo', texte: l.texte, fond: l.fond, path: l.path ?? undefined, destination: l.destination === 'fil' ? 'fil' : 'story', legende: l.legende });
   }
   return groupes;
 }

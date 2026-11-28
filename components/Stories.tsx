@@ -5,14 +5,14 @@ import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 
-export type StoryItem = { id: string; url: string; created_at: string; kind: 'photo' | 'video' | 'texte'; texte?: string | null; fond?: number; path?: string | null };
+export type StoryItem = { id: string; url: string; created_at: string; kind: 'photo' | 'video' | 'texte'; texte?: string | null; fond?: number; path?: string | null; destination?: 'story' | 'fil'; legende?: string | null };
 export type StoryGroup = { user_id: string; prenom: string; est_moi: boolean; items: StoryItem[] };
 
 /** Réduit la photo à 1080 px max, en JPEG : stockage léger et envoi rapide. */
-const MAX_VIDEO = 12 * 1024 * 1024;
-const DUREE_MAX = 10.5;
+export const MAX_VIDEO = 12 * 1024 * 1024;
+export const DUREE_MAX = 10.5;
 
-function dureeVideo(f: File): Promise<number> {
+export function dureeVideo(f: File): Promise<number> {
   return new Promise((ok, ko) => {
     const v = document.createElement('video');
     const u = URL.createObjectURL(f);
@@ -23,7 +23,7 @@ function dureeVideo(f: File): Promise<number> {
   });
 }
 
-async function reduire(f: File): Promise<Blob> {
+export async function reduire(f: File): Promise<Blob> {
   const bmp = await createImageBitmap(f);
   const k = Math.min(1, 1080 / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas');
@@ -44,8 +44,12 @@ export function Stories({ groupes }: { groupes: StoryGroup[] }) {
   const [ouvert, setOuvert] = useState<{ g: number; i: number } | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string>();
-  const moi = groupes.find((g) => g.est_moi);
-  const autres = groupes.filter((g) => !g.est_moi);
+  // Les anneaux ne montrent que les vraies stories (24 h) ; les posts du Fil n'y apparaissent pas.
+  const groupesStories = groupes
+    .map((g) => ({ ...g, items: g.items.filter((x) => (x.destination ?? 'story') === 'story') }))
+    .filter((g) => g.items.length);
+  const moi = groupesStories.find((g) => g.est_moi);
+  const autres = groupesStories.filter((g) => !g.est_moi);
 
   async function ajouter(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -116,13 +120,13 @@ export function Stories({ groupes }: { groupes: StoryGroup[] }) {
     setCompose(false); setTexte(''); router.refresh();
   }
 
-  const g = ouvert ? groupes[ouvert.g] : null;
+  const g = ouvert ? groupesStories[ouvert.g] : null;
   const it = g && ouvert ? g.items[ouvert.i] : null;
 
   function suivant() {
     if (!ouvert || !g) return;
     if (ouvert.i + 1 < g.items.length) setOuvert({ g: ouvert.g, i: ouvert.i + 1 });
-    else if (ouvert.g + 1 < groupes.length) setOuvert({ g: ouvert.g + 1, i: 0 });
+    else if (ouvert.g + 1 < groupesStories.length) setOuvert({ g: ouvert.g + 1, i: 0 });
     else setOuvert(null);
   }
   function precedent() {
@@ -156,7 +160,7 @@ export function Stories({ groupes }: { groupes: StoryGroup[] }) {
     <section aria-label={t('st.title')} className="stories">
       <div className="st-rail">
         <div className="st-item">
-          <button type="button" className={`st-ring${moi ? ' vu' : ' ajout'}`} onClick={() => (moi ? setOuvert({ g: groupes.indexOf(moi), i: 0 }) : setChoix(true))} aria-label={t('st.add')} disabled={envoi}>
+          <button type="button" className={`st-ring${moi ? ' vu' : ' ajout'}`} onClick={() => (moi ? setOuvert({ g: groupesStories.indexOf(moi), i: 0 }) : setChoix(true))} aria-label={t('st.add')} disabled={envoi}>
             {moi ? <Mini it={moi.items[0]} /> : <span>+</span>}
           </button>
           <button type="button" className="st-plus" aria-label={t('st.addP')} onClick={() => setChoix(true)} disabled={envoi}>{envoi ? '…' : '+'}</button>
@@ -165,7 +169,7 @@ export function Stories({ groupes }: { groupes: StoryGroup[] }) {
         </div>
         {autres.map((a) => (
           <div className="st-item" key={a.user_id}>
-            <button type="button" className="st-ring" onClick={() => setOuvert({ g: groupes.indexOf(a), i: 0 })} aria-label={a.prenom}>
+            <button type="button" className="st-ring" onClick={() => router.push(`/fil?u=${a.user_id}`)} aria-label={a.prenom}>
               <Mini it={a.items[0]} />
             </button>
             <small>{a.prenom}</small>

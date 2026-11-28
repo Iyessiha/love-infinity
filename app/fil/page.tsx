@@ -8,7 +8,8 @@ import '@/app/membre.css';
 
 export const dynamic = 'force-dynamic';
 
-export default async function PageFil() {
+export default async function PageFil({ searchParams }: { searchParams: Promise<{ u?: string }> }) {
+  const { u } = await searchParams;
   const { supabase, user, profil } = await requireComplet();
   if (profil?.account_status !== 'active') redirect('/decouvrir');
   const adm = supabaseAdmin();
@@ -28,7 +29,7 @@ export default async function PageFil() {
   const { data: pubs } = premium.data ? { data: [] } : await supabase.rpc('annonces_actives', { p_pays: moi?.pays ?? '' });
   return (
     <>
-      <main className="fil-page mb"><Fil items={items} annonces={(pubs ?? []) as Annonce[]} /></main>
+      <main className="fil-page mb"><Fil items={items} annonces={(pubs ?? []) as Annonce[]} debut={u && /^[0-9a-f-]{36}$/i.test(u) ? u : undefined} /></main>
       <MemberNav actif="decouvrir" />
     </>
   );
