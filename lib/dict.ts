@@ -770,3 +770,61 @@ D['pile.undoMatch'] = ['C’est déjà un match : impossible d’annuler.', 'It�
 D['pile.boost'] = ['Boost', 'Boost'];
 D['pile.boostWait'] = ['Boost utilisé', 'Boost used'];
 D['pile.boostOn'] = ['Boost jusqu’à {time}', 'Boost until {time}'];
+
+// Tutoriel d'accueil
+D['tu.skip'] = ['Passer', 'Skip'];
+D['tu.next'] = ['Suivant', 'Next'];
+D['tu.start'] = ['Commencer', 'Get started'];
+D['tu.step'] = ['Étape {n} sur {total}', 'Step {n} of {total}'];
+D['tu.1t'] = ['Bienvenue sur Love Infinity', 'Welcome to Love Infinity'];
+D['tu.1p'] = ['Ici, les profils sont vérifiés. Voici l’essentiel en une minute.', 'Profiles here are verified. Here is the essentials in one minute.'];
+D['tu.1a'] = ['Chaque membre passe par une vérification : photo, identité.', 'Every member goes through verification: photo and identity.'];
+D['tu.1b'] = ['Complète ton profil (3 photos, une bio) : tu reçois bien plus de likes.', 'Complete your profile (3 photos, a bio): you get far more likes.'];
+D['tu.1c'] = ['Plus ton niveau de vérification est élevé, plus ton profil est mis en avant.', 'The higher your verification level, the more your profile is shown.'];
+D['tu.2t'] = ['Découvrir', 'Discover'];
+D['tu.2p'] = ['Tes profils du jour, un par un.', 'Your profiles of the day, one by one.'];
+D['tu.2a'] = ['Touche le cœur pour liker, la croix pour passer. Tu peux aussi glisser la carte.', 'Tap the heart to like, the cross to pass. You can also swipe the card.'];
+D['tu.2b'] = ['Touche la photo pour voir le profil complet, et les stories en haut pour les regarder.', 'Tap the photo to see the full profile, and the stories at the top to watch them.'];
+D['tu.2c'] = ['Le bouton de réglages en haut permet de filtrer par âge, pays et ville.', 'The settings button at the top filters by age, country and city.'];
+D['tu.3t'] = ['Likes et matchs', 'Likes and matches'];
+D['tu.3p'] = ['Un match, c’est quand le like est réciproque.', 'A match is when the like goes both ways.'];
+D['tu.3a'] = ['Quand vous vous likez tous les deux, la conversation s’ouvre.', 'When you both like each other, the conversation opens.'];
+D['tu.3b'] = ['Tu peux joindre un message d’intro à ton like pour te démarquer.', 'You can attach an intro message to your like to stand out.'];
+D['tu.3c'] = ['En gratuit, tu as 5 likes par jour. Ils reviennent chaque jour.', 'On the free plan you get 5 likes a day. They come back every day.'];
+D['tu.4t'] = ['Messages et VIP', 'Messages and VIP'];
+D['tu.4p'] = ['Retrouve tes conversations et les profils les plus vérifiés.', 'Find your conversations and the most verified profiles.'];
+D['tu.4a'] = ['L’onglet Messages liste tes matchs. Une pastille t’indique les messages non lus.', 'The Messages tab lists your matches. A badge shows unread messages.'];
+D['tu.4b'] = ['L’onglet VIP présente une sélection de profils à haut niveau de vérification.', 'The VIP tab shows a selection of highly verified profiles.'];
+D['tu.4c'] = ['L’onglet Likes montre les personnes qui t’ont liké.', 'The Likes tab shows the people who liked you.'];
+D['tu.5t'] = ['Essentiel et Premium', 'Essential and Premium'];
+D['tu.5p'] = ['Va plus vite et fais-toi remarquer.', 'Go faster and get noticed.'];
+D['tu.5a'] = ['Essentiel : likes illimités, filtres avancés, retour en arrière, 5 stories et qui les a vues.', 'Essential: unlimited likes, advanced filters, go back, 5 stories and who viewed them.'];
+D['tu.5b'] = ['Premium : voir qui t’a liké, boost chaque semaine, thèmes de profil, badge, modification des messages.', 'Premium: see who liked you, weekly boost, profile themes, badge, message editing.'];
+D['tu.5c'] = ['Tu peux changer d’offre à tout moment, sans renouvellement automatique.', 'You can change plan at any time, with no automatic renewal.'];
+D['tu.6t'] = ['Ta sécurité', 'Your safety'];
+D['tu.6p'] = ['Quelques règles simples pour rencontrer en confiance.', 'A few simple rules to meet with confidence.'];
+D['tu.6a'] = ['N’envoie jamais d’argent, de crypto ni de carte cadeau, même pour une urgence.', 'Never send money, crypto or gift cards, even for an emergency.'];
+D['tu.6b'] = ['Ne partage ni mot de passe, ni code reçu par SMS, ni photo de tes documents.', 'Never share a password, an SMS code or a photo of your documents.'];
+D['tu.6c'] = ['Pour un premier rendez-vous : un lieu public, et préviens un proche.', 'For a first date: a public place, and tell someone close to you.'];
+D['tu.6d'] = ['Un comportement suspect ? Signale ou bloque depuis la conversation.', 'Suspicious behaviour? Report or block from the conversation.'];
+D['tu.redo'] = ['Revoir le tutoriel', 'Replay the tutorial'];
+
+// Mises en garde dans les conversations
+D['ch.tipT'] = ['Reste prudent·e', 'Stay careful'];
+D['ch.tipP'] = ['N’envoie jamais d’argent ni de codes reçus par SMS, et ne clique pas sur des liens inconnus. Pour un rendez-vous, choisis un lieu public.', 'Never send money or SMS codes, and don’t click unknown links. For a date, choose a public place.'];
+D['ch.tipMore'] = ['Conseils de sécurité', 'Safety tips'];
+D['ch.tipOk'] = ['J’ai compris', 'Got it'];
+
+// Invitations à s'abonner
+D['up.likesT'] = ['Tu as utilisé tes likes du jour', 'You’ve used today’s likes'];
+D['up.likesP'] = ['Passe à Essentiel pour liker sans limite et continuer à rencontrer tout de suite.', 'Go Essential to like without limits and keep meeting people right now.'];
+D['up.cardT'] = ['Rencontre plus vite avec un abonnement', 'Meet people faster with a subscription'];
+D['up.freeA'] = ['Essentiel : likes illimités, filtres avancés, retour en arrière.', 'Essential: unlimited likes, advanced filters, go back.'];
+D['up.freeB'] = ['Premium : vois qui t’a liké et passe en tête de la découverte.', 'Premium: see who liked you and get to the top of discovery.'];
+D['up.from'] = ['À partir de {prix} FCFA / mois', 'From {prix} FCFA / month'];
+D['up.essT'] = ['Passe Premium pour te démarquer', 'Go Premium to stand out'];
+D['up.essA'] = ['Vois qui t’a liké et like en retour pour matcher tout de suite.', 'See who liked you and like back to match right away.'];
+D['up.essB'] = ['Boost chaque semaine : ton profil en tête de la découverte.', 'Weekly boost: your profile at the top of discovery.'];
+D['up.cta'] = ['Voir les offres', 'See plans'];
+D['up.later'] = ['Plus tard', 'Later'];
+D['up.tip'] = ['Essentiel : likes illimités', 'Essential: unlimited likes'];

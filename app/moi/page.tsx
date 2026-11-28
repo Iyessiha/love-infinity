@@ -1,8 +1,10 @@
 import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { BoostCarte } from '@/components/BoostCarte';
+import { UpsellCarte } from '@/components/UpsellCarte';
+import { lireTarifs } from '@/lib/tarifs';
 import { MemberNav } from '@/components/MemberNav';
-import { CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, ChevronRight } from '@/components/Icons';
+import { CompassIcon, CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, ChevronRight } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
@@ -24,6 +26,7 @@ export default async function Moi() {
     supabase.rpc('mes_matchs'),
     supabase.rpc('etat_boost'),
   ]);
+  const { plans } = await lireTarifs();
   const etatBoost = (boost ?? [])[0] as { actif_jusqua: string | null; prochain: string | null } | undefined;
   const urls = await urlsPhotos(supabase, (photos ?? []).map((x) => x.path));
   const photo = photos?.[0]?.path ? urls.get(photos[0].path) : undefined;
@@ -87,6 +90,8 @@ export default async function Moi() {
           </section>
         )}
 
+        {!(actif && abo?.plan === 'premium') && <UpsellCarte t={t} plan={actif ? 'essentiel' : 'gratuit'} prix={(actif ? plans.find((x) => x.code === 'premium') : plans.find((x) => x.code === 'essentiel'))?.prix ?? (actif ? 9000 : 5000)} />}
+
         <section className="card col" style={{ gap: 12 }}>
           <div className="row"><h2 style={{ fontSize: 18 }}>{t('me.trust')}</h2><span className="sp" /><span className="small">{t(`me.st.${p?.account_status ?? 'pending'}`)}</span></div>
           <div className="niveaux">
@@ -104,6 +109,7 @@ export default async function Moi() {
           <Link href="/abonnement"><HeartIcon size={20} /> {t('me.sub')} <span className="fin">{actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free')}</span></Link>
           <Link href="/securite"><LockIcon size={20} /> {t('me.security')}</Link>
           <Link href="/faq"><FlagIcon size={20} /> {t('me.help')}</Link>
+          <Link href="/decouvrir?tuto=1"><CompassIcon size={20} /> {t('tu.redo')}</Link>
           <Link href="/moi/parametres"><SettingsIcon size={20} /> {t('me.settings')}</Link>
           <form action="/auth/signout" method="post"><button type="submit">{t('me.signout')}</button></form>
         </div>

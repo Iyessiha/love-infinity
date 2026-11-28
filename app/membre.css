@@ -618,3 +618,36 @@
 .flt-pied .cta{height:50px;font-size:15.5px}
 .flt-pied .cta.ghost:disabled{opacity:.45}
 .flt-select{width:100%;height:50px;border:1.5px solid #8E7A82;border-radius:14px;padding:0 14px;font:700 16px Nunito,sans-serif;background:#fff;color:var(--txt)}
+
+/* Tutoriel d'accueil */
+.tuto-voile{align-items:center;padding:16px}
+.feuille.tuto{border-radius:26px;padding:18px 20px 20px;gap:12px;align-items:stretch;max-height:90dvh}
+.tuto-tete{display:flex;align-items:center}
+.tuto-passer{background:none;border:0;color:var(--mute);font:800 14px Nunito,sans-serif;cursor:pointer;padding:6px 4px;text-decoration:underline}
+.tuto-rond{width:68px;height:68px;border-radius:50%;background:var(--prune);color:var(--creme);display:flex;align-items:center;justify-content:center;margin:2px auto 0}
+.feuille.tuto h2{text-align:center}
+.tuto-intro{text-align:center;color:var(--mute);font-weight:700;font-size:15px;line-height:1.4}
+.tuto-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tuto-liste li{background:#fff;border:1px solid var(--ligne);border-radius:14px;padding:11px 13px;font-size:15px;font-weight:600;line-height:1.4;color:var(--txt)}
+.tuto-points{display:flex;gap:6px;justify-content:center;margin:2px 0}
+.tuto-points i{width:8px;height:8px;border-radius:50%;background:var(--ligne)}
+.tuto-points i.on{background:var(--prune);width:22px;border-radius:4px}
+
+/* Mise en garde dans les conversations */
+.ch-tip{margin:8px 12px 0;padding:11px 13px;border-radius:14px;background:#FFF4DE;border:1px solid #EBCB8B;display:flex;gap:10px;align-items:flex-start;color:var(--txt)}
+.ch-tip>svg{flex:none;margin-top:2px;color:#8A5A00}
+.ch-tip b{display:block;font-size:14px;color:#6B4400}
+.ch-tip p{font-size:13.5px;line-height:1.4;font-weight:600;margin:2px 0 6px}
+.ch-tip .ch-tip-act{display:flex;gap:14px;font:800 13.5px Nunito,sans-serif}
+.ch-tip .ch-tip-act a,.ch-tip .ch-tip-act button{background:none;border:0;padding:0;color:var(--prune);cursor:pointer;text-decoration:underline;font:inherit}
+
+/* Invitations à s'abonner */
+.up-carte{border-radius:20px;padding:16px;background:linear-gradient(150deg,var(--prune),var(--prune2));color:var(--creme);display:flex;flex-direction:column;gap:8px}
+.up-carte h2{font-size:19px;color:var(--creme);display:flex;align-items:center;gap:8px}
+.up-carte p{font-size:14px;font-weight:600;line-height:1.4;color:#F2E4DA}
+.up-carte .up-prix{font-weight:800;color:#FFD9A8}
+.up-carte .cta{background:var(--or);color:var(--txt);height:48px;font-size:16px;margin-top:4px}
+.up-feuille{align-items:stretch;text-align:center}
+.up-feuille .tuto-rond{background:var(--or);color:var(--txt)}
+.up-feuille .up-later{background:none;border:0;color:var(--mute);font:800 14px Nunito,sans-serif;cursor:pointer;padding:6px;text-decoration:underline}
+.dk-up{color:var(--prune);font-weight:800;text-decoration:underline}

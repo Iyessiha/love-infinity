@@ -33,6 +33,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const [reste, setReste] = useState(restants);
   const [match, setMatch] = useState<{ c: Carte; id: string | null } | null>(null);
   const [erreur, setErreur] = useState<{ message: string; abo?: boolean }>();
+  const [upsell, setUpsell] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [fiche, setFiche] = useState(false);
   const [ecrire, setEcrire] = useState(false);
@@ -57,7 +58,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
       const r = await fetch('/api/swipe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: c.id, action, note }) });
       if (r.status === 401) { router.push('/connexion'); return false; }
       const j = await r.json();
-      if (!j.ok) { setErreur({ message: j.message, abo: j.code === 'limite' }); return false; }
+      if (!j.ok) { setErreur({ message: j.message, abo: j.code === 'limite' }); if (j.code === 'limite') setUpsell(true); return false; }
       if (j.restants !== undefined) setReste(j.restants);
       if (j.match) setMatch({ c, id: j.matchId ?? null });
       setI((n) => n + 1);
@@ -171,6 +172,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const overlays = (
     <>
       {filtreOuvert && <FeuilleFiltres f={filtres} premium={Boolean(abonne)} onClose={() => setFiltreOuvert(false)} />}
+      {upsell && <FeuilleLimite onClose={() => setUpsell(false)} />}
       {match && <EcranMatch c={match.c} moi={moi} matchId={match.id} onClose={() => setMatch(null)} />}
     </>
   );
@@ -248,7 +250,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
         <button className="rond msg" disabled={envoi} onClick={() => setEcrire(true)} aria-label={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={24} /></button>
         <button className="rond like" disabled={envoi} onClick={() => envoler('like')} aria-label={t('pile.likeAria', { name: c.prenom })}><HeartIcon size={34} /></button>
       </div>
-      <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}</>}</p>
+      <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}{!abonne && <> · <Link href="/abonnement#choix" className="dk-up">{t('up.tip')}</Link></>}</>}</p>
 
       {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setI((n) => n + 1); }} />}
       {ecrire && <FeuilleMessage c={c} peutEcrire={peutEcrire} envoi={envoi} erreur={erreur?.message} onClose={() => setEcrire(false)} onEnvoyer={envoyerMessage} />}
@@ -405,6 +407,24 @@ export function EcranMatch({ c, moi, matchId, onClose }: { c: Carte; moi: { pren
       <p style={{ maxWidth: 300 }}>{t('match.text', { name: c.prenom })}</p>
       {matchId ? <Link className="cta or" href={`/matchs/${matchId}`}>{t('match.send')}</Link> : <Link className="cta or" href="/matchs">{t('match.see')}</Link>}
       <button className="cta ghost" style={{ color: '#FBF6EE', borderColor: 'rgba(251,246,238,.6)' }} onClick={onClose}>{t('match.keep')}</button>
+    </div>
+  );
+}
+
+
+/** Feuille affichée quand un membre gratuit a utilisé ses likes du jour. */
+function FeuilleLimite({ onClose }: { onClose: () => void }) {
+  const t = useT();
+  return (
+    <div className="voile" role="dialog" aria-modal="true" aria-labelledby="up-t" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="feuille up-feuille">
+        <div className="poignee" />
+        <div className="tuto-rond" aria-hidden="true"><HeartIcon size={32} /></div>
+        <h2 id="up-t">{t('up.likesT')}</h2>
+        <p className="tuto-intro">{t('up.likesP')}</p>
+        <Link className="cta or" href="/abonnement#choix">{t('up.cta')}</Link>
+        <button type="button" className="up-later" onClick={onClose}>{t('up.later')}</button>
+      </div>
     </div>
   );
 }

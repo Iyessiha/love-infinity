@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { ChevronLeft, FlagIcon, ImageIcon, MicIcon, SendIcon, XIcon } from '@/components/Icons';
+import { ChevronLeft, FlagIcon, ImageIcon, MicIcon, SendIcon, ShieldIcon, XIcon } from '@/components/Icons';
 import '@/app/membre.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
@@ -23,6 +23,10 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
   const sb = useRef(supabaseBrowser()).current;
   const [msgs, setMsgs] = useState<Msg[]>(initial);
   const [reacs, setReacs] = useState<Reac[]>([]);
+  const cleConseil = `li-conseil-${matchId}`;
+  const [conseil, setConseil] = useState(false);
+  useEffect(() => { try { setConseil(localStorage.getItem(cleConseil) !== '1'); } catch { setConseil(true); } }, [cleConseil]);
+  function fermerConseil() { setConseil(false); try { localStorage.setItem(cleConseil, '1'); } catch { /* stockage bloqué */ } }
   const [texte, setTexte] = useState('');
   const [err, setErr] = useState<string>();
   const [menu, setMenu] = useState(false);
@@ -318,6 +322,16 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
           </select>
           <button className="cta" style={{ height: 44, fontSize: 15 }} disabled={!raison} onClick={signaler}>{t('fiche.reportBtn')}</button>
         </div>
+      )}
+      {conseil && (
+        <aside className="ch-tip" role="note">
+          <ShieldIcon size={20} />
+          <div>
+            <b>{t('ch.tipT')}</b>
+            <p>{t('ch.tipP')}</p>
+            <div className="ch-tip-act"><Link href="/securite">{t('ch.tipMore')}</Link><button type="button" onClick={fermerConseil}>{t('ch.tipOk')}</button></div>
+          </div>
+        </aside>
       )}
       <div className="fil-wrap">
         <div className="fil2" ref={fil} onScroll={surDefilement} onClick={() => setActif(null)} role="log" aria-live="polite" aria-label={t('chat.convWith', { name: prenom })}>
