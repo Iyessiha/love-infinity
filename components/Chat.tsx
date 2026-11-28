@@ -175,6 +175,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
       return;
     }
     attentes.current.delete(tmp);
+    void fetch('/api/notif/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ matchId, kind: 'message' }) }).catch(() => undefined);
     setMsgs((l) => {
       const reel = data as Msg;
       const sans = l.filter((x) => x.id !== tmp);
@@ -529,7 +530,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
           )}
         </form>
       )}
-      {feuilleSortie && <FeuilleSortie onClose={() => setFeuilleSortie(false)} onEnvoyer={(v) => actionSortie(() => sb.rpc('proposer_sortie', { p_match: matchId, p_type: v.type, p_lieu: v.lieu, p_quand: v.quand, p_note: v.note || null })).then(() => setFeuilleSortie(false))} />}
+      {feuilleSortie && <FeuilleSortie onClose={() => setFeuilleSortie(false)} onEnvoyer={(v) => actionSortie(() => sb.rpc('proposer_sortie', { p_match: matchId, p_type: v.type, p_lieu: v.lieu, p_quand: v.quand, p_note: v.note || null })).then(() => { void fetch('/api/notif/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ matchId, kind: 'sortie' }) }).catch(() => undefined); setFeuilleSortie(false); })} />}
     </>
   );
 }

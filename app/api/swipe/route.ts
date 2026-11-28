@@ -1,8 +1,10 @@
 import { getT } from '@/lib/lang';
 import { NextResponse, after } from 'next/server';
 import { emailMatch } from '@/lib/email';
+import { pousser } from '@/lib/push';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase/server';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 
 const Body = z.object({ to: z.string().uuid(), action: z.enum(['like', 'pass']), note: z.string().trim().max(280).optional() });
 const rep = (status: number, body: Record<string, unknown>) => NextResponse.json(body, { status });
@@ -33,7 +35,15 @@ export async function POST(req: Request) {
     const { data } = await supabase.from('matches').select('id').eq('user_a', a).eq('user_b', b).maybeSingle();
     match = Boolean(data);
     matchId = data?.id ?? null;
+    const cible0 = p.data.to; const mid0 = matchId; const de = user.id;
+    if (!match) {
+      after(() => pousser(cible0, 'likes', (l) => ({ titre: 'Love Infinity', corps: l === 'en' ? 'Someone liked your profile.' : 'Quelqu’un a aimé ton profil.', url: '/likes', tag: 'like' }), `like:${de}`));
+    }
     if (match) {
+      after(async () => {
+        const { data: a } = await supabaseAdmin().from('profiles').select('prenom').eq('id', de).maybeSingle();
+        await pousser(cible0, 'likes', (l) => ({ titre: l === 'en' ? 'It’s a match!' : 'C’est un match !', corps: l === 'en' ? `You and ${a?.prenom ?? 'someone'} like each other.` : `Toi et ${a?.prenom ?? 'quelqu’un'} vous êtes plu.`, url: mid0 ? `/matchs/${mid0}` : '/matchs', tag: 'match' }), `match:${mid0 ?? de}`);
+      });
       const { data: moi } = await supabase.from('profiles').select('prenom').eq('id', user.id).maybeSingle();
       const cible = p.data.to; const mid = matchId;
       after(() => emailMatch(cible, moi?.prenom ?? 'Quelqu’un', mid));

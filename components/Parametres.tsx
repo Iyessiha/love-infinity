@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { LangSwitch, useT } from '@/components/I18n';
+import { NotifReglages } from '@/components/NotifReglages';
 import '@/app/membre.css';
 
 export function Parametres({ email, pause: pause0, anon: anon0, premium }: { email: string; pause: boolean; anon: boolean; premium: boolean }) {
@@ -56,6 +57,7 @@ export function Parametres({ email, pause: pause0, anon: anon0, premium }: { ema
           ? <button type="button" className="cta ghost" onClick={basculerAnon}>{anon ? t('set.anonOn') : t('set.anonOff')}</button>
           : <Link className="cta ghost" href="/abonnement">{t('set.anonLock')}</Link>}
       </section>
+      <NotifReglages />
       <section className="reglage">
         <h2>{t('set.blockedT')}</h2>
         <p>{t('set.blockedP')}</p>

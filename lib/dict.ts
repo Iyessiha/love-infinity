@@ -915,3 +915,17 @@ D['fil.sponsored'] = ['Sponsorisé', 'Sponsored'];
 D['fil.emptyTitle'] = ['Le fil est vide pour l’instant', 'The feed is empty for now'];
 D['fil.emptyText'] = ['Les stories des membres vérifiés apparaissent ici en plein écran. Publie la tienne pour lancer le mouvement.', 'Stories from verified members show up here in full screen. Post yours to get things started.'];
 D['fil.emptyCta'] = ['Publier une story', 'Post a story'];
+
+D['nt.title'] = ['Notifications', 'Notifications'];
+D['nt.on'] = ['Activées sur cet appareil', 'On for this device'];
+D['nt.off'] = ['Désactivées', 'Off'];
+D['nt.p'] = ['Sois prévenu(e) des nouveaux messages, des likes, des sorties et de ton compte. Jamais le contenu de tes messages.', 'Get alerts for new messages, likes, outings and your account. Never the content of your messages.'];
+D['nt.enable'] = ['Activer les notifications', 'Turn on notifications'];
+D['nt.disable'] = ['Désactiver sur cet appareil', 'Turn off on this device'];
+D['nt.messages'] = ['Nouveaux messages', 'New messages'];
+D['nt.likes'] = ['Likes et matchs', 'Likes and matches'];
+D['nt.sorties'] = ['Sorties : rappels et vérification de sécurité', 'Outings: reminders and safety check'];
+D['nt.compte'] = ['Compte : vérification, abonnement, vues de story', 'Account: verification, subscription, story views'];
+D['nt.indispo'] = ['Ton navigateur ne permet pas les notifications ici. Sur iPhone, ajoute d’abord Love Infinity à l’écran d’accueil.', 'Your browser does not allow notifications here. On iPhone, first add Love Infinity to your home screen.'];
+D['nt.refuse'] = ['Les notifications sont bloquées dans ton navigateur. Autorise-les dans les réglages du site, puis reviens ici.', 'Notifications are blocked in your browser. Allow them in the site settings, then come back.'];
+D['nt.err'] = ['Impossible d’activer les notifications. Réessaie.', 'Could not turn on notifications. Try again.'];

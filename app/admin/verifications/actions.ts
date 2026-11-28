@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { emailVerification } from '@/lib/email';
+import { pousser } from '@/lib/push';
 import { supabaseServer } from '@/lib/supabase/server';
 import { RAISONS_PAR_TYPE, type Kind } from '@/lib/verification';
 
@@ -17,6 +18,10 @@ async function appliquer(supabase: Client, id: string, decision: 'approved' | 'r
   if (decision === 'approved') {
     const { data: v } = await supabaseAdmin().from('verifications').select('user_id').eq('id', id).maybeSingle();
     if (v?.user_id) after(() => emailVerification(v.user_id));
+    if (v?.user_id) after(() => pousser(v.user_id, 'compte', (l) => ({ titre: 'Love Infinity', corps: l === 'en' ? 'Your profile is verified. Your badge is now visible.' : 'Ton profil est vérifié. Ton badge est maintenant visible.', url: '/moi', tag: 'verif' }), `verif:${id}`));
+  } else {
+    const { data: v } = await supabaseAdmin().from('verifications').select('user_id').eq('id', id).maybeSingle();
+    if (v?.user_id) after(() => pousser(v.user_id, 'compte', (l) => ({ titre: 'Love Infinity', corps: l === 'en' ? 'Your verification needs another try. Open the app to see why.' : 'Ta vérification n’a pas pu être validée. Ouvre l’app pour voir pourquoi.', url: '/verification', tag: 'verif' }), `verif:${id}`));
   }
   const chemins = (fichiers ?? []).map((f) => f.file_path);
   if (chemins.length) await supabase.storage.from('verifications').remove(chemins);
