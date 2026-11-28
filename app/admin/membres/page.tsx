@@ -106,7 +106,7 @@ export default async function Membres({ searchParams }: { searchParams: Promise<
                   const classe = mb.account_status === 'active' ? 'good' : mb.account_status === 'pending' ? 'warn' : 'bad';
                   return (
                     <tr key={mb.id}>
-                      <td><b>{mb.prenom ?? '—'}</b> {mb.nom}</td>
+                      <td><Link href={`/admin/membres/${mb.id}`}><b>{mb.prenom ?? '—'}</b> {mb.nom}</Link></td>
                       <td>{age(mb.birth_date) ?? '—'}</td>
                       <td>{GENRE_LABEL[mb.genre ?? ''] ?? '—'}</td>
                       <td>{mb.ville ?? '—'}</td>

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -69,6 +70,8 @@ export default async function Signalements({ searchParams }: { searchParams: Pro
             {r.details ? <blockquote style={{ margin: 0, padding: '10px 14px', background: '#FBF6EE', borderLeft: '3px solid #E8873A', borderRadius: 8 }}>{r.details}</blockquote> : <p className="muted" style={{ margin: 0 }}>Aucun message joint.</p>}
             <form action={traiter} className="adm-row">
               <input type="hidden" name="id" value={r.id} />
+              <Link className="adm-btn ghost" href={`/admin/signalements/${r.id}`}>Voir la conversation</Link>
+              <Link className="adm-btn ghost" href={`/admin/membres/${r.reported_id}`}>Fiche du membre</Link>
               <button className="adm-btn" name="action" value="classer">Classer comme traité</button>
               {!deja && <button className="adm-btn danger" name="action" value="suspendre">Suspendre le membre et classer</button>}
             </form>
