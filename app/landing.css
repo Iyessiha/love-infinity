@@ -505,3 +505,4 @@
 }
 @keyframes fl-defile{0%,25%{transform:translateY(0)}55%,100%{transform:translateY(-50%)}}
 .ht-indice{margin-top:14px;text-align:center;font-size:13px;color:#E6D3CC}
+@media (max-width:600px){.lp2-scene .lp2-flotte{display:none}}
