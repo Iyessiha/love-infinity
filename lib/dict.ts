@@ -867,3 +867,10 @@ D['so.autoProposed'] = ['📅 Sortie proposée', '📅 Outing suggested'];
 D['so.autoAccepted'] = ['📅 Sortie acceptée', '📅 Outing accepted'];
 D['so.autoDeclined'] = ['📅 Sortie refusée', '📅 Outing declined'];
 D['so.autoCancelled'] = ['📅 Sortie annulée', '📅 Outing cancelled'];
+
+// Traduction des messages
+D['tr.btn'] = ['Traduire', 'Translate'];
+D['tr.hide'] = ['Masquer la traduction', 'Hide translation'];
+D['tr.loading'] = ['Traduction…', 'Translating…'];
+D['tr.same'] = ['Ce message est déjà dans ta langue.', 'This message is already in your language.'];
+D['tr.err'] = ['Traduction indisponible pour le moment.', 'Translation unavailable right now.'];

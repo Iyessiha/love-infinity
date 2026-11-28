@@ -29,7 +29,7 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
   return (
     <I18nProvider lang={t.lang}>
     <main className={`mb chatpage${themeF ? ' chat-themed' : ''}`} data-theme={themeF}>
-      <Chat matchId={id} moi={user.id} prenom={m.prenom} autreId={m.autre_id} initial={msgs ?? []} photo={m.photo_path ? urls.get(m.photo_path) ?? null : null} depuis={t.date(m.cree_le)} premium={premium} />
+      <Chat matchId={id} moi={user.id} prenom={m.prenom} autreId={m.autre_id} initial={msgs ?? []} photo={m.photo_path ? urls.get(m.photo_path) ?? null : null} depuis={t.date(m.cree_le)} premium={premium} traduction={Boolean(process.env.DEEPL_API_KEY || process.env.ANTHROPIC_API_KEY)} />
     </main>
     </I18nProvider>
   );

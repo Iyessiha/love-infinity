@@ -21,7 +21,7 @@ const TYPES_SORTIE = ['cafe', 'restaurant', 'bar', 'balade', 'evenement', 'autre
 const REACTIONS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
 const EMOJIS = ['😊', '😂', '😍', '🥰', '😘', '😉', '🙂', '😅', '🤗', '🥹', '😎', '🤩', '👍', '🙏', '👏', '🔥', '❤️', '💕', '✨', '🌹', '☕', '🎶', '🌴', '🎉'];
 
-export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, premium }: { matchId: string; moi: string; prenom: string; autreId: string; initial: Msg[]; photo: string | null; depuis: string; premium: boolean }) {
+export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, premium, traduction }: { matchId: string; moi: string; prenom: string; autreId: string; initial: Msg[]; photo: string | null; depuis: string; premium: boolean; traduction?: boolean }) {
   const t = useT();
   const erreur = (m: string) => t(Object.entries(ERREURS).find(([k]) => m.includes(k))?.[1] ?? 'e.notSent');
   const sb = useRef(supabaseBrowser()).current;
@@ -32,6 +32,18 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
   useEffect(() => { try { setConseil(localStorage.getItem(cleConseil) !== '1'); } catch { setConseil(true); } }, [cleConseil]);
   const [sorties, setSorties] = useState<Sortie[]>([]);
   const [feuilleSortie, setFeuilleSortie] = useState(false);
+  type Trad = { etat: 'charge' | 'ok' | 'meme' | 'erreur'; texte?: string; montre: boolean };
+  const [trads, setTrads] = useState<Record<string, Trad>>({});
+  async function traduire(id: string) {
+    const cur = trads[id];
+    if (cur && (cur.etat === 'ok' || cur.etat === 'meme')) { setTrads((x) => ({ ...x, [id]: { ...cur, montre: !cur.montre } })); return; }
+    setTrads((x) => ({ ...x, [id]: { etat: 'charge', montre: true } }));
+    try {
+      const r = await fetch('/api/traduire', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      const j = await r.json();
+      setTrads((x) => ({ ...x, [id]: j.ok ? { etat: j.identique ? 'meme' : 'ok', texte: j.texte, montre: true } : { etat: 'erreur', montre: true } }));
+    } catch { setTrads((x) => ({ ...x, [id]: { etat: 'erreur', montre: true } })); }
+  }
   const [aide, setAide] = useState<string | null>(null);
   const chargerSorties = useCallback(async () => {
     const depuis = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
@@ -425,6 +437,17 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
                       {m.media_type === 'audio' && m.media_path ? <Vocal path={m.media_path} ms={m.media_ms ?? 1000} />
                         : m.media_type === 'image' && m.media_path ? <PhotoChat path={m.media_path} />
                         : (AUTO[m.body] ? t(AUTO[m.body]) : m.body)}
+                      {traduction && !mien && !m.media_path && !m.etat && !AUTO[m.body] && (() => {
+                        const tr = trads[m.id];
+                        return (
+                          <span className="trad" onClick={(e) => e.stopPropagation()}>
+                            {tr?.montre && tr.etat === 'ok' && <span className="trad-texte" lang={t.lang}>{tr.texte}</span>}
+                            {tr?.montre && tr.etat === 'meme' && <span className="trad-info">{t('tr.same')}</span>}
+                            {tr?.montre && tr.etat === 'erreur' && <span className="trad-info" role="alert">{t('tr.err')}</span>}
+                            <button type="button" onClick={() => void traduire(m.id)} disabled={tr?.etat === 'charge'}>{tr?.etat === 'charge' ? t('tr.loading') : tr?.montre && (tr.etat === 'ok' || tr.etat === 'meme') ? t('tr.hide') : t('tr.btn')}</button>
+                          </span>
+                        );
+                      })()}
                     </>
                   )}
                   <span className="heure">{m.edited_at && !supprime ? `${t('chat.edited')} · ` : ''}{t.time(m.created_at)}{m.etat === 'envoi' ? ` · ${t('chat.sending')}` : mien && m.read_at && !supprime ? t('chat.read') : ''}</span>

@@ -675,3 +675,11 @@
 .so-types{display:flex;flex-wrap:wrap;gap:8px}
 .so-types button{height:38px;padding:0 14px;border-radius:19px;border:1.5px solid var(--ligne);background:#fff;color:var(--txt);font:800 14px Nunito,sans-serif;cursor:pointer}
 .so-types button.on{background:var(--prune);border-color:var(--prune);color:var(--creme)}
+
+/* Traduction des messages */
+.trad{display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,0,0,.18)}
+.trad button{align-self:flex-start;background:none;border:0;padding:0;font:800 12.5px Nunito,sans-serif;color:var(--prune);text-decoration:underline;cursor:pointer}
+.trad button:disabled{opacity:.6;cursor:default}
+.trad-texte{font-style:italic}
+.trad-info{font-size:12.5px;font-weight:700;opacity:.8}
+.bulle2.moi .trad{border-top-color:rgba(255,255,255,.35)}
