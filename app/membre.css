@@ -655,3 +655,23 @@
 .up-feuille .tuto-rond{background:var(--or);color:var(--txt)}
 .up-feuille .up-later{background:none;border:0;color:var(--mute);font:800 14px Nunito,sans-serif;cursor:pointer;padding:6px;text-decoration:underline}
 .dk-up{color:var(--prune);font-weight:800;text-decoration:underline}
+
+/* Sorties */
+.so-liste{display:flex;flex-direction:column;gap:8px;margin:8px 12px 0}
+.so-carte{border-radius:16px;background:#fff;border:1.5px solid var(--ligne);padding:12px 14px;display:flex;flex-direction:column;gap:6px;color:var(--txt)}
+.so-carte.ok{border-color:#2F7D4F;background:#F2FAF5}
+.so-tete{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--mute)}
+.so-tete svg{color:var(--prune)}
+.so-carte b{font-size:16px;color:var(--prune)}
+.so-carte p{font-size:14px;font-weight:600;line-height:1.4;margin:0}
+.so-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.so-act button,.so-act a{height:38px;padding:0 14px;border-radius:19px;border:1.5px solid var(--prune);background:transparent;color:var(--prune);font:800 14px Nunito,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.so-act .plein{background:var(--prune);color:var(--creme)}
+.so-act .danger{border-color:#B3261E;color:#B3261E}
+.so-aide{background:#FFF4DE;border:1px solid #EBCB8B;border-radius:12px;padding:10px 12px}
+.so-form{display:flex;flex-direction:column;gap:10px}
+.so-form label{font-size:13px;font-weight:800;color:var(--mute)}
+.so-form input,.so-form textarea{width:100%;border:1.5px solid var(--ligne);border-radius:14px;background:#fff;padding:12px;font:600 15px Nunito,sans-serif;color:var(--txt)}
+.so-types{display:flex;flex-wrap:wrap;gap:8px}
+.so-types button{height:38px;padding:0 14px;border-radius:19px;border:1.5px solid var(--ligne);background:#fff;color:var(--txt);font:800 14px Nunito,sans-serif;cursor:pointer}
+.so-types button.on{background:var(--prune);border-color:var(--prune);color:var(--creme)}

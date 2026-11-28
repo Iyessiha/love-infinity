@@ -35,3 +35,5 @@ export const MicIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={si
 export const ImageIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-5 4 4 3-3 4 4" /></svg>;
 export const PlayIcon = ({ size = 20 }: P) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>;
 export const PauseIcon = ({ size = 20 }: P) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1.2" /><rect x="13.5" y="5" width="4.5" height="14" rx="1.2" /></svg>;
+
+export const CalendarIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg>;

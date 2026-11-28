@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { ChevronLeft, FlagIcon, ImageIcon, MicIcon, SendIcon, ShieldIcon, XIcon } from '@/components/Icons';
+import { CalendarIcon, ChevronLeft, FlagIcon, ImageIcon, MicIcon, SendIcon, ShieldIcon, XIcon } from '@/components/Icons';
 import '@/app/membre.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
@@ -14,6 +14,9 @@ type Reac = { message_id: string; user_id: string; emoji: string };
 const COLS = 'id,sender_id,body,created_at,read_at,reply_to,deleted_at,edited_at,media_path,media_type,media_ms';
 const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
 const ERREURS: Record<string, string> = { verification_requise: 'e.verif', trop_vite: 'e.fast', indisponible: 'e.gone', compte_inactif: 'e.inactive', contact_externe: 'e.contact', contenu_interdit: 'e.scam', premium_requis: 'e.premium' };
+const ERR_SORTIE: Record<string, string> = { date_invalide: 'e.soDate', deja_propose: 'e.soDup', donnees_invalides: 'e.soData', deja_traite: 'e.soDone' };
+type Sortie = { id: string; proposeur: string; type: string; lieu: string; quand: string; note: string | null; statut: string; bilan_proposeur: string | null; bilan_autre: string | null };
+const TYPES_SORTIE = ['cafe', 'restaurant', 'bar', 'balade', 'evenement', 'autre'];
 const REACTIONS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
 const EMOJIS = ['😊', '😂', '😍', '🥰', '😘', '😉', '🙂', '😅', '🤗', '🥹', '😎', '🤩', '👍', '🙏', '👏', '🔥', '❤️', '💕', '✨', '🌹', '☕', '🎶', '🌴', '🎉'];
 
@@ -26,6 +29,25 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
   const cleConseil = `li-conseil-${matchId}`;
   const [conseil, setConseil] = useState(false);
   useEffect(() => { try { setConseil(localStorage.getItem(cleConseil) !== '1'); } catch { setConseil(true); } }, [cleConseil]);
+  const [sorties, setSorties] = useState<Sortie[]>([]);
+  const [feuilleSortie, setFeuilleSortie] = useState(false);
+  const [aide, setAide] = useState<string | null>(null);
+  const chargerSorties = useCallback(async () => {
+    const depuis = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const { data } = await sb.from('sorties').select('id,proposeur,type,lieu,quand,note,statut,bilan_proposeur,bilan_autre').eq('match_id', matchId).in('statut', ['propose', 'accepte']).gte('quand', depuis).order('quand');
+    setSorties((data ?? []) as Sortie[]);
+  }, [sb, matchId]);
+  useEffect(() => { void chargerSorties(); }, [chargerSorties, msgs.length]);
+  async function actionSortie(f: () => PromiseLike<{ error: { message: string } | null }>) {
+    setErr(undefined);
+    const { error } = await f();
+    if (error) { const k = Object.keys(ERR_SORTIE).find((x) => error.message.includes(x)); setErr(k ? t(ERR_SORTIE[k]) : erreur(error.message)); }
+    void chargerSorties();
+  }
+  function prevenirProche(so: Sortie) {
+    const txt = t('so.shareMsg', { name: prenom, date: t.date(so.quand), time: t.time(so.quand), lieu: so.lieu });
+    window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+  }
   function fermerConseil() { setConseil(false); try { localStorage.setItem(cleConseil, '1'); } catch { /* stockage bloqué */ } }
   const [texte, setTexte] = useState('');
   const [err, setErr] = useState<string>();
@@ -323,6 +345,39 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
           <button className="cta" style={{ height: 44, fontSize: 15 }} disabled={!raison} onClick={signaler}>{t('fiche.reportBtn')}</button>
         </div>
       )}
+      {sorties.length > 0 && (
+        <div className="so-liste">
+          {sorties.map((so) => {
+            const mienne = so.proposeur === moi;
+            const passee = new Date(so.quand).getTime() < Date.now();
+            const monBilan = mienne ? so.bilan_proposeur : so.bilan_autre;
+            return (
+              <section key={so.id} className={`so-carte${so.statut === 'accepte' ? ' ok' : ''}`}>
+                <div className="so-tete"><CalendarIcon size={16} />{so.statut === 'accepte' ? t(passee ? 'so.ended' : 'so.accepted') : mienne ? t('so.pendingMe', { name: prenom }) : t('so.pendingThem', { name: prenom })}</div>
+                <b>{t(`so.type.${so.type}`)} · {so.lieu}</b>
+                <p>{t.date(so.quand, { weekday: 'long', day: 'numeric', month: 'long' })} · {t.time(so.quand)}</p>
+                {so.note && <p>{so.note}</p>}
+                <div className="so-act">
+                  {so.statut === 'propose' && !mienne && <><button type="button" className="plein" onClick={() => actionSortie(() => sb.rpc('repondre_sortie', { p_id: so.id, p_accepter: true }))}>{t('so.accept')}</button><button type="button" onClick={() => actionSortie(() => sb.rpc('repondre_sortie', { p_id: so.id, p_accepter: false }))}>{t('so.decline')}</button></>}
+                  {so.statut === 'accepte' && !passee && <button type="button" className="plein" onClick={() => prevenirProche(so)}>{t('so.share')}</button>}
+                  {!(passee && so.statut === 'accepte') && (so.statut === 'accepte' || mienne) && <button type="button" className="danger" onClick={() => actionSortie(() => sb.rpc('annuler_sortie', { p_id: so.id }))}>{t('so.cancel')}</button>}
+                </div>
+                {so.statut === 'accepte' && passee && !monBilan && (
+                  <div className="col" style={{ gap: 6 }}>
+                    <p><b style={{ fontSize: 15 }}>{t('so.checkT')}</b></p>
+                    <div className="so-act">
+                      <button type="button" className="plein" onClick={() => actionSortie(() => sb.rpc('bilan_sortie', { p_id: so.id, p_etat: 'ok' }))}>{t('so.checkOk')}</button>
+                      <button type="button" className="danger" onClick={() => { setAide(so.id); void actionSortie(() => sb.rpc('bilan_sortie', { p_id: so.id, p_etat: 'aide' })); }}>{t('so.checkHelp')}</button>
+                    </div>
+                  </div>
+                )}
+                {monBilan === 'ok' && <p>{t('so.okThanks')}</p>}
+                {(monBilan === 'aide' || aide === so.id) && <div className="so-aide"><b>{t('so.helpT')}</b><p>{t('so.helpP')}</p></div>}
+              </section>
+            );
+          })}
+        </div>
+      )}
       {conseil && (
         <aside className="ch-tip" role="note">
           <ShieldIcon size={20} />
@@ -443,12 +498,51 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
           ) : (
             <>
               <input ref={fichier} type="file" accept="image/*" hidden onChange={choisirPhoto} />
+              <button type="button" className="compo-emoji" onClick={() => setFeuilleSortie(true)} aria-label={t('so.btn')}><CalendarIcon size={22} /></button>
               <button type="button" className="compo-emoji" onClick={() => fichier.current?.click()} aria-label={t('chat.addPhoto')}><ImageIcon size={22} /></button>
               <button type="button" className="rond envoyer micro" onClick={demarrerVocal} aria-label={t('chat.rec')}><MicIcon size={22} /></button>
             </>
           )}
         </form>
       )}
+      {feuilleSortie && <FeuilleSortie onClose={() => setFeuilleSortie(false)} onEnvoyer={(v) => actionSortie(() => sb.rpc('proposer_sortie', { p_match: matchId, p_type: v.type, p_lieu: v.lieu, p_quand: v.quand, p_note: v.note || null })).then(() => setFeuilleSortie(false))} />}
     </>
+  );
+}
+
+
+/** Feuille « Proposer une sortie » : type, lieu, date et heure, mot facultatif. */
+function FeuilleSortie({ onClose, onEnvoyer }: { onClose: () => void; onEnvoyer: (v: { type: string; lieu: string; quand: string; note: string }) => Promise<void> | void }) {
+  const t = useT();
+  const [type, setType] = useState('cafe');
+  const [lieu, setLieu] = useState('');
+  const [quand, setQuand] = useState('');
+  const [note, setNote] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+  const pret = lieu.trim().length >= 3 && quand !== '';
+  async function valider(e: React.FormEvent) {
+    e.preventDefault();
+    if (!pret || envoi) return;
+    setEnvoi(true);
+    await onEnvoyer({ type, lieu: lieu.trim(), quand: new Date(quand).toISOString(), note: note.trim() });
+    setEnvoi(false);
+  }
+  return (
+    <div className="voile" role="dialog" aria-modal="true" aria-labelledby="so-t" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <form className="feuille so-form" onSubmit={valider}>
+        <div className="poignee" />
+        <h2 id="so-t">{t('so.title')}</h2>
+        <p className="small">{t('so.hint')}</p>
+        <label>{t('so.kind')}</label>
+        <div className="so-types" role="radiogroup" aria-label={t('so.kind')}>{TYPES_SORTIE.map((k) => <button type="button" key={k} role="radio" aria-checked={type === k} className={type === k ? 'on' : undefined} onClick={() => setType(k)}>{t(`so.type.${k}`)}</button>)}</div>
+        <label htmlFor="so-lieu">{t('so.place')}</label>
+        <input id="so-lieu" value={lieu} maxLength={120} placeholder={t('so.placePh')} onChange={(e) => setLieu(e.target.value)} />
+        <label htmlFor="so-quand">{t('so.when')}</label>
+        <input id="so-quand" type="datetime-local" value={quand} onChange={(e) => setQuand(e.target.value)} />
+        <label htmlFor="so-note">{t('so.note')}</label>
+        <textarea id="so-note" rows={2} maxLength={200} value={note} placeholder={t('so.notePh')} onChange={(e) => setNote(e.target.value)} />
+        <button className="cta" disabled={!pret || envoi}>{t('so.send')}</button>
+      </form>
+    </div>
   );
 }
