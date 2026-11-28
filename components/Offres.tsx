@@ -1,3 +1,4 @@
+import { equivalents } from '@/lib/devises';
 import type { ReactNode } from 'react';
 import { tr, type Lang } from '@/lib/i18n';
 import { Check } from '@/components/Icons';
@@ -50,6 +51,7 @@ export function Offres({ lang, plans, cta, actif, cartes = true, remises }: { la
               <h3>{p[lang]}</h3>
               <p className="of-accroche">{p.accroche[lang]}</p>
               <div className="of-prix"><b>{montant === undefined ? '…' : montant.toLocaleString(loc)}</b><span>FCFA{code !== 'gratuit' && <> / {t('mois', 'month')}</>}</span></div>
+              {code !== 'gratuit' && montant !== undefined && <p className="of-dev" title={t('Prix de référence en FCFA ; équivalents indicatifs.', 'Reference price in FCFA; equivalents are indicative.')}>≈ {equivalents(montant, loc).eur} · ≈ {equivalents(montant, loc).usd}</p>}
               {code !== 'gratuit' && montant !== undefined && remises && <p className="of-dures">{t('Dès', 'From')} <b>{mensuelRemise(montant, remises[12]).toLocaleString(loc)} FCFA</b> / {t('mois', 'month')} {t('avec 12 mois', 'on a 12-month plan')} <i>−{remises[12]} %</i></p>}
               <ul>{p.points.map((x) => <li key={x.fr}><Check size={16} />{x[lang]}</li>)}</ul>
               {cta(code)}
@@ -68,6 +70,7 @@ export function Offres({ lang, plans, cta, actif, cartes = true, remises }: { la
           </div>
         ))}
       </div>
+      <p className="of-note">{t('Les prix sont fixés en FCFA, et c’est en FCFA que tu paies. Les équivalents en euros et en dollars sont indicatifs.', 'Prices are set in FCFA, and you pay in FCFA. Euro and dollar equivalents are indicative.')}</p>
       <p className="of-note">{t('Choisis 1, 3, 6 ou 12 mois : plus la durée est longue, moins le mois coûte cher. Pas de renouvellement automatique, et les jours restants sont conservés si tu renouvelles avant la fin.', 'Choose 1, 3, 6 or 12 months: the longer, the cheaper per month. No automatic renewal, and remaining days are kept if you renew before the end.')}</p>
     </div>
   );

@@ -123,3 +123,6 @@
 
 /* Laisse la place à la barre de navigation fixe en bas */
 .of-page{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+.of-dev{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--mu,#6F5A63)}
+.of-carte.premium .of-dev{color:rgba(251,246,238,.75)}

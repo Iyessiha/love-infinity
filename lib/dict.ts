@@ -930,3 +930,4 @@ D['nt.indispo'] = ['Ton navigateur ne permet pas les notifications ici. Sur iPho
 D['nt.refuse'] = ['Les notifications sont bloquées dans ton navigateur. Autorise-les dans les réglages du site, puis reviens ici.', 'Notifications are blocked in your browser. Allow them in the site settings, then come back.'];
 D['nt.err'] = ['Impossible d’activer les notifications. Réessaie.', 'Could not turn on notifications. Try again.'];
 D['ab.done'] = ['Paiement confirmé : ton abonnement {plan} est actif. Merci !', 'Payment confirmed: your {plan} subscription is active. Thank you!'];
+D['ab.payfcfa'] = ['Tu paies en FCFA.', 'You pay in FCFA.'];

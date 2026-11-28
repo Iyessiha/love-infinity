@@ -1,4 +1,5 @@
 'use client';
+import { equivalents } from '@/lib/devises';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/components/I18n';
 
@@ -80,6 +81,7 @@ export function ChoixAbonnement({ initial, mensuels, remises, labelRenew }: { in
         </div>
         <b>{prix ? f(prix.total) : '…'} <small>FCFA</small></b>
       </div>
+      {prix && <p className="of-dev" style={{ textAlign: 'right', margin: '4px 0 0' }}>≈ {equivalents(prix.total, loc).eur} · ≈ {equivalents(prix.total, loc).usd} <small>{t('ab.payfcfa')}</small></p>}
 
       <button type="button" className="of-cta or pk-go" onClick={payer} disabled={envoi || !prix}>
         {envoi ? t('ab.redirect') : labelRenew ? t('pk.renew', { plan: nom }) : t('pk.go', { plan: nom })}
