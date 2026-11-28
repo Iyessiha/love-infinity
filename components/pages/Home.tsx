@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { InstallLanding } from '@/components/InstallLanding';
 import { Check, HeartIcon, MsgIcon, ShieldIcon, XIcon, PinIcon } from '@/components/Icons';
 import { SiteFooter, SiteNav } from '@/components/SiteChrome';
 import { Offres } from '@/components/Offres';
@@ -25,6 +26,7 @@ export async function Home({ lang }: { lang: Lang }) {
               <p className="lp2-sous">{t('Photos contrôlées, selfie vidéo, pièce d’identité : notre équipe vérifie chaque profil. Tu rencontres de vraies personnes, sans faux comptes ni arnaques.', 'Photos checked, video selfie, ID: our team verifies every profile. You meet real people, with no fake accounts or scams.')}</p>
               <div className="lp-actions">
                 <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
+                <InstallLanding lang={lang} />
                 <Link href={href(lang, '/comment-ca-marche')} className="lp-lien">{t('Voir comment ça marche', 'See how it works')}</Link>
               </div>
               <ul className="lp2-garanties">

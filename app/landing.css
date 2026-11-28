@@ -537,3 +537,7 @@
 .hero-tel .lp2-haut{min-height:44px}
 .hero-tel .fl-slide .fl-bas{bottom:30px}
 .hero-tel .fl-slide .fl-rail{bottom:64px}
+
+.lp-btn-install{background:transparent;color:inherit;border:2px solid currentColor}
+.lp-btn-install:hover{background:rgba(255,255,255,.12)}
+.lp-install-aide{margin:0;font-size:14px;line-height:1.4;max-width:34ch}
