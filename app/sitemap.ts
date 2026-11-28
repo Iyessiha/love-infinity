@@ -5,6 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: [string, string][] = [
     ['/', '/en'], ['/tarifs', '/en/pricing'], ['/comment-ca-marche', '/en/how-it-works'], ['/securite', '/en/safety'],
     ['/faq', '/en/faq'], ['/conditions', '/en/terms'], ['/confidentialite', '/en/privacy'],
+    ['/mentions-legales', '/en/legal-notice'], ['/contact', '/en/contact'], ['/remboursement', '/en/refunds'], ['/regles-communaute', '/en/community-guidelines'],
   ];
   return pages.flatMap(([fr, en]) => [
     { url: `${site}${fr === '/' ? '' : fr}`, changeFrequency: 'monthly' as const, priority: fr === '/' ? 1 : 0.7, alternates: { languages: { fr: `${site}${fr === '/' ? '' : fr}`, en: `${site}${en}` } } },

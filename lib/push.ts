@@ -1,4 +1,4 @@
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
 /** Notifications push (navigateur / PWA). Sans clés VAPID, rien n'est envoyé et rien ne casse. */
@@ -12,7 +12,7 @@ function init(): boolean {
   if (pret !== null) return pret;
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY; const priv = process.env.VAPID_PRIVATE_KEY;
   if (!pub || !priv) return (pret = false);
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? 'mailto:monweci@gmail.com', pub, priv);
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? 'mailto:contact@loveinfinity.app', pub, priv);
   return (pret = true);
 }
 

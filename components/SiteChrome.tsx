@@ -50,6 +50,10 @@ export function SiteFooter({ lang, path, credits }: { lang: Lang; path: string; 
           <b className="lp-pied-titre">{t('Informations légales', 'Legal')}</b>
           <Link href={href(lang, '/conditions')}>{t('Conditions d’utilisation', 'Terms of use')}</Link>
           <Link href={href(lang, '/confidentialite')}>{t('Confidentialité', 'Privacy')}</Link>
+          <Link href={href(lang, '/regles-communaute')}>{t('Règles de la communauté', 'Community guidelines')}</Link>
+          <Link href={href(lang, '/remboursement')}>{t('Remboursement', 'Refunds')}</Link>
+          <Link href={href(lang, '/mentions-legales')}>{t('Mentions légales', 'Legal notice')}</Link>
+          <Link href={href(lang, '/contact')}>{t('Nous contacter', 'Contact us')}</Link>
           <span>{SITE.editeur}</span>
         </div>
       </div>

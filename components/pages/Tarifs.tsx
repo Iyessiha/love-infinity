@@ -19,7 +19,7 @@ export async function Tarifs({ lang }: { lang: Lang }) {
       <h2 className="lp-doc-h2">{t('Renouvellement', 'Renewal')}</h2>
       <p>{t('Aucun renouvellement automatique : tu paies la durée choisie (1, 3, 6 ou 12 mois) et tu décides de continuer. Si tu renouvelles avant la fin, les jours restants sont ajoutés à ta nouvelle période.', 'No automatic renewal: you pay for the duration you chose (1, 3, 6 or 12 months) and decide whether to continue. If you renew before it ends, your remaining days are added to your new period.')}</p>
       <h2 className="lp-doc-h2">{t('Un souci de paiement ?', 'A payment problem?')}</h2>
-      <p>{t('Si un paiement est débité sans que ton abonnement s’active, écris-nous : nous corrigeons ou nous remboursons. Nos coordonnées sont sur la page ', 'If a payment is charged but your subscription does not activate, write to us: we fix it or refund you. Our contact details are on the ')}<a href={href(lang, '/confidentialite')}>{t('Confidentialité', 'Privacy')}</a>{t('.', ' page.')}</p>
+      <p>{t('Si un paiement est débité sans que ton abonnement s’active, écris-nous : nous corrigeons ou nous remboursons. Les détails sont sur la page ', 'If a payment is charged but your subscription does not activate, write to us: we fix it or refund you. Details are on the ')}<a href={href(lang, '/remboursement')}>{t('Remboursement', 'Refunds')}</a>{t('.', ' page.')}</p>
     </InfoPage>
   );
 }
