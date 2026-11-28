@@ -506,3 +506,30 @@
 @keyframes fl-defile{0%,25%{transform:translateY(0)}55%,100%{transform:translateY(-50%)}}
 .ht-indice{margin-top:14px;text-align:center;font-size:13px;color:#E6D3CC}
 @media (max-width:600px){.lp2-scene .lp2-flotte{display:none}}
+
+/* ===== Maquette iPhone réaliste ===== */
+.lp2-tel.hero-tel{width:min(290px,70vw);aspect-ratio:9/19.3;padding:9px;border-radius:54px;transform:none;
+  background:linear-gradient(145deg,#4a4a50,#1b1b1e 38%,#3a3a40 62%,#17171a);
+  box-shadow:inset 0 0 0 1.5px #6d6d75,inset 0 0 0 4px #0d0d0f,0 60px 100px -34px rgba(0,0,0,.8),0 24px 40px -22px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:no-preference){.lp2-tel.hero-tel{animation:ht-monte .9s cubic-bezier(.2,.8,.2,1) both}}
+@keyframes ht-monte{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.hero-tel .ht-scene{border-radius:45px;background:#000;box-shadow:0 0 0 1px #000}
+.hero-tel .ht-scene::after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 28%,rgba(255,255,255,0) 72%,rgba(255,255,255,.05) 100%)}
+.ht-b{position:absolute;background:linear-gradient(90deg,#2a2a2e,#5b5b62 60%,#2a2a2e);width:3.5px}
+.ht-b1,.ht-b2,.ht-b3{left:-3px;border-radius:2px 0 0 2px}
+.ht-b1{top:15%;height:5%}
+.ht-b2{top:23%;height:9%}
+.ht-b3{top:34%;height:9%}
+.ht-b4{right:-3px;top:27%;height:14%;border-radius:0 2px 2px 0}
+.ht-ile{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:10;width:31%;height:26px;border-radius:15px;background:#000;display:flex;align-items:center;justify-content:flex-end;padding-right:9px}
+.ht-ile span{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2d3a5a,#0a0d18 70%)}
+.ht-statut{position:absolute;top:13px;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:0 24px 0 28px;color:#14040C;font:800 12.5px Nunito,sans-serif;transition:color .4s}
+.ht-statut span{display:flex;gap:5px;align-items:center}
+.vue-f .ht-statut{color:#fff}
+.ht-accueil{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);z-index:10;width:34%;height:4.5px;border-radius:3px;background:#14040C;opacity:.85;transition:background .4s}
+.vue-f .ht-accueil{background:#fff}
+.hero-tel .ht-switch{top:46px}
+.hero-tel .lp2-ecran{padding-top:46px;padding-bottom:22px;border-radius:0}
+.hero-tel .lp2-haut{min-height:44px}
+.hero-tel .fl-slide .fl-bas{bottom:30px}
+.hero-tel .fl-slide .fl-rail{bottom:64px}
