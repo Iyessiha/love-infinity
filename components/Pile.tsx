@@ -256,7 +256,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   );
 }
 
-function FeuilleMessage({ c, peutEcrire, envoi, erreur, onClose, onEnvoyer }: {
+export function FeuilleMessage({ c, peutEcrire, envoi, erreur, onClose, onEnvoyer }: {
   c: Carte; peutEcrire: boolean; envoi: boolean; erreur?: string; onClose: () => void; onEnvoyer: (t: string) => Promise<boolean>;
 }) {
   const t = useT();
@@ -369,7 +369,7 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
   );
 }
 
-function EcranMatch({ c, moi, matchId, onClose }: { c: Carte; moi: { prenom: string; photo: string | null }; matchId: string | null; onClose: () => void }) {
+export function EcranMatch({ c, moi, matchId, onClose }: { c: Carte; moi: { prenom: string; photo: string | null }; matchId: string | null; onClose: () => void }) {
   const t = useT();
   return (
     <div className="match" role="dialog" aria-modal="true" aria-label={t('match.aria')}>

@@ -52,7 +52,7 @@ export function VipGrille({ cartes, premium }: { cartes: VipCarte[]; premium: bo
           return (
             <li key={c.id} className={`vip-carte${c.photo ? '' : ' flou'}`}>
               {premium
-                ? <>{contenu}<button type="button" className={`vip-like${aimes.has(c.id) ? ' on' : ''}`} disabled={aimes.has(c.id)} onClick={() => aimer(c)} aria-label={t('st.like', { name: c.prenom })}><HeartIcon size={20} filled={aimes.has(c.id)} /></button></>
+                ? <><Link href={`/vip/${c.id}`} aria-label={`${c.prenom}, ${c.age}`}>{contenu}</Link><button type="button" className={`vip-like${aimes.has(c.id) ? ' on' : ''}`} disabled={aimes.has(c.id)} onClick={() => aimer(c)} aria-label={t('st.like', { name: c.prenom })}><HeartIcon size={20} filled={aimes.has(c.id)} /></button></>
                 : <Link href="/abonnement#choix" aria-label={t('vip.unlock')}>{contenu}</Link>}
             </li>
           );
