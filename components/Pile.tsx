@@ -45,6 +45,10 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const depart = useRef<{ x: number } | null>(null);
   const bouge = useRef(false);
   const c = cartes[i];
+  // Précharge les 2 premières photos des 3 profils suivants : plus de carte vide entre deux profils.
+  useEffect(() => {
+    for (const suivante of cartes.slice(i + 1, i + 4)) for (const src of suivante.photos.slice(0, 2)) { const im = new Image(); im.decoding = 'async'; im.src = src; }
+  }, [i, cartes]);
   const suivante = cartes[i + 1];
   const th = c ? themeEffectif(c) : null;
   useDefilement(c?.photos.length ?? 0, photo, setPhoto, Boolean(c) && !fiche && !ecrire && !filtreOuvert && !match && mode === '' && !envoi);

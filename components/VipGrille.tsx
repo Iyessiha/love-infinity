@@ -26,7 +26,7 @@ export function VipGrille({ cartes, premium }: { cartes: VipCarte[]; premium: bo
     } catch { setInfo({ msg: t('c.netErr') }); }
   }
 
-  if (cartes.length === 0) return <div className="vide"><div className="rond-deco"><CrownIcon size={36} /></div><h2>{t('vip.emptyT')}</h2><p>{t('vip.emptyP')}</p></div>;
+  if (cartes.length === 0) return <div className="vide"><div className="rond-deco"><CrownIcon size={36} /></div><h2>{t('vip.emptyT')}</h2><p>{t('vip.emptyP')}</p><Link className="cta" href="/decouvrir">{t('vip.emptyCta')}</Link>{!premium && <Link className="lien-doux" href="/abonnement#choix">{t('vip.emptyPrem')}</Link>}</div>;
 
   return (
     <>
