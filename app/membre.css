@@ -592,3 +592,6 @@
 .chat-themed .vide h2{color:var(--prune)}
 .chat-themed .erreur{color:#4A0E2E}
 .chat-themed .vocal button{color:#33081F}
+
+/* Modifier / supprimer : étiquette Premium dans le menu d'un message */
+.act-liste .tag-prem{margin-left:6px;font-size:.62rem;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--or);color:#33081F;vertical-align:middle}

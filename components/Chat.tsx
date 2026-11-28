@@ -8,16 +8,16 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { PhotoChat, Vocal, formatAudio, reduirePhoto } from '@/components/MediaChat';
 
-export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; media_path?: string | null; media_type?: 'audio' | 'image' | null; media_ms?: number | null; etat?: 'envoi' | 'echec' };
+export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; edited_at?: string | null; media_path?: string | null; media_type?: 'audio' | 'image' | null; media_ms?: number | null; etat?: 'envoi' | 'echec' };
 type Reac = { message_id: string; user_id: string; emoji: string };
 
-const COLS = 'id,sender_id,body,created_at,read_at,reply_to,deleted_at,media_path,media_type,media_ms';
+const COLS = 'id,sender_id,body,created_at,read_at,reply_to,deleted_at,edited_at,media_path,media_type,media_ms';
 const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
-const ERREURS: Record<string, string> = { verification_requise: 'e.verif', trop_vite: 'e.fast', indisponible: 'e.gone', compte_inactif: 'e.inactive', contact_externe: 'e.contact', contenu_interdit: 'e.scam' };
+const ERREURS: Record<string, string> = { verification_requise: 'e.verif', trop_vite: 'e.fast', indisponible: 'e.gone', compte_inactif: 'e.inactive', contact_externe: 'e.contact', contenu_interdit: 'e.scam', premium_requis: 'e.premium' };
 const REACTIONS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
 const EMOJIS = ['😊', '😂', '😍', '🥰', '😘', '😉', '🙂', '😅', '🤗', '🥹', '😎', '🤩', '👍', '🙏', '👏', '🔥', '❤️', '💕', '✨', '🌹', '☕', '🎶', '🌴', '🎉'];
 
-export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: { matchId: string; moi: string; prenom: string; autreId: string; initial: Msg[]; photo: string | null; depuis: string }) {
+export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, premium }: { matchId: string; moi: string; prenom: string; autreId: string; initial: Msg[]; photo: string | null; depuis: string; premium: boolean }) {
   const t = useT();
   const erreur = (m: string) => t(Object.entries(ERREURS).find(([k]) => m.includes(k))?.[1] ?? 'e.notSent');
   const sb = useRef(supabaseBrowser()).current;
@@ -30,6 +30,8 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
   const [fini, setFini] = useState<string>();
   const [actif, setActif] = useState<string | null>(null);
   const [reponse, setReponse] = useState<Msg | null>(null);
+  const [edition, setEdition] = useState<Msg | null>(null);
+  const [nudge, setNudge] = useState(false);
   const [emojis, setEmojis] = useState(false);
   const [enLigne, setEnLigne] = useState(false);
   const [ecrit, setEcrit] = useState(false);
@@ -75,7 +77,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, (p) => {
         const m = p.new as Msg;
-        setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, read_at: m.read_at, deleted_at: m.deleted_at } : x)));
+        setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, read_at: m.read_at, deleted_at: m.deleted_at, body: m.body, edited_at: m.edited_at } : x)));
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, () => { void charger(); })
       .on('presence', { event: 'sync' }, () => {
@@ -199,6 +201,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
     const body = texte.trim();
     if (!body) return;
     setErr(undefined);
+    if (edition) { void modifier(edition, body); return; }
     const tmp = `tmp-${Date.now()}`;
     const cite = reponse?.id ?? null;
     setMsgs((l) => [...l, { id: tmp, sender_id: moi, body, created_at: new Date().toISOString(), read_at: null, reply_to: cite, etat: 'envoi' }]);
@@ -223,6 +226,23 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
     });
     const { error } = await sb.rpc('reagir', { p_message: m.id, p_emoji: emoji });
     if (error) void charger();
+  }
+  function reserve() { setActif(null); setNudge(true); }
+  function commencerEdition(m: Msg) {
+    setActif(null); setReponse(null); setErr(undefined); setNudge(false); setEdition(m); setTexte(m.body);
+    setTimeout(() => zone.current?.focus(), 0);
+  }
+  function annulerEdition() { setEdition(null); setTexte(''); if (zone.current) zone.current.style.height = 'auto'; }
+  async function modifier(m: Msg, body: string) {
+    if (body === m.body) return annulerEdition();
+    const ancien = m.body;
+    setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, body, edited_at: new Date().toISOString() } : x)));
+    annulerEdition();
+    const { error } = await sb.rpc('modifier_message', { p_message: m.id, p_body: body });
+    if (error) {
+      setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, body: ancien, edited_at: m.edited_at } : x)));
+      if (error.message.includes('premium_requis')) setNudge(true); else setErr(erreur(error.message));
+    }
   }
   async function supprimer(m: Msg) {
     setActif(null);
@@ -337,7 +357,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
                         : m.body}
                     </>
                   )}
-                  <span className="heure">{t.time(m.created_at)}{m.etat === 'envoi' ? ` · ${t('chat.sending')}` : mien && m.read_at && !supprime ? t('chat.read') : ''}</span>
+                  <span className="heure">{m.edited_at && !supprime ? `${t('chat.edited')} · ` : ''}{t.time(m.created_at)}{m.etat === 'envoi' ? ` · ${t('chat.sending')}` : mien && m.read_at && !supprime ? t('chat.read') : ''}</span>
                 </div>
                 {!supprime && groupes.length > 0 && (
                   <div className="reacs">
@@ -353,7 +373,8 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
                     <div className="act-liste">
                       <button type="button" onClick={() => repondre(m)}>{t('chat.reply')}</button>
                       {!m.media_type && <button type="button" onClick={() => copier(m)}>{t('chat.copy')}</button>}
-                      {mien && <button type="button" className="danger" onClick={() => supprimer(m)}>{t('chat.del')}</button>}
+                      {mien && !m.media_type && <button type="button" onClick={() => (premium ? commencerEdition(m) : reserve())}>{t('chat.edit')}{!premium && <small className="tag-prem">Premium</small>}</button>}
+                      {mien && <button type="button" className="danger" onClick={() => (premium ? supprimer(m) : reserve())}>{t('chat.del')}{!premium && <small className="tag-prem">Premium</small>}</button>}
                     </div>
                   </div>
                 )}
@@ -367,6 +388,17 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
         {nouveaux > 0 && <button type="button" className="vers-bas" onClick={() => defiler()}>{t('chat.newMsgs')} · {nouveaux}</button>}
       </div>
       {err && <div className="erreur" role="alert">{err}</div>}
+      {nudge && (
+        <div className="erreur" role="alert">
+          {t('chat.premiumOnly')} <Link href="/tarifs" style={{ fontWeight: 700, textDecoration: 'underline' }}>{t('chat.seePremium')}</Link>
+        </div>
+      )}
+      {edition && (
+        <div className="reponse-barre">
+          <div><b>{t('chat.editing')}</b><span>{edition.body}</span></div>
+          <button type="button" onClick={annulerEdition} aria-label={t('chat.cancelEdit')}><XIcon size={18} /></button>
+        </div>
+      )}
       {reponse && (
         <div className="reponse-barre">
           <div><b>{t('chat.replyTo', { name: nomDe(reponse) })}</b><span>{reponse.body}</span></div>
