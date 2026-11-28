@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { SwitchFil } from '@/components/SwitchFil';
@@ -135,6 +136,7 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
           </section>
         ))}
       </div>
+      {typeof document !== 'undefined' && createPortal(<>
       {info && <div className="fil-info" role="status">{info.msg}{info.lien && <> <Link href={info.lien}>{t('fil.open')}</Link></>}<button type="button" aria-label={t('st.close')} onClick={() => setInfo(undefined)}>×</button></div>}
       {signal && (
         <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t('fil.report')}>
@@ -146,6 +148,7 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
           </div>
         </div>
       )}
+      </>, document.body)}
     </>
   );
 }
