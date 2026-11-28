@@ -15,7 +15,7 @@ export default async function Moi() {
   const { supabase, user } = await requireComplet();
   const t = await getT();
   const [{ data: p }, { data: photos }, { data: abo }, { data: restants }, { data: likes }, { data: matchs }, { data: boost }] = await Promise.all([
-    supabase.from('profiles').select('prenom,birth_date,ville,bio,intention,profession,verification_level,account_status,taille_cm,etudes,langues,interets').eq('id', user.id).single(),
+    supabase.from('profiles').select('prenom,birth_date,ville,bio,intention,profession,verification_level,account_status,taille_cm,etudes,langues,interets,theme').eq('id', user.id).single(),
     supabase.from('profile_photos').select('path').eq('user_id', user.id).order('position'),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
     supabase.rpc('likes_restants'),
@@ -50,9 +50,9 @@ export default async function Moi() {
       <main className="mb">
         <header className="mb-top"><Logo width={34} /><h1>{t('me.title')}</h1><span className="sp" /><Link className="mb-ico" href="/moi/parametres" aria-label={t('me.settings')}><SettingsIcon /></Link></header>
 
-        <div className="moi-carte">
+        <div className="moi-carte" data-theme={actif && abo?.plan === 'premium' && p?.theme && p.theme !== 'classique' ? p.theme : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {photo && <img src={photo} alt={t('me.mainPhoto')} />}
+          <div className="moi-ph">{photo && <img src={photo} alt={t('me.mainPhoto')} />}</div>
           {actif && abo?.plan === 'premium' && <em className="badge-prem moi-prem"><CrownIcon size={13} />{t('badge.premium')}</em>}
           <div className="t">
             <b>{p?.prenom}{age ? `, ${age}` : ''}</b>
