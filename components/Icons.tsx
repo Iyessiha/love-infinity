@@ -31,3 +31,7 @@ export function CrownIcon({ size = 16 }: { size?: number }) {
 }
 export const UndoIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>;
 export const BoltIcon = ({ size = 18 }: P) => <svg {...s} width={size} height={size}><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>;
+export const MicIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>;
+export const ImageIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-5 4 4 3-3 4 4" /></svg>;
+export const PlayIcon = ({ size = 20 }: P) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>;
+export const PauseIcon = ({ size = 20 }: P) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1.2" /><rect x="13.5" y="5" width="4.5" height="14" rx="1.2" /></svg>;

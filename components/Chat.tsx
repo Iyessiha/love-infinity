@@ -1,16 +1,17 @@
 'use client';
 import Link from 'next/link';
-import { ChevronLeft, FlagIcon, SendIcon, XIcon } from '@/components/Icons';
+import { ChevronLeft, FlagIcon, ImageIcon, MicIcon, SendIcon, XIcon } from '@/components/Icons';
 import '@/app/membre.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
+import { PhotoChat, Vocal, formatAudio, reduirePhoto } from '@/components/MediaChat';
 
-export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; etat?: 'envoi' | 'echec' };
+export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; media_path?: string | null; media_type?: 'audio' | 'image' | null; media_ms?: number | null; etat?: 'envoi' | 'echec' };
 type Reac = { message_id: string; user_id: string; emoji: string };
 
-const COLS = 'id,sender_id,body,created_at,read_at,reply_to,deleted_at';
+const COLS = 'id,sender_id,body,created_at,read_at,reply_to,deleted_at,media_path,media_type,media_ms';
 const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
 const ERREURS: Record<string, string> = { verification_requise: 'e.verif', trop_vite: 'e.fast', indisponible: 'e.gone', compte_inactif: 'e.inactive', contact_externe: 'e.contact', contenu_interdit: 'e.scam' };
 const REACTIONS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
@@ -41,6 +42,10 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
   const canal = useRef<RealtimeChannel | null>(null);
   const frappe = useRef<{ dernier: number; arret?: ReturnType<typeof setTimeout> }>({ dernier: 0 });
   const zone = useRef<HTMLTextAreaElement>(null);
+  const fichier = useRef<HTMLInputElement>(null);
+  const attentes = useRef(new Map<string, { blob: Blob; type: 'audio' | 'image'; ms: number; ext: string; mime: string }>());
+  const [rec, setRec] = useState<{ ms: number } | null>(null);
+  const enreg = useRef<{ mr: MediaRecorder; flux: MediaStream; morceaux: Blob[]; debut: number; fmt: { mime: string; ext: string }; envoyer: boolean; tick: ReturnType<typeof setInterval> } | null>(null);
 
   const chargerReacs = useCallback(async (ids: string[]) => {
     if (!ids.length) return;
@@ -113,18 +118,81 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
   }
 
   async function poster(body: string, cite: string | null, tmp: string) {
-    const { data, error } = await sb.from('messages').insert({ match_id: matchId, sender_id: moi, body, reply_to: cite }).select(COLS).single();
+    const att = attentes.current.get(tmp);
+    let media: { media_path: string; media_type: string; media_ms: number } | undefined;
+    if (att) {
+      const chemin = `${matchId}/${moi}/${crypto.randomUUID()}.${att.ext}`;
+      const { error: ep } = await sb.storage.from('chat').upload(chemin, att.blob, { contentType: att.mime.split(';')[0] });
+      if (ep) { setMsgs((l) => l.map((x) => (x.id === tmp ? { ...x, etat: 'echec' } : x))); setErr(t('e.notSent')); return; }
+      media = { media_path: chemin, media_type: att.type, media_ms: att.ms };
+    }
+    const { data, error } = await sb.from('messages').insert({ match_id: matchId, sender_id: moi, body, reply_to: cite, ...media }).select(COLS).single();
     if (error || !data) {
       setMsgs((l) => l.map((x) => (x.id === tmp ? { ...x, etat: 'echec' } : x)));
       setErr(erreur(error?.message ?? ''));
+      if (media) void sb.storage.from('chat').remove([media.media_path]);
       return;
     }
+    attentes.current.delete(tmp);
     setMsgs((l) => {
       const reel = data as Msg;
       const sans = l.filter((x) => x.id !== tmp);
       return sans.some((x) => x.id === reel.id) ? sans : [...sans, reel];
     });
   }
+
+  function envoyerMedia(blob: Blob, type: 'audio' | 'image', ms: number, ext: string, mime: string) {
+    setErr(undefined);
+    const tmp = `tmp-${Date.now()}`;
+    const cite = reponse?.id ?? null;
+    const body = t(type === 'audio' ? 'chat.voiceBody' : 'chat.photoBody');
+    attentes.current.set(tmp, { blob, type, ms, ext, mime });
+    setMsgs((l) => [...l, { id: tmp, sender_id: moi, body, created_at: new Date().toISOString(), read_at: null, reply_to: cite, etat: 'envoi' }]);
+    setReponse(null);
+    procheBas.current = true;
+    void poster(body, cite, tmp);
+  }
+
+  async function choisirPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0]; e.target.value = '';
+    if (!f || !f.type.startsWith('image/')) return;
+    try { envoyerMedia(await reduirePhoto(f), 'image', 1, 'jpg', 'image/jpeg'); } catch { setErr(t('e.notSent')); }
+  }
+
+  async function demarrerVocal() {
+    const fmt = formatAudio();
+    if (!fmt || !navigator.mediaDevices?.getUserMedia) return setErr(t('chat.micDenied'));
+    let flux: MediaStream;
+    try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return setErr(t('chat.micDenied')); }
+    setErr(undefined);
+    const mr = new MediaRecorder(flux, { mimeType: fmt.mime });
+    const morceaux: Blob[] = [];
+    mr.ondataavailable = (ev) => { if (ev.data.size) morceaux.push(ev.data); };
+    const debut = Date.now();
+    const tick = setInterval(() => {
+      const ms = Date.now() - debut;
+      setRec({ ms });
+      if (ms >= 60000) arreterVocal(true);
+    }, 250);
+    mr.onstop = () => {
+      flux.getTracks().forEach((x) => x.stop());
+      clearInterval(tick);
+      const e = enreg.current; enreg.current = null; setRec(null);
+      if (e?.envoyer && morceaux.length) {
+        const ms = Math.min(60000, Date.now() - debut);
+        if (ms >= 800) envoyerMedia(new Blob(morceaux, { type: fmt.mime }), 'audio', ms, fmt.ext, fmt.mime);
+      }
+    };
+    enreg.current = { mr, flux, morceaux, debut, fmt, envoyer: false, tick };
+    setRec({ ms: 0 });
+    mr.start();
+  }
+  function arreterVocal(envoyer: boolean) {
+    const e = enreg.current; if (!e) return;
+    e.envoyer = envoyer;
+    if (e.mr.state !== 'inactive') e.mr.stop();
+  }
+  useEffect(() => () => { const e = enreg.current; if (e) { e.envoyer = false; clearInterval(e.tick); if (e.mr.state !== 'inactive') e.mr.stop(); } }, []);
 
   function envoyer(e?: React.FormEvent) {
     e?.preventDefault();
@@ -264,7 +332,9 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
                           <b>{nomDe(cite)}</b><span>{cite.deleted_at ? t('chat.deleted') : cite.body}</span>
                         </button>
                       )}
-                      {m.body}
+                      {m.media_type === 'audio' && m.media_path ? <Vocal path={m.media_path} ms={m.media_ms ?? 1000} />
+                        : m.media_type === 'image' && m.media_path ? <PhotoChat path={m.media_path} />
+                        : m.body}
                     </>
                   )}
                   <span className="heure">{t.time(m.created_at)}{m.etat === 'envoi' ? ` · ${t('chat.sending')}` : mien && m.read_at && !supprime ? t('chat.read') : ''}</span>
@@ -282,7 +352,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
                     </div>
                     <div className="act-liste">
                       <button type="button" onClick={() => repondre(m)}>{t('chat.reply')}</button>
-                      <button type="button" onClick={() => copier(m)}>{t('chat.copy')}</button>
+                      {!m.media_type && <button type="button" onClick={() => copier(m)}>{t('chat.copy')}</button>}
                       {mien && <button type="button" className="danger" onClick={() => supprimer(m)}>{t('chat.del')}</button>}
                     </div>
                   </div>
@@ -304,17 +374,35 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis }: 
         </div>
       )}
       {emojis && <div className="emoji-panneau" role="group" aria-label={t('chat.emoji')}>{EMOJIS.map((e) => <button key={e} type="button" onClick={() => { signalerFrappe(texte + e); zone.current?.focus(); }}>{e}</button>)}</div>}
-      <form className="compo" onSubmit={envoyer}>
-        <button type="button" className="compo-emoji" aria-pressed={emojis} aria-label={t('chat.emoji')} onClick={() => setEmojis((v) => !v)}>😊</button>
-        <label className="sr" htmlFor="msg">{t('chat.you')}</label>
-        <textarea
-          id="msg" ref={zone} rows={1} value={texte} maxLength={1000} placeholder={t('chat.ph', { name: prenom })} autoComplete="off"
-          onChange={(e) => signalerFrappe(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && pasMobile) { e.preventDefault(); envoyer(); } }}
-        />
-        {texte.length > 850 && <span className="compo-nb" aria-hidden="true">{texte.length}/1000</span>}
-        <button className="rond envoyer" disabled={!texte.trim()} aria-label={t('chat.send')}><SendIcon size={20} /></button>
-      </form>
+      {rec ? (
+        <div className="compo rec" role="group" aria-label={t('chat.recording')}>
+          <button type="button" className="compo-emoji" onClick={() => arreterVocal(false)} aria-label={t('chat.recCancel')}><XIcon size={20} /></button>
+          <span className="rec-point" aria-hidden="true" />
+          <span className="rec-t" role="timer">{Math.floor(rec.ms / 60000)}:{String(Math.floor(rec.ms / 1000) % 60).padStart(2, '0')}</span>
+          <span className="rec-l">{t('chat.recording')}</span>
+          <button type="button" className="rond envoyer" onClick={() => arreterVocal(true)} aria-label={t('chat.recStop')}><SendIcon size={20} /></button>
+        </div>
+      ) : (
+        <form className="compo" onSubmit={envoyer}>
+          <button type="button" className="compo-emoji" aria-pressed={emojis} aria-label={t('chat.emoji')} onClick={() => setEmojis((v) => !v)}>😊</button>
+          <label className="sr" htmlFor="msg">{t('chat.you')}</label>
+          <textarea
+            id="msg" ref={zone} rows={1} value={texte} maxLength={1000} placeholder={t('chat.ph', { name: prenom })} autoComplete="off"
+            onChange={(e) => signalerFrappe(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && pasMobile) { e.preventDefault(); envoyer(); } }}
+          />
+          {texte.length > 850 && <span className="compo-nb" aria-hidden="true">{texte.length}/1000</span>}
+          {texte.trim() ? (
+            <button className="rond envoyer" aria-label={t('chat.send')}><SendIcon size={20} /></button>
+          ) : (
+            <>
+              <input ref={fichier} type="file" accept="image/*" hidden onChange={choisirPhoto} />
+              <button type="button" className="compo-emoji" onClick={() => fichier.current?.click()} aria-label={t('chat.addPhoto')}><ImageIcon size={22} /></button>
+              <button type="button" className="rond envoyer micro" onClick={demarrerVocal} aria-label={t('chat.rec')}><MicIcon size={22} /></button>
+            </>
+          )}
+        </form>
+      )}
     </>
   );
 }
