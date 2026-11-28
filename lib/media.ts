@@ -20,8 +20,8 @@ export const MEDIA = {
     { id: 'photo-1754844362137-88441eb7cc6f', nom: 'Nadia', age: 27, ville: 'Yamoussoukro', fr: ['Lecture', 'Mode'], en: ['Reading', 'Fashion'], emo: ['📚', '👗'], niveau: 2 },
     { id: 'photo-1783012039560-5690190a9b9b', nom: 'Kofi', age: 31, ville: 'Abidjan', fr: ['Entrepreneuriat', 'Sport'], en: ['Business', 'Sport'], emo: ['💼', '🏃'], niveau: 3 },
     { id: 'photo-1723922967349-d54aabf4084d', nom: 'Mariam', age: 25, ville: 'San-Pédro', fr: ['Mode', 'Danse'], en: ['Fashion', 'Dance'], emo: ['🧣', '💃'], niveau: 2 },
-    { id: 'photo-1668752741330-8adc5cef7485', nom: 'Ibrahim', age: 30, ville: 'Abidjan', fr: ['Cinéma', 'Voyages'], en: ['Cinema', 'Travel'], emo: ['🎬', '🌍'], niveau: 3 },
+    { id: 'photo-1646658104783-2eec2433c1d1', nom: 'Ibrahim', age: 30, ville: 'Abidjan', fr: ['Cinéma', 'Voyages'], en: ['Cinema', 'Travel'], emo: ['🎬', '🌍'], niveau: 3 },
   ],
   aicha: { src: 'https://images.unsplash.com/photo-1614174756993-80e8a9ca854b?auto=format&fit=crop&crop=faces,top&w=700&h=1100&q=75', alt: 'Portrait souriant d’Aïcha, 27 ans' }, // Unsplash – Baptista Ime James
-  credits: 'Photos sur Unsplash : Nathan Dumlao, Bob Oh, Iwaria, Francis Odeyemi, Justin Follis, Jeferson Santu, Baptista Ime James, Isaiah McClean, Kolapo Oladapo, JEaLiFe Pictures, melvin Ankrah, Kingsley Hemans, Jeff Kweba. Vidéo : Mixkit.',
+  credits: 'Photos sur Unsplash : Nathan Dumlao, Bob Oh, Iwaria, Francis Odeyemi, Justin Follis, Jeferson Santu, Baptista Ime James, Isaiah McClean, Kolapo Oladapo, JEaLiFe Pictures, melvin Ankrah, Kingsley Hemans, Inocent Drici. Vidéo : Mixkit.',
 };
