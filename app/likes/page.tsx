@@ -6,8 +6,6 @@ import { HeartIcon } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
-import { Stories } from '@/components/Stories';
-import { chargerStories } from '@/lib/stories';
 import '@/app/membre.css';
 
 export const dynamic = 'force-dynamic';
@@ -17,11 +15,10 @@ type Ligne = { id: string; prenom: string; age: number; ville: string; verificat
 export default async function Likes() {
   const { supabase, user } = await requireComplet();
   const t = await getT();
-  const [{ data }, { data: abo }, { data: moi }, groupesStories] = await Promise.all([
+  const [{ data }, { data: abo }, { data: moi }] = await Promise.all([
     supabase.rpc('likes_recus'),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
     supabase.from('profiles').select('account_status').eq('id', user.id).single(),
-    chargerStories(supabase),
   ]);
   const liste = (data ?? []) as Ligne[];
   const premium = Boolean(abo && abo.plan === 'premium' && new Date(abo.expires_at) > new Date());
@@ -35,7 +32,6 @@ export default async function Likes() {
     <>
       <main className="mb">
         <header className="mb-top"><Logo width={34} /><h1>{t('likes.title')}</h1></header>
-        <Stories groupes={groupesStories} />
         {moi?.account_status !== 'active' && <div className="erreur">{t('likes.needActive')}</div>}
         {liste.length === 0 ? (
           <div className="vide">

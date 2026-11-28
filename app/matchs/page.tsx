@@ -7,8 +7,6 @@ import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
 import type { T } from '@/lib/dict';
 import { ListeConvs } from '@/components/ListeConvs';
-import { Stories } from '@/components/Stories';
-import { chargerStories } from '@/lib/stories';
 import '@/app/membre.css';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +24,7 @@ function quand(iso: string, t: T) {
 export default async function Matchs() {
   const { supabase } = await requireComplet();
   const t = await getT();
-  const [{ data }, groupes] = await Promise.all([supabase.rpc('mes_matchs'), chargerStories(supabase)]);
+  const { data } = await supabase.rpc('mes_matchs');
   const liste = (data ?? []) as Match[];
   const urls = await urlsPhotos(supabase, liste.map((m) => m.photo_path));
   const img = (m: Match) => (m.photo_path ? urls.get(m.photo_path) : undefined);
@@ -37,7 +35,6 @@ export default async function Matchs() {
     <>
       <main className="mb">
         <header className="mb-top"><Logo width={34} /><h1>{t('msgs.title')}</h1></header>
-        <Stories groupes={groupes} />
         <Link href="/faq" className="conv officiel">
           <div className="av"><Logo width={30} blanc /></div>
           <div style={{ minWidth: 0, flex: 1 }}>
