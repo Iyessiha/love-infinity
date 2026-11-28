@@ -2,9 +2,15 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 
 /** Envoi d'emails via Resend (API REST, sans SDK). Sans RESEND_API_KEY, rien n'est envoyé et rien ne casse. */
 const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://loveinfinity.app').replace(/\/$/, '');
-const DE = () => process.env.EMAIL_FROM ?? 'Love Infinity <onboarding@resend.dev>';
+/** Adresses d'envoi : avec EMAIL_DOMAIN (domaine vérifié dans Resend), noreply@ / bienvenue@ ; les réponses vont à contact@. Sinon EMAIL_FROM, sinon l'adresse d'essai de Resend. */
+type Expediteur = 'noreply' | 'bienvenue';
+const DE = (e: Expediteur) => {
+  const d = process.env.EMAIL_DOMAIN;
+  return d ? `Love Infinity <${e}@${d}>` : (process.env.EMAIL_FROM ?? 'Love Infinity <onboarding@resend.dev>');
+};
+const REPONDRE = () => (process.env.EMAIL_DOMAIN ? `contact@${process.env.EMAIL_DOMAIN}` : undefined);
 
-export type Mail = { lang?: 'fr' | 'en'; to: string; sujet: string; titre: string; texte: string; bouton?: { label: string; href: string } };
+export type Mail = { de?: Expediteur; lang?: 'fr' | 'en'; to: string; sujet: string; titre: string; texte: string; bouton?: { label: string; href: string } };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 
@@ -29,7 +35,7 @@ export async function envoyer(m: Mail): Promise<boolean> {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: DE(), to: [m.to], subject: m.sujet, html: html(m), text: `${m.titre}\n\n${m.texte}${m.bouton ? `\n\n${m.bouton.label} : ${m.bouton.href}` : ''}` }),
+      body: JSON.stringify({ from: DE(m.de ?? 'noreply'), reply_to: REPONDRE(), to: [m.to], subject: m.sujet, html: html(m), text: `${m.titre}\n\n${m.texte}${m.bouton ? `\n\n${m.bouton.label} : ${m.bouton.href}` : ''}` }),
     });
     return r.ok;
   } catch { return false; }
@@ -49,7 +55,7 @@ const choix = <T,>(a: Dest, fr: T, en: T) => (a.lang === 'en' ? en : fr);
 
 export async function emailBienvenue(userId: string) {
   const a = await adresse(userId); if (!a) return;
-  await envoyer({ lang: a.lang, to: a.email,
+  await envoyer({ de: 'bienvenue', lang: a.lang, to: a.email,
     sujet: choix(a, 'Bienvenue sur Love Infinity', 'Welcome to Love Infinity'),
     titre: choix(a, 'Bienvenue !', 'Welcome!'),
     texte: `${salut(a)}\n${choix(a, 'Ton compte est créé. Il te reste à vérifier ton numéro, puis ton profil : c’est ce qui rend Love Infinity différent. Ici, tout le monde est vrai.', 'Your account is created. You still need to verify your number, then your profile: that is what makes Love Infinity different. Here, everyone is real.')}`,
