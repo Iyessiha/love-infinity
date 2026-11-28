@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
+import { SwitchFil } from '@/components/SwitchFil';
 import { HeartIcon, ShieldIcon } from '@/components/Icons';
 import type { StoryItem } from '@/components/Stories';
 
@@ -84,6 +85,7 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
   if (!visibles.length) {
     return (
       <div className="fil-vide">
+        <div className="fil-haut"><SwitchFil actif="fil" surFonce /></div>
         <h1>{t('fil.emptyTitle')}</h1>
         <p>{t('fil.emptyText')}</p>
         <Link className="cta" href="/decouvrir">{t('fil.emptyCta')}</Link>
@@ -93,6 +95,7 @@ export function Fil({ items, annonces }: { items: ItemFil[]; annonces: Annonce[]
 
   return (
     <>
+      <div className="fil-haut"><SwitchFil actif="fil" surFonce /></div>
       <div className="fil" ref={conteneur}>
         {visibles.map((e, i) => (
           <section key={e.type === 'story' ? e.it.id : `${e.a.id}-${i}`} className="fil-item" data-i={i}>

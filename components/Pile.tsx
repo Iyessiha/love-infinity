@@ -8,6 +8,7 @@ import { useDefilement } from '@/components/useDefilement';
 import { aMotif, themeEffectif } from '@/lib/themes';
 import { lieu, listePays } from '@/lib/pays';
 import { LockIcon, CrownIcon, HeartIcon, InfoIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, XIcon, SendIcon, UndoIcon, BoltIcon } from '@/components/Icons';
+import { SwitchFil } from '@/components/SwitchFil';
 import { useT } from '@/components/I18n';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import '@/app/membre.css';
@@ -160,7 +161,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const haut = (
     <>
     <header className="mb-top">
-      <span className="mb-marque">{t('pile.title')}</span>
+      <SwitchFil actif="decouvrir" />
       <span className="sp" />
       {boostActif
         ? <span className="bst-chip on" role="status"><BoltIcon size={15} />{t('pile.boostOn', { time: t.time(boostJusqua!) })}</span>

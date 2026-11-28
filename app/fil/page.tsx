@@ -29,7 +29,7 @@ export default async function PageFil() {
   return (
     <>
       <main className="fil-page mb"><Fil items={items} annonces={(pubs ?? []) as Annonce[]} /></main>
-      <MemberNav actif="fil" />
+      <MemberNav actif="decouvrir" />
     </>
   );
 }
