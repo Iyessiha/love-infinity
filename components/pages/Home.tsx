@@ -279,7 +279,7 @@ export async function Home({ lang }: { lang: Lang }) {
           <div className="lp-pays" aria-label={t('Pays', 'Countries')}>
             {([['ci', 'Côte d’Ivoire', 'Côte d’Ivoire'], ['bf', 'Burkina Faso', 'Burkina Faso'], ['sn', 'Sénégal', 'Senegal'], ['ml', 'Mali', 'Mali'], ['tg', 'Togo', 'Togo'], ['bj', 'Bénin', 'Benin'], ['gh', 'Ghana', 'Ghana'], ['ng', 'Nigeria', 'Nigeria'], ['cm', 'Cameroun', 'Cameroon'], ['fr', 'France', 'France'], ['be', 'Belgique', 'Belgium'], ['ca', 'Canada', 'Canada'], ['us', 'États-Unis', 'United States'], ['gb', 'Royaume-Uni', 'United Kingdom'], ['ma', 'Maroc', 'Morocco'], ['br', 'Brésil', 'Brazil']] as const).map(([c, fr, en]) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <span key={c} className={`fg${c === 'ci' ? ' on' : ''}`} title={lang === 'en' ? en : fr}><img src={`https://flagcdn.com/w80/${c}.png`} srcSet={`https://flagcdn.com/w160/${c}.png 2x`} width={40} height={27} alt={lang === 'en' ? en : fr} loading="lazy" />{c === 'ci' && <b>{t('ouvert', 'open')}</b>}</span>
+              <span key={c} className={`fg${c === 'ci' ? ' on' : ''}`} title={lang === 'en' ? en : fr}><img src={`/flags/${c}.svg`} width={40} height={27} alt={lang === 'en' ? en : fr} loading="lazy" />{c === 'ci' && <b>{t('ouvert', 'open')}</b>}</span>
             ))}
             <span className="fg" title={t('Le monde entier', 'Worldwide')}><span aria-hidden="true" style={{ fontSize: 24, lineHeight: 1 }}>🌍</span><b>{t('Le monde entier', 'Worldwide')}</b></span>
           </div>
