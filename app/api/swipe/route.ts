@@ -1,5 +1,6 @@
 import { getT } from '@/lib/lang';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { emailMatch } from '@/lib/email';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase/server';
 
@@ -32,6 +33,11 @@ export async function POST(req: Request) {
     const { data } = await supabase.from('matches').select('id').eq('user_a', a).eq('user_b', b).maybeSingle();
     match = Boolean(data);
     matchId = data?.id ?? null;
+    if (match) {
+      const { data: moi } = await supabase.from('profiles').select('prenom').eq('id', user.id).maybeSingle();
+      const cible = p.data.to; const mid = matchId;
+      after(() => emailMatch(cible, moi?.prenom ?? 'Quelqu’un', mid));
+    }
   }
   const { data: restants } = await supabase.rpc('likes_restants');
   return rep(200, { ok: true, match, matchId, restants });

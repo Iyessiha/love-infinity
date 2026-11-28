@@ -1,6 +1,9 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
+import { supabaseAdmin } from '@/lib/supabase/admin';
+import { emailVerification } from '@/lib/email';
 import { supabaseServer } from '@/lib/supabase/server';
 import { RAISONS_PAR_TYPE, type Kind } from '@/lib/verification';
 
@@ -11,6 +14,10 @@ async function appliquer(supabase: Client, id: string, decision: 'approved' | 'r
   const { data: fichiers } = await supabase.from('verification_files').select('file_path').eq('verification_id', id);
   const { error } = await supabase.rpc('decider_verification', { p_id: id, p_decision: decision, p_reason: raison });
   if (error) return false;
+  if (decision === 'approved') {
+    const { data: v } = await supabaseAdmin().from('verifications').select('user_id').eq('id', id).maybeSingle();
+    if (v?.user_id) after(() => emailVerification(v.user_id));
+  }
   const chemins = (fichiers ?? []).map((f) => f.file_path);
   if (chemins.length) await supabase.storage.from('verifications').remove(chemins);
   await supabase.from('verification_files').delete().eq('verification_id', id);
