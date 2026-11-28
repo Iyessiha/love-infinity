@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SiteFooter, SiteNav } from '@/components/SiteChrome';
 import { href, tr, type Lang } from '@/lib/i18n';
+import { BarreMembre } from '@/components/BarreMembre';
 
 export function InfoPage({ lang, path, titre, intro, maj, children, cta = true }: { lang: Lang; path: string; titre: string; intro?: string; maj?: string; children: React.ReactNode; cta?: boolean }) {
   const t = tr(lang);
@@ -26,6 +27,7 @@ export function InfoPage({ lang, path, titre, intro, maj, children, cta = true }
         </section>
       )}
       <SiteFooter lang={lang} path={path} />
+      <BarreMembre lang={lang} />
     </main>
   );
 }

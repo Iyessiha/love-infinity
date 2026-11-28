@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { extension, MAX_IMAGE } from '@/lib/verification';
 import { useT } from '@/components/I18n';
+import { BarreMembre } from '@/components/BarreMembre';
 
 export default function Photos() {
   const router = useRouter();
@@ -69,6 +70,7 @@ export default function Photos() {
       {erreur && <div className="alert" role="alert">{erreur}</div>}
       <div className="sp"></div>
       <button className="btn" style={{ flex: 'none' }} disabled={fichiers.length < 2 || envoi} onClick={envoyer}>{envoi ? t('vf.sending') : t('vf.ph.send')}</button>
+    <BarreMembre />
     </main>
   );
 }

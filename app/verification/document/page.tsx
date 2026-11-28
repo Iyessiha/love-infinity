@@ -5,6 +5,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { DOCS, extension, MAX_IMAGE, type DocType } from '@/lib/verification';
 import { Check } from '@/components/Icons';
 import { useT } from '@/components/I18n';
+import { BarreMembre } from '@/components/BarreMembre';
 
 export default function Document() {
   const router = useRouter();
@@ -75,6 +76,7 @@ export default function Document() {
       {erreur && <div className="alert" role="alert">{erreur}</div>}
       <div className="sp"></div>
       <button className="btn" style={{ flex: 'none' }} disabled={!pret || envoi} onClick={envoyer}>{envoi ? t('vf.sending') : t('vf.dc.send')}</button>
+    <BarreMembre />
     </main>
   );
 }

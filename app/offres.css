@@ -120,3 +120,6 @@
 .of-page .of-th,.of-page .of-tr{font-family:Nunito,system-ui,sans-serif}
 .pk-code input::placeholder{color:#8A7780;font-weight:700;letter-spacing:0;opacity:1}
 .pk-note,.of-pay{font-family:Nunito,system-ui,sans-serif}
+
+/* Laisse la place à la barre de navigation fixe en bas */
+.of-page{padding-bottom:calc(96px + env(safe-area-inset-bottom))}

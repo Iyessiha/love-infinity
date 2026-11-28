@@ -390,7 +390,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
       {err && <div className="erreur" role="alert">{err}</div>}
       {nudge && (
         <div className="erreur" role="alert">
-          {t('chat.premiumOnly')} <Link href="/tarifs" style={{ fontWeight: 700, textDecoration: 'underline' }}>{t('chat.seePremium')}</Link>
+          {t('chat.premiumOnly')} <Link href="/abonnement" style={{ fontWeight: 700, textDecoration: 'underline' }}>{t('chat.seePremium')}</Link>
         </div>
       )}
       {edition && (

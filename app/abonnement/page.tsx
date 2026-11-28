@@ -4,6 +4,8 @@ import { Offres, type PlanPrix } from '@/components/Offres';
 import { Chevron } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { getT } from '@/lib/lang';
+import { MemberNav } from '@/components/MemberNav';
+import '@/app/membre.css';
 import '@/app/offres.css';
 
 export const dynamic = 'force-dynamic';
@@ -24,6 +26,7 @@ export default async function Abonnement({ searchParams }: { searchParams: Promi
   const prix: PlanPrix[] = (plans ?? []).map((p) => ({ code: p.code as PlanPrix['code'], prix: p.prix_xof, jours: p.duree_jours }));
 
   return (
+    <>
     <main className="of-page">
       <Link className="back" href="/moi"><Chevron /> {t('c.back')}</Link>
       <header className="of-tete">
@@ -37,5 +40,7 @@ export default async function Abonnement({ searchParams }: { searchParams: Promi
       <Offres lang={t.lang} plans={prix} actif={actif ? (abo?.plan as 'essentiel' | 'premium') : null} cartes={false} cta={() => null} />
       <p className="of-pay">{t('ab.methods')}</p>
     </main>
+    <MemberNav actif="moi" />
+    </>
   );
 }

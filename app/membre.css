@@ -601,3 +601,6 @@
 /* Conversation thémée : boutons désactivés et boutons du panneau lisibles */
 .chat-themed .cta:disabled,.chat-themed .cta.rouge:disabled{background:var(--ligne);color:var(--txt);opacity:.7}
 .chat-themed .cta.rouge:not(:disabled){background:#B3261E;color:#fff}
+
+/* Variables propres à la barre du bas (hors .mb) */
+.nav{--prune:#4A0E2E;--or:#E8873A;--ligne:#E6D6CC}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { MAX_VIDEO } from '@/lib/verification';
 import { useT } from '@/components/I18n';
+import { BarreMembre } from '@/components/BarreMembre';
 
 type Etat = 'intro' | 'pret' | 'enregistre' | 'envoi';
 
@@ -85,6 +86,7 @@ export default function Selfie() {
       {etat === 'pret' && <button className="btn gold" style={{ flex: 'none' }} onClick={enregistrer}>{t('vf.sf.go')}</button>}
       {etat === 'enregistre' && <button className="btn" style={{ flex: 'none' }} onClick={() => rec.current?.stop()}>{t('vf.sf.stop')}</button>}
       {etat === 'envoi' && <p className="sub" style={{ textAlign: 'center' }}>{t('vf.sf.sending')}</p>}
+    <BarreMembre />
     </main>
   );
 }

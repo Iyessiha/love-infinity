@@ -4,6 +4,7 @@ import { requireUser } from '@/lib/auth';
 import { Check } from '@/components/Icons';
 import { getT } from '@/lib/lang';
 import type { T } from '@/lib/dict';
+import { BarreMembre } from '@/components/BarreMembre';
 
 export const dynamic = 'force-dynamic';
 
@@ -128,6 +129,7 @@ export default async function Verification() {
       <div className="sp"></div>
       {actif && enCours && <Link className="btn gold" href="/decouvrir">{t('vf.discover')}</Link>}
       {!actif && !enCours && <p className="small" style={{ textAlign: 'center' }}>{t('vf.footer')}</p>}
+    <BarreMembre />
     </main>
   );
 }
