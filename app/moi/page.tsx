@@ -75,7 +75,13 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           <div><b>{restants === null ? '∞' : restants}</b><span>{t('me.likesLeft')}</span></div>
         </div>
 
-        <BoostCarte premium={actif && abo?.plan === 'premium'} actifJusqua={etatBoost?.actif_jusqua ?? null} prochain={etatBoost?.prochain ?? null} />
+        <section className="card col" aria-label={t('me.subT')} style={{ gap: 10, border: '2px solid #E8873A', background: 'linear-gradient(160deg,#FFF6EC,#FFFFFF)' }}>
+          <div className="row"><h2 style={{ fontSize: 18 }}>{t('me.subT')}</h2><span className="sp" /><span className="badge-prem">{actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free')}</span></div>
+          <p className="small" style={{ margin: 0 }}>{actif ? t('me.subActive', { plan: abo?.plan === 'premium' ? t('me.premium') : t('me.essential'), date: t.date(abo!.expires_at, { day: 'numeric', month: 'long', year: 'numeric' }) }) : t('me.subFree')}</p>
+          <Link className="cta or" style={{ height: 50, fontSize: 16 }} href="/abonnement">{actif ? t('me.subRenew') : t('me.subGo')}</Link>
+        </section>
+
+        <BoostCarte premium={actif && abo?.plan === 'premium'}actifJusqua={etatBoost?.actif_jusqua ?? null} prochain={etatBoost?.prochain ?? null} />
 
         <section className="moi-style" aria-label={t('me.styleT')}>
           <h2>{t('me.styleT')}</h2>
