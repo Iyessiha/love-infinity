@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { listePays } from '@/lib/pays';
 import { ChampVille } from '@/components/ChampVille';
+import { GlobeIcon, PinIcon } from '@/components/Icons';
 import { Chips } from '@/components/Chips';
 import { ProfilShell } from '@/components/ProfilShell';
 import { sauverEtape } from '@/lib/save';
@@ -49,7 +50,7 @@ export default function Bases() {
         <span className="hint" style={{ marginTop: -6 }}>{t('pf.nameHint')}</span>
         <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
           <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="naiss">{t('pf.birth')}</label><input id="naiss" className="in" type="date" value={f.birth_date} onChange={(e) => set('birth_date')(e.target.value)} autoComplete="bday" /></div>
-          <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="pays">{t('pf.country')}</label>
+          <div className="field" style={{ flex: 1 }}><label className="lbl lbl-ico" htmlFor="pays"><span className="ico"><GlobeIcon size={15} /></span>{t('pf.country')}</label>
             <select id="pays" className="in" value={f.pays} onChange={(e) => set('pays')(e.target.value)} autoComplete="country">
               {liste.tete.map((c) => <option key={c.code} value={c.code}>{c.nom}</option>)}
               <option disabled>──────────</option>
@@ -58,7 +59,7 @@ export default function Bases() {
         </div>
         <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
           <div className="field" style={{ flex: 1 }}>
-            <label className="lbl" htmlFor="ville">{t('pf.city')}</label>
+            <label className="lbl lbl-ico" htmlFor="ville"><span className="ico"><PinIcon size={15} /></span>{t('pf.city')}</label>
             <ChampVille id="ville" pays={f.pays} value={f.ville} onChange={set('ville')} placeholder={t('pf.cityPh')} />
           </div>
         </div>

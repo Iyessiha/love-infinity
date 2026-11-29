@@ -37,3 +37,4 @@ export const PlayIcon = ({ size = 20 }: P) => <svg viewBox="0 0 24 24" width={si
 export const PauseIcon = ({ size = 20 }: P) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1.2" /><rect x="13.5" y="5" width="4.5" height="14" rx="1.2" /></svg>;
 
 export const CalendarIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg>;
+export const PhoneIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><path d="M5 4h3.5l1.5 4-2 1.5a12 12 0 0 0 6.5 6.5l1.5-2 4 1.5V19a2 2 0 0 1-2.2 2A16 16 0 0 1 3 5.2 2 2 0 0 1 5 4z" /></svg>;

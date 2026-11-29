@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { estPays, indicatifPays, listePays } from '@/lib/pays';
 import { LangSwitch, useT } from '@/components/I18n';
+import { PhoneIcon } from '@/components/Icons';
 
 export function Telephone({ defaut }: { defaut: string }) {
   const router = useRouter();
@@ -43,6 +44,7 @@ export function Telephone({ defaut }: { defaut: string }) {
   return (
     <main className="ph">
       <div className="bar"><i className="on"></i><i className="on"></i><i className="on"></i><i></i><i></i></div>
+      <span className="ph-badge" aria-hidden="true"><PhoneIcon size={22} /></span>
       <h1>{t('ph.title')}</h1>
       <p className="sub">{t('ph.intro')}</p>
       <form onSubmit={envoyer} className="col" style={{ gap: 14 }}>

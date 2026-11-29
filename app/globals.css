@@ -18,6 +18,9 @@ body{margin:0}
 .bar i.on{background:#4A0E2E}
 .back{font-size:15px;font-weight:700;color:#4A0E2E;display:flex;align-items:center;gap:6px}
 .lbl{display:block;font-size:14px;font-weight:700;color:#2B1B22;margin-bottom:6px}
+.lbl-ico{display:flex;align-items:center;gap:6px}
+.lbl-ico .ico{color:#E8873A;flex:none;display:flex}
+.ph-badge{width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#6B1744,#4A0E2E);color:#F7B042}
 .in{display:flex;align-items:center;width:100%;height:52px;padding:0 14px;border:1.5px solid #8E7A82;border-radius:12px;background:#fff;font:600 16px Nunito,system-ui,sans-serif;color:#2B1B22}
 .in::placeholder{color:#6B5A62}
 .in.ok{border-color:#2E8B57}
