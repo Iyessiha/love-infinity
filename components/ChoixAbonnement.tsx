@@ -2,6 +2,7 @@
 import { Montant, SelecteurDevise, convertir, useDevise } from '@/components/Devise';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/components/I18n';
+import { MoyensPaiement, BadgePaiementSecurise } from '@/components/MoyensPaiement';
 
 type Plan = 'essentiel' | 'premium';
 type Prix = { brut: number; remise_duree_pct: number; remise_promo_pct: number; total: number; code_ok: boolean };
@@ -92,9 +93,8 @@ export function ChoixAbonnement({ initial, mensuels, remises, labelRenew }: { in
 
       <div className="pk-modes">
         <p>{t('pk.local')}</p>
-        <ul><li>Wave</li><li>Orange Money</li><li>MTN Money</li><li>Moov Money</li></ul>
-        <p>{t('pk.intl')}</p>
-        <ul><li>Visa</li><li>Mastercard</li></ul>
+        <MoyensPaiement />
+        <BadgePaiementSecurise />
       </div>
       <p className="pk-note">{t('pk.note')}</p>
     </section>

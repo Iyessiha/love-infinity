@@ -2,6 +2,7 @@ import { InfoPage } from '@/components/InfoPage';
 import { Offres } from '@/components/Offres';
 import { href, tr, type Lang } from '@/lib/i18n';
 import { lireTarifs } from '@/lib/tarifs';
+import { MoyensPaiement } from '@/components/MoyensPaiement';
 
 export async function Tarifs({ lang }: { lang: Lang }) {
   const t = tr(lang);
@@ -16,6 +17,7 @@ export async function Tarifs({ lang }: { lang: Lang }) {
       />
       <h2 className="lp-doc-h2">{t('Paiement', 'Payment')}</h2>
       <p>{t('Mobile Money (Wave, Orange Money, MTN, Moov) ou carte, sur la page de paiement sécurisée de notre partenaire GeniusPay. Les moyens proposés dépendent de ton pays. Nous ne voyons jamais ton code secret ni ton numéro de carte.', 'Mobile Money (Wave, Orange Money, MTN, Moov) or card, on the secure payment page of our partner GeniusPay. The options offered depend on your country. We never see your PIN or your card number.')}</p>
+      <MoyensPaiement />
       <h2 className="lp-doc-h2">{t('Renouvellement', 'Renewal')}</h2>
       <p>{t('Aucun renouvellement automatique : tu paies la durée choisie (1, 3, 6 ou 12 mois) et tu décides de continuer. Si tu renouvelles avant la fin, les jours restants sont ajoutés à ta nouvelle période.', 'No automatic renewal: you pay for the duration you chose (1, 3, 6 or 12 months) and decide whether to continue. If you renew before it ends, your remaining days are added to your new period.')}</p>
       <h2 className="lp-doc-h2">{t('Un souci de paiement ?', 'A payment problem?')}</h2>
