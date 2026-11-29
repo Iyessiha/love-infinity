@@ -792,3 +792,19 @@
 .gp .gp-act button{background:rgba(21,6,20,.75);color:#FBF6EE;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(6px)}
 .gp .gp-act button:disabled{opacity:.35}
 @media (min-width:640px){.gp{grid-template-columns:repeat(3,1fr)}.gp>div:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;min-height:100%}}
+
+/* Modifier mon profil : sections repliables, thèmes en ligne */
+.ed-acc{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(232,135,58,.22);border-radius:22px;padding-bottom:18px;overflow:hidden}
+.ed-sum{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;font-weight:800;font-size:16px;color:#FBF6EE}
+.ed-sum::-webkit-details-marker{display:none}
+.ed-sum::after{content:"+";font-size:22px;line-height:1;color:#E8873A;font-weight:400}
+.ed-acc[open]>.ed-sum::after{content:"–"}
+.ed-acc>*:not(summary){margin-left:18px;margin-right:18px}
+.ed-acc>*:not(summary)+*:not(summary){margin-top:14px}
+.ed-acc>.ed-sum+*{margin-top:0}
+.ed-style .themes{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;padding:4px 2px 8px;margin:0 -2px}
+.ed-style .themes>*{flex:0 0 132px;scroll-snap-align:start}
+.ed-style{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.ed-style>.ed-acc{display:block}
+.ed-pro .ed-acc .zone{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#FBF6EE}
+.ed-pro .ed-acc .cta:not(.ghost){background:linear-gradient(135deg,#E8873A,#F0A35E);color:#1A0716}

@@ -40,16 +40,14 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
   }
 
   return (
-    <>
-    <form className="ed ed-pro" onSubmit={enregistrer}>
-      <section className="ed-bloc">
-        <h2 className="ed-h">{t('ed.photos')}</h2>
+    <div className="ed-pro">
+    <form className="ed" onSubmit={enregistrer}>
+      <details className="ed-acc" open><summary className="ed-sum"><span>{t('ed.photos')}</span></summary>
         <GestionPhotos items={photos} />
         <Link className="cta ghost" style={{ height: 46, fontSize: 15 }} href="/verification">{t('ed.managePhotos')}</Link>
-      </section>
+      </details>
 
-      <section className="ed-bloc">
-        <h2 className="ed-h">{t('ed.secAbout')}</h2>
+      <details className="ed-acc" open><summary className="ed-sum"><span>{t('ed.secAbout')}</span></summary>
         <div>
           <label className="lib" htmlFor="bio">{t('ed.bio')}</label>
           <textarea id="bio" className="zone" maxLength={300} value={f.bio} onChange={(e) => set('bio')(e.target.value)} placeholder={t('ed.bioPh')} />
@@ -62,33 +60,30 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
         <div><label className="lib" htmlFor="etudes">{t('ed.studies')}</label>
           <select id="etudes" className="zone" value={f.etudes} onChange={(e) => set('etudes')(e.target.value)}><option value="">{t('ed.unset')}</option>{ETUDES.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}</select></div>
         <div><span className="lib">{t('ed.langs')}</span><div className="ed-chips"><Chips options={LANGUES} value={f.langues} onChange={set('langues')} /></div></div>
-      </section>
+      </details>
 
-      <section className="ed-bloc">
-        <h2 className="ed-h">{t('ed.secLooking')}</h2>
+      <details className="ed-acc"><summary className="ed-sum"><span>{t('ed.secLooking')}</span></summary>
         <div><span className="lib">{t('ed.looking')}</span><div className="ed-chips"><Chips options={INTENTIONS} value={f.intention || undefined} onChange={set('intention')} /></div></div>
         <div><span className="lib">{t('ed.kids')}</span><div className="ed-chips"><Chips options={ENFANTS} value={f.enfants || undefined} onChange={set('enfants')} /></div></div>
-      </section>
+      </details>
 
-      <section className="ed-bloc">
-        <h2 className="ed-h">{t('ed.secLife')}</h2>
+      <details className="ed-acc"><summary className="ed-sum"><span>{t('ed.secLife')}</span></summary>
         <div className="rang">
           <div><label className="lib" htmlFor="tabac">{t('ed.tobacco')}</label><select id="tabac" className="zone" value={f.tabac} onChange={(e) => set('tabac')(e.target.value)}>{FREQ.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}</select></div>
           <div><label className="lib" htmlFor="alcool">{t('ed.alcohol')}</label><select id="alcool" className="zone" value={f.alcool} onChange={(e) => set('alcool')(e.target.value)}>{FREQ.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}</select></div>
         </div>
         <div><span className="lib">{t('ed.religion')} <span className="small">· {t('c.optional')}</span></span><div className="ed-chips"><Chips options={RELIGIONS} value={f.religion} onChange={set('religion')} /></div></div>
-      </section>
+      </details>
 
-      <section className="ed-bloc">
-        <h2 className="ed-h">{t('ed.secInterests')}</h2>
+      <details className="ed-acc"><summary className="ed-sum"><span>{t('ed.secInterests')}</span></summary>
         <div className="ed-chips"><Chips options={INTERETS} value={f.interets} onChange={set('interets')} max={5} /></div>
-      </section>
+      </details>
 
       {erreur && <div className="erreur" role="alert">{erreur}</div>}
       {ok && <div className="ok-msg" role="status">{t('ed.saved')}</div>}
       <div className="ed-barre"><button className="cta" type="submit" disabled={!pret || envoi}>{envoi ? t('c.saving') : t('c.save')}</button></div>
     </form>
     <StyleProfil theme={theme} prompts={prompts} premium={premium} />
-    </>
+    </div>
   );
 }

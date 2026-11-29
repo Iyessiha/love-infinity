@@ -34,7 +34,7 @@ export function StyleProfil({ theme: t0, prompts: p0, premium, apercu }: { theme
 
   return (
     <section className="ed-style">
-      <h2 className="ed-h2">{t('sty.prompts')}</h2>
+      <details className="ed-acc"><summary className="ed-sum"><span>{t('sty.prompts')}</span></summary>
       <p className="small">{t('sty.promptsP')}</p>
       {prompts.map((p, i) => (
         <div key={i} className="qa">
@@ -48,7 +48,9 @@ export function StyleProfil({ theme: t0, prompts: p0, premium, apercu }: { theme
       ))}
       {prompts.length < 3 && <button type="button" className="cta ghost" style={{ height: 46, fontSize: 15 }} onClick={() => setPrompts((l) => [...l, { q: '', a: '' }])}>{t('sty.add')}</button>}
 
-      <h2 className="ed-h2" style={{ marginTop: 10 }}>{t('sty.theme')}</h2>
+      </details>
+
+      <details className="ed-acc" open><summary className="ed-sum"><span>{t('sty.theme')}</span></summary>
       <p className="small">{t('sty.themeP')}</p>
       {apercu && (
         <div className="apercu-wrap" aria-label={t('sty.preview')}>
@@ -76,6 +78,7 @@ export function StyleProfil({ theme: t0, prompts: p0, premium, apercu }: { theme
       {!premium && <Link className="lien-doux" href="/abonnement">{t('sty.unlock')}</Link>}
       {msg && <div className={msg.ok ? 'ok-msg' : 'erreur'} role={msg.ok ? 'status' : 'alert'}>{msg.texte}</div>}
       <button type="button" className="cta" disabled={envoi} onClick={() => enregistrer()}>{envoi ? t('c.saving') : t('c.save')}</button>
+      </details>
     </section>
   );
 }
