@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Chips } from '@/components/Chips';
+import { ChampMetier } from '@/components/ChampMetier';
 import { ProfilShell } from '@/components/ProfilShell';
 import { ETUDES, LANGUES } from '@/lib/profile';
 import { sauverEtape } from '@/lib/save';
@@ -40,7 +41,7 @@ export default function APropos() {
           <textarea id="bio" className="in" maxLength={300} value={bio} onChange={(e) => setBio(e.target.value)} placeholder={t('pf.wordPh')} />
           <span className="hint" style={{ textAlign: 'right' }}>{bio.length} / 300</span>
         </div>
-        <div className="field"><label className="lbl" htmlFor="metier">{t('ed.job')}</label><input id="metier" className="in" value={profession} onChange={(e) => setProfession(e.target.value)} /></div>
+        <div className="field"><label className="lbl" htmlFor="metier">{t('ed.job')}</label><ChampMetier id="metier" value={profession} onChange={setProfession} /></div>
         <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
           <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="taille">{t('ed.height')}</label><input id="taille" className="in" type="number" inputMode="numeric" min={120} max={230} value={taille} onChange={(e) => setTaille(e.target.value)} placeholder="168" /></div>
           <div className="field" style={{ flex: 1 }}>

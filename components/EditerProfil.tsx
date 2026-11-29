@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Chips } from '@/components/Chips';
+import { ChampMetier } from '@/components/ChampMetier';
 import { ENFANTS, ETUDES, FREQ, INTENTIONS, INTERETS, LANGUES, RELIGIONS } from '@/lib/profile';
 import { sauverEtape } from '@/lib/save';
 import { GestionPhotos, type PhotoItem } from '@/components/GestionPhotos';
@@ -52,7 +53,7 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
         <textarea id="bio" className="zone" maxLength={300} value={f.bio} onChange={(e) => set('bio')(e.target.value)} placeholder={t('ed.bioPh')} />
         <span className="small" style={{ textAlign: 'right' }}>{f.bio.length} / 300</span>
         <div className="rang">
-          <div><label className="lib" htmlFor="metier">{t('ed.job')}</label><input id="metier" className="zone" value={f.profession} onChange={(e) => set('profession')(e.target.value)} /></div>
+          <div><label className="lib" htmlFor="metier">{t('ed.job')}</label><ChampMetier id="metier" className="zone" value={f.profession} onChange={set('profession')} /></div>
           <div><label className="lib" htmlFor="taille">{t('ed.height')}</label><input id="taille" className="zone" type="number" inputMode="numeric" min={120} max={230} value={f.taille} onChange={(e) => set('taille')(e.target.value)} /></div>
         </div>
         <div><label className="lib" htmlFor="etudes">{t('ed.studies')}</label>

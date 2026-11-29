@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { listePays } from '@/lib/pays';
+import { villesPays } from '@/lib/villes';
 import { Chips } from '@/components/Chips';
 import { ProfilShell } from '@/components/ProfilShell';
 import { sauverEtape } from '@/lib/save';
@@ -56,7 +57,11 @@ export default function Bases() {
             </select></div>
         </div>
         <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
-          <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="ville">{t('pf.city')}</label><input id="ville" className="in" value={f.ville} onChange={(e) => set('ville')(e.target.value)} autoComplete="address-level2" placeholder={t('pf.cityPh')} /></div>
+          <div className="field" style={{ flex: 1 }}>
+            <label className="lbl" htmlFor="ville">{t('pf.city')}</label>
+            <input id="ville" className="in" list="villes-suggestions" value={f.ville} onChange={(e) => set('ville')(e.target.value)} autoComplete="address-level2" placeholder={t('pf.cityPh')} />
+            <datalist id="villes-suggestions">{villesPays(f.pays).map((v) => <option key={v} value={v} />)}</datalist>
+          </div>
         </div>
         <span className="hint" style={{ marginTop: -6 }}>{t('pf.ageHint')}</span>
         <div className="field"><span className="lbl">{t('pf.iam')}</span><Chips options={[['homme', 'Un homme'], ['femme', 'Une femme']] as const} value={f.genre || undefined} onChange={set('genre')} /></div>

@@ -20,6 +20,13 @@ export const Etape1 = z.object({
 
 export const LANGUES = ['Français', 'Anglais', 'Dioula', 'Baoulé', 'Bété', 'Mooré', 'Autre'] as const;
 export const ETUDES = ['Bac', 'Licence', 'Master', 'Doctorat', 'Autre'] as const;
+export const PROFESSIONS = [
+  'Étudiant(e)', 'Sans emploi', 'Entrepreneur(e)', 'Commerçant(e)', 'Fonctionnaire',
+  'Enseignant(e)', 'Ingénieur(e)', 'Médecin', 'Infirmier(e)', 'Avocat(e)',
+  'Comptable', 'Informaticien(ne)', 'Commercial(e) / Marketing', 'Artiste',
+  'Chauffeur(e)', 'Agriculteur(rice)', 'Artisan(e)', 'Militaire / Police',
+  'Ouvrier(ère)', 'Retraité(e)', 'Autre',
+] as const;
 
 export const Etape2 = z.object({
   bio: z.string().trim().max(300).optional().default(''),

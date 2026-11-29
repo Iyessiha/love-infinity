@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { listePays } from '@/lib/pays';
+import { villesPays } from '@/lib/villes';
 import '@/app/membre.css';
 
 /** Pays et ville du membre : modifiables à tout moment (déménagement, diaspora). */
@@ -35,7 +36,8 @@ export function ModifierLieu({ userId, pays: p0, ville: v0 }: { userId: string; 
         {liste.reste.map((c) => <option key={c.code} value={c.code}>{c.nom}</option>)}
       </select>
       <label className="small" style={{ fontWeight: 800 }} htmlFor="ed-ville">{t('pf.city')}</label>
-      <div className="champ-num"><input id="ed-ville" value={ville} maxLength={60} onChange={(e) => { setVille(e.target.value); setEtat(''); }} placeholder={t('pf.cityPh')} /></div>
+      <div className="champ-num"><input id="ed-ville" list="villes-suggestions-ed" value={ville} maxLength={60} onChange={(e) => { setVille(e.target.value); setEtat(''); }} placeholder={t('pf.cityPh')} /></div>
+      <datalist id="villes-suggestions-ed">{villesPays(pays).map((v) => <option key={v} value={v} />)}</datalist>
       <button type="button" className="cta" style={{ height: 46 }} disabled={!change || etat === 'envoi'} onClick={enregistrer}>{etat === 'envoi' ? t('c.saving') : t('ed.placeSave')}</button>
       {etat === 'ok' && <span className="small" role="status" style={{ color: '#1F6B41', fontWeight: 700 }}>{t('ed.placeOk')}</span>}
       {etat === 'err' && <span className="small" role="alert" style={{ color: '#B3261E', fontWeight: 700 }}>{t('c.actionErr')}</span>}

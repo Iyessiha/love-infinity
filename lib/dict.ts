@@ -61,6 +61,26 @@ export const D: Record<string, [string, string]> = {
   'v.Licence': ['Licence', 'Bachelor’s'],
   'v.Master': ['Master', 'Master’s'],
   'v.Doctorat': ['Doctorat', 'Doctorate'],
+  'v.Étudiant(e)': ['Étudiant(e)', 'Student'],
+  'v.Sans emploi': ['Sans emploi', 'Unemployed'],
+  'v.Entrepreneur(e)': ['Entrepreneur(e)', 'Entrepreneur'],
+  'v.Commerçant(e)': ['Commerçant(e)', 'Shopkeeper'],
+  'v.Fonctionnaire': ['Fonctionnaire', 'Civil servant'],
+  'v.Enseignant(e)': ['Enseignant(e)', 'Teacher'],
+  'v.Ingénieur(e)': ['Ingénieur(e)', 'Engineer'],
+  'v.Médecin': ['Médecin', 'Doctor'],
+  'v.Infirmier(e)': ['Infirmier(e)', 'Nurse'],
+  'v.Avocat(e)': ['Avocat(e)', 'Lawyer'],
+  'v.Comptable': ['Comptable', 'Accountant'],
+  'v.Informaticien(ne)': ['Informaticien(ne)', 'IT professional'],
+  'v.Commercial(e) / Marketing': ['Commercial(e) / Marketing', 'Sales / Marketing'],
+  'v.Artiste': ['Artiste', 'Artist'],
+  'v.Chauffeur(e)': ['Chauffeur(e)', 'Driver'],
+  'v.Agriculteur(rice)': ['Agriculteur(rice)', 'Farmer'],
+  'v.Artisan(e)': ['Artisan(e)', 'Craftsperson'],
+  'v.Militaire / Police': ['Militaire / Police', 'Military / Police'],
+  'v.Ouvrier(ère)': ['Ouvrier(ère)', 'Worker'],
+  'v.Retraité(e)': ['Retraité(e)', 'Retired'],
   'v.Chrétienne': ['Chrétienne', 'Christian'],
   'v.Musulmane': ['Musulmane', 'Muslim'],
   'v.Je préfère ne pas dire': ['Je préfère ne pas dire', 'Prefer not to say'],
@@ -718,6 +738,7 @@ D['ph.hint'] = ['La première photo est celle qu’on voit en premier.', 'The fi
 D['flt.close'] = ['Fermer les filtres', 'Close filters'];
 D['pf.country'] = ['Pays', 'Country'];
 D['pf.cityPh'] = ['Ex. Abidjan, Paris, Montréal…', 'E.g. Abidjan, Paris, Montreal…'];
+D['pf.jobOtherPh'] = ['Précise ta profession', 'Specify your profession'];
 D['flt.country'] = ['Pays', 'Country'];
 D['flt.allCountries'] = ['Tous les pays', 'All countries'];
 D['ed.place'] = ['Où tu vis', 'Where you live'];
