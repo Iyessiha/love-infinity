@@ -53,7 +53,7 @@ export default async function PagePixels({ searchParams }: { searchParams: Promi
 
       <section className="adm-card" aria-labelledby="h-pixels">
         <h2 id="h-pixels">Identifiants de suivi</h2>
-        <form action={majPixels} style={{ display: 'grid', gap: 16, maxWidth: 560 }}>
+        <form action={majPixels} style={{ display: 'grid', gap: 16, maxWidth: 860 }}>
           <div>
             <label htmlFor="meta" style={{ display: 'block', marginBottom: 4 }}><b>Meta Pixel</b> (Facebook / Instagram Ads)</label>
             <input id="meta" className="adm-input" name="meta" placeholder="ex. 1234567890123456" defaultValue={data?.meta_pixel_id ?? ''} style={{ width: '100%' }} />
@@ -68,7 +68,7 @@ export default async function PagePixels({ searchParams }: { searchParams: Promi
           </div>
           <div>
             <label htmlFor="script" style={{ display: 'block', marginBottom: 4 }}><b>Script personnalisé</b> (autre pixel ou code de suivi)</label>
-            <textarea id="script" className="adm-input" name="script" rows={6} placeholder="Code JavaScript à insérer tel quel sur chaque page (sans balise <script>)" defaultValue={data?.script_personnalise ?? ''} style={{ width: '100%', fontFamily: 'monospace', fontSize: 13 }} />
+            <textarea id="script" className="adm-input" name="script" rows={18} placeholder="Code JavaScript à insérer tel quel sur chaque page (sans balise <script>)" defaultValue={data?.script_personnalise ?? ''} style={{ width: '100%', minHeight: 320, fontFamily: 'monospace', fontSize: 13, resize: 'vertical', lineHeight: 1.5 }} />
             <p className="note">Ce champ s'exécute sur tout le site tel quel : ne colle que du code venant d'une source de confiance (la plateforme publicitaire elle-même).</p>
           </div>
           <button className="adm-btn" type="submit">Enregistrer</button>
