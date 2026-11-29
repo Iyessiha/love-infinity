@@ -5,7 +5,7 @@ import { UpsellCarte } from '@/components/UpsellCarte';
 import { lireTarifs } from '@/lib/tarifs';
 import { MemberNav } from '@/components/MemberNav';
 import { PaiementBandeau } from '@/components/PaiementBandeau';
-import { CompassIcon, CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, ChevronRight } from '@/components/Icons';
+import { CompassIcon, CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, ChevronRight, CardIcon } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
@@ -117,8 +117,8 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
 
         <div className="liste-lien">
           <Link href="/moi/modifier"><UserIcon size={20} /> {t('me.edit')}</Link>
-          <Link href="/abonnement"><HeartIcon size={20} /> {t('me.sub')} <span className="fin">{actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free')}</span></Link>
-          <Link href="/abonnement/historique"><HeartIcon size={20} /> {t('me.pay')}</Link>
+          <Link href="/abonnement"><CrownIcon size={20} /> {t('me.sub')} <span className="fin">{actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free')}</span></Link>
+          <Link href="/abonnement/historique"><CardIcon size={20} /> {t('me.pay')}</Link>
           <Link href="/securite"><LockIcon size={20} /> {t('me.security')}</Link>
           <Link href="/faq"><FlagIcon size={20} /> {t('me.help')}</Link>
           <Link href="/decouvrir?tuto=1"><CompassIcon size={20} /> {t('tu.redo')}</Link>
