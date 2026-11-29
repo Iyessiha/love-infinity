@@ -6,6 +6,7 @@ const RESEAUX = {
   youtube: 'https://www.youtube.com/channel/UChNE3tvkL6qruHGMuXat6Xg',
   facebook: 'https://www.facebook.com/loveinfinityapp',
   tiktok: 'https://www.tiktok.com/@loveinfinityapp',
+  instagram: 'https://www.instagram.com/loveinfinity.app/',
 };
 /** Adresses d'envoi : avec EMAIL_DOMAIN (domaine vérifié dans Resend), noreply@ / bienvenue@ ; les réponses vont à contact@. Sinon EMAIL_FROM, sinon l'adresse d'essai de Resend. */
 type Expediteur = 'noreply' | 'bienvenue';
@@ -36,7 +37,7 @@ function html(m: Mail) {
 <p style="margin:0;font-size:16px;line-height:1.55">${esc(m.texte).replace(/\n/g, '<br>')}</p>${etapes}${astuce}${bouton}
 </td></tr>
 <tr><td style="padding:16px 28px 24px;font-size:12px;color:#8A7780">${m.lang === 'en' ? 'Here, everyone is real. You are receiving this email because you have a Love Infinity account.' : 'Ici, tout le monde est vrai. Tu reçois cet email parce que tu as un compte Love Infinity.'}
-<div style="margin-top:12px"><a href="${RESEAUX.youtube}" style="color:#8A7780;text-decoration:underline;margin-right:14px">YouTube</a><a href="${RESEAUX.facebook}" style="color:#8A7780;text-decoration:underline;margin-right:14px">Facebook</a><a href="${RESEAUX.tiktok}" style="color:#8A7780;text-decoration:underline">TikTok</a></div>
+<div style="margin-top:12px"><a href="${RESEAUX.youtube}" style="color:#8A7780;text-decoration:underline;margin-right:14px">YouTube</a><a href="${RESEAUX.facebook}" style="color:#8A7780;text-decoration:underline;margin-right:14px">Facebook</a><a href="${RESEAUX.tiktok}" style="color:#8A7780;text-decoration:underline;margin-right:14px">TikTok</a><a href="${RESEAUX.instagram}" style="color:#8A7780;text-decoration:underline">Instagram</a></div>
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -50,7 +51,7 @@ export async function envoyer(m: Mail): Promise<boolean> {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: DE(m.de ?? 'noreply'), reply_to: REPONDRE(), to: [m.to], subject: m.sujet, html: html(m), text: `${m.titre}\n\n${m.texte}${etapesTexte}${astuceTexte}${m.bouton ? `\n\n${m.bouton.label} : ${m.bouton.href}` : ''}\n\nYouTube : ${RESEAUX.youtube}\nFacebook : ${RESEAUX.facebook}\nTikTok : ${RESEAUX.tiktok}` }),
+      body: JSON.stringify({ from: DE(m.de ?? 'noreply'), reply_to: REPONDRE(), to: [m.to], subject: m.sujet, html: html(m), text: `${m.titre}\n\n${m.texte}${etapesTexte}${astuceTexte}${m.bouton ? `\n\n${m.bouton.label} : ${m.bouton.href}` : ''}\n\nYouTube : ${RESEAUX.youtube}\nFacebook : ${RESEAUX.facebook}\nTikTok : ${RESEAUX.tiktok}\nInstagram : ${RESEAUX.instagram}` }),
     });
     return r.ok;
   } catch { return false; }

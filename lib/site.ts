@@ -12,6 +12,7 @@ export const SITE = {
     youtube: 'https://www.youtube.com/channel/UChNE3tvkL6qruHGMuXat6Xg',
     facebook: 'https://www.facebook.com/loveinfinityapp',
     tiktok: 'https://www.tiktok.com/@loveinfinityapp',
+    instagram: 'https://www.instagram.com/loveinfinity.app/',
   },
 };
 
