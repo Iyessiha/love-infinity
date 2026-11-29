@@ -7,6 +7,7 @@ import { href, tr, type Lang } from '@/lib/i18n';
 import { lireTarifs } from '@/lib/tarifs';
 import { HeroVideo } from '@/components/HeroVideo';
 import { HeroTel } from '@/components/HeroTel';
+import { ProfilRail } from '@/components/ProfilRail';
 import { MEDIA } from '@/lib/media';
 import { StickyCta } from '@/components/StickyCta';
 
@@ -144,7 +145,7 @@ export async function Home({ lang }: { lang: Lang }) {
           <h2 id="pf1" className="lp2-h2">{t('Des profils de partout, qui te ressemblent', 'Profiles from everywhere, people like you')}</h2>
           <p className="lp-intro">{t('Fais défiler, like, et écris : chaque personne a passé la vérification avant d’apparaître.', 'Swipe, like and write: everyone passed verification before appearing.')}</p>
         </div>
-        <ul className="pf-rail" aria-label={t('Exemples de profils', 'Example profiles')}>
+        <ProfilRail className="pf-rail" ariaLabel={t('Exemples de profils', 'Example profiles')}>
           {MEDIA.profils.map((m) => (
             <li key={m.nom} className="pf-carte">
               <img src={`https://images.unsplash.com/${m.id}?auto=format&fit=crop&crop=faces,top&w=520&h=700&q=72`} alt="" width={520} height={700} loading="lazy" decoding="async" />
@@ -157,7 +158,20 @@ export async function Home({ lang }: { lang: Lang }) {
               <span className="pf-coeur" aria-hidden="true"><HeartIcon size={20} /></span>
             </li>
           ))}
-        </ul>
+          {/* Copie masquée (desktop + lecteurs d'écran) : permet au rail de boucler sans à-coup sur mobile */}
+          {MEDIA.profils.map((m) => (
+            <li key={`${m.nom}-copie`} className="pf-carte pf-copie" aria-hidden="true">
+              <img src={`https://images.unsplash.com/${m.id}?auto=format&fit=crop&crop=faces,top&w=520&h=700&q=72`} alt="" width={520} height={700} loading="lazy" decoding="async" />
+              <span className="pf-badge"><ShieldIcon size={12} /> {m.niveau >= 3 ? t('Identité vérifiée', 'Identity verified') : t('Selfie vérifié', 'Selfie verified')}</span>
+              <div className="pf-info">
+                <b>{m.nom} <em>{m.age}</em></b>
+                <span><PinIcon size={13} /> {m.ville}, {lang === 'en' ? m.pays[1] : m.pays[0]} <span aria-hidden="true">{m.fl}</span></span>
+                <div>{(lang === 'en' ? m.en : m.fr).map((x, i) => <i key={x}><span aria-hidden="true">{m.emo[i]}</span> {x}</i>)}</div>
+              </div>
+              <span className="pf-coeur" aria-hidden="true"><HeartIcon size={20} /></span>
+            </li>
+          ))}
+        </ProfilRail>
         <div className="lp-wrap">
           <p className="pf-note">{t('Exemples de profils : photos d’illustration, prénoms fictifs. Tu rencontres des gens d’Afrique, d’Europe et d’ailleurs.', 'Example profiles: illustration photos, fictional first names. Meet people from Africa, Europe and beyond.')}</p>
           <div className="lp-actions" style={{ marginTop: 18 }}>

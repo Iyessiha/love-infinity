@@ -421,6 +421,7 @@
 /* ===== Profils d'illustration ===== */
 .pf-section{padding-block:72px 64px;background:var(--creme)}
 .pf-rail{list-style:none;margin:36px 0 0;padding:6px max(20px,calc((100vw - 1120px)/2 + 20px)) 18px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pf-rail.pf-auto{scroll-snap-type:none}
 .pf-rail::-webkit-scrollbar{display:none}
 .pf-carte{position:relative;flex:0 0 min(70vw,250px);aspect-ratio:3/4.1;border-radius:24px;overflow:hidden;scroll-snap-align:start;background:linear-gradient(160deg,#E8B4B8,#E8873A);box-shadow:0 22px 40px -22px rgba(74,14,46,.55)}
 .pf-carte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -434,7 +435,7 @@
 .pf-info i{font-style:normal;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.2);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:4px 9px;border-radius:14px}
 .pf-coeur{position:absolute;right:12px;top:12px;z-index:2;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--or);display:grid;place-items:center}
 .pf-note{font-size:13px;color:var(--doux);margin-top:6px}
-@media (min-width:1000px){.pf-coeur{display:none}.pf-info>span{font-size:12px}.pf-badge{font-size:11px;padding:4px 8px}.pf-rail{overflow:visible;padding-inline:0;max-width:1120px;margin-inline:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.pf-carte{flex:none}.pf-info b{font-size:20px}.pf-info i{font-size:11.5px;padding:3px 7px}}
+@media (min-width:1000px){.pf-coeur{display:none}.pf-info>span{font-size:12px}.pf-badge{font-size:11px;padding:4px 8px}.pf-rail{overflow:visible;padding-inline:0;max-width:1120px;margin-inline:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.pf-carte{flex:none}.pf-info b{font-size:20px}.pf-info i{font-size:11.5px;padding:3px 7px}.pf-copie{display:none}}
 
 /* ===== Intentions ===== */
 .it-grille{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
