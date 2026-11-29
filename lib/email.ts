@@ -10,11 +10,17 @@ const DE = (e: Expediteur) => {
 };
 const REPONDRE = () => (process.env.EMAIL_DOMAIN ? `contact@${process.env.EMAIL_DOMAIN}` : undefined);
 
-export type Mail = { de?: Expediteur; lang?: 'fr' | 'en'; to: string; sujet: string; titre: string; texte: string; bouton?: { label: string; href: string } };
+export type Mail = { de?: Expediteur; lang?: 'fr' | 'en'; to: string; sujet: string; titre: string; texte: string; etapes?: string[]; astuce?: string; bouton?: { label: string; href: string } };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 
 function html(m: Mail) {
+  const etapes = m.etapes?.length
+    ? `<ol style="margin:20px 0 0;padding-left:22px;font-size:15px;line-height:1.6;color:#2B1B22">${m.etapes.map((e) => `<li style="margin-bottom:10px">${esc(e)}</li>`).join('')}</ol>`
+    : '';
+  const astuce = m.astuce
+    ? `<p style="margin:22px 0 0;padding:14px 16px;background:#FBF1E3;border-radius:12px;font-size:14px;line-height:1.5;color:#6B4A3A">${esc(m.astuce)}</p>`
+    : '';
   const bouton = m.bouton ? `<p style="margin:26px 0 0"><a href="${esc(m.bouton.href)}" style="display:inline-block;background:#E8873A;color:#33081F;font-weight:800;text-decoration:none;border-radius:999px;padding:14px 28px">${esc(m.bouton.label)}</a></p>` : '';
   return `<!doctype html><html lang="${m.lang ?? 'fr'}"><body style="margin:0;background:#FBF6EE;font-family:Nunito,Arial,sans-serif;color:#2B1B22">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
@@ -22,7 +28,7 @@ function html(m: Mail) {
 <tr><td style="background:#4A0E2E;padding:18px 28px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:12px"><img src="${SITE()}/icon-192.png" width="44" height="44" alt="Love Infinity" style="display:block;border-radius:11px"></td><td style="color:#F7B042;font:700 22px Georgia,serif">Love Infinity</td></tr></table></td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 12px;font:700 24px Georgia,serif;color:#4A0E2E">${esc(m.titre)}</h1>
-<p style="margin:0;font-size:16px;line-height:1.55">${esc(m.texte).replace(/\n/g, '<br>')}</p>${bouton}
+<p style="margin:0;font-size:16px;line-height:1.55">${esc(m.texte).replace(/\n/g, '<br>')}</p>${etapes}${astuce}${bouton}
 </td></tr>
 <tr><td style="padding:16px 28px 24px;font-size:12px;color:#8A7780">${m.lang === 'en' ? 'Here, everyone is real. You are receiving this email because you have a Love Infinity account.' : 'Ici, tout le monde est vrai. Tu reçois cet email parce que tu as un compte Love Infinity.'}</td></tr>
 </table></td></tr></table></body></html>`;
@@ -32,10 +38,12 @@ export async function envoyer(m: Mail): Promise<boolean> {
   const cle = process.env.RESEND_API_KEY;
   if (!cle) return false;
   try {
+    const etapesTexte = m.etapes?.length ? `\n\n${m.etapes.map((e, i) => `${i + 1}. ${e}`).join('\n')}` : '';
+    const astuceTexte = m.astuce ? `\n\n${m.astuce}` : '';
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: DE(m.de ?? 'noreply'), reply_to: REPONDRE(), to: [m.to], subject: m.sujet, html: html(m), text: `${m.titre}\n\n${m.texte}${m.bouton ? `\n\n${m.bouton.label} : ${m.bouton.href}` : ''}` }),
+      body: JSON.stringify({ from: DE(m.de ?? 'noreply'), reply_to: REPONDRE(), to: [m.to], subject: m.sujet, html: html(m), text: `${m.titre}\n\n${m.texte}${etapesTexte}${astuceTexte}${m.bouton ? `\n\n${m.bouton.label} : ${m.bouton.href}` : ''}` }),
     });
     return r.ok;
   } catch { return false; }
@@ -58,7 +66,16 @@ export async function emailBienvenue(userId: string) {
   await envoyer({ de: 'bienvenue', lang: a.lang, to: a.email,
     sujet: choix(a, 'Bienvenue sur Love Infinity', 'Welcome to Love Infinity'),
     titre: choix(a, 'Bienvenue !', 'Welcome!'),
-    texte: `${salut(a)}\n${choix(a, 'Ton compte est créé. Il te reste à vérifier ton numéro, puis ton profil : c’est ce qui rend Love Infinity différent. Ici, tout le monde est vrai.', 'Your account is created. You still need to verify your number, then your profile: that is what makes Love Infinity different. Here, everyone is real.')}`,
+    texte: `${salut(a)}\n${choix(a, 'Ton compte est créé. Ici, tout le monde est vrai : chaque profil passe par une vérification, pour des rencontres sans mauvaises surprises. Il te reste quelques étapes rapides avant de commencer :', 'Your account is created. Here, everyone is real: every profile goes through verification, for dates without bad surprises. A few quick steps remain before you start:')}`,
+    etapes: [
+      choix(a, 'Vérifie ton numéro de téléphone (l’étape suivante).', 'Verify your phone number (the next step).'),
+      choix(a, 'Complète ton profil : une photo claire, ta bio, tes centres d’intérêt.', 'Complete your profile: a clear photo, your bio, your interests.'),
+      choix(a, 'Vérifie ton identité pour obtenir le badge « Vérifié » et inspirer confiance.', 'Verify your identity to get the “Verified” badge and build trust.'),
+      choix(a, 'Découvre des profils près de toi et fais tes premiers matchs.', 'Discover profiles near you and make your first matches.'),
+    ],
+    astuce: choix(a,
+      '💡 Pour ta sécurité : ne partage jamais d’informations bancaires ou de mots de passe avec un autre membre, et signale tout comportement suspect directement depuis son profil.',
+      '💡 For your safety: never share banking details or passwords with another member, and report any suspicious behaviour directly from their profile.'),
     bouton: { label: choix(a, 'Continuer mon inscription', 'Continue signing up'), href: `${SITE()}/espace` } });
 }
 export async function emailMatch(userId: string, avec: string, matchId: string | null) {
