@@ -749,3 +749,10 @@
 .ab-actif-pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(251,246,238,.16);border:1px solid rgba(251,246,238,.35)}
 .ab-actif-plan{display:block;font-size:30px;font-weight:800;margin:6px 0 10px;letter-spacing:-.01em}
 .ab-actif-bas{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;opacity:.9}
+
+/* Modifier mon profil : blocs clairs et sobres */
+.ed{gap:16px}
+.ed-bloc{background:#fff;border:1px solid #E6D6CC;border-radius:16px;padding:18px;gap:16px}
+.ed-h{font-size:17px;font-weight:800;color:var(--prune);margin:0}
+.ed-chips{margin-top:8px}
+.ed-compte{text-align:right;margin-top:4px}

@@ -42,34 +42,46 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
   return (
     <>
     <form className="ed" onSubmit={enregistrer}>
-      <section>
-        <span className="lib">{t('ed.photos')}</span>
+      <section className="ed-bloc">
+        <h2 className="ed-h">{t('ed.photos')}</h2>
         <GestionPhotos items={photos} />
         <Link className="cta ghost" style={{ height: 46, fontSize: 15 }} href="/verification">{t('ed.managePhotos')}</Link>
       </section>
 
-      <section>
-        <label className="lib" htmlFor="bio">{t('ed.bio')}</label>
-        <textarea id="bio" className="zone" maxLength={300} value={f.bio} onChange={(e) => set('bio')(e.target.value)} placeholder={t('ed.bioPh')} />
-        <span className="small" style={{ textAlign: 'right' }}>{f.bio.length} / 300</span>
+      <section className="ed-bloc">
+        <h2 className="ed-h">{t('ed.secAbout')}</h2>
+        <div>
+          <label className="lib" htmlFor="bio">{t('ed.bio')}</label>
+          <textarea id="bio" className="zone" maxLength={300} value={f.bio} onChange={(e) => set('bio')(e.target.value)} placeholder={t('ed.bioPh')} />
+          <span className="small ed-compte">{f.bio.length} / 300</span>
+        </div>
         <div className="rang">
           <div><label className="lib" htmlFor="metier">{t('ed.job')}</label><ChampMetier id="metier" className="zone" value={f.profession} onChange={set('profession')} /></div>
           <div><label className="lib" htmlFor="taille">{t('ed.height')}</label><input id="taille" className="zone" type="number" inputMode="numeric" min={120} max={230} value={f.taille} onChange={(e) => set('taille')(e.target.value)} /></div>
         </div>
         <div><label className="lib" htmlFor="etudes">{t('ed.studies')}</label>
           <select id="etudes" className="zone" value={f.etudes} onChange={(e) => set('etudes')(e.target.value)}><option value="">{t('ed.unset')}</option>{ETUDES.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}</select></div>
-        <div><span className="lib">{t('ed.langs')}</span><div style={{ marginTop: 8 }}><Chips options={LANGUES} value={f.langues} onChange={set('langues')} /></div></div>
+        <div><span className="lib">{t('ed.langs')}</span><div className="ed-chips"><Chips options={LANGUES} value={f.langues} onChange={set('langues')} /></div></div>
       </section>
 
-      <section>
-        <div><span className="lib">{t('ed.looking')}</span><div style={{ marginTop: 8 }}><Chips options={INTENTIONS} value={f.intention || undefined} onChange={set('intention')} /></div></div>
-        <div><span className="lib">{t('ed.kids')}</span><div style={{ marginTop: 8 }}><Chips options={ENFANTS} value={f.enfants || undefined} onChange={set('enfants')} /></div></div>
+      <section className="ed-bloc">
+        <h2 className="ed-h">{t('ed.secLooking')}</h2>
+        <div><span className="lib">{t('ed.looking')}</span><div className="ed-chips"><Chips options={INTENTIONS} value={f.intention || undefined} onChange={set('intention')} /></div></div>
+        <div><span className="lib">{t('ed.kids')}</span><div className="ed-chips"><Chips options={ENFANTS} value={f.enfants || undefined} onChange={set('enfants')} /></div></div>
+      </section>
+
+      <section className="ed-bloc">
+        <h2 className="ed-h">{t('ed.secLife')}</h2>
         <div className="rang">
           <div><label className="lib" htmlFor="tabac">{t('ed.tobacco')}</label><select id="tabac" className="zone" value={f.tabac} onChange={(e) => set('tabac')(e.target.value)}>{FREQ.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}</select></div>
           <div><label className="lib" htmlFor="alcool">{t('ed.alcohol')}</label><select id="alcool" className="zone" value={f.alcool} onChange={(e) => set('alcool')(e.target.value)}>{FREQ.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}</select></div>
         </div>
-        <div><span className="lib">{t('ed.religion')} <span className="small">· {t('c.optional')}</span></span><div style={{ marginTop: 8 }}><Chips options={RELIGIONS} value={f.religion} onChange={set('religion')} /></div></div>
-        <div><span className="lib">{t('ed.interests')}</span><div style={{ marginTop: 8 }}><Chips options={INTERETS} value={f.interets} onChange={set('interets')} max={5} /></div></div>
+        <div><span className="lib">{t('ed.religion')} <span className="small">· {t('c.optional')}</span></span><div className="ed-chips"><Chips options={RELIGIONS} value={f.religion} onChange={set('religion')} /></div></div>
+      </section>
+
+      <section className="ed-bloc">
+        <h2 className="ed-h">{t('ed.secInterests')}</h2>
+        <div className="ed-chips"><Chips options={INTERETS} value={f.interets} onChange={set('interets')} max={5} /></div>
       </section>
 
       {erreur && <div className="erreur" role="alert">{erreur}</div>}
