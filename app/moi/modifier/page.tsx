@@ -31,7 +31,7 @@ export default async function Modifier() {
     <>
       <main className="mb">
         <header className="mb-top"><Link className="mb-ico" href="/moi" aria-label={t('c.back')}><ChevronLeft /></Link><h1 style={{ fontSize: 24 }}>{t('ed.title')}</h1></header>
-        <ModifierLieu userId={user.id} pays={p?.pays ?? 'CI'} ville={p?.ville ?? ''} />
+        <div className="ed-pro ed-lieu"><ModifierLieu userId={user.id} pays={p?.pays ?? 'CI'} ville={p?.ville ?? ''} /></div>
         <EditerProfil init={{
           bio: p?.bio ?? '', profession: p?.profession ?? '', taille: p?.taille_cm ? String(p.taille_cm) : '', etudes: p?.etudes ?? '',
           langues: p?.langues ?? [], intention: p?.intention ?? '', enfants: p?.enfants ?? '', tabac: p?.tabac ?? 'Non', alcool: p?.alcool ?? 'Non',

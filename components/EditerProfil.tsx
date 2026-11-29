@@ -1,14 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Chips } from '@/components/Chips';
 import { ChampMetier } from '@/components/ChampMetier';
 import { ENFANTS, ETUDES, FREQ, INTENTIONS, INTERETS, LANGUES, RELIGIONS } from '@/lib/profile';
 import { sauverEtape } from '@/lib/save';
 import { GestionPhotos, type PhotoItem } from '@/components/GestionPhotos';
 import { useT } from '@/components/I18n';
-import { StyleProfil, type Prompt } from '@/components/StyleProfil';
+import { StyleProfil, type Prompt, type StyleHandle } from '@/components/StyleProfil';
 
 type Init = { bio: string; profession: string; taille: string; etudes: string; langues: string[]; intention: string; enfants: string; tabac: string; alcool: string; religion: string; interets: string[] };
 
@@ -21,6 +21,7 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
     interets: init.interets.filter((x) => (INTERETS as readonly string[]).includes(x)),
     etudes: (ETUDES as readonly string[]).includes(init.etudes) ? init.etudes : '',
   });
+  const styleRef = useRef<StyleHandle>(null);
   const [erreur, setErreur] = useState<string>();
   const [ok, setOk] = useState(false);
   const [envoi, setEnvoi] = useState(false);
@@ -33,8 +34,10 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
     setEnvoi(true); setErreur(undefined); setOk(false);
     const e2 = await sauverEtape(2, { bio: f.bio, profession: f.profession, taille_cm: f.taille ? Number(f.taille) : undefined, etudes: f.etudes || undefined, langues: f.langues }, router.push);
     const e3 = e2 ?? await sauverEtape(3, { intention: f.intention, enfants: f.enfants, tabac: f.tabac, alcool: f.alcool, religion: f.religion, interets: f.interets }, router.push);
+    const styleOk = !e3 ? await styleRef.current?.sauver() : true;
     setEnvoi(false);
     if (e3) return setErreur(e3);
+    if (styleOk === false) return setErreur(t('sty.err'));
     setOk(true);
     router.refresh();
   }
@@ -83,7 +86,7 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
       {ok && <div className="ok-msg" role="status">{t('ed.saved')}</div>}
       <div className="ed-barre"><button className="cta" type="submit" disabled={!pret || envoi}>{envoi ? t('c.saving') : t('c.save')}</button></div>
     </form>
-    <StyleProfil theme={theme} prompts={prompts} premium={premium} />
+    <StyleProfil ref={styleRef} theme={theme} prompts={prompts} premium={premium} />
     </div>
   );
 }

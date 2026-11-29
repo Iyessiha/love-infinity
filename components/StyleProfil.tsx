@@ -1,16 +1,17 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { forwardRef, useImperativeHandle, useState } from 'react';
 import { useT } from '@/components/I18n';
 import { LockIcon } from '@/components/Icons';
 import { QUESTIONS, THEMES } from '@/lib/dict';
 import { lieu } from '@/lib/pays';
 
 export type Prompt = { q: string; a: string };
+export type StyleHandle = { sauver: () => Promise<boolean> };
 
 /** Édition du style du profil : questions signature (tous) et thème (Premium). */
-export function StyleProfil({ theme: t0, prompts: p0, premium, apercu }: { theme: string; prompts: Prompt[]; premium: boolean; apercu?: { photo: string | null; prenom: string; age: number | null; ville: string; pays?: string | null } }) {
+export const StyleProfil = forwardRef<StyleHandle, { theme: string; prompts: Prompt[]; premium: boolean; apercu?: { photo: string | null; prenom: string; age: number | null; ville: string; pays?: string | null } }>(function StyleProfil({ theme: t0, prompts: p0, premium, apercu }, ref) {
   const t = useT();
   const router = useRouter();
   const [theme, setTheme] = useState(t0);
@@ -20,17 +21,22 @@ export function StyleProfil({ theme: t0, prompts: p0, premium, apercu }: { theme
   const pris = new Set(prompts.map((p) => p.q));
   const maj = (i: number, a: string) => { setMsg(undefined); setPrompts((l) => l.map((p, n) => (n === i ? { ...p, a: a.slice(0, 160) } : p))); };
 
-  async function enregistrer(themeChoisi: string = theme, discret = false) {
+  async function enregistrer(themeChoisi: string = theme, discret = false): Promise<boolean> {
     setEnvoi(true); setMsg(undefined);
     const garde = prompts.filter((p) => p.q && p.a.trim());
+    let ok = false;
     try {
       const r = await fetch('/api/profile/style', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: themeChoisi, prompts: garde }) });
       const j = await r.json().catch(() => null);
-      if (j?.ok) { if (!discret) setPrompts(garde); setMsg({ ok: true, texte: discret ? t('sty.themeSaved') : t('ed.saved') }); router.refresh(); }
+      ok = Boolean(j?.ok);
+      if (ok) { if (!discret) setPrompts(garde); setMsg({ ok: true, texte: discret ? t('sty.themeSaved') : t('ed.saved') }); router.refresh(); }
       else setMsg({ ok: false, texte: j?.code === 'premium' ? t('sty.errPremium') : t('sty.err') });
     } catch { setMsg({ ok: false, texte: t('sty.err') }); }
     setEnvoi(false);
+    return ok;
   }
+
+  useImperativeHandle(ref, () => ({ sauver: () => enregistrer() }));
 
   return (
     <section className="ed-style">
@@ -77,8 +83,7 @@ export function StyleProfil({ theme: t0, prompts: p0, premium, apercu }: { theme
       </div>
       {!premium && <Link className="lien-doux" href="/abonnement">{t('sty.unlock')}</Link>}
       {msg && <div className={msg.ok ? 'ok-msg' : 'erreur'} role={msg.ok ? 'status' : 'alert'}>{msg.texte}</div>}
-      <button type="button" className="cta" disabled={envoi} onClick={() => enregistrer()}>{envoi ? t('c.saving') : t('c.save')}</button>
       </details>
     </section>
   );
-}
+});
