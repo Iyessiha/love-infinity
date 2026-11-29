@@ -902,3 +902,16 @@
 .ed-pro .ed-acc:first-of-type{overflow:hidden}
 .ed-pro .sugg-pos{position:relative}
 .ed-pro .sugg-liste{background:#fff;border-color:#D9C5B8;color:#2B1B22;z-index:30}
+
+/* Barre du bas : onglets qui ressemblent à de vrais boutons (pastilles, retour au toucher, VIP mis en avant) */
+.nav a{border-radius:18px;transition:transform .15s ease,color .2s ease}
+.nav a:active{transform:scale(.94)}
+.nav a svg{width:36px;height:36px;padding:6px;box-sizing:border-box;border-radius:14px;background:#F3EBE4;color:#6F5A63;transition:background .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease}
+.nav a:hover svg{transform:translateY(-1px)}
+.nav a.on{color:#4A0E2E}
+.nav a.on::before{display:none}
+.nav a.on svg{background:linear-gradient(135deg,#4A0E2E,#7A1D48);color:#FBF6EE;box-shadow:0 6px 14px -6px rgba(74,14,46,.7)}
+.nav a[href="/vip"]{color:#B8590F;font-weight:900}
+.nav a[href="/vip"] svg{background:linear-gradient(135deg,#F7B042,#E8873A);color:#33081F;box-shadow:0 8px 18px -8px rgba(232,135,58,.95);animation:vip-pulse 2.6s ease-in-out infinite}
+@keyframes vip-pulse{0%,100%{transform:scale(1);box-shadow:0 8px 18px -8px rgba(232,135,58,.95)}50%{transform:scale(1.07);box-shadow:0 12px 26px -6px rgba(232,135,58,1)}}
+@media (prefers-reduced-motion:reduce){.nav a[href="/vip"] svg{animation:none}.nav a,.nav a svg{transition:none}}
