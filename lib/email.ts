@@ -142,3 +142,18 @@ export async function emailPaiement(userId: string, planCode: 'essentiel' | 'pre
       `💡 No automatic renewal: remember to renew before ${jusquau} to keep your benefits without interruption. If you renew before the end, your remaining days are kept.`),
     bouton: { label: choix(a, 'Voir mon abonnement', 'View my subscription'), href: `${SITE()}/abonnement` } });
 }
+
+/** Mail manuel (admin) : la vidéo selfie n'a pas été reçue, le membre peut recommencer. */
+export async function emailSelfieNonRecu(userId: string) {
+  const a = await adresse(userId); if (!a) return false;
+  return envoyer({ lang: a.lang, to: a.email,
+    sujet: choix(a, 'Ta vidéo de vérification n’a pas été reçue', 'Your verification video was not received'),
+    titre: choix(a, 'Ta vidéo n’a pas été reçue', 'Your video was not received'),
+    texte: `${salut(a)}\n${choix(a, 'Ta demande de vérification par selfie vidéo n’a pas pu être envoyée jusqu’au bout. Ce n’est pas de ta faute : une connexion instable peut interrompre l’envoi.', 'Your selfie video verification could not be sent through. This is not your fault: an unstable connection can interrupt the upload.')}`,
+    etapes: [
+      choix(a, 'Ouvre Vérification, puis Selfie vidéo.', 'Open Verification, then Selfie video.'),
+      choix(a, 'Refais l’enregistrement de quelques secondes en suivant le geste demandé.', 'Record a few seconds again, following the requested gesture.'),
+      choix(a, 'Si l’envoi échoue encore, essaie avec une meilleure connexion.', 'If the upload fails again, try a better connection.'),
+    ],
+    bouton: { label: choix(a, 'Refaire ma vérification', 'Redo my verification'), href: `${SITE()}/verification/selfie` } });
+}
