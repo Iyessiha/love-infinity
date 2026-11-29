@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { InstallApp } from '@/components/InstallApp';
+import { Pixels } from '@/components/Pixels';
+import { lirePixels } from '@/lib/pixels';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -19,7 +21,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const pixels = await lirePixels();
   return (
     <html lang="fr">
       <head>
@@ -29,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap"
         />
       </head>
-      <body>{children}<InstallApp /></body>
+      <body>{children}<InstallApp /><Pixels config={pixels} /></body>
     </html>
   );
 }

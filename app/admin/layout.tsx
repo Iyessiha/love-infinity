@@ -39,6 +39,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: '/admin/paiements', label: 'Paiements', icon: 'paiements' },
         { href: '/admin/offres', label: 'Offres et promos', icon: 'offres' },
         { href: '/admin/annonces', label: 'Annonces', icon: 'annonces' },
+        { href: '/admin/pixels', label: 'Pixels & suivi', icon: 'pixels' },
       ],
     },
   ];
