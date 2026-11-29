@@ -13,6 +13,25 @@ import { StickyCta } from '@/components/StickyCta';
 export async function Home({ lang }: { lang: Lang }) {
   const t = tr(lang);
   const tarifs = await lireTarifs();
+  const niveau = (m: (typeof MEDIA.profils)[number]) => (m.niveau >= 3 ? t('Identité vérifiée', 'Identity verified') : t('Selfie vérifié', 'Selfie verified'));
+  const heroProfils = [
+    {
+      src: MEDIA.aicha.src, alt: MEDIA.aicha.alt, nom: 'Aïcha', age: 27,
+      badge: t('Identité vérifiée', 'Identity verified'), lieu: `Abidjan · ${t('Architecte', 'Architect')}`,
+      tags: [t('Relation sérieuse', 'Serious relationship'), t('Cuisine', 'Cooking'), t('Voyages', 'Travel')],
+    },
+    {
+      src: `https://images.unsplash.com/${MEDIA.profils[3].id}?auto=format&fit=crop&crop=faces,top&w=700&h=1100&q=75`, alt: '',
+      nom: MEDIA.profils[3].nom, age: MEDIA.profils[3].age, badge: niveau(MEDIA.profils[3]),
+      lieu: `${MEDIA.profils[3].ville} ${MEDIA.profils[3].fl}`, tags: lang === 'en' ? MEDIA.profils[3].en : MEDIA.profils[3].fr,
+    },
+    {
+      src: `https://images.unsplash.com/${MEDIA.profils[4].id}?auto=format&fit=crop&crop=faces,top&w=700&h=1100&q=75`, alt: '',
+      nom: MEDIA.profils[4].nom, age: MEDIA.profils[4].age, badge: niveau(MEDIA.profils[4]),
+      lieu: `${MEDIA.profils[4].ville} ${MEDIA.profils[4].fl}`, tags: lang === 'en' ? MEDIA.profils[4].en : MEDIA.profils[4].fr,
+    },
+  ];
+  const piste = [...heroProfils, heroProfils[0]]; // la dernière carte répète la première, pour un défilement sans à-coup
   return (
     <main className="lp lp2">
       <header className="lp2-hero">
@@ -42,13 +61,19 @@ export async function Home({ lang }: { lang: Lang }) {
                 decouvrir={(
                   <div className="lp2-ecran">
                   <div className="lp2-haut"><span /></div>
-                  <div className="lp2-profil">
-                    <div className="lp2-portrait"><img src={MEDIA.aicha.src} alt={MEDIA.aicha.alt} width={700} height={1100} fetchPriority="high" /></div>
-                    <span className="lp2-badge"><ShieldIcon size={13} /> {t('Identité vérifiée', 'Identity verified')}</span>
-                    <div className="lp2-info">
-                      <b>Aïcha <em>27</em></b>
-                      <span><PinIcon size={14} /> Abidjan · {t('Architecte', 'Architect')}</span>
-                      <div><i>{t('Relation sérieuse', 'Serious relationship')}</i><i>{t('Cuisine', 'Cooking')}</i><i>{t('Voyages', 'Travel')}</i></div>
+                  <div className="pd-vitrine" aria-label={t('Exemples de profils à découvrir', 'Example profiles to discover')}>
+                    <div className="pd-piste">
+                      {piste.map((p, i) => (
+                        <div className="pd-carte" key={i} aria-hidden={i === piste.length - 1}>
+                          <div className="lp2-portrait"><img src={p.src} alt={p.alt} width={700} height={1100} {...(i === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /></div>
+                          <span className="lp2-badge"><ShieldIcon size={13} /> {p.badge}</span>
+                          <div className="lp2-info">
+                            <b>{p.nom} <em>{p.age}</em></b>
+                            <span><PinIcon size={14} /> {p.lieu}</span>
+                            <div>{p.tags.map((x) => <i key={x}>{x}</i>)}</div>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                   <div className="lp2-actions"><span className="x"><XIcon size={22} /></span><span className="m"><MsgIcon size={20} /></span><span className="c"><HeartIcon size={26} /></span></div>
