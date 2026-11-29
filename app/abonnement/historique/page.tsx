@@ -21,52 +21,71 @@ export default async function HistoriquePaiements() {
   const nomPlan = (p?: string | null) => (p === 'premium' ? t('me.premium') : t('me.essential'));
   const fcfa = (n: number) => `${new Intl.NumberFormat(t.lang === 'en' ? 'en-US' : 'fr-FR').format(n)} FCFA`;
   const jour = (d: string) => t.date(d, { day: 'numeric', month: 'long', year: 'numeric' });
+  const liste = paiements ?? [];
+  const payes = liste.filter((p) => p.statut === 'paid');
+  const total = payes.reduce((s, p) => s + (p.montant_xof ?? 0), 0);
+  const dernier = payes[0];
 
   return (
     <>
-      <main className="of-page">
+      <main className="of-page hp">
         <Link className="back" href="/abonnement"><Chevron /> {t('c.back')}</Link>
         <header className="of-tete">
           <h1>{t('hp.title')}</h1>
         </header>
 
-        <section className="card col" style={{ gap: 6 }}>
-          <h2 style={{ fontSize: 18 }}>{t('hp.current')}</h2>
-          {actif && abo ? (
-            <>
-              <p><strong>{nomPlan(abo.plan)}</strong> · {t('hp.until', { date: jour(abo.expires_at) })}</p>
-              <p className="small">{t('hp.left', { n: jours })}</p>
-            </>
-          ) : (
+        {actif && abo ? (
+          <section className="ab-actif" aria-label={t('hp.current')}>
+            <div className="ab-actif-top"><span className="ab-actif-label">{t('hp.current')}</span><span className="ab-actif-pill">{t('ab.enCours')}</span></div>
+            <b className="ab-actif-plan">{nomPlan(abo.plan)}</b>
+            <div className="ab-actif-bas">
+              <span>{t('hp.until', { date: jour(abo.expires_at) })}</span>
+              <span>{t('hp.left', { n: jours })}</span>
+            </div>
+            <Link className="cta or" style={{ height: 46, fontSize: 15, marginTop: 14, position: 'relative' }} href="/abonnement#choix">{t('hp.renew')}</Link>
+          </section>
+        ) : (
+          <section className="hp-carte hp-vide">
+            <h2>{t('hp.current')}</h2>
             <p>{abo ? t('hp.ended', { plan: nomPlan(abo.plan), date: jour(abo.expires_at) }) : t('hp.none')}</p>
-          )}
-          <Link className="cta ghost" style={{ height: 46, fontSize: 15, marginTop: 8 }} href="/abonnement#choix">{actif ? t('hp.renew') : t('hp.subscribe')}</Link>
-        </section>
+            <Link className="cta or" style={{ height: 46, fontSize: 15 }} href="/abonnement#choix">{t('hp.subscribe')}</Link>
+          </section>
+        )}
 
-        <section className="card col" style={{ gap: 12 }}>
-          <h2 style={{ fontSize: 18 }}>{t('hp.history')}</h2>
-          {!paiements?.length ? (
+        <div className="hp-stats" role="list">
+          <div role="listitem"><span>{t('hp.totalPaid')}</span><b>{fcfa(total)}</b></div>
+          <div role="listitem"><span>{t('hp.count')}</span><b>{payes.length}</b></div>
+          <div role="listitem"><span>{t('hp.last')}</span><b>{dernier ? jour(dernier.paye_le ?? dernier.cree_le) : '—'}</b></div>
+        </div>
+
+        <section className="hp-carte">
+          <h2>{t('hp.history')}</h2>
+          {!liste.length ? (
             <p className="small">{t('hp.empty')}</p>
           ) : (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 12 }}>
-              {paiements.map((p) => (
-                <li key={p.id} style={{ borderTop: '1px solid #E6D6CC', paddingTop: 12, display: 'grid', gap: 4 }}>
-                  <div className="row" style={{ gap: 8 }}>
-                    <strong>{nomPlan(p.plan)} · {t('hp.months', { n: p.mois ?? 1 })}</strong>
-                    <span className="sp" />
-                    <strong>{fcfa(p.montant_xof)}</strong>
+            <ul className="hp-liste">
+              {liste.map((p) => (
+                <li key={p.id} className={`hp-item hp-${p.statut}`}>
+                  <div className="hp-ligne">
+                    <div>
+                      <strong>{nomPlan(p.plan)}</strong>
+                      <span className="small"> · {t('hp.months', { n: p.mois ?? 1 })}</span>
+                    </div>
+                    <strong className="hp-montant">{fcfa(p.montant_xof)}</strong>
                   </div>
-                  <div className="row small" style={{ gap: 8 }}>
+                  <div className="hp-ligne small">
                     <span>{jour(p.paye_le ?? p.cree_le)}</span>
-                    <span className="sp" />
-                    <span>{t(`hp.st.${p.statut}`)}</span>
+                    <span className={`hp-badge hp-badge-${p.statut}`}>{t(`hp.st.${p.statut}`)}</span>
                   </div>
-                  {p.code_promo && <p className="small">{t('hp.promo', { code: p.code_promo })}</p>}
-                  {p.genius_reference && <p className="small">{t('hp.ref', { ref: p.genius_reference })}</p>}
+                  {p.code_promo && <p className="small hp-meta">{t('hp.promo', { code: p.code_promo })}</p>}
+                  {p.genius_reference && <p className="small hp-meta">{t('hp.ref', { ref: p.genius_reference })}</p>}
                 </li>
               ))}
             </ul>
           )}
+        </section>
+
+        <section className="hp-carte hp-aide">
           <p className="small">
             {t('hp.help')}{' '}
             <a href="mailto:contact@loveinfinity.app?subject=Paiement">contact@loveinfinity.app</a>

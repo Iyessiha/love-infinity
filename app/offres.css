@@ -164,3 +164,28 @@
 .pk-go{min-height:52px;padding:11px 16px;border-radius:18px;font-size:16px}
 .pk-modes p{font-size:12px;margin:4px 0}
 .pk-note{font-size:11.5px;line-height:1.4}
+
+/* Mes paiements : carte d'abonnement, indicateurs, historique en cartes */
+.hp .ab-actif{margin-bottom:14px}
+.hp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.hp-stats>div{background:#fff;border:1px solid #E6D6CC;border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.hp-stats span{font:700 11px Nunito,system-ui,sans-serif;color:#7C5A6A;text-transform:none}
+.hp-stats b{font:800 14px Nunito,system-ui,sans-serif;color:#4A0E2E;overflow-wrap:anywhere}
+.hp-carte{background:#fff;border:1px solid #E6D6CC;border-radius:22px;padding:18px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
+.hp-carte h2{font-size:18px;margin:0;color:#4A0E2E}
+.hp-vide p{margin:0;color:#6F5A63}
+.hp-liste{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hp-item{border:1px solid #EFE4DA;border-left:4px solid #D9C5B8;border-radius:16px;padding:12px 14px;display:grid;gap:4px;background:#FFFCF8}
+.hp-item.hp-paid{border-left-color:#1F6B41}
+.hp-item.hp-failed{border-left-color:#B3261E}
+.hp-item.hp-refunded{border-left-color:#7C5A6A}
+.hp-ligne{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hp-montant{font:800 15px Nunito,system-ui,sans-serif;color:#4A0E2E}
+.hp-badge{font:800 11px Nunito,system-ui,sans-serif;border-radius:999px;padding:3px 10px;background:#F1E8E1;color:#6F5A63}
+.hp-badge-paid{background:#EAF5EE;color:#1F6B41}
+.hp-badge-failed{background:#FBE9E7;color:#B3261E}
+.hp-badge-refunded{background:#F1E8F0;color:#7C5A6A}
+.hp-meta{margin:0}
+.hp-aide{background:#FBF6EE}
+.hp-aide p{margin:0}
+.hp-aide a{color:#B8590F;font-weight:800}
