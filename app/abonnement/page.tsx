@@ -33,14 +33,21 @@ export default async function Abonnement({ searchParams }: { searchParams: Promi
       <Link className="back" href="/moi"><Chevron /> {t('c.back')}</Link>
       <header className="of-tete">
         <h1>{t('ab.heroT')}</h1>
-        <p>{t('ab.heroP')}</p>
       </header>
       {paiement === 'echec' && <div className="alert" role="alert">{t('ab.fail')}</div>}
-      {actif && <div className="card">{t('ab.active', { plan: nomPlan, date: t.date(abo.expires_at, { day: 'numeric', month: 'long', year: 'numeric' }) })}</div>}
+      {actif && (
+        <section className="ab-actif" aria-label={t('me.subT')}>
+          <div className="ab-actif-top"><span className="ab-actif-label">{t('me.subT')}</span><span className="ab-actif-pill">{t('ab.enCours')}</span></div>
+          <b className="ab-actif-plan">{nomPlan}</b>
+          <div className="ab-actif-bas">
+            <span>{t('ab.jusquau')} {t.date(abo.expires_at, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            <span>{t('ab.jours', { n: Math.max(0, Math.ceil((new Date(abo.expires_at).getTime() - Date.now()) / 86400000)) })}</span>
+          </div>
+        </section>
+      )}
       <p className="small"><Link href="/abonnement/historique">{t('me.pay')}</Link></p>
       <div id="choix"><ChoixAbonnement initial={planDemande === 'essentiel' || planDemande === 'premium' ? planDemande : abo?.plan === 'essentiel' ? 'essentiel' : 'premium'} mensuels={mensuels} remises={remises} labelRenew={Boolean(actif)} /></div>
       <Offres lang={t.lang} plans={prix} actif={actif ? (abo?.plan as 'essentiel' | 'premium') : null} cartes={false} cta={() => null} />
-      <p className="of-pay">{t('ab.methods')}</p>
     </main>
     <MemberNav actif="moi" />
     </>

@@ -740,3 +740,12 @@
 .fil-feuille-in small{color:#5E4A53;text-align:right}
 .fil-feuille-in button.fil-publier{background:#4A0E2E;color:#fff;border-color:#4A0E2E;text-align:center}
 .fil-feuille-in button.fil-publier:disabled{opacity:.5}
+
+/* Abonnement en cours (page abonnement) */
+.ab-actif{position:relative;overflow:hidden;border-radius:22px;padding:20px;margin:0 0 16px;color:#FBF6EE;background:linear-gradient(135deg,#4A0E2E 0%,#7A1D48 60%,#E8873A 140%);box-shadow:0 14px 30px -18px rgba(74,14,46,.55)}
+.ab-actif::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(232,135,58,.45),transparent 70%)}
+.ab-actif-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ab-actif-label{font-size:13px;opacity:.85}
+.ab-actif-pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(251,246,238,.16);border:1px solid rgba(251,246,238,.35)}
+.ab-actif-plan{display:block;font-size:30px;font-weight:800;margin:6px 0 10px;letter-spacing:-.01em}
+.ab-actif-bas{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;opacity:.9}
