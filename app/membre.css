@@ -867,3 +867,32 @@
 .ed-pro .ed-acc>a.cta{display:flex;justify-content:center;align-items:center}
 .ed-pro .flt-select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#FBF6EE}
 .ed-pro select option{color:#2B1B22}
+
+/* ===== Modifier mon profil : thème clair (plus agréable à lire et modifier) ===== */
+.ed-pro{background:#FBF6EE;color:#2B1B22;box-shadow:0 20px 40px -30px rgba(74,14,46,.35);border:1px solid #EADBCF}
+.ed-pro .ed-h{color:#4A0E2E}
+.ed-pro .lib{color:#4A2A38}
+.ed-pro .small{color:#7C5A6A}
+.ed-pro .zone,.ed-pro .ed-acc .zone,.ed-pro .champ-num input,.ed-pro .flt-select{background:#fff;border:1.5px solid #D9C5B8;color:#2B1B22}
+.ed-pro .zone::placeholder,.ed-pro .champ-num input::placeholder{color:#A38C98}
+.ed-pro .zone:focus-visible,.ed-pro .champ-num input:focus-visible{border-color:#E8873A;box-shadow:0 0 0 3px rgba(232,135,58,.22);outline:none}
+.ed-pro select option{color:#2B1B22}
+.ed-pro .chip{background:#fff;border-color:#D9C5B8;color:#4A2A38}
+.ed-pro button.chip{color:#4A2A38}
+.ed-pro .chip.on{background:linear-gradient(135deg,#E8873A,#F0A35E);border-color:transparent;color:#1A0716}
+.ed-pro .cta.ghost{background:#fff;border:1.5px solid #E8873A;color:#B8590F}
+.ed-pro .ed-barre{background:linear-gradient(to bottom,rgba(251,246,238,0),#FBF6EE 40%);padding:18px 0 6px}
+.ed-pro .ok-msg{color:#1F6B41;background:#EAF5EE;border-color:#BFE0CC}
+.ed-pro .erreur{color:#B3261E}
+.ed-pro .ed-compte{color:#7C5A6A}
+.ed-pro .ed-acc{background:#fff;border:1px solid #E6D6CC;box-shadow:0 10px 24px -20px rgba(74,14,46,.35)}
+.ed-pro .ed-sum{color:#2B1B22}
+.ed-pro .ed-sum-t{color:#4A0E2E}
+.ed-pro .ed-sum-v{color:#7C5A6A}
+.ed-pro .ed-sum::after{background:rgba(232,135,58,.14);color:#B8590F}
+.ed-pro .gp>div{background:#F3EBE4;border:1px solid #E6D6CC}
+.ed-pro .gp>div:first-child{border:1.5px solid rgba(232,135,58,.7)}
+.ed-pro .gp-add{background:rgba(232,135,58,.06);border-color:rgba(232,135,58,.7);color:#B8590F}
+.ed-pro .gp-add small{color:#B8590F}
+.ed-pro .gp-add:hover{background:rgba(232,135,58,.14)}
+.ed-pro .ed-bloc:first-child{padding:14px}
