@@ -41,7 +41,7 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
 
   return (
     <>
-    <form className="ed" onSubmit={enregistrer}>
+    <form className="ed ed-pro" onSubmit={enregistrer}>
       <section className="ed-bloc">
         <h2 className="ed-h">{t('ed.photos')}</h2>
         <GestionPhotos items={photos} />

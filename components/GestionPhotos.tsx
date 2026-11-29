@@ -68,8 +68,8 @@ export function GestionPhotos({ items }: { items: PhotoItem[] }) {
 
   return (
     <div className="col" style={{ gap: 10 }}>
-      <p className="small">{t('ph.hint')}</p>
-      <div className="ed-photos gp">
+      <div className="gp-entete"><p className="small">{t('ph.hint')}</p><span className="gp-compte">{t('ph.count', { n: items.length })}</span></div>
+      <div className="gp">
         {validees.map((p, i) => (
           <div key={p.path}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -90,12 +90,12 @@ export function GestionPhotos({ items }: { items: PhotoItem[] }) {
             <div className="gp-act"><button type="button" disabled={occupe} onClick={() => supprimer(p)} aria-label={t('ph.del')}>✕</button></div>
           </div>
         ))}
-        {items.length < 6 && (
-          <label className="gp-add" aria-disabled={occupe}>
-            <span>+</span><small>{t('ph.addBtn')}</small>
+        {Array.from({ length: Math.max(0, 6 - items.length) }, (_, k) => (
+          <label key={`vide-${k}`} className="gp-add" aria-disabled={occupe}>
+            <span>+</span><small>{items.length + k === 0 ? t('ph.addFirst') : t('ph.addBtn')}</small>
             <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={occupe} onChange={ajouter} />
           </label>
-        )}
+        ))}
       </div>
       {attente.length > 0 && <p className="small">{t('ph.pendingP')}</p>}
       {msg && <div className="erreur" role="alert">{msg}</div>}
