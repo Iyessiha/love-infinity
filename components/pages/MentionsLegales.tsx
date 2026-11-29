@@ -21,7 +21,7 @@ export function MentionsLegales({ lang }: { lang: Lang }) {
       </ul>
 
       <h2 className="lp-doc-h2">{t('Paiement', 'Payment')}</h2>
-      <p>{t('Les paiements sont traités par GeniusPay. Nous ne conservons aucun numéro de carte ni code secret Mobile Money.', 'Payments are processed by GeniusPay. We do not store any card number or Mobile Money PIN.')}</p>
+      <p>{t('Les paiements sont encaissés par ', 'Payments are collected by ')}<b>{SITE.editeur}</b>{t(' et traités par GeniusPay. Nous ne conservons aucun numéro de carte ni code secret Mobile Money.', ' and processed by GeniusPay. We do not store any card number or Mobile Money PIN.')}</p>
 
       <h2 className="lp-doc-h2">{t('Propriété intellectuelle', 'Intellectual property')}</h2>
       <p>{t('Le nom Love Infinity, le logo, les textes, les illustrations et le code de l’application appartiennent à ', 'The Love Infinity name, logo, texts, illustrations and application code belong to ')}{SITE.editeur}{t('. Toute reproduction sans autorisation écrite est interdite. Les photos et textes publiés par les membres restent la propriété de leurs auteurs.', '. Any reproduction without written permission is prohibited. Photos and text posted by members remain the property of their authors.')}</p>

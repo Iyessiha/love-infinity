@@ -86,6 +86,7 @@ export function ChoixAbonnement({ initial, mensuels, remises, labelRenew }: { in
       </div>
       {prix && dev !== 'XOF' && <p className="pk-note" style={{ textAlign: 'right', margin: '4px 0 0' }}>{t('ab.payfcfaN', { n: f(prix.total) })}</p>}
 
+      <p className="pk-note" style={{ textAlign: 'center', margin: '0 0 10px' }}>{t('pk.payee')}</p>
       <button type="button" className="of-cta or pk-go" onClick={payer} disabled={envoi || !prix}>
         {envoi ? t('ab.redirect') : labelRenew ? t('pk.renew', { plan: nom }) : t('pk.go', { plan: nom })}
       </button>

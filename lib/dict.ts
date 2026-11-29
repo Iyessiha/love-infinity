@@ -799,6 +799,7 @@ D['pk.renew'] = ['Renouveler · {plan}', 'Renew · {plan}'];
 D['pk.local'] = ['Paiements locaux et internationaux', 'Local and international payments'];
 D['pk.intl'] = ['Paiements internationaux', 'International payments'];
 D['pk.note'] = ['Sans renouvellement automatique.', 'No automatic renewal.'];
+D['pk.payee'] = ['Paiement encaissé par MonWe Infinity LLC, éditeur de Love Infinity.', 'Payment collected by MonWe Infinity LLC, publisher of Love Infinity.'];
 D['nav.vip'] = ['VIP', 'VIP'];
 D['vip.title'] = ['Sélection VIP', 'VIP selection'];
 D['vip.intro'] = ['Les profils les plus fiables : identité vérifiée et membres Premium, choisis pour toi.', 'The most trusted profiles: ID-verified and Premium members, picked for you.'];
