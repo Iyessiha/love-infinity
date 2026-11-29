@@ -45,12 +45,12 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
   return (
     <div className="ed-pro">
     <form className="ed" onSubmit={enregistrer}>
-      <details className="ed-acc" open><summary className="ed-sum"><span>{t('ed.photos')}</span></summary>
+      <details className="ed-acc" open><summary className="ed-sum"><span className="ed-sum-t">{t('ed.photos')}</span><span className="ed-sum-v">{`${photos.length} / 6`}</span></summary>
         <GestionPhotos items={photos} />
         <Link className="cta ghost" style={{ height: 46, fontSize: 15 }} href="/verification">{t('ed.managePhotos')}</Link>
       </details>
 
-      <details className="ed-acc" open><summary className="ed-sum"><span>{t('ed.secAbout')}</span></summary>
+      <details className="ed-acc" open><summary className="ed-sum"><span className="ed-sum-t">{t('ed.secAbout')}</span><span className="ed-sum-v">{f.bio ? (f.bio.length > 48 ? f.bio.slice(0, 48) + '…' : f.bio) : t('ed.unset')}</span></summary>
         <div>
           <label className="lib" htmlFor="bio">{t('ed.bio')}</label>
           <textarea id="bio" className="zone" maxLength={300} value={f.bio} onChange={(e) => set('bio')(e.target.value)} placeholder={t('ed.bioPh')} />
@@ -65,12 +65,12 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
         <div><span className="lib">{t('ed.langs')}</span><div className="ed-chips"><Chips options={LANGUES} value={f.langues} onChange={set('langues')} /></div></div>
       </details>
 
-      <details className="ed-acc"><summary className="ed-sum"><span>{t('ed.secLooking')}</span></summary>
+      <details className="ed-acc"><summary className="ed-sum"><span className="ed-sum-t">{t('ed.secLooking')}</span><span className="ed-sum-v">{f.intention ? t.v(f.intention) : t('ed.unset')}</span></summary>
         <div><span className="lib">{t('ed.looking')}</span><div className="ed-chips"><Chips options={INTENTIONS} value={f.intention || undefined} onChange={set('intention')} /></div></div>
         <div><span className="lib">{t('ed.kids')}</span><div className="ed-chips"><Chips options={ENFANTS} value={f.enfants || undefined} onChange={set('enfants')} /></div></div>
       </details>
 
-      <details className="ed-acc"><summary className="ed-sum"><span>{t('ed.secLife')}</span></summary>
+      <details className="ed-acc"><summary className="ed-sum"><span className="ed-sum-t">{t('ed.secLife')}</span><span className="ed-sum-v">{`${t.v(f.tabac)} · ${t.v(f.alcool)}`}</span></summary>
         <div className="rang">
           <div><label className="lib" htmlFor="tabac">{t('ed.tobacco')}</label><select id="tabac" className="zone" value={f.tabac} onChange={(e) => set('tabac')(e.target.value)}>{FREQ.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}</select></div>
           <div><label className="lib" htmlFor="alcool">{t('ed.alcohol')}</label><select id="alcool" className="zone" value={f.alcool} onChange={(e) => set('alcool')(e.target.value)}>{FREQ.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}</select></div>
@@ -78,7 +78,7 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
         <div><span className="lib">{t('ed.religion')} <span className="small">· {t('c.optional')}</span></span><div className="ed-chips"><Chips options={RELIGIONS} value={f.religion} onChange={set('religion')} /></div></div>
       </details>
 
-      <details className="ed-acc"><summary className="ed-sum"><span>{t('ed.secInterests')}</span></summary>
+      <details className="ed-acc"><summary className="ed-sum"><span className="ed-sum-t">{t('ed.secInterests')}</span><span className="ed-sum-v">{`${f.interets.length} / 5`}</span></summary>
         <div className="ed-chips"><Chips options={INTERETS} value={f.interets} onChange={set('interets')} max={5} /></div>
       </details>
 

@@ -815,3 +815,13 @@
 .ed-lieu .flt-select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#FBF6EE}
 .ed-lieu .cta:not(:disabled){background:linear-gradient(135deg,#E8873A,#F0A35E);color:#1A0716}
 .ed-lieu .cta:disabled{background:rgba(255,255,255,.08);color:#8F7A83}
+
+/* Modifier mon profil : rangées élégantes (titre serif, valeur actuelle, pastille) */
+.ed-pro .ed-sum{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:18px 20px;min-height:72px}
+.ed-pro .ed-sum-t{font-family:'Playfair Display',Georgia,serif;font-size:18px;font-weight:700;color:#FBF6EE;letter-spacing:.005em}
+.ed-pro .ed-sum-v{grid-column:1;font-size:13px;color:#BBA6AE;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ed-pro .ed-sum::after{grid-column:2;grid-row:1 / span 2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(232,135,58,.14);color:#F0A35E;font-size:20px;line-height:1;transform:rotate(90deg);transition:transform .25s ease}
+.ed-pro .ed-acc[open]>.ed-sum::after{content:"›";transform:rotate(270deg)}
+.ed-pro .ed-acc{border-color:rgba(232,135,58,.18);border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
+.ed-pro .gp-add span{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#E8873A,#F0A35E);color:#1A0716;display:grid;place-items:center;font-size:30px;font-weight:300;box-shadow:0 10px 24px -10px rgba(232,135,58,.9)}
+.ed-pro .gp-add small{color:#F0A35E}
