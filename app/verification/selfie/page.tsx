@@ -65,8 +65,19 @@ export default function Selfie() {
     const { data: { user } } = await supabase.auth.getUser();
     const path = `${user!.id}/selfie-${vid}.${type === 'video/webm' ? 'webm' : 'mp4'}`;
     const up = await supabase.storage.from('verifications').upload(path, blob, { contentType: type });
-    if (up.error) { setEtat('intro'); return setErreur(t('vf.sendErr')); }
-    await supabase.from('verification_files').insert({ verification_id: vid, side: 'video', file_path: path });
+    if (up.error) {
+      // Pas de dossier vide dans la file admin : on annule la demande, le membre peut recommencer.
+      await supabase.rpc('annuler_verification_vide', { p_id: vid });
+      setEtat('intro');
+      return setErreur(t('vf.sendErr'));
+    }
+    const { error: errFichier } = await supabase.from('verification_files').insert({ verification_id: vid, side: 'video', file_path: path });
+    if (errFichier) {
+      await supabase.storage.from('verifications').remove([path]);
+      await supabase.rpc('annuler_verification_vide', { p_id: vid });
+      setEtat('intro');
+      return setErreur(t('vf.sendErr'));
+    }
     router.push('/verification');
   }
 
