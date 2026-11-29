@@ -84,9 +84,9 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
 
       {erreur && <div className="erreur" role="alert">{erreur}</div>}
       {ok && <div className="ok-msg" role="status">{t('ed.saved')}</div>}
+      <StyleProfil ref={styleRef} theme={theme} prompts={prompts} premium={premium} />
       <div className="ed-barre"><button className="cta" type="submit" disabled={!pret || envoi}>{envoi ? t('c.saving') : t('c.save')}</button></div>
     </form>
-    <StyleProfil ref={styleRef} theme={theme} prompts={prompts} premium={premium} />
     </div>
   );
 }
