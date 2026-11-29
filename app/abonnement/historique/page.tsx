@@ -28,7 +28,7 @@ export default async function HistoriquePaiements() {
 
   return (
     <>
-      <main className="of-page hp">
+      <main className="of-page pm">
         <Link className="back" href="/abonnement"><Chevron /> {t('c.back')}</Link>
         <header className="of-tete">
           <h1>{t('hp.title')}</h1>
