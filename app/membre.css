@@ -860,3 +860,10 @@
 .ed-pro .gp>.gp-att{position:relative;height:100%;aspect-ratio:auto;border-radius:16px;overflow:hidden;min-width:0}
 .ed-pro .gp>.gp-att img{width:100%;height:100%;object-fit:cover;display:block}
 .ed-pro .gp>.gp-att .gp-act{position:absolute;right:4px;bottom:4px}
+
+/* Sections du profil : éléments directs sans débordement (marge 18 px déjà appliquée) */
+.ed-pro .ed-acc>*:not(summary){box-sizing:border-box;width:auto;max-width:none;min-width:0}
+.ed-pro .ed-acc>select{display:block}
+.ed-pro .ed-acc>a.cta{display:flex;justify-content:center;align-items:center}
+.ed-pro .flt-select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#FBF6EE}
+.ed-pro select option{color:#2B1B22}
