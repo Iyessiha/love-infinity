@@ -84,6 +84,14 @@ export async function emailMatch(userId: string, avec: string, matchId: string |
     sujet: choix(a, `Vous avez un match avec ${avec} 💕`, `You have a match with ${avec} 💕`),
     titre: choix(a, 'C’est un match !', 'It’s a match!'),
     texte: `${salut(a)}\n${choix(a, `Toi et ${avec} vous êtes plu. Brise la glace, un premier message suffit.`, `You and ${avec} liked each other. Break the ice, one message is enough.`)}`,
+    etapes: [
+      choix(a, `Jette un œil au profil de ${avec} : une photo ou un centre d’intérêt commun est souvent le meilleur point de départ.`, `Take a look at ${avec}’s profile: a photo or a shared interest is often the best conversation starter.`),
+      choix(a, 'Pose une question ouverte plutôt qu’un simple « salut ».', 'Ask an open question rather than a simple “hi”.'),
+      choix(a, 'Reste toi-même : c’est ce qui a plu la première fois.', 'Be yourself: that’s what worked the first time.'),
+    ],
+    astuce: choix(a,
+      '💡 Pour ta sécurité, garde la conversation sur Love Infinity tant que vous ne vous connaissez pas encore, et ne partage pas d’informations personnelles sensibles trop tôt.',
+      '💡 For your safety, keep the conversation on Love Infinity until you know each other, and avoid sharing sensitive personal details too early.'),
     bouton: { label: choix(a, `Écrire à ${avec}`, `Message ${avec}`), href: `${SITE()}/matchs${matchId ? `/${matchId}` : ''}` } });
 }
 export async function emailVerification(userId: string) {
@@ -91,16 +99,38 @@ export async function emailVerification(userId: string) {
   await envoyer({ lang: a.lang, to: a.email,
     sujet: choix(a, 'Ta vérification est validée', 'Your verification is approved'),
     titre: choix(a, 'Vérification validée ✔', 'Verification approved ✔'),
-    texte: `${salut(a)}\n${choix(a, 'Bonne nouvelle : ta vérification est validée. Ton profil gagne en confiance et tu peux aller plus loin dans l’application.', 'Good news: your verification is approved. Your profile gains trust and you can go further in the app.')}`,
+    texte: `${salut(a)}\n${choix(a, 'Bonne nouvelle : ta vérification est validée. Le badge « Vérifié » apparaît désormais sur ton profil, et c’est ce qui inspire le plus confiance sur Love Infinity.', 'Good news: your verification is approved. The “Verified” badge now shows on your profile, and that’s what inspires the most trust on Love Infinity.')}`,
+    etapes: [
+      choix(a, 'Ton profil gagne en visibilité auprès des autres membres vérifiés.', 'Your profile gains visibility with other verified members.'),
+      choix(a, 'Complète-le encore si besoin : photos, bio et centres d’intérêt font toute la différence.', 'Complete it further if needed: photos, bio and interests make all the difference.'),
+      choix(a, 'Découvre des profils près de toi et lance tes premiers échanges.', 'Discover profiles near you and start your first conversations.'),
+    ],
     bouton: { label: choix(a, 'Ouvrir Love Infinity', 'Open Love Infinity'), href: `${SITE()}/decouvrir` } });
 }
 export async function emailPaiement(userId: string, planCode: 'essentiel' | 'premium', expire: string) {
   const a = await adresse(userId); if (!a) return;
   const plan = planCode === 'premium' ? 'Premium' : choix(a, 'Essentiel', 'Essential');
   const jusquau = new Date(expire).toLocaleDateString(a.lang === 'en' ? 'en-GB' : 'fr-FR', { timeZone: 'Africa/Abidjan' });
+  const avantages = planCode === 'premium'
+    ? [
+        choix(a, 'Voir qui t’a liké.', 'See who liked you.'),
+        choix(a, 'Un boost en tête de la découverte chaque semaine.', 'A weekly boost to the top of discovery.'),
+        choix(a, 'Des thèmes de profil exclusifs et une vue anonyme des stories.', 'Exclusive profile themes and anonymous story viewing.'),
+        choix(a, 'Modifier ou supprimer un message envoyé.', 'Edit or delete a sent message.'),
+      ]
+    : [
+        choix(a, 'Des likes illimités.', 'Unlimited likes.'),
+        choix(a, 'Le retour en arrière (annuler un swipe).', 'Go back (undo a swipe).'),
+        choix(a, 'Des filtres de recherche avancés.', 'Advanced search filters.'),
+        choix(a, '5 stories de 24 h par jour, avec qui les a vues.', '5 daily 24-hour stories, with who viewed them.'),
+      ];
   await envoyer({ lang: a.lang, to: a.email,
     sujet: choix(a, 'Paiement reçu, merci !', 'Payment received, thank you!'),
     titre: choix(a, 'Paiement confirmé', 'Payment confirmed'),
-    texte: `${salut(a)}\n${choix(a, `Nous avons bien reçu ton paiement. Ton offre ${plan} est active jusqu’au ${jusquau}.`, `We have received your payment. Your ${plan} plan is active until ${jusquau}.`)}`,
+    texte: `${salut(a)}\n${choix(a, `Nous avons bien reçu ton paiement. Ton offre ${plan} est active jusqu’au ${jusquau}, avec :`, `We have received your payment. Your ${plan} plan is active until ${jusquau}, with:`)}`,
+    etapes: avantages,
+    astuce: choix(a,
+      `💡 Pas de renouvellement automatique : pense à renouveler avant le ${jusquau} pour garder tes avantages sans interruption. Si tu renouvelles avant la fin, tes jours restants sont conservés.`,
+      `💡 No automatic renewal: remember to renew before ${jusquau} to keep your benefits without interruption. If you renew before the end, your remaining days are kept.`),
     bouton: { label: choix(a, 'Voir mon abonnement', 'View my subscription'), href: `${SITE()}/abonnement` } });
 }
