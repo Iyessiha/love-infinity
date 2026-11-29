@@ -141,3 +141,26 @@
 .pk-go:disabled{opacity:.6;box-shadow:none}
 .pk-go svg{flex:0 0 auto}
 @media (prefers-reduced-motion:reduce){.pk-go{transition:none}.pk-go:not(:disabled):hover{transform:none}}
+
+/* Zone de paiement plus compacte : moins de hauteur, le reste de la page remonte */
+.pk{padding:14px 14px;gap:10px}
+.pk-plans{gap:8px}
+.pk-plan{min-height:52px;padding:8px 12px;border-radius:16px}
+.pk-plan b{font-size:17px}
+.pk-plan span{font-size:12px}
+.pk-durees{gap:8px}
+.pk-duree{min-height:84px;padding:12px 6px 9px;border-radius:16px;gap:2px}
+.pk-duree b{font-size:16px}
+.pk-mens{font-size:13px}
+.pk-mens small{font-size:11px}
+.pk-duree em{font-size:11px;padding:2px 8px;margin-top:1px}
+.pk-best{font-size:10.5px;padding:3px 10px}
+.pk-code{gap:4px;font-size:13px}
+.pk-code input{height:44px;font-size:14px;border-radius:14px}
+.pk-total{padding:10px 4px 0}
+.pk-total span,.pk-total s{font-size:13px}
+.pk-total b{font-size:26px}
+.pk-total b small{font-size:12px}
+.pk-go{min-height:52px;padding:11px 16px;border-radius:18px;font-size:16px}
+.pk-modes p{font-size:12px;margin:4px 0}
+.pk-note{font-size:11.5px;line-height:1.4}
