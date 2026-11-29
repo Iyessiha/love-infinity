@@ -847,3 +847,11 @@
 .ed-pro .ed-bloc:first-child{padding:14px}
 .ed-pro .ed-bloc:first-child .gp-entete{margin-bottom:4px}
 .ed-pro .ed-bloc:first-child .small{font-size:12px}
+
+/* Responsive : cartes de thème contenues dans leur zone, quelle que soit la largeur d'écran */
+.ed-style{max-width:100%;min-width:0;overflow:hidden}
+.ed-style .themes{max-width:100%;width:100%;box-sizing:border-box}
+.ed-style .themes>*{flex:0 0 min(132px,60vw);min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
+.ed-style .theme-demo{width:100%;box-sizing:border-box;min-width:0;overflow:hidden}
+.ed-style .theme-demo i{min-width:0}
+.ed-style .theme b,.ed-style .theme span{overflow-wrap:anywhere}
