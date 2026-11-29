@@ -8,6 +8,11 @@ export const SITE = {
   siege: ['1209 Mountain Road PL NE, STE R', 'Albuquerque, NM 87110', 'United States'],
   depot: '3213688',
   maj: { fr: '28 novembre 2026', en: 'November 28, 2026' },
+  reseaux: {
+    youtube: 'https://www.youtube.com/channel/UChNE3tvkL6qruHGMuXat6Xg',
+    facebook: 'https://www.facebook.com/loveinfinityapp',
+    tiktok: 'https://www.tiktok.com/@loveinfinityapp',
+  },
 };
 
 type QR = { q: string; r: string };

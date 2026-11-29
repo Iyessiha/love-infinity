@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 import { NavMenu } from '@/components/NavMenu';
 import { LangSetter } from '@/components/LangSetter';
+import { YoutubeIcon, FacebookIcon, TiktokIcon } from '@/components/Icons';
 import { SITE } from '@/lib/site';
 import { href, tr, type Lang } from '@/lib/i18n';
 import '@/app/landing.css';
@@ -38,6 +39,11 @@ export function SiteFooter({ lang, path, credits }: { lang: Lang; path: string; 
           <p>{t('Des rencontres vérifiées, partout où nous ouvrons.', 'Verified dating, wherever we open.')}</p>
           <p>{t('Réservé aux personnes de 18 ans et plus.', 'For people aged 18 and over.')}</p>
           <Link href={href(autre, path)} hrefLang={autre} lang={autre}>{autre === 'en' ? 'English' : 'Français'}</Link>
+          <div className="lp-pied-social">
+            <a href={SITE.reseaux.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube"><YoutubeIcon size={18} /></a>
+            <a href={SITE.reseaux.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FacebookIcon size={18} /></a>
+            <a href={SITE.reseaux.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok"><TiktokIcon size={18} /></a>
+          </div>
         </div>
         <div>
           <b className="lp-pied-titre">{t('Découvrir', 'Discover')}</b>

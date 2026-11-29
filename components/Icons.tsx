@@ -38,3 +38,7 @@ export const PauseIcon = ({ size = 20 }: P) => <svg viewBox="0 0 24 24" width={s
 
 export const CalendarIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg>;
 export const PhoneIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><path d="M5 4h3.5l1.5 4-2 1.5a12 12 0 0 0 6.5 6.5l1.5-2 4 1.5V19a2 2 0 0 1-2.2 2A16 16 0 0 1 3 5.2 2 2 0 0 1 5 4z" /></svg>;
+
+export const YoutubeIcon = ({ size = 20 }: P) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="currentColor"><path d="M22 12c0-2.6-.2-4.1-.5-4.8a3 3 0 0 0-2.1-2.1C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.4.3A3 3 0 0 0 2.5 7.2C2.2 7.9 2 9.4 2 12s.2 4.1.5 4.8a3 3 0 0 0 2.1 2.1c1.6.3 7.4.3 7.4.3s5.8 0 7.4-.3a3 3 0 0 0 2.1-2.1c.3-.7.5-2.2.5-4.8zM9.8 15.3V8.7L15.8 12z" /></svg>;
+export const FacebookIcon = ({ size = 20 }: P) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="currentColor"><path d="M14 9.5h2.5V6.3c-.4-.1-1.9-.2-2.9-.2-2.6 0-4.1 1.6-4.1 4.5v2.6H7v3.5h2.5V22h3.4v-5.3h2.6l.4-3.5h-3V11c0-1 .3-1.5 1.1-1.5z" /></svg>;
+export const TiktokIcon = ({ size = 20 }: P) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="currentColor"><path d="M16.5 2h-3v13.4a2.6 2.6 0 1 1-2-2.5V9.7a5.6 5.6 0 1 0 5 5.6V9.3a7.7 7.7 0 0 0 4.4 1.4v-3a4.7 4.7 0 0 1-4.4-4.2z" /></svg>;

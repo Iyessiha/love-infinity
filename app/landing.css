@@ -133,6 +133,9 @@
 .lp-pied-grille a{text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
 .lp-pied-grille a:hover{color:var(--creme);text-decoration:underline;text-underline-offset:4px}
 .lp-pied-titre{font:700 18px 'Playfair Display',Georgia,serif;color:var(--creme);margin-bottom:6px}
+.lp-pied-social{display:flex;gap:10px;margin-top:8px}
+.lp-pied-social a{width:36px;height:36px;border-radius:50%;background:rgba(251,246,238,.1);color:#CDB9B4;display:inline-flex;align-items:center;justify-content:center;min-height:0}
+.lp-pied-social a:hover{background:rgba(251,246,238,.18);color:var(--creme)}
 
 /* Pages d'information */
 .lp-doc-tete{background:linear-gradient(160deg,var(--prune),var(--prune-deep));color:var(--creme);padding-block:max(28px,env(safe-area-inset-top,0px)) 56px}
