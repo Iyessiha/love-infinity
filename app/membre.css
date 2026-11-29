@@ -832,3 +832,18 @@
 .ed-lieu .sugg-liste{background:#1F0A1D;border-color:rgba(232,135,58,.3);color:#FBF6EE}
 .ed-pro .ed-barre{background:linear-gradient(to bottom,rgba(21,6,20,0),#150614 40%);padding:18px 0 6px}
 .ed-lieu-bas{margin-top:18px}
+
+/* Photos : un seul bloc compact, photo principale en grand, emplacements à côté */
+.ed-pro .gp{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:104px;gap:8px}
+.ed-pro .gp>div{aspect-ratio:auto;height:100%;border-radius:16px}
+.ed-pro .gp>div:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;height:auto;border-radius:20px}
+.ed-pro .gp-add{aspect-ratio:auto;height:100%;padding:6px;gap:4px}
+.ed-pro .gp-add span{width:38px;height:38px;font-size:22px}
+.ed-pro .gp-add small{font-size:11px;line-height:1.2}
+.ed-pro .gp-act{padding:4px}
+.ed-pro .gp-act button{width:30px;height:30px;font-size:15px}
+.ed-pro .gp-main{top:4px;left:4px;font-size:10px;padding:2px 6px}
+@media (min-width:640px){.ed-pro .gp>div:first-child{grid-row:span 2;min-height:0}}
+.ed-pro .ed-bloc:first-child{padding:14px}
+.ed-pro .ed-bloc:first-child .gp-entete{margin-bottom:4px}
+.ed-pro .ed-bloc:first-child .small{font-size:12px}
