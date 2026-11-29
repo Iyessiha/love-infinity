@@ -6,7 +6,6 @@ import { Chevron } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { getT } from '@/lib/lang';
 import { MemberNav } from '@/components/MemberNav';
-import { MoyensPaiement } from '@/components/MoyensPaiement';
 import '@/app/membre.css';
 import '@/app/offres.css';
 
@@ -42,7 +41,6 @@ export default async function Abonnement({ searchParams }: { searchParams: Promi
       <div id="choix"><ChoixAbonnement initial={planDemande === 'essentiel' || planDemande === 'premium' ? planDemande : abo?.plan === 'essentiel' ? 'essentiel' : 'premium'} mensuels={mensuels} remises={remises} labelRenew={Boolean(actif)} /></div>
       <Offres lang={t.lang} plans={prix} actif={actif ? (abo?.plan as 'essentiel' | 'premium') : null} cartes={false} cta={() => null} />
       <p className="of-pay">{t('ab.methods')}</p>
-      <MoyensPaiement />
     </main>
     <MemberNav actif="moi" />
     </>
