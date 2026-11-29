@@ -44,7 +44,7 @@ function html(m: Mail) {
 
 export async function envoyer(m: Mail): Promise<boolean> {
   const cle = process.env.RESEND_API_KEY;
-  if (!cle) return false;
+  if (!cle) { console.warn('[email] RESEND_API_KEY absente : mail non envoyé'); return false; }
   try {
     const etapesTexte = m.etapes?.length ? `\n\n${m.etapes.map((e, i) => `${i + 1}. ${e}`).join('\n')}` : '';
     const astuceTexte = m.astuce ? `\n\n${m.astuce}` : '';
@@ -53,8 +53,9 @@ export async function envoyer(m: Mail): Promise<boolean> {
       headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: DE(m.de ?? 'noreply'), reply_to: REPONDRE(), to: [m.to], subject: m.sujet, html: html(m), text: `${m.titre}\n\n${m.texte}${etapesTexte}${astuceTexte}${m.bouton ? `\n\n${m.bouton.label} : ${m.bouton.href}` : ''}\n\nYouTube : ${RESEAUX.youtube}\nFacebook : ${RESEAUX.facebook}\nTikTok : ${RESEAUX.tiktok}\nInstagram : ${RESEAUX.instagram}` }),
     });
+    if (!r.ok) console.error('[email] envoi refusé', r.status, await r.text().catch(() => ''));
     return r.ok;
-  } catch { return false; }
+  } catch (e) { console.error('[email] erreur réseau', e); return false; }
 }
 
 type Dest = { email: string; prenom: string; lang: 'fr' | 'en' };
@@ -102,19 +103,51 @@ export async function emailMatch(userId: string, avec: string, matchId: string |
       '💡 For your safety, keep the conversation on Love Infinity until you know each other, and avoid sharing sensitive personal details too early.'),
     bouton: { label: choix(a, `Écrire à ${avec}`, `Message ${avec}`), href: `${SITE()}/matchs${matchId ? `/${matchId}` : ''}` } });
 }
-export async function emailVerification(userId: string) {
-  const a = await adresse(userId); if (!a) return;
-  await envoyer({ lang: a.lang, to: a.email,
-    sujet: choix(a, 'Ta vérification est validée', 'Your verification is approved'),
-    titre: choix(a, 'Vérification validée ✔', 'Verification approved ✔'),
-    texte: `${salut(a)}\n${choix(a, 'Bonne nouvelle : ta vérification est validée. Le badge « Vérifié » apparaît désormais sur ton profil, et c’est ce qui inspire le plus confiance sur Love Infinity.', 'Good news: your verification is approved. The “Verified” badge now shows on your profile, and that’s what inspires the most trust on Love Infinity.')}`,
-    etapes: [
-      choix(a, 'Ton profil gagne en visibilité auprès des autres membres vérifiés.', 'Your profile gains visibility with other verified members.'),
-      choix(a, 'Complète-le encore si besoin : photos, bio et centres d’intérêt font toute la différence.', 'Complete it further if needed: photos, bio and interests make all the difference.'),
-      choix(a, 'Découvre des profils près de toi et lance tes premiers échanges.', 'Discover profiles near you and start your first conversations.'),
-    ],
-    bouton: { label: choix(a, 'Ouvrir Love Infinity', 'Open Love Infinity'), href: `${SITE()}/decouvrir` } });
+export type Decision = { kind: 'photos' | 'selfie' | 'document'; decision: 'approved' | 'rejected'; raison?: string | null };
+
+const KIND_FR: Record<Decision['kind'], string> = { photos: 'Tes photos', selfie: 'Ta vidéo selfie', document: 'Ta pièce d’identité' };
+const KIND_EN: Record<Decision['kind'], string> = { photos: 'Your photos', selfie: 'Your selfie video', document: 'Your ID document' };
+
+/** Un seul mail par décision de l'administrateur (même si plusieurs demandes sont validées d'un coup). */
+export async function emailDecisions(userId: string, decisions: Decision[]) {
+  const a = await adresse(userId); if (!a || decisions.length === 0) return false;
+  const ok = decisions.filter((d) => d.decision === 'approved');
+  const ko = decisions.filter((d) => d.decision === 'rejected');
+  const lib = (d: Decision) => (a.lang === 'en' ? KIND_EN : KIND_FR)[d.kind];
+  const sujet = ko.length === 0
+    ? choix(a, 'Ta vérification est validée', 'Your verification is approved')
+    : ok.length === 0
+      ? choix(a, 'Ta vérification n’a pas été validée', 'Your verification was not approved')
+      : choix(a, 'Mise à jour de ta vérification', 'Update on your verification');
+  const titre = ko.length === 0
+    ? choix(a, 'Vérification validée ✔', 'Verification approved ✔')
+    : ok.length === 0
+      ? choix(a, 'Vérification non validée', 'Verification not approved')
+      : choix(a, 'Mise à jour de ta vérification', 'Update on your verification');
+  const lignes = decisions.map((d) => d.decision === 'approved'
+    ? `✔ ${lib(d)} : ${choix(a, 'validé', 'approved')}`
+    : `✖ ${lib(d)} : ${choix(a, 'non validé', 'not approved')}${d.raison ? ` (${choix(a, 'motif', 'reason')} : ${d.raison})` : ''}`).join('\n');
+  const intro = ko.length === 0
+    ? choix(a, 'Bonne nouvelle, ta vérification avance. Chaque étape validée renforce la confiance des autres membres envers ton profil.', 'Good news, your verification is moving forward. Every approved step builds trust with other members.')
+    : choix(a, 'Une ou plusieurs de tes demandes n’ont pas pu être validées. Tu peux corriger le point indiqué et renvoyer ta demande depuis l’appli.', 'One or more of your requests could not be approved. You can fix the point below and send it again from the app.');
+  const etapes = ko.length === 0
+    ? [
+        choix(a, 'Ton profil gagne en visibilité auprès des autres membres vérifiés.', 'Your profile gains visibility with other verified members.'),
+        choix(a, 'Complète-le encore si besoin : photos, bio et centres d’intérêt font toute la différence.', 'Complete it further if needed: photos, bio and interests make all the difference.'),
+      ]
+    : [
+        choix(a, 'Ouvre Vérification dans l’appli.', 'Open Verification in the app.'),
+        choix(a, 'Corrige le point indiqué ci-dessus.', 'Fix the point mentioned above.'),
+        choix(a, 'Renvoie ta demande.', 'Send your request again.'),
+      ];
+  return envoyer({ lang: a.lang, to: a.email, sujet, titre,
+    texte: `${salut(a)}\n${intro}\n\n${lignes}`,
+    etapes,
+    bouton: ko.length === 0
+      ? { label: choix(a, 'Ouvrir Love Infinity', 'Open Love Infinity'), href: `${SITE()}/decouvrir` }
+      : { label: choix(a, 'Voir ma vérification', 'View my verification'), href: `${SITE()}/verification` } });
 }
+
 export async function emailPaiement(userId: string, planCode: 'essentiel' | 'premium', expire: string) {
   const a = await adresse(userId); if (!a) return;
   const plan = planCode === 'premium' ? 'Premium' : choix(a, 'Essentiel', 'Essential');

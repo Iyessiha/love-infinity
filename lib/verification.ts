@@ -23,7 +23,7 @@ export type Kind = 'photos' | 'selfie' | 'document';
 /** Motifs de refus proposés à l'administrateur, selon ce qui est vérifié. */
 export const RAISONS_PAR_TYPE: Record<Kind, readonly string[]> = {
   photos: ['Photo floue ou trop sombre', 'Visage non visible', 'Contenu inapproprié', 'Photo qui n’est pas la tienne', 'Autre'],
-  selfie: ['Visage différent des photos', 'Geste demandé non réalisé', 'Vidéo floue ou trop sombre', 'Autre'],
+  selfie: ['Visage différent des photos', 'Geste demandé non réalisé', 'Vidéo floue ou trop sombre', 'Vidéo non reçue', 'Autre'],
   document: ['Visage différent des photos', 'Nom ou âge différent du profil', 'Verso manquant', 'Document illisible ou expiré', 'Autre'],
 };
 

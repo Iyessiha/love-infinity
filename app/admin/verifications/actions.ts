@@ -3,8 +3,9 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { emailVerification } from '@/lib/email';
+import { emailDecisions, emailSelfieNonRecu, type Decision } from '@/lib/email';
 import { pousser } from '@/lib/push';
+import { requireAdmin } from '@/lib/admin';
 import { supabaseServer } from '@/lib/supabase/server';
 import { RAISONS_PAR_TYPE, type Kind } from '@/lib/verification';
 
@@ -15,13 +16,11 @@ async function appliquer(supabase: Client, id: string, decision: 'approved' | 'r
   const { data: fichiers } = await supabase.from('verification_files').select('file_path').eq('verification_id', id);
   const { error } = await supabase.rpc('decider_verification', { p_id: id, p_decision: decision, p_reason: raison });
   if (error) return false;
-  if (decision === 'approved') {
-    const { data: v } = await supabaseAdmin().from('verifications').select('user_id').eq('id', id).maybeSingle();
-    if (v?.user_id) after(() => emailVerification(v.user_id));
-    if (v?.user_id) after(() => pousser(v.user_id, 'compte', (l) => ({ titre: 'Love Infinity', corps: l === 'en' ? 'Your profile is verified. Your badge is now visible.' : 'Ton profil est vérifié. Ton badge est maintenant visible.', url: '/moi', tag: 'verif' }), `verif:${id}`));
-  } else {
-    const { data: v } = await supabaseAdmin().from('verifications').select('user_id').eq('id', id).maybeSingle();
-    if (v?.user_id) after(() => pousser(v.user_id, 'compte', (l) => ({ titre: 'Love Infinity', corps: l === 'en' ? 'Your verification needs another try. Open the app to see why.' : 'Ta vérification n’a pas pu être validée. Ouvre l’app pour voir pourquoi.', url: '/verification', tag: 'verif' }), `verif:${id}`));
+  const { data: v } = await supabaseAdmin().from('verifications').select('user_id').eq('id', id).maybeSingle();
+  if (v?.user_id) {
+    after(() => pousser(v.user_id, 'compte', (l) => (decision === 'approved'
+      ? { titre: 'Love Infinity', corps: l === 'en' ? 'Your profile is verified. Your badge is now visible.' : 'Ton profil est vérifié. Ton badge est maintenant visible.', url: '/moi', tag: 'verif' }
+      : { titre: 'Love Infinity', corps: l === 'en' ? 'Your verification needs another try. Open the app to see why.' : 'Ta vérification n’a pas pu être validée. Ouvre l’app pour voir pourquoi.', url: '/verification', tag: 'verif' }), `verif:${id}`));
   }
   const chemins = (fichiers ?? []).map((f) => f.file_path);
   if (chemins.length) await supabase.storage.from('verifications').remove(chemins);
@@ -51,6 +50,10 @@ export async function decider(formData: FormData) {
   const ok = await appliquer(supabase, id, decision, raison);
   if (!ok) redirect(`/admin/verifications/${userId}?m=erreur`);
 
+  // Un seul mail pour cette décision.
+  const decisions: Decision[] = [{ kind, decision, raison }];
+  after(() => emailDecisions(userId, decisions));
+
   // Reste-t-il d'autres demandes pour ce membre ? Alors on reste sur son dossier.
   const { count } = await supabase.from('verifications').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('status', 'pending');
   if ((count ?? 0) > 0) {
@@ -60,14 +63,27 @@ export async function decider(formData: FormData) {
   await suite(supabase, userId, filtre, decision);
 }
 
-/** Valide d'un coup toutes les demandes en attente d'un membre. */
+/** Valide d'un coup toutes les demandes en attente d'un membre : un seul mail récapitulatif. */
 export async function toutValider(formData: FormData) {
   const userId = String(formData.get('userId'));
   const filtre = String(formData.get('filtre') || '');
   const supabase = await supabaseServer();
-  const { data: demandes } = await supabase.from('verifications').select('id').eq('user_id', userId).eq('status', 'pending');
+  const { data: demandes } = await supabase.from('verifications').select('id, kind').eq('user_id', userId).eq('status', 'pending');
   let echec = false;
-  for (const d of demandes ?? []) if (!(await appliquer(supabase, d.id, 'approved', null))) echec = true;
+  const decisions: Decision[] = [];
+  for (const d of demandes ?? []) {
+    if (await appliquer(supabase, d.id, 'approved', null)) decisions.push({ kind: d.kind as Kind, decision: 'approved' });
+    else echec = true;
+  }
+  if (decisions.length) after(() => emailDecisions(userId, decisions));
   if (echec) redirect(`/admin/verifications/${userId}?m=erreur`);
   await suite(supabase, userId, filtre, 'approved');
+}
+
+/** Envoie au membre le mail « vidéo non reçue » (déclenchable depuis son dossier). */
+export async function mailSelfieNonRecu(formData: FormData) {
+  const userId = String(formData.get('userId'));
+  await requireAdmin();
+  const ok = await emailSelfieNonRecu(userId);
+  redirect(`/admin/verifications/${userId}?m=${ok ? 'mail' : 'mailerr'}`);
 }

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { age as calcAge, dateHeure, nombre, pays, requireAdmin } from '@/lib/admin';
 import { DOCS, GENRE_LABEL, KIND_LABEL, NIVEAU_LABEL, RAISONS_PAR_TYPE, type DocType, type Kind } from '@/lib/verification';
-import { decider, toutValider } from '../actions';
+import { decider, mailSelfieNonRecu, toutValider } from '../actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +11,8 @@ const MESSAGES: Record<string, string> = {
   approved: 'Demande validée.',
   rejected: 'Demande refusée.',
   erreur: 'La décision n’a pas pu être enregistrée. Recharge la page et réessaie.',
+  mail: 'Mail envoyé au membre.',
+  mailerr: 'Le mail n’a pas pu être envoyé. Vérifie la configuration Resend (clé et domaine).',
 };
 const ORDRE: Kind[] = ['photos', 'selfie', 'document'];
 const CONSIGNES: Record<Kind, string[]> = {
@@ -64,13 +66,17 @@ export default async function Dossier({ params, searchParams }: { params: Promis
         <div className="adm-sp" />
         <span className="muted">{nombre(restants)} autre(s) dossier(s) en attente</span>
       </div>
-      {m && MESSAGES[m] && <div className={m === 'erreur' ? 'adm-alert' : 'adm-ok'} role="status">{MESSAGES[m]}</div>}
+      {m && MESSAGES[m] && <div className={m === 'erreur' || m === 'mailerr' ? 'adm-alert' : 'adm-ok'} role="status">{MESSAGES[m]}</div>}
 
       <header className="adm-card adm-fiche">
         <div className="adm-row">
           <h1 style={{ margin: 0 }}>{p.prenom} {p.nom}</h1>
           <span className={`adm-pill ${attente >= 48 ? 'bad' : attente >= 24 ? 'warn' : ''}`}>Attend depuis {attente < 1 ? 'moins d’1 h' : attente < 48 ? `${attente} h` : `${Math.floor(attente / 24)} jours`}</span>
           <div className="adm-sp" />
+          <form action={mailSelfieNonRecu}>
+            <input type="hidden" name="userId" value={userId} />
+            <button className="adm-btn" type="submit" style={{ background: '#fff', color: '#4A0E2E', border: '1px solid #4A0E2E' }}>Envoyer le mail « vidéo non reçue »</button>
+          </form>
           {items.length > 1 && (
             <form action={toutValider}>
               <input type="hidden" name="userId" value={userId} />
@@ -120,6 +126,12 @@ export default async function Dossier({ params, searchParams }: { params: Promis
 
             {d.gesture && <div className="adm-alert">Geste demandé au membre : <b>{d.gesture}</b></div>}
             {kind === 'document' && <div className="adm-alert">À comparer avec le document : <b>{p.prenom} {p.nom}</b>, {ans !== null ? `${ans} ans` : 'âge inconnu'}.</div>}
+
+            {kind !== 'photos' && fichiers.length === 0 && (
+              <div className="adm-alert" role="alert">
+                Aucun fichier n’a été reçu pour cette demande. Refuse-la avec le motif « Vidéo non reçue » (ou « Document illisible ») : le membre sera prévenu par mail.
+              </div>
+            )}
 
             {fichiers.length > 0 && (
               <div className="adm-photos">
