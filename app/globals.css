@@ -23,6 +23,11 @@ body{margin:0}
 .in.ok{border-color:#2E8B57}
 .in.err{border-color:#B3261E}
 .field{display:flex;flex-direction:column}
+.sugg-pos{position:relative}
+.sugg-liste{position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1.5px solid #8E7A82;border-radius:12px;max-height:220px;overflow-y:auto;list-style:none;margin:0;padding:6px;box-shadow:0 8px 24px rgba(43,27,34,.14)}
+.sugg-liste li{margin:0}
+.sugg-liste button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:transparent;border-radius:8px;font:600 15px Nunito,system-ui,sans-serif;color:#2B1B22;cursor:pointer}
+.sugg-liste button:hover,.sugg-liste button:focus-visible{background:#F3E8E0;outline:none}
 .hint{font-size:13px;color:#5E4A53;margin-top:6px}
 .hint.err{color:#B3261E}
 .hint.ok{color:#1F6B41}

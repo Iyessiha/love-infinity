@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { listePays } from '@/lib/pays';
-import { villesPays } from '@/lib/villes';
+import { ChampVille } from '@/components/ChampVille';
 import { Chips } from '@/components/Chips';
 import { ProfilShell } from '@/components/ProfilShell';
 import { sauverEtape } from '@/lib/save';
@@ -59,8 +59,7 @@ export default function Bases() {
         <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
           <div className="field" style={{ flex: 1 }}>
             <label className="lbl" htmlFor="ville">{t('pf.city')}</label>
-            <input id="ville" className="in" list="villes-suggestions" value={f.ville} onChange={(e) => set('ville')(e.target.value)} autoComplete="address-level2" placeholder={t('pf.cityPh')} />
-            <datalist id="villes-suggestions">{villesPays(f.pays).map((v) => <option key={v} value={v} />)}</datalist>
+            <ChampVille id="ville" pays={f.pays} value={f.ville} onChange={set('ville')} placeholder={t('pf.cityPh')} />
           </div>
         </div>
         <span className="hint" style={{ marginTop: -6 }}>{t('pf.ageHint')}</span>
