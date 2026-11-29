@@ -9,10 +9,12 @@ import { sauverEtape } from '@/lib/save';
 import { GestionPhotos, type PhotoItem } from '@/components/GestionPhotos';
 import { useT } from '@/components/I18n';
 import { StyleProfil, type Prompt, type StyleHandle } from '@/components/StyleProfil';
+import { ModifierLieu } from '@/components/ModifierLieu';
+import { supabaseBrowser } from '@/lib/supabase/client';
 
-type Init = { bio: string; profession: string; taille: string; etudes: string; langues: string[]; intention: string; enfants: string; tabac: string; alcool: string; religion: string; interets: string[] };
+type Init = { pays: string; ville: string; bio: string; profession: string; taille: string; etudes: string; langues: string[]; intention: string; enfants: string; tabac: string; alcool: string; religion: string; interets: string[] };
 
-export function EditerProfil({ init, photos, theme, prompts, premium }: { init: Init; photos: PhotoItem[]; theme: string; prompts: Prompt[]; premium: boolean }) {
+export function EditerProfil({ userId, init, photos, theme, prompts, premium }: { userId: string; init: Init; photos: PhotoItem[]; theme: string; prompts: Prompt[]; premium: boolean }) {
   const router = useRouter();
   const t = useT();
   const [f, setF] = useState<Init>({
@@ -21,6 +23,9 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
     interets: init.interets.filter((x) => (INTERETS as readonly string[]).includes(x)),
     etudes: (ETUDES as readonly string[]).includes(init.etudes) ? init.etudes : '',
   });
+  const [pays, setPays] = useState(init.pays);
+  const [ville, setVille] = useState(init.ville);
+  const lieuChange = pays !== init.pays || ville.trim() !== init.ville;
   const styleRef = useRef<StyleHandle>(null);
   const [erreur, setErreur] = useState<string>();
   const [ok, setOk] = useState(false);
@@ -34,9 +39,16 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
     setEnvoi(true); setErreur(undefined); setOk(false);
     const e2 = await sauverEtape(2, { bio: f.bio, profession: f.profession, taille_cm: f.taille ? Number(f.taille) : undefined, etudes: f.etudes || undefined, langues: f.langues }, router.push);
     const e3 = e2 ?? await sauverEtape(3, { intention: f.intention, enfants: f.enfants, tabac: f.tabac, alcool: f.alcool, religion: f.religion, interets: f.interets }, router.push);
+    let lieuOk = true;
+    if (!e3 && lieuChange) {
+      if (ville.trim().length < 2) { setEnvoi(false); return setErreur(t('c.actionErr')); }
+      const { error } = await supabaseBrowser().from('profiles').update({ pays, ville: ville.trim() }).eq('id', userId);
+      lieuOk = !error;
+    }
     const styleOk = !e3 ? await styleRef.current?.sauver() : true;
     setEnvoi(false);
     if (e3) return setErreur(e3);
+    if (!lieuOk) return setErreur(t('c.actionErr'));
     if (styleOk === false) return setErreur(t('sty.err'));
     setOk(true);
     router.refresh();
@@ -64,6 +76,8 @@ export function EditerProfil({ init, photos, theme, prompts, premium }: { init: 
           <select id="etudes" className="zone" value={f.etudes} onChange={(e) => set('etudes')(e.target.value)}><option value="">{t('ed.unset')}</option>{ETUDES.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}</select></div>
         <div><span className="lib">{t('ed.langs')}</span><div className="ed-chips"><Chips options={LANGUES} value={f.langues} onChange={set('langues')} /></div></div>
       </details>
+
+      <ModifierLieu pays={pays} ville={ville} onPays={(v) => { setOk(false); setPays(v); }} onVille={(v) => { setOk(false); setVille(v); }} />
 
       <details className="ed-acc"><summary className="ed-sum"><span className="ed-sum-t">{t('ed.secLooking')}</span><span className="ed-sum-v">{f.intention ? t.v(f.intention) : t('ed.unset')}</span></summary>
         <div><span className="lib">{t('ed.looking')}</span><div className="ed-chips"><Chips options={INTENTIONS} value={f.intention || undefined} onChange={set('intention')} /></div></div>

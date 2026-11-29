@@ -7,7 +7,6 @@ import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
 import type { PhotoItem } from '@/components/GestionPhotos';
 import '@/app/membre.css';
-import { ModifierLieu } from '@/components/ModifierLieu';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,12 +30,12 @@ export default async function Modifier() {
     <>
       <main className="mb">
         <header className="mb-top"><Link className="mb-ico" href="/moi" aria-label={t('c.back')}><ChevronLeft /></Link><h1 style={{ fontSize: 24 }}>{t('ed.title')}</h1></header>
-        <EditerProfil init={{
+        <EditerProfil userId={user.id} init={{
+          pays: p?.pays ?? 'CI', ville: p?.ville ?? '',
           bio: p?.bio ?? '', profession: p?.profession ?? '', taille: p?.taille_cm ? String(p.taille_cm) : '', etudes: p?.etudes ?? '',
           langues: p?.langues ?? [], intention: p?.intention ?? '', enfants: p?.enfants ?? '', tabac: p?.tabac ?? 'Non', alcool: p?.alcool ?? 'Non',
           religion: p?.religion ?? 'Je préfère ne pas dire', interets: p?.interets ?? [],
         }} photos={liste} theme={p?.theme ?? 'classique'} prompts={(p?.prompts as { q: string; a: string }[]) ?? []} premium={premium} />
-        <div className="ed-pro ed-lieu ed-lieu-bas"><ModifierLieu userId={user.id} pays={p?.pays ?? 'CI'} ville={p?.ville ?? ''} /></div>
       </main>
       <MemberNav actif="moi" />
     </>
