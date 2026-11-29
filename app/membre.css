@@ -825,3 +825,10 @@
 .ed-pro .ed-acc{border-color:rgba(232,135,58,.18);border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
 .ed-pro .gp-add span{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#E8873A,#F0A35E);color:#1A0716;display:grid;place-items:center;font-size:30px;font-weight:300;box-shadow:0 10px 24px -10px rgba(232,135,58,.9)}
 .ed-pro .gp-add small{color:#F0A35E}
+
+/* Corrections : champ ville sombre, barre d'enregistrement fondue */
+.ed-pro .champ-num input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#FBF6EE}
+.ed-pro .champ-num input::placeholder{color:#8F7A83}
+.ed-lieu .sugg-liste{background:#1F0A1D;border-color:rgba(232,135,58,.3);color:#FBF6EE}
+.ed-pro .ed-barre{background:linear-gradient(to bottom,rgba(21,6,20,0),#150614 40%);padding:18px 0 6px}
+.ed-lieu-bas{margin-top:18px}

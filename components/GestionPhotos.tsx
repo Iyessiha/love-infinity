@@ -68,7 +68,7 @@ export function GestionPhotos({ items }: { items: PhotoItem[] }) {
 
   return (
     <div className="col" style={{ gap: 10 }}>
-      <div className="gp-entete"><p className="small">{t('ph.hint')}</p><span className="gp-compte">{t('ph.count', { n: items.length })}</span></div>
+      <div className="gp-entete"><p className="small">{t('ph.hint')}</p></div>
       <div className="gp">
         {validees.map((p, i) => (
           <div key={p.path}>
