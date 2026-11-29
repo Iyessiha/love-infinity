@@ -3,6 +3,7 @@ import { Montant, SelecteurDevise, convertir, useDevise } from '@/components/Dev
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/components/I18n';
 import { MoyensPaiement } from '@/components/MoyensPaiement';
+import { LockIcon } from '@/components/Icons';
 
 type Plan = 'essentiel' | 'premium';
 type Prix = { brut: number; remise_duree_pct: number; remise_promo_pct: number; total: number; code_ok: boolean };
@@ -88,6 +89,7 @@ export function ChoixAbonnement({ initial, mensuels, remises, labelRenew }: { in
 
       <p className="pk-note" style={{ textAlign: 'center', margin: '0 0 10px' }}>{t('pk.payee')}</p>
       <button type="button" className="of-cta or pk-go" onClick={payer} disabled={envoi || !prix}>
+        <LockIcon size={18} />
         {envoi ? t('ab.redirect') : labelRenew ? t('pk.renew', { plan: nom }) : t('pk.go', { plan: nom })}
       </button>
       {err && <div className="alert" role="alert">{err}</div>}
