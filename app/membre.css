@@ -896,3 +896,9 @@
 .ed-pro .gp-add small{color:#B8590F}
 .ed-pro .gp-add:hover{background:rgba(232,135,58,.14)}
 .ed-pro .ed-bloc:first-child{padding:14px}
+
+/* Suggestions de ville : visibles au-dessus des sections (ne pas les couper) */
+.ed-pro .ed-acc{overflow:visible}
+.ed-pro .ed-acc:first-of-type{overflow:hidden}
+.ed-pro .sugg-pos{position:relative}
+.ed-pro .sugg-liste{background:#fff;border-color:#D9C5B8;color:#2B1B22;z-index:30}
