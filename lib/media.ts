@@ -29,5 +29,5 @@ export const MEDIA = {
     { id: 'photo-1646658104783-2eec2433c1d1', nom: 'Ibrahim', age: 30, ville: 'Abidjan', pays: ['Côte d’Ivoire','Ivory Coast'], fl: '🇨🇮', fr: ['Cinéma','Voyages'], en: ['Cinema','Travel'], emo: ['🎬','🌍'], niveau: 3 },
   ],
   aicha: { src: 'https://images.unsplash.com/photo-1614174756993-80e8a9ca854b?auto=format&fit=crop&crop=faces,top&w=700&h=1100&q=75', alt: 'Portrait souriant d’Aïcha, 27 ans' }, // Unsplash – Baptista Ime James
-  credits: 'Photos sur Unsplash : Nathan Dumlao, Bob Oh, Iwaria, Francis Odeyemi, Justin Follis, Jeferson Santu, Baptista Ime James, Isaiah McClean, Kolapo Oladapo, JEaLiFe Pictures, melvin Ankrah, Kingsley Hemans, Inocent Drici. Vidéo : Mixkit.',
+  credits: 'Photos sur Unsplash : Nathan Dumlao, Bob Oh, Iwaria, Francis Odeyemi, Justin Follis, Jeferson Santu, Baptista Ime James, Isaiah McClean, Kolapo Oladapo, JEaLiFe Pictures, melvin Ankrah, Kingsley Hemans, Inocent Drici, Nasiru Othman. Vidéo : Mixkit.',
 };
