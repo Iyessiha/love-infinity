@@ -58,11 +58,13 @@ export function GestionPhotos({ items }: { items: PhotoItem[] }) {
       void extension;
       const up = await sb().storage.from('photos').upload(path, await reduire(f), { contentType: 'image/jpeg' });
       if (up.error) return t('ph.err');
-      const { error } = await sb().rpc('ajouter_photo', { p_path: path });
+      const { data: etat, error } = await sb().rpc('ajouter_photo', { p_path: path });
       if (error) {
         await sb().storage.from('photos').remove([path]);
         return error.message.includes('limite_photos') ? t('ph.max') : t('ph.err');
       }
+      // Photo publiée directement : contrôle par l'IA (elle peut repasser en attente).
+      if (etat === 'publiee') await fetch('/api/photos/controle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path }) }).catch(() => null);
     });
   }
 
