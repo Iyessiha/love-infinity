@@ -16,7 +16,7 @@ export async function MemberNav({ actif }: { actif: Onglet }) {
   const nbMsgs = c?.non_lus ?? 0;
   const items: { id: Onglet; href: string; label: string; icone: React.ReactNode; n: number; quoi?: 'likes' | 'non_lus' }[] = [
     { id: 'decouvrir', href: '/decouvrir', label: t('nav.discover'), icone: <CompassIcon />, n: 0 },
-    { id: 'likes', href: '/likes', label: t('nav.likes'), icone: <img className="nav-mark" src="/brand/mark-blanc.png" alt="" width={40} height={35} />, n: nbLikes, quoi: 'likes' },
+    { id: 'likes', href: '/likes', label: t('nav.likes'), icone: <img className="nav-mark" src="/brand/mark-blanc.png" alt="" width={36} height={36} />, n: nbLikes, quoi: 'likes' },
     { id: 'vip', href: '/vip', label: t('nav.vip'), icone: <CrownIcon size={24} />, n: 0 },
     { id: 'matchs', href: '/matchs', label: t('nav.messages'), icone: <MsgIcon />, n: nbMsgs, quoi: 'non_lus' },
     { id: 'moi', href: '/moi', label: t('nav.me'), icone: <UserIcon />, n: 0 },
