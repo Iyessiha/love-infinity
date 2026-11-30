@@ -927,3 +927,7 @@
 .nav a[href="/vip"]{color:#F7B042;font-weight:900}
 .nav a[href="/vip"] svg{background:linear-gradient(135deg,#F7B042,#E8873A);color:#33081F;box-shadow:0 8px 18px -8px rgba(232,135,58,.95)}
 .nav .pt{border:2px solid rgba(28,18,30,.9)}
+
+/* Onglet Likes : logo de la marque à la place du cœur */
+.nav a img.nav-mark{width:36px;height:auto;padding:5px;box-sizing:border-box;border-radius:14px;background:transparent;opacity:.75;transition:opacity .2s ease,background .2s ease}
+.nav a.on img.nav-mark{opacity:1;background:rgba(255,255,255,.2)}

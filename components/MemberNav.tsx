@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 import { getT } from '@/lib/lang';
 import { PastilleNav } from '@/components/PastilleNav';
-import { CrownIcon, CompassIcon, HeartIcon, MsgIcon, UserIcon } from '@/components/Icons';
+import { CrownIcon, CompassIcon, MsgIcon, UserIcon } from '@/components/Icons';
 
 export type Onglet = 'decouvrir' | 'likes' | 'vip' | 'matchs' | 'moi';
 
@@ -16,7 +16,7 @@ export async function MemberNav({ actif }: { actif: Onglet }) {
   const nbMsgs = c?.non_lus ?? 0;
   const items: { id: Onglet; href: string; label: string; icone: React.ReactNode; n: number; quoi?: 'likes' | 'non_lus' }[] = [
     { id: 'decouvrir', href: '/decouvrir', label: t('nav.discover'), icone: <CompassIcon />, n: 0 },
-    { id: 'likes', href: '/likes', label: t('nav.likes'), icone: <HeartIcon filled={false} />, n: nbLikes, quoi: 'likes' },
+    { id: 'likes', href: '/likes', label: t('nav.likes'), icone: <img className="nav-mark" src="/brand/mark-blanc.png" alt="" width={34} height={30} />, n: nbLikes, quoi: 'likes' },
     { id: 'vip', href: '/vip', label: t('nav.vip'), icone: <CrownIcon size={24} />, n: 0 },
     { id: 'matchs', href: '/matchs', label: t('nav.messages'), icone: <MsgIcon />, n: nbMsgs, quoi: 'non_lus' },
     { id: 'moi', href: '/moi', label: t('nav.me'), icone: <UserIcon />, n: 0 },
