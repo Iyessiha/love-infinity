@@ -29,6 +29,8 @@ export function InstallApp() {
 
   useEffect(() => {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    // Ouvrir l'application = avoir vu les mouvements : on retire la pastille de l'icône.
+    if ('clearAppBadge' in navigator) (navigator as Navigator & { clearAppBadge: () => Promise<void> }).clearAppBadge().catch(() => {});
     setIos(estIOS());
     try {
       const t = Number(localStorage.getItem(CLE) ?? 0);

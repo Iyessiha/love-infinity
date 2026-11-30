@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { MemberNav } from '@/components/MemberNav';
 import { MsgIcon, ShieldIcon } from '@/components/Icons';
 import { requireActif } from '@/lib/auth';
+import { InviteNotifs } from '@/components/InviteNotifs';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
 import type { T } from '@/lib/dict';
@@ -70,6 +71,7 @@ export default async function Matchs() {
           </>
         )}
       </main>
+      <InviteNotifs />
       <MemberNav actif="matchs" />
     </>
   );

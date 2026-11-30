@@ -15,18 +15,21 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = { titre: 'Love Infinity', corps: event.data ? event.data.text() : '' }; }
-  event.waitUntil(self.registration.showNotification(d.titre || 'Love Infinity', {
+  // Pastille sur l'icône de l'application installée : il y a du nouveau sur le compte.
+  const pastille = self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge(1).catch(() => {}) : Promise.resolve();
+  event.waitUntil(Promise.all([pastille, self.registration.showNotification(d.titre || 'Love Infinity', {
     body: d.corps || '',
     icon: '/icon-192.png',
     badge: '/icon-192.png',
     tag: d.tag || undefined,
     renotify: Boolean(d.tag),
     data: { url: d.url || '/decouvrir' },
-  }));
+  })]));
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  if (self.navigator && self.navigator.clearAppBadge) self.navigator.clearAppBadge().catch(() => {});
   const url = (event.notification.data && event.notification.data.url) || '/decouvrir';
   event.waitUntil((async () => {
     const fenetres = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
