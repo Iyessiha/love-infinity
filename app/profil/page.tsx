@@ -1,15 +1,30 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { supabaseBrowser } from '@/lib/supabase/client';
+import { listePays } from '@/lib/pays';
+import { ChampVille } from '@/components/ChampVille';
+import { GlobeIcon, PinIcon } from '@/components/Icons';
 import { Chips } from '@/components/Chips';
 import { ProfilShell } from '@/components/ProfilShell';
 import { sauverEtape } from '@/lib/save';
+import { useT } from '@/components/I18n';
 
 export default function Bases() {
   const router = useRouter();
-  const [f, setF] = useState({ prenom: '', nom: '', birth_date: '', ville: 'Abidjan', genre: '' as '' | 'homme' | 'femme', recherche: '' as '' | 'homme' | 'femme' });
+  const t = useT();
+  const [f, setF] = useState({ prenom: '', nom: '', birth_date: '', ville: '', pays: 'CI', genre: '' as '' | 'homme' | 'femme', recherche: '' as '' | 'homme' | 'femme' });
   const [erreur, setErreur] = useState<string>();
   const [envoi, setEnvoi] = useState(false);
+  const liste = listePays(t.lang);
+  // Le pays proposé est celui du numéro de téléphone saisi à l'étape précédente (modifiable).
+  useEffect(() => {
+    supabaseBrowser().auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: p } = await supabaseBrowser().from('profiles').select('pays').eq('id', data.user.id).maybeSingle();
+      if (p?.pays) setF((s) => ({ ...s, pays: p.pays as string }));
+    }).catch(() => {});
+  }, []);
   const set = (k: keyof typeof f) => (v: string) => setF((s) => ({ ...s, [k]: v }));
   const pret = f.prenom.length > 1 && f.nom.length > 1 && f.birth_date && f.ville && f.genre && f.recherche;
 
@@ -26,23 +41,34 @@ export default function Bases() {
 
   return (
     <ProfilShell step={1}>
-      <p className="sub" style={{ fontSize: 14, marginTop: -4 }}>Les informations privées sont indiquées sous chaque champ.</p>
+      <p className="sub" style={{ fontSize: 14, marginTop: -4 }}>{t('pf.privNote')}</p>
       <form onSubmit={suite} className="col" style={{ gap: 12 }}>
         <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
-          <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="prenom">Prénom</label><input id="prenom" className="in" value={f.prenom} onChange={(e) => set('prenom')(e.target.value)} autoComplete="given-name" /></div>
-          <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="nom">Nom</label><input id="nom" className="in" value={f.nom} onChange={(e) => set('nom')(e.target.value)} autoComplete="family-name" /></div>
+          <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="prenom">{t('pf.first')}</label><input id="prenom" className="in" value={f.prenom} onChange={(e) => set('prenom')(e.target.value)} autoComplete="given-name" /></div>
+          <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="nom">{t('pf.last')}</label><input id="nom" className="in" value={f.nom} onChange={(e) => set('nom')(e.target.value)} autoComplete="family-name" /></div>
         </div>
-        <span className="hint" style={{ marginTop: -6 }}>Seul ton prénom est affiché. Ton nom reste privé : il sert à vérifier ton identité.</span>
+        <span className="hint" style={{ marginTop: -6 }}>{t('pf.nameHint')}</span>
         <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
-          <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="naiss">Date de naissance</label><input id="naiss" className="in" type="date" value={f.birth_date} onChange={(e) => set('birth_date')(e.target.value)} autoComplete="bday" /></div>
-          <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="ville">Ville</label><input id="ville" className="in" value={f.ville} onChange={(e) => set('ville')(e.target.value)} /></div>
+          <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="naiss">{t('pf.birth')}</label><input id="naiss" className="in" type="date" value={f.birth_date} onChange={(e) => set('birth_date')(e.target.value)} autoComplete="bday" /></div>
+          <div className="field" style={{ flex: 1 }}><label className="lbl lbl-ico" htmlFor="pays"><span className="ico"><GlobeIcon size={15} /></span>{t('pf.country')}</label>
+            <select id="pays" className="in" value={f.pays} onChange={(e) => set('pays')(e.target.value)} autoComplete="country">
+              {liste.tete.map((c) => <option key={c.code} value={c.code}>{c.nom}</option>)}
+              <option disabled>──────────</option>
+              {liste.reste.map((c) => <option key={c.code} value={c.code}>{c.nom}</option>)}
+            </select></div>
         </div>
-        <span className="hint" style={{ marginTop: -6 }}>18 ans minimum. Seul ton âge est affiché.</span>
-        <div className="field"><span className="lbl">Je suis</span><Chips options={[['homme', 'Un homme'], ['femme', 'Une femme']] as const} value={f.genre || undefined} onChange={set('genre')} /></div>
-        <div className="field"><span className="lbl">Je veux rencontrer</span><Chips options={[['homme', 'Un homme'], ['femme', 'Une femme']] as const} value={f.recherche || undefined} onChange={set('recherche')} /></div>
-        <span className="hint">Les photos arrivent à l'étape de vérification.</span>
+        <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
+          <div className="field" style={{ flex: 1 }}>
+            <label className="lbl lbl-ico" htmlFor="ville"><span className="ico"><PinIcon size={15} /></span>{t('pf.city')}</label>
+            <ChampVille id="ville" pays={f.pays} value={f.ville} onChange={set('ville')} placeholder={t('pf.cityPh')} />
+          </div>
+        </div>
+        <span className="hint" style={{ marginTop: -6 }}>{t('pf.ageHint')}</span>
+        <div className="field"><span className="lbl">{t('pf.iam')}</span><Chips options={[['homme', 'Un homme'], ['femme', 'Une femme']] as const} value={f.genre || undefined} onChange={set('genre')} /></div>
+        <div className="field"><span className="lbl">{t('pf.meet')}</span><Chips options={[['homme', 'Un homme'], ['femme', 'Une femme']] as const} value={f.recherche || undefined} onChange={set('recherche')} /></div>
+        <span className="hint">{t('pf.photosHint')}</span>
         {erreur && <div className="alert" role="alert">{erreur}</div>}
-        <button className="btn" style={{ flex: 'none' }} type="submit" disabled={!pret || envoi}>{envoi ? 'Enregistrement…' : 'Continuer'}</button>
+        <button className="btn" style={{ flex: 'none' }} type="submit" disabled={!pret || envoi}>{envoi ? t('c.saving') : t('c.continue')}</button>
       </form>
     </ProfilShell>
   );

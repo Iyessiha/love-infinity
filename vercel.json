@@ -1,0 +1,15 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/stories",
+      "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/cron/notifications",
+      "schedule": "15 * * * *"
+    }
+  ],
+  "regions": [
+    "dub1"
+  ]
+}

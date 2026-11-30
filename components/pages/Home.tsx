@@ -1,0 +1,344 @@
+import Link from 'next/link';
+import { InstallLanding } from '@/components/InstallLanding';
+import { Check, HeartIcon, MsgIcon, ShieldIcon, XIcon, PinIcon } from '@/components/Icons';
+import { SiteFooter, SiteNav } from '@/components/SiteChrome';
+import { Offres } from '@/components/Offres';
+import { href, tr, type Lang } from '@/lib/i18n';
+import { lireTarifs } from '@/lib/tarifs';
+import { HeroVideo } from '@/components/HeroVideo';
+import { HeroTel } from '@/components/HeroTel';
+import { ProfilRail } from '@/components/ProfilRail';
+import { MEDIA } from '@/lib/media';
+import { StickyCta } from '@/components/StickyCta';
+
+export async function Home({ lang }: { lang: Lang }) {
+  const t = tr(lang);
+  const tarifs = await lireTarifs();
+  const niveau = (m: (typeof MEDIA.profils)[number]) => (m.niveau >= 3 ? t('Identité vérifiée', 'Identity verified') : t('Selfie vérifié', 'Selfie verified'));
+  const heroProfils = [
+    {
+      src: MEDIA.aicha.src, alt: MEDIA.aicha.alt, nom: 'Aïcha', age: 27,
+      badge: t('Identité vérifiée', 'Identity verified'), lieu: `Abidjan · ${t('Architecte', 'Architect')}`,
+      tags: [t('Relation sérieuse', 'Serious relationship'), t('Cuisine', 'Cooking'), t('Voyages', 'Travel')],
+    },
+    {
+      src: `https://images.unsplash.com/${MEDIA.profils[3].id}?auto=format&fit=crop&crop=faces,top&w=700&h=1100&q=75`, alt: '',
+      nom: MEDIA.profils[3].nom, age: MEDIA.profils[3].age, badge: niveau(MEDIA.profils[3]),
+      lieu: `${MEDIA.profils[3].ville} ${MEDIA.profils[3].fl}`, tags: lang === 'en' ? MEDIA.profils[3].en : MEDIA.profils[3].fr,
+    },
+    {
+      src: `https://images.unsplash.com/${MEDIA.profils[4].id}?auto=format&fit=crop&crop=faces,top&w=700&h=1100&q=75`, alt: '',
+      nom: MEDIA.profils[4].nom, age: MEDIA.profils[4].age, badge: niveau(MEDIA.profils[4]),
+      lieu: `${MEDIA.profils[4].ville} ${MEDIA.profils[4].fl}`, tags: lang === 'en' ? MEDIA.profils[4].en : MEDIA.profils[4].fr,
+    },
+  ];
+  const piste = [...heroProfils, heroProfils[0]]; // la dernière carte répète la première, pour un défilement sans à-coup
+  return (
+    <main className="lp lp2">
+      <header className="lp2-hero">
+        <HeroVideo src={MEDIA.heroVideo} poster={MEDIA.heroPoster} />
+        <div className="lp-wrap">
+          <SiteNav lang={lang} path="/" />
+          <div className="lp2-hero-grille">
+            <div className="lp2-hero-txt">
+              <a href="#fil" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('Le Fil, à la TikTok', 'The feed, TikTok-style')}</a>
+              <h1>{t('Ici, tout le monde est vrai.', 'Here, everyone is real.')}</h1>
+              <p className="lp2-sous">{t('Photos contrôlées, selfie vidéo, pièce d’identité : notre équipe vérifie chaque profil. Tu rencontres de vraies personnes, sans faux comptes ni arnaques.', 'Photos checked, video selfie, ID: our team verifies every profile. You meet real people, with no fake accounts or scams.')}</p>
+              <div className="lp-actions">
+                <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
+                <InstallLanding lang={lang} />
+                <Link href={href(lang, '/comment-ca-marche')} className="lp-lien">{t('Voir comment ça marche', 'See how it works')}</Link>
+              </div>
+              <ul className="lp2-garanties">
+                <li><Check size={15} /> {t('Gratuit pour commencer', 'Free to start')}</li>
+                <li><Check size={15} /> {t('Nom et numéro privés', 'Name and number private')}</li>
+                <li><Check size={15} /> {t('Mobile Money et carte', 'Mobile Money and card')}</li>
+              </ul>
+            </div>
+
+            <div className="lp2-scene" aria-label={t('Aperçu de l’application', 'App preview')}>
+              <HeroTel
+                labels={{ d: t('Découvrir', 'Discover'), f: t('Fil', 'Feed') }}
+                decouvrir={(
+                  <div className="lp2-ecran">
+                  <div className="lp2-haut"><span /></div>
+                  <div className="pd-vitrine" aria-label={t('Exemples de profils à découvrir', 'Example profiles to discover')}>
+                    <div className="pd-piste">
+                      {piste.map((p, i) => (
+                        <div className="pd-carte" key={i} aria-hidden={i === piste.length - 1}>
+                          <div className="lp2-portrait"><img src={p.src} alt={p.alt} width={700} height={1100} {...(i === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /></div>
+                          <span className="lp2-badge"><ShieldIcon size={13} /> {p.badge}</span>
+                          <div className="lp2-info">
+                            <b>{p.nom} <em>{p.age}</em></b>
+                            <span><PinIcon size={14} /> {p.lieu}</span>
+                            <div>{p.tags.map((x) => <i key={x}>{x}</i>)}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="lp2-actions"><span className="x"><XIcon size={22} /></span><span className="m"><MsgIcon size={20} /></span><span className="c"><HeartIcon size={26} /></span></div>
+                </div>
+                )}
+                fil={(
+                  <div className="fl-ecran">
+                    <div className="fl-piste">
+                      <div className="fl-slide">
+                        <img src={`https://images.unsplash.com/${MEDIA.profils[7].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} />
+                        <div className="fl-degrade" />
+                        <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
+                        <div className="fl-bas">
+                          <strong>{MEDIA.profils[7].nom} <em><ShieldIcon size={11} /> {t('Identité vérifiée', 'Identity verified')}</em></strong>
+                          <p>{t('Samedi au marché de Ouaga 🌶️', 'Saturday at the Ouaga market 🌶️')}</p>
+                          <small>{t('Il y a 2 h', '2 h ago')}</small>
+                        </div>
+                      </div>
+                      <div className="fl-slide">
+                        <img src={`https://images.unsplash.com/${MEDIA.profils[8].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} loading="lazy" />
+                        <div className="fl-degrade" />
+                        <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
+                        <div className="fl-bas">
+                          <strong>{MEDIA.profils[8].nom} <em><ShieldIcon size={11} /> {t('Selfie vérifié', 'Selfie verified')}</em></strong>
+                          <p>{t('Pause café à Accra ☕', 'Coffee break in Accra ☕')}</p>
+                          <small>{t('Il y a 5 h', '5 h ago')}</small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              />
+              <div className="lp2-flotte f1"><span className="ok"><Check size={14} /></span><div><b>{t('Selfie vérifié', 'Selfie verified')}</b><small>{t('Par notre équipe', 'By our team')}</small></div></div>
+              <div className="lp2-flotte f2"><span className="coeur"><HeartIcon size={16} /></span><div><b>{t('C’est un match !', 'It’s a match!')}</b><small>{t('Aïcha et Moussa', 'Aïcha and Moussa')}</small></div></div>
+              <div className="lp2-flotte f3"><small>{t('Mon dimanche idéal…', 'My ideal Sunday…')}</small><b>{t('Marché, attiéké poisson, plage.', 'Market, grilled fish, beach.')}</b></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section className="cf-bande" aria-label={t('Nos engagements', 'Our commitments')}>
+        <div className="lp-wrap">
+          <ul>
+            <li><span><ShieldIcon size={18} /></span><div><b>{t('Profils vérifiés par une équipe', 'Profiles verified by a team')}</b><small>{t('Photos, selfie vidéo et pièce d’identité contrôlés à la main.', 'Photos, video selfie and ID checked by hand.')}</small></div></li>
+            <li><span><Check size={18} /></span><div><b>{t('Ta vie privée protégée', 'Your privacy protected')}</b><small>{t('Ton nom et ton numéro ne sont jamais affichés sur ton profil.', 'Your name and number are never shown on your profile.')}</small></div></li>
+            <li><span><HeartIcon size={18} /></span><div><b>{t('Gratuit pour commencer', 'Free to start')}</b><small>{t('5 likes par jour, sans carte bancaire. Abonnement sans renouvellement automatique.', '5 likes a day, no card needed. Subscriptions never renew automatically.')}</small></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="fil" className="fl-section" aria-labelledby="fl1">
+        <div className="lp-wrap fl-grille">
+                    <div>
+            <h2 id="fl1" className="lp2-h2">{t('Un Fil à la TikTok, pour de vraies rencontres', 'A TikTok-style feed, for real connections')}</h2>
+            <p className="lp-intro">{t('Fais défiler les photos et vidéos des membres, du haut vers le bas. Un geste pour aimer, un autre pour écrire.', 'Scroll through members’ photos and videos, top to bottom. One tap to like, one to write.')}</p>
+            <ul className="fl-liste">
+              <li><span><MsgIcon size={20} /></span><div><b>{t('Un membre par écran', 'One member per screen')}</b><small>{t('Plein écran, avec le son des vidéos quand tu le veux.', 'Full screen, with video sound when you want it.')}</small></div></li>
+              <li><span><HeartIcon size={20} /></span><div><b>{t('Stories de 24 h, posts de 7 jours', '24-hour stories, 7-day posts')}</b><small>{t('Montre ton quotidien, ou publie un moment à garder plus longtemps avec une légende.', 'Share your day, or post a moment that stays longer with a caption.')}</small></div></li>
+              <li><span><ShieldIcon size={20} /></span><div><b>{t('Rien d’anonyme', 'Nothing anonymous')}</b><small>{t('Seuls les profils à identité ou selfie vérifié y apparaissent, et chaque publication se signale en un tap.', 'Only profiles with a verified ID or selfie appear, and every post can be reported in one tap.')}</small></div></li>
+            </ul>
+            <div className="lp-actions" style={{ marginTop: 24 }}><Link href="/inscription" className="lp-btn or">{t('Voir le Fil', 'See the feed')}</Link></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="pf-section" aria-labelledby="pf1">
+        <div className="lp-wrap">
+          <h2 id="pf1" className="lp2-h2">{t('Des profils de partout, qui te ressemblent', 'Profiles from everywhere, people like you')}</h2>
+          <p className="lp-intro">{t('Fais défiler, like, et écris : chaque personne a passé la vérification avant d’apparaître.', 'Swipe, like and write: everyone passed verification before appearing.')}</p>
+        </div>
+        <ProfilRail className="pf-rail" ariaLabel={t('Exemples de profils', 'Example profiles')}>
+          {MEDIA.profils.map((m) => (
+            <li key={m.nom} className="pf-carte">
+              <img src={`https://images.unsplash.com/${m.id}?auto=format&fit=crop&crop=faces,top&w=520&h=700&q=72`} alt="" width={520} height={700} loading="lazy" decoding="async" />
+              <span className="pf-badge"><ShieldIcon size={12} /> {m.niveau >= 3 ? t('Identité vérifiée', 'Identity verified') : t('Selfie vérifié', 'Selfie verified')}</span>
+              <div className="pf-info">
+                <b>{m.nom} <em>{m.age}</em></b>
+                <span><PinIcon size={13} /> {m.ville}, {lang === 'en' ? m.pays[1] : m.pays[0]} <span aria-hidden="true">{m.fl}</span></span>
+                <div>{(lang === 'en' ? m.en : m.fr).map((x, i) => <i key={x}><span aria-hidden="true">{m.emo[i]}</span> {x}</i>)}</div>
+              </div>
+              <span className="pf-coeur" aria-hidden="true"><HeartIcon size={20} /></span>
+            </li>
+          ))}
+          {/* Copie masquée (desktop + lecteurs d'écran) : permet au rail de boucler sans à-coup sur mobile */}
+          {MEDIA.profils.map((m) => (
+            <li key={`${m.nom}-copie`} className="pf-carte pf-copie" aria-hidden="true">
+              <img src={`https://images.unsplash.com/${m.id}?auto=format&fit=crop&crop=faces,top&w=520&h=700&q=72`} alt="" width={520} height={700} loading="lazy" decoding="async" />
+              <span className="pf-badge"><ShieldIcon size={12} /> {m.niveau >= 3 ? t('Identité vérifiée', 'Identity verified') : t('Selfie vérifié', 'Selfie verified')}</span>
+              <div className="pf-info">
+                <b>{m.nom} <em>{m.age}</em></b>
+                <span><PinIcon size={13} /> {m.ville}, {lang === 'en' ? m.pays[1] : m.pays[0]} <span aria-hidden="true">{m.fl}</span></span>
+                <div>{(lang === 'en' ? m.en : m.fr).map((x, i) => <i key={x}><span aria-hidden="true">{m.emo[i]}</span> {x}</i>)}</div>
+              </div>
+              <span className="pf-coeur" aria-hidden="true"><HeartIcon size={20} /></span>
+            </li>
+          ))}
+        </ProfilRail>
+        <div className="lp-wrap">
+          <p className="pf-note">{t('Exemples de profils : photos d’illustration, prénoms fictifs. Tu rencontres des gens d’Afrique, d’Europe et d’ailleurs.', 'Example profiles: illustration photos, fictional first names. Meet people from Africa, Europe and beyond.')}</p>
+          <div className="lp-actions" style={{ marginTop: 18 }}>
+            <Link href="/inscription" className="lp-btn or">{t('Créer mon profil gratuit', 'Create my free profile')}</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="lp2-section it-section" aria-labelledby="it1">
+        <div className="lp-wrap">
+          <h2 id="it1" className="lp2-h2">{t('Qu’est-ce que tu cherches ?', 'What are you looking for?')}</h2>
+          <p className="lp-intro">{t('Choisis ton intention à l’inscription : tu ne vois que des personnes qui cherchent la même chose.', 'Pick your intention when you sign up: you only see people who want the same thing.')}</p>
+          <ul className="it-grille">
+            <li><Link href="/inscription"><span aria-hidden="true">💍</span><b>{t('Relation sérieuse', 'Serious relationship')}</b><small>{t('Construire quelque chose de durable.', 'Build something that lasts.')}</small></Link></li>
+            <li><Link href="/inscription"><span aria-hidden="true">💒</span><b>{t('Mariage', 'Marriage')}</b><small>{t('Trouver la personne avec qui avancer.', 'Find the person to share a life with.')}</small></Link></li>
+            <li><Link href="/inscription"><span aria-hidden="true">🤝</span><b>{t('Amitié', 'Friendship')}</b><small>{t('Rencontrer des gens près de chez toi.', 'Meet people near you.')}</small></Link></li>
+            <li><Link href="/inscription"><span aria-hidden="true">✨</span><b>{t('Découverte', 'Discovery')}</b><small>{t('Voir ce qui se présente, sans pression.', 'See what comes your way, no pressure.')}</small></Link></li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="lp2-section" aria-labelledby="d1">
+        <div className="lp-wrap">
+          <h2 id="d1" className="lp2-h2">{t('Ce qu’on fait autrement', 'What we do differently')}</h2>
+          <p className="lp-intro">{t('Pas de faux profils, pas de messages vides. Chaque détail est pensé pour que tu rencontres des personnes réelles, et que la conversation démarre bien.', 'No fake profiles, no empty messages. Every detail is built so you meet real people and the conversation starts well.')}</p>
+          <div className="lp2-bento">
+            <article className="b a">
+              <h3>{t('Chaque profil est vérifié', 'Every profile is verified')}</h3>
+              <p>{t('Les badges se gagnent, ils ne se déclarent pas. Une personne sans vérification ne peut pas t’écrire.', 'Badges are earned, not claimed. Someone without verification can’t message you.')}</p>
+              <ol className="lp2-echelle">
+                <li><span><Check size={14} /></span><b>{t('Photos contrôlées', 'Photos checked')}</b><small>{t('Pour entrer', 'To get in')}</small></li>
+                <li><span><Check size={14} /></span><b>{t('Selfie vidéo', 'Video selfie')}</b><small>{t('Pour écrire', 'To message')}</small></li>
+                <li><span><Check size={14} /></span><b>{t('Pièce d’identité', 'ID document')}</b><small>{t('Le badge le plus fort', 'The strongest badge')}</small></li>
+              </ol>
+            </article>
+            <article className="b">
+              <h3>{t('Des questions qui font parler', 'Questions that get people talking')}</h3>
+              <p>{t('Réponds à tes questions signature : ton premier message s’écrit presque tout seul.', 'Answer your signature questions: your first message almost writes itself.')}</p>
+              <div className="lp2-qa"><small>{t('Ce qui me fait rire…', 'What makes me laugh…')}</small><b>{t('Les imitations de ma grand-mère.', 'My grandmother’s impressions.')}</b></div>
+            </article>
+            <article className="b">
+              <h3>{t('Un profil à ton image', 'A profile that looks like you')}</h3>
+              <p>{t('Thèmes Premium à motifs africains : Berbère, Zellige, Kente, Mandala…', 'Premium African pattern themes: Berber, Zellige, Kente, Mandala…')}</p>
+              <div className="lp2-themes">
+                {[['t1', t('Berbère', 'Berber')], ['t2', 'Kente'], ['t3', 'Zellige'], ['t4', 'Mandala']].map(([c, n], i) => (
+                  <figure key={c} className={c}>
+                    <div className="th-carte">
+                      <img src={`https://images.unsplash.com/${MEDIA.profils[[1,3,2,4][i]].id}?auto=format&fit=crop&crop=faces,top&w=120&h=120&q=70`} alt="" width={120} height={120} loading="lazy" />
+                      <span /><span />
+                    </div>
+                    <figcaption>{n}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </article>
+            <article className="b">
+              <h3>{t('Un message avec ton like', 'A message with your like')}</h3>
+              <p>{t('Si c’est réciproque, ton message devient le début de la conversation.', 'If it’s mutual, your message becomes the start of the conversation.')}</p>
+              <div className="lk-bloc">
+                <div className="lk-ligne">
+                  <img src={`https://images.unsplash.com/${MEDIA.profils[0].id}?auto=format&fit=crop&crop=faces,top&w=120&h=120&q=70`} alt="" width={120} height={120} loading="lazy" />
+                  <div className="lp2-bulle">{t('Ton profil m’a fait sourire. Ta semaine ?', 'Your profile made me smile. How’s your week?')}</div>
+                </div>
+                <p className="lk-match"><HeartIcon size={14} /> {t('C’est réciproque : la conversation s’ouvre', 'It’s mutual: the conversation opens')}</p>
+              </div>
+            </article>
+            <article className="b">
+              <h3>{t('Stories de 24 h', '24-hour Stories')}</h3>
+              <p>{t('Montre ton quotidien en photo, en vidéo de 10 s ou en texte. Ça disparaît tout seul.', 'Share your day in a photo, a 10 s video or text. It disappears on its own.')}</p>
+              <div className="lp2-stories">
+                {[[0, 'Awa', '🍲'], [1, 'Éric', '▶ 10 s'], [2, 'Camille', '☕'], [4, 'Fatou', '📷']].map(([i, n, b]) => (
+                  <figure key={String(n)}>
+                    <span className="st-anneau"><img src={`https://images.unsplash.com/${MEDIA.profils[i as number].id}?auto=format&fit=crop&crop=faces,top&w=140&h=140&q=70`} alt="" width={70} height={70} loading="lazy" /><em>{b}</em></span>
+                    <figcaption>{n}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-bande" aria-labelledby="mt1">
+        <div className="lp-wrap mt-grille">
+          <div className="mt-duo" aria-hidden="true">
+            <img src={`https://images.unsplash.com/${MEDIA.profils[0].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" />
+            <span className="mt-coeur"><HeartIcon size={26} /></span>
+            <img src={`https://images.unsplash.com/${MEDIA.profils[1].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" />
+          </div>
+          <div>
+            <h2 id="mt1" className="lp2-h2">{t('C’est un match, et la conversation s’ouvre', 'It’s a match, and the conversation opens')}</h2>
+            <div className="mt-chat">
+              <p className="a">{t('Ton profil m’a fait sourire. Ta semaine ?', 'Your profile made me smile. How’s your week?')}</p>
+              <p className="b">{t('Chargée, mais je cherche un café sympa pour samedi ☕', 'Busy, but I’m looking for a nice café for Saturday ☕')}</p>
+              <p className="s">{t('📅 Sortie proposée : Café du coin, samedi 16 h', '📅 Outing suggested: Café du coin, Saturday 4 pm')}</p>
+            </div>
+            <div className="lp-actions" style={{ marginTop: 24 }}><Link href="/inscription" className="lp-btn or">{t('Je crée mon profil', 'Create my profile')}</Link></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="lp2-sombre" aria-labelledby="d2">
+        <div className="lp-wrap">
+          <h2 id="d2" className="lp2-h2">{t('Trois étapes, et tu es dedans', 'Three steps and you’re in')}</h2>
+          <ol className="lp2-etapes">
+            <li><b>1</b><h3>{t('Crée ton profil', 'Create your profile')}</h3><p>{t('Âge, ville, ce que tu cherches : relation sérieuse, mariage, amitié ou découverte.', 'Age, city, what you’re looking for: serious relationship, marriage, friendship or discovery.')}</p></li>
+            <li><b>2</b><h3>{t('Fais-toi vérifier', 'Get verified')}</h3><p>{t('Tes photos, un selfie vidéo, une pièce d’identité. Notre équipe contrôle, puis supprime la vidéo et la pièce.', 'Your photos, a video selfie, an ID. Our team checks, then deletes the video and the ID.')}</p></li>
+            <li><b>3</b><h3>{t('Rencontre', 'Meet')}</h3><p>{t('Fais défiler, like, écris. Quand c’est réciproque, la conversation s’ouvre.', 'Swipe, like, write. When it’s mutual, the conversation opens.')}</p></li>
+          </ol>
+          <Link href={href(lang, '/securite')} className="lp-lien">{t('Comment nous vérifions', 'How we verify')}</Link>
+        </div>
+      </section>
+
+      <section className="lp2-section" aria-labelledby="d3">
+        <div className="lp-wrap">
+          <h2 id="d3" className="lp2-h2">{t('Gratuit pour commencer. Premium pour te démarquer.', 'Free to start. Premium to stand out.')}</h2>
+          <p className="lp-intro">{t('Mobile Money ou carte. Pas de pièces qui expirent, pas de renouvellement caché.', 'Mobile Money or card. No coins that expire, no hidden renewal.')}</p>
+          <div style={{ marginTop: 40 }}>
+            <Offres lang={lang} plans={tarifs.plans} remises={tarifs.remises}
+              cta={(code) => <Link className={`of-cta${code === 'premium' ? ' or' : ''}`} href="/inscription">{code === 'gratuit' ? t('Commencer gratuitement', 'Start for free') : t('Créer mon compte', 'Create my account')}</Link>} />
+          </div>
+        </div>
+      </section>
+
+
+      <section className="lp2-section" aria-labelledby="q1">
+        <div className="lp-wrap">
+          <h2 id="q1" className="lp2-h2">{t('Avant de te lancer', 'Before you start')}</h2>
+          <div className="qs-liste">
+            <details><summary>{t('C’est vraiment gratuit ?', 'Is it really free?')}</summary><p>{t('Oui. Le plan Gratuit te donne 5 likes par jour, tous les profils vérifiés, tes matchs et tes messages. Essentiel et Premium sont facultatifs.', 'Yes. The Free plan gives you 5 likes a day, every verified profile, your matches and your messages. Essential and Premium are optional.')}</p></details>
+            <details><summary>{t('Pourquoi dois-je me faire vérifier ?', 'Why do I have to be verified?')}</summary><p>{t('Pour que chacun sache qu’il parle à une vraie personne. Notre équipe contrôle tes photos, ton selfie vidéo et ta pièce d’identité, puis supprime la vidéo et la pièce.', 'So everyone knows they are talking to a real person. Our team checks your photos, video selfie and ID, then deletes the video and the ID.')}</p></details>
+            <details><summary>{t('Mon nom et mon numéro sont-ils visibles ?', 'Are my name and number visible?')}</summary><p>{t('Non. Seul ton prénom apparaît. Ton nom et ton numéro de téléphone restent privés.', 'No. Only your first name appears. Your last name and phone number stay private.')}</p></details>
+            <details><summary>{t('Comment payer un abonnement ?', 'How do I pay for a subscription?')}</summary><p>{t('Par Mobile Money (Wave, Orange Money, MTN, Moov) ou par carte bancaire. Pas de renouvellement automatique : tu choisis 1, 3, 6 ou 12 mois.', 'By Mobile Money (Wave, Orange Money, MTN, Moov) or bank card. No automatic renewal: you choose 1, 3, 6 or 12 months.')}</p></details>
+          </div>
+          <div className="lp-actions" style={{ marginTop: 28 }}><Link href={href(lang, '/faq')} className="lp-lien">{t('Voir toutes les questions', 'See all questions')}</Link></div>
+        </div>
+      </section>
+
+      <section className="lp-section lp-ville" aria-labelledby="t5">
+        <div className="lp-wrap lp-ville-grille">
+          <div>
+            <h2 id="t5">{t('Une communauté qui s’agrandit', 'A growing community')}</h2>
+            <p className="lp-intro">{t('Ouvert à tous les pays : tu choisis ton pays et ta ville, et tu peux rencontrer des profils près de chez toi ou ailleurs dans le monde.', 'Open to every country: you choose your country and city, and you can meet people near you or anywhere in the world.')}</p>
+            <div className="lp-actions" style={{ marginTop: 28 }}><Link href="/inscription" className="lp-btn or">{t('Rejoindre Love Infinity', 'Join Love Infinity')}</Link></div>
+          </div>
+          <div className="lp-pays" aria-label={t('Pays', 'Countries')}>
+            {([['ci', 'Côte d’Ivoire', 'Côte d’Ivoire'], ['bf', 'Burkina Faso', 'Burkina Faso'], ['sn', 'Sénégal', 'Senegal'], ['ml', 'Mali', 'Mali'], ['tg', 'Togo', 'Togo'], ['bj', 'Bénin', 'Benin'], ['gh', 'Ghana', 'Ghana'], ['ng', 'Nigeria', 'Nigeria'], ['cm', 'Cameroun', 'Cameroon'], ['fr', 'France', 'France'], ['be', 'Belgique', 'Belgium'], ['ca', 'Canada', 'Canada'], ['us', 'États-Unis', 'United States'], ['gb', 'Royaume-Uni', 'United Kingdom'], ['ma', 'Maroc', 'Morocco'], ['br', 'Brésil', 'Brazil']] as const).map(([c, fr, en]) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <span key={c} className={`fg${c === 'ci' ? ' on' : ''}`} title={lang === 'en' ? en : fr}><img src={`/flags/${c}.svg`} width={40} height={27} alt={lang === 'en' ? en : fr} loading="lazy" />{c === 'ci' && <b>{t('ouvert', 'open')}</b>}</span>
+            ))}
+            <span className="fg" title={t('Le monde entier', 'Worldwide')}><span aria-hidden="true" style={{ fontSize: 24, lineHeight: 1 }}>🌍</span><b>{t('Le monde entier', 'Worldwide')}</b></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="cta-final" className="lp-final" aria-labelledby="t6">
+        <div className="lp-wrap">
+          <h2 id="t6">{t('Prêt(e) à rencontrer quelqu’un de vrai ?', 'Ready to meet someone real?')}</h2>
+          <div className="lp-actions" style={{ marginTop: 30 }}>
+            <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
+            <Link href={href(lang, '/faq')} className="lp-lien">{t('Une question ? Voir la FAQ', 'A question? See the FAQ')}</Link>
+          </div>
+        </div>
+      </section>
+
+      <SiteFooter lang={lang} path="/" />
+      <StickyCta label={t('Créer mon compte gratuit', 'Create my free account')} />
+    </main>
+  );
+}

@@ -13,6 +13,6 @@ export async function sauverEtape(step: 1 | 2 | 3, data: unknown, aller: (url: s
     const j = await r.json();
     return j.ok ? null : j.message;
   } catch {
-    return 'Connexion impossible. Vérifie ton réseau et réessaie.';
+    return typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'Can’t connect. Check your network and try again.' : 'Connexion impossible. Vérifie ton réseau et réessaie.';
   }
 }

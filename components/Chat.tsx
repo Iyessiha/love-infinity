@@ -1,0 +1,573 @@
+'use client';
+import Link from 'next/link';
+import { CalendarIcon, ChevronLeft, FlagIcon, ImageIcon, MicIcon, SendIcon, ShieldIcon, XIcon } from '@/components/Icons';
+import '@/app/membre.css';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import { supabaseBrowser } from '@/lib/supabase/client';
+import { useT } from '@/components/I18n';
+import { AUTO } from '@/lib/auto';
+import { PhotoChat, Vocal, formatAudio, reduirePhoto } from '@/components/MediaChat';
+
+export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; edited_at?: string | null; media_path?: string | null; media_type?: 'audio' | 'image' | null; media_ms?: number | null; etat?: 'envoi' | 'echec' };
+type Reac = { message_id: string; user_id: string; emoji: string };
+
+const COLS = 'id,sender_id,body,created_at,read_at,reply_to,deleted_at,edited_at,media_path,media_type,media_ms';
+const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
+const ERREURS: Record<string, string> = { verification_requise: 'e.verif', trop_vite: 'e.fast', indisponible: 'e.gone', compte_inactif: 'e.inactive', contact_externe: 'e.contact', contenu_interdit: 'e.scam', premium_requis: 'e.premium' };
+const ERR_SORTIE: Record<string, string> = { date_invalide: 'e.soDate', deja_propose: 'e.soDup', donnees_invalides: 'e.soData', deja_traite: 'e.soDone' };
+type Sortie = { id: string; proposeur: string; type: string; lieu: string; quand: string; note: string | null; statut: string; bilan_proposeur: string | null; bilan_autre: string | null };
+const TYPES_SORTIE = ['cafe', 'restaurant', 'bar', 'balade', 'evenement', 'autre'];
+const REACTIONS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
+const EMOJIS = ['😊', '😂', '😍', '🥰', '😘', '😉', '🙂', '😅', '🤗', '🥹', '😎', '🤩', '👍', '🙏', '👏', '🔥', '❤️', '💕', '✨', '🌹', '☕', '🎶', '🌴', '🎉'];
+
+export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, premium, traduction }: { matchId: string; moi: string; prenom: string; autreId: string; initial: Msg[]; photo: string | null; depuis: string; premium: boolean; traduction?: boolean }) {
+  const t = useT();
+  const erreur = (m: string) => t(Object.entries(ERREURS).find(([k]) => m.includes(k))?.[1] ?? 'e.notSent');
+  const sb = useRef(supabaseBrowser()).current;
+  const [msgs, setMsgs] = useState<Msg[]>(initial);
+  const [reacs, setReacs] = useState<Reac[]>([]);
+  const cleConseil = `li-conseil-${matchId}`;
+  const [conseil, setConseil] = useState(false);
+  useEffect(() => { try { setConseil(localStorage.getItem(cleConseil) !== '1'); } catch { setConseil(true); } }, [cleConseil]);
+  const [sorties, setSorties] = useState<Sortie[]>([]);
+  const [feuilleSortie, setFeuilleSortie] = useState(false);
+  type Trad = { etat: 'charge' | 'ok' | 'meme' | 'erreur'; texte?: string; montre: boolean };
+  const [trads, setTrads] = useState<Record<string, Trad>>({});
+  async function traduire(id: string) {
+    const cur = trads[id];
+    if (cur && (cur.etat === 'ok' || cur.etat === 'meme')) { setTrads((x) => ({ ...x, [id]: { ...cur, montre: !cur.montre } })); return; }
+    setTrads((x) => ({ ...x, [id]: { etat: 'charge', montre: true } }));
+    try {
+      const r = await fetch('/api/traduire', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      const j = await r.json();
+      setTrads((x) => ({ ...x, [id]: j.ok ? { etat: j.identique ? 'meme' : 'ok', texte: j.texte, montre: true } : { etat: 'erreur', montre: true } }));
+    } catch { setTrads((x) => ({ ...x, [id]: { etat: 'erreur', montre: true } })); }
+  }
+  const [aide, setAide] = useState<string | null>(null);
+  const chargerSorties = useCallback(async () => {
+    const depuis = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const { data } = await sb.from('sorties').select('id,proposeur,type,lieu,quand,note,statut,bilan_proposeur,bilan_autre').eq('match_id', matchId).in('statut', ['propose', 'accepte']).gte('quand', depuis).order('quand');
+    setSorties((data ?? []) as Sortie[]);
+  }, [sb, matchId]);
+  useEffect(() => { void chargerSorties(); }, [chargerSorties, msgs.length]);
+  async function actionSortie(f: () => PromiseLike<{ error: { message: string } | null }>) {
+    setErr(undefined);
+    const { error } = await f();
+    if (error) { const k = Object.keys(ERR_SORTIE).find((x) => error.message.includes(x)); setErr(k ? t(ERR_SORTIE[k]) : erreur(error.message)); }
+    void chargerSorties();
+  }
+  function prevenirProche(so: Sortie) {
+    const txt = t('so.shareMsg', { name: prenom, date: t.date(so.quand), time: t.time(so.quand), lieu: so.lieu });
+    window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+  }
+  function fermerConseil() { setConseil(false); try { localStorage.setItem(cleConseil, '1'); } catch { /* stockage bloqué */ } }
+  const [texte, setTexte] = useState('');
+  const [err, setErr] = useState<string>();
+  const [menu, setMenu] = useState(false);
+  const [raison, setRaison] = useState('');
+  const [fini, setFini] = useState<string>();
+  const [actif, setActif] = useState<string | null>(null);
+  const [reponse, setReponse] = useState<Msg | null>(null);
+  const [edition, setEdition] = useState<Msg | null>(null);
+  const [nudge, setNudge] = useState(false);
+  const [emojis, setEmojis] = useState(false);
+  const [enLigne, setEnLigne] = useState(false);
+  const [ecrit, setEcrit] = useState(false);
+  const [nouveaux, setNouveaux] = useState(0);
+  const [copie, setCopie] = useState<string | null>(null);
+  const [confirme, setConfirme] = useState(false);
+  const fil = useRef<HTMLDivElement>(null);
+  const bas = useRef<HTMLDivElement>(null);
+  const procheBas = useRef(true);
+  const canal = useRef<RealtimeChannel | null>(null);
+  const frappe = useRef<{ dernier: number; arret?: ReturnType<typeof setTimeout> }>({ dernier: 0 });
+  const zone = useRef<HTMLTextAreaElement>(null);
+  const fichier = useRef<HTMLInputElement>(null);
+  const attentes = useRef(new Map<string, { blob: Blob; type: 'audio' | 'image'; ms: number; ext: string; mime: string }>());
+  const [rec, setRec] = useState<{ ms: number } | null>(null);
+  const enreg = useRef<{ mr: MediaRecorder; flux: MediaStream; morceaux: Blob[]; debut: number; fmt: { mime: string; ext: string }; envoyer: boolean; tick: ReturnType<typeof setInterval> } | null>(null);
+
+  const chargerReacs = useCallback(async (ids: string[]) => {
+    if (!ids.length) return;
+    const { data } = await sb.from('message_reactions').select('message_id,user_id,emoji').in('message_id', ids);
+    if (data) setReacs(data as Reac[]);
+  }, [sb]);
+
+  const charger = useCallback(async () => {
+    const { data } = await sb.from('messages').select(COLS).eq('match_id', matchId).order('created_at', { ascending: true }).limit(200);
+    if (data) {
+      setMsgs((l) => [...(data as Msg[]), ...l.filter((x) => x.etat && !(data as Msg[]).some((d) => d.id === x.id))]);
+      void chargerReacs((data as Msg[]).map((m) => m.id));
+    }
+    await sb.rpc('marquer_lus', { p_match: matchId });
+  }, [sb, matchId, chargerReacs]);
+
+  useEffect(() => {
+    charger();
+    const ch = sb.channel(`chat-${matchId}`, { config: { presence: { key: moi } } })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, (p) => {
+        const m = p.new as Msg;
+        setMsgs((l) => (l.some((x) => x.id === m.id) ? l : [...l, m]));
+        if (m.sender_id !== moi) {
+          void sb.rpc('marquer_lus', { p_match: matchId }).then(() => undefined);
+          if (!procheBas.current) setNouveaux((n) => n + 1);
+        }
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, (p) => {
+        const m = p.new as Msg;
+        setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, read_at: m.read_at, deleted_at: m.deleted_at, body: m.body, edited_at: m.edited_at } : x)));
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, () => { void charger(); })
+      .on('presence', { event: 'sync' }, () => {
+        const autres = (ch.presenceState() as Record<string, { typing?: boolean }[]>)[autreId] ?? [];
+        setEnLigne(autres.length > 0);
+        setEcrit(autres.some((x) => x.typing));
+      })
+      .subscribe((statut) => { if (statut === 'SUBSCRIBED') void ch.track({ typing: false }); });
+    canal.current = ch;
+    const filet = setInterval(() => { if (document.visibilityState === 'visible') charger(); }, 30000);
+    const retour = () => { if (document.visibilityState === 'visible') charger(); };
+    document.addEventListener('visibilitychange', retour);
+    return () => { clearInterval(filet); document.removeEventListener('visibilitychange', retour); canal.current = null; void sb.removeChannel(ch); };
+  }, [charger, sb, matchId, moi, autreId]);
+
+  const defiler = useCallback((doux = true) => { bas.current?.scrollIntoView({ block: 'end', behavior: doux ? 'smooth' : 'auto' }); setNouveaux(0); }, []);
+  useEffect(() => { if (procheBas.current) defiler(false); }, [msgs.length, ecrit, defiler]);
+  useEffect(() => {
+    if (!actif) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setActif(null); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [actif]);
+
+  function surDefilement() {
+    const el = fil.current; if (!el) return;
+    procheBas.current = el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+    if (procheBas.current) setNouveaux(0);
+  }
+
+  function signalerFrappe(valeur: string) {
+    setTexte(valeur);
+    const ch = canal.current; if (!ch) return;
+    const f = frappe.current;
+    const maintenant = Date.now();
+    if (valeur && maintenant - f.dernier > 2000) { f.dernier = maintenant; void ch.track({ typing: true }); }
+    clearTimeout(f.arret);
+    f.arret = setTimeout(() => { f.dernier = 0; void ch.track({ typing: false }); }, 2500);
+    const el = zone.current; if (el) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 120)}px`; }
+  }
+
+  async function poster(body: string, cite: string | null, tmp: string) {
+    const att = attentes.current.get(tmp);
+    let media: { media_path: string; media_type: string; media_ms: number } | undefined;
+    if (att) {
+      const chemin = `${matchId}/${moi}/${crypto.randomUUID()}.${att.ext}`;
+      const { error: ep } = await sb.storage.from('chat').upload(chemin, att.blob, { contentType: att.mime.split(';')[0] });
+      if (ep) { setMsgs((l) => l.map((x) => (x.id === tmp ? { ...x, etat: 'echec' } : x))); setErr(t('e.notSent')); return; }
+      media = { media_path: chemin, media_type: att.type, media_ms: att.ms };
+    }
+    const { data, error } = await sb.from('messages').insert({ match_id: matchId, sender_id: moi, body, reply_to: cite, ...media }).select(COLS).single();
+    if (error || !data) {
+      setMsgs((l) => l.map((x) => (x.id === tmp ? { ...x, etat: 'echec' } : x)));
+      setErr(erreur(error?.message ?? ''));
+      if (media) void sb.storage.from('chat').remove([media.media_path]);
+      return;
+    }
+    attentes.current.delete(tmp);
+    void fetch('/api/notif/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ matchId, kind: 'message' }) }).catch(() => undefined);
+    setMsgs((l) => {
+      const reel = data as Msg;
+      const sans = l.filter((x) => x.id !== tmp);
+      return sans.some((x) => x.id === reel.id) ? sans : [...sans, reel];
+    });
+  }
+
+  function envoyerMedia(blob: Blob, type: 'audio' | 'image', ms: number, ext: string, mime: string) {
+    setErr(undefined);
+    const tmp = `tmp-${Date.now()}`;
+    const cite = reponse?.id ?? null;
+    const body = t(type === 'audio' ? 'chat.voiceBody' : 'chat.photoBody');
+    attentes.current.set(tmp, { blob, type, ms, ext, mime });
+    setMsgs((l) => [...l, { id: tmp, sender_id: moi, body, created_at: new Date().toISOString(), read_at: null, reply_to: cite, etat: 'envoi' }]);
+    setReponse(null);
+    procheBas.current = true;
+    void poster(body, cite, tmp);
+  }
+
+  async function choisirPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0]; e.target.value = '';
+    if (!f || !f.type.startsWith('image/')) return;
+    try { envoyerMedia(await reduirePhoto(f), 'image', 1, 'jpg', 'image/jpeg'); } catch { setErr(t('e.notSent')); }
+  }
+
+  async function demarrerVocal() {
+    const fmt = formatAudio();
+    if (!fmt || !navigator.mediaDevices?.getUserMedia) return setErr(t('chat.micDenied'));
+    let flux: MediaStream;
+    try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return setErr(t('chat.micDenied')); }
+    setErr(undefined);
+    const mr = new MediaRecorder(flux, { mimeType: fmt.mime });
+    const morceaux: Blob[] = [];
+    mr.ondataavailable = (ev) => { if (ev.data.size) morceaux.push(ev.data); };
+    const debut = Date.now();
+    const tick = setInterval(() => {
+      const ms = Date.now() - debut;
+      setRec({ ms });
+      if (ms >= 60000) arreterVocal(true);
+    }, 250);
+    mr.onstop = () => {
+      flux.getTracks().forEach((x) => x.stop());
+      clearInterval(tick);
+      const e = enreg.current; enreg.current = null; setRec(null);
+      if (e?.envoyer && morceaux.length) {
+        const ms = Math.min(60000, Date.now() - debut);
+        if (ms >= 800) envoyerMedia(new Blob(morceaux, { type: fmt.mime }), 'audio', ms, fmt.ext, fmt.mime);
+      }
+    };
+    enreg.current = { mr, flux, morceaux, debut, fmt, envoyer: false, tick };
+    setRec({ ms: 0 });
+    mr.start();
+  }
+  function arreterVocal(envoyer: boolean) {
+    const e = enreg.current; if (!e) return;
+    e.envoyer = envoyer;
+    if (e.mr.state !== 'inactive') e.mr.stop();
+  }
+  useEffect(() => () => { const e = enreg.current; if (e) { e.envoyer = false; clearInterval(e.tick); if (e.mr.state !== 'inactive') e.mr.stop(); } }, []);
+
+  function envoyer(e?: React.FormEvent) {
+    e?.preventDefault();
+    const body = texte.trim();
+    if (!body) return;
+    setErr(undefined);
+    if (edition) { void modifier(edition, body); return; }
+    const tmp = `tmp-${Date.now()}`;
+    const cite = reponse?.id ?? null;
+    setMsgs((l) => [...l, { id: tmp, sender_id: moi, body, created_at: new Date().toISOString(), read_at: null, reply_to: cite, etat: 'envoi' }]);
+    setTexte(''); setReponse(null); setEmojis(false);
+    if (zone.current) zone.current.style.height = 'auto';
+    clearTimeout(frappe.current.arret); frappe.current.dernier = 0; void canal.current?.track({ typing: false });
+    procheBas.current = true;
+    void poster(body, cite, tmp);
+  }
+  function reessayer(m: Msg) {
+    setErr(undefined);
+    setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, etat: 'envoi' } : x)));
+    void poster(m.body, m.reply_to ?? null, m.id);
+  }
+
+  async function reagir(m: Msg, emoji: string) {
+    setActif(null);
+    setReacs((l) => {
+      const mienne = l.find((r) => r.message_id === m.id && r.user_id === moi);
+      const sans = l.filter((r) => !(r.message_id === m.id && r.user_id === moi));
+      return mienne?.emoji === emoji ? sans : [...sans, { message_id: m.id, user_id: moi, emoji }];
+    });
+    const { error } = await sb.rpc('reagir', { p_message: m.id, p_emoji: emoji });
+    if (error) void charger();
+  }
+  function reserve() { setActif(null); setNudge(true); }
+  function commencerEdition(m: Msg) {
+    setActif(null); setReponse(null); setErr(undefined); setNudge(false); setEdition(m); setTexte(m.body);
+    setTimeout(() => zone.current?.focus(), 0);
+  }
+  function annulerEdition() { setEdition(null); setTexte(''); if (zone.current) zone.current.style.height = 'auto'; }
+  async function modifier(m: Msg, body: string) {
+    if (body === m.body) return annulerEdition();
+    const ancien = m.body;
+    setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, body, edited_at: new Date().toISOString() } : x)));
+    annulerEdition();
+    const { error } = await sb.rpc('modifier_message', { p_message: m.id, p_body: body });
+    if (error) {
+      setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, body: ancien, edited_at: m.edited_at } : x)));
+      if (error.message.includes('premium_requis')) setNudge(true); else setErr(erreur(error.message));
+    }
+  }
+  async function supprimer(m: Msg) {
+    setActif(null);
+    setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, deleted_at: new Date().toISOString() } : x)));
+    const { error } = await sb.rpc('supprimer_message', { p_message: m.id });
+    if (error) void charger();
+  }
+  async function copier(m: Msg) {
+    try { await navigator.clipboard.writeText(m.body); setCopie(m.id); setTimeout(() => setCopie(null), 1400); } catch { /* presse-papiers indisponible */ }
+    setActif(null);
+  }
+  function repondre(m: Msg) { setReponse(m); setActif(null); zone.current?.focus(); }
+
+  async function bloquer() {
+    const { error } = await sb.rpc('bloquer', { p_user: autreId });
+    setFini(error ? undefined : t('chat.blocked', { name: prenom }));
+    if (error) setErr(t('c.actionErr'));
+  }
+  async function defaire() {
+    const { error } = await sb.rpc('defaire_match', { p_match: matchId });
+    if (error) return setErr(t('c.actionErr'));
+    setFini(t('chat.unmatched', { name: prenom }));
+  }
+  async function signaler() {
+    if (!raison) return;
+    const { error } = await sb.rpc('signaler', { p_user: autreId, p_reason: raison });
+    if (error) return setErr(error.message.includes('trop_de') ? t('c.reportLimit') : t('c.actionErr'));
+    setFini(t('chat.reported', { name: prenom }));
+  }
+
+  if (fini) {
+    return (
+      <div className="vide" style={{ flex: 1, justifyContent: 'center' }}>
+        <p role="status">{fini}</p>
+        <Link className="cta" style={{ maxWidth: 300 }} href="/matchs">{t('chat.back')}</Link>
+      </div>
+    );
+  }
+
+  const idees = [t('chat.i1', { name: prenom }), t('chat.i2'), t('chat.i3')];
+  const cle = (iso: string) => new Date(iso).toDateString();
+  const jour = (iso: string) => {
+    const d = new Date(iso); const auj = new Date();
+    if (d.toDateString() === auj.toDateString()) return t('chat.today');
+    if (d.toDateString() === new Date(auj.getTime() - 86400000).toDateString()) return t('chat.yesterday');
+    return t.date(iso, { weekday: 'long', day: 'numeric', month: 'long' });
+  };
+  const parId = new Map(msgs.map((m) => [m.id, m]));
+  const nomDe = (m: Msg) => (m.sender_id === moi ? t('chat.me') : prenom);
+  const pasMobile = typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
+
+  return (
+    <>
+      <header className="chat-top">
+        <Link className="mb-ico" href="/matchs" aria-label={t('chat.back')}><ChevronLeft /></Link>
+        <div className="chat-av">{/* eslint-disable-next-line @next/next/no-img-element */ photo && <img src={photo} alt="" />}{enLigne && <i className="chat-on" aria-hidden="true" />}</div>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <b className="chat-nom">{prenom}</b>
+          <span className={`small${enLigne ? ' chat-etat' : ''}`}>{ecrit ? t('chat.typing', { name: prenom }) : enLigne ? t('chat.online') : t('chat.matchOn', { date: depuis })}</span>
+        </div>
+        <button className="mb-ico" aria-expanded={menu} aria-label={t('chat.options')} onClick={() => setMenu((v) => !v)}><FlagIcon size={18} /></button>
+      </header>
+      {menu && (
+        <div className="card col" style={{ gap: 10 }}>
+          <button className="cta ghost" style={{ height: 44, fontSize: 15 }} onClick={bloquer}>{t('chat.block', { name: prenom })}</button>
+          {!confirme
+            ? <button className="cta ghost" style={{ height: 44, fontSize: 15 }} onClick={() => setConfirme(true)}>{t('chat.unmatch', { name: prenom })}</button>
+            : <div className="col" style={{ gap: 8 }}><p className="small" role="alert">{t('chat.unmatchAsk')}</p><button className="cta rouge" style={{ height: 44, fontSize: 15 }} onClick={defaire}>{t('chat.unmatchYes')}</button></div>}
+          <label className="small" style={{ fontWeight: 800 }} htmlFor="raison">{t('chat.report', { name: prenom })}</label>
+          <select id="raison" className="zone" style={{ minHeight: 48, height: 48 }} value={raison} onChange={(e) => setRaison(e.target.value)}>
+            <option value="">{t('fiche.pick')}</option>
+            {RAISONS.map((k) => <option key={k} value={k}>{t(`rs.${k}`)}</option>)}
+          </select>
+          <button className="cta" style={{ height: 44, fontSize: 15 }} disabled={!raison} onClick={signaler}>{t('fiche.reportBtn')}</button>
+        </div>
+      )}
+      {sorties.length > 0 && (
+        <div className="so-liste">
+          {sorties.map((so) => {
+            const mienne = so.proposeur === moi;
+            const passee = new Date(so.quand).getTime() < Date.now();
+            const monBilan = mienne ? so.bilan_proposeur : so.bilan_autre;
+            return (
+              <section key={so.id} className={`so-carte${so.statut === 'accepte' ? ' ok' : ''}`}>
+                <div className="so-tete"><CalendarIcon size={16} />{so.statut === 'accepte' ? t(passee ? 'so.ended' : 'so.accepted') : mienne ? t('so.pendingMe', { name: prenom }) : t('so.pendingThem', { name: prenom })}</div>
+                <b>{t(`so.type.${so.type}`)} · {so.lieu}</b>
+                <p>{t.date(so.quand, { weekday: 'long', day: 'numeric', month: 'long' })} · {t.time(so.quand)}</p>
+                {so.note && <p>{so.note}</p>}
+                <div className="so-act">
+                  {so.statut === 'propose' && !mienne && <><button type="button" className="plein" onClick={() => actionSortie(() => sb.rpc('repondre_sortie', { p_id: so.id, p_accepter: true }))}>{t('so.accept')}</button><button type="button" onClick={() => actionSortie(() => sb.rpc('repondre_sortie', { p_id: so.id, p_accepter: false }))}>{t('so.decline')}</button></>}
+                  {so.statut === 'accepte' && !passee && <button type="button" className="plein" onClick={() => prevenirProche(so)}>{t('so.share')}</button>}
+                  {!(passee && so.statut === 'accepte') && (so.statut === 'accepte' || mienne) && <button type="button" className="danger" onClick={() => actionSortie(() => sb.rpc('annuler_sortie', { p_id: so.id }))}>{t('so.cancel')}</button>}
+                </div>
+                {so.statut === 'accepte' && passee && !monBilan && (
+                  <div className="col" style={{ gap: 6 }}>
+                    <p><b style={{ fontSize: 15 }}>{t('so.checkT')}</b></p>
+                    <div className="so-act">
+                      <button type="button" className="plein" onClick={() => actionSortie(() => sb.rpc('bilan_sortie', { p_id: so.id, p_etat: 'ok' }))}>{t('so.checkOk')}</button>
+                      <button type="button" className="danger" onClick={() => { setAide(so.id); void actionSortie(() => sb.rpc('bilan_sortie', { p_id: so.id, p_etat: 'aide' })); }}>{t('so.checkHelp')}</button>
+                    </div>
+                  </div>
+                )}
+                {monBilan === 'ok' && <p>{t('so.okThanks')}</p>}
+                {(monBilan === 'aide' || aide === so.id) && <div className="so-aide"><b>{t('so.helpT')}</b><p>{t('so.helpP')}</p></div>}
+              </section>
+            );
+          })}
+        </div>
+      )}
+      {conseil && (
+        <aside className="ch-tip" role="note">
+          <ShieldIcon size={20} />
+          <div>
+            <b>{t('ch.tipT')}</b>
+            <p>{t('ch.tipP')}</p>
+            <div className="ch-tip-act"><Link href="/securite">{t('ch.tipMore')}</Link><button type="button" onClick={fermerConseil}>{t('ch.tipOk')}</button></div>
+          </div>
+        </aside>
+      )}
+      <div className="fil-wrap">
+        <div className="fil2" ref={fil} onScroll={surDefilement} onClick={() => setActif(null)} role="log" aria-live="polite" aria-label={t('chat.convWith', { name: prenom })}>
+          {msgs.length === 0 && (
+            <div className="vide" style={{ padding: '18px 4px' }}>
+              <h2>{t('chat.emptyT')}</h2>
+              <p>{t('chat.emptyP', { name: prenom })}</p>
+              <div className="pastilles" style={{ justifyContent: 'center' }}>{idees.map((x) => <button key={x} className="pastille" onClick={() => { setTexte(x); zone.current?.focus(); }}>{x}</button>)}</div>
+            </div>
+          )}
+          {msgs.map((m, n) => {
+            const nouveauJour = n === 0 || cle(m.created_at) !== cle(msgs[n - 1].created_at);
+            const mien = m.sender_id === moi;
+            const supprime = Boolean(m.deleted_at);
+            const cite = m.reply_to ? parId.get(m.reply_to) : undefined;
+            const rs = reacs.filter((r) => r.message_id === m.id);
+            const groupes = REACTIONS.map((e) => ({ e, n: rs.filter((r) => r.emoji === e).length, moi: rs.some((r) => r.emoji === e && r.user_id === moi) })).filter((g) => g.n > 0);
+            const ouvert = actif === m.id && !supprime && !m.etat;
+            return (
+              <div key={m.id} className={`msg-ligne ${mien ? 'moi' : 'autre'}`} id={`m-${m.id}`}>
+                {nouveauJour && <div className="jour">{jour(m.created_at)}</div>}
+                <div
+                  className={`bulle2 ${mien ? 'moi' : 'autre'}${supprime ? ' supprime' : ''}${m.etat === 'echec' ? ' echec' : ''}${m.etat === 'envoi' ? ' envoi' : ''}`}
+                  onClick={(e) => { e.stopPropagation(); if (!supprime && !m.etat) setActif(ouvert ? null : m.id); }}
+                  role={supprime ? undefined : 'button'} tabIndex={supprime || m.etat ? undefined : 0}
+                  onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !supprime && !m.etat) { e.preventDefault(); setActif(ouvert ? null : m.id); } }}
+                >
+                  {supprime ? <em>{t('chat.deleted')}</em> : (
+                    <>
+                      {cite && (
+                        <button type="button" className="citation" onClick={(e) => { e.stopPropagation(); document.getElementById(`m-${cite.id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }}>
+                          <b>{nomDe(cite)}</b><span>{cite.deleted_at ? t('chat.deleted') : cite.body}</span>
+                        </button>
+                      )}
+                      {m.media_type === 'audio' && m.media_path ? <Vocal path={m.media_path} ms={m.media_ms ?? 1000} />
+                        : m.media_type === 'image' && m.media_path ? <PhotoChat path={m.media_path} />
+                        : (AUTO[m.body] ? t(AUTO[m.body]) : m.body)}
+                      {traduction && !mien && !m.media_path && !m.etat && !AUTO[m.body] && (() => {
+                        const tr = trads[m.id];
+                        return (
+                          <span className="trad" onClick={(e) => e.stopPropagation()}>
+                            {tr?.montre && tr.etat === 'ok' && <span className="trad-texte" lang={t.lang}>{tr.texte}</span>}
+                            {tr?.montre && tr.etat === 'meme' && <span className="trad-info">{t('tr.same')}</span>}
+                            {tr?.montre && tr.etat === 'erreur' && <span className="trad-info" role="alert">{t('tr.err')}</span>}
+                            <button type="button" onClick={() => void traduire(m.id)} disabled={tr?.etat === 'charge'}>{tr?.etat === 'charge' ? t('tr.loading') : tr?.montre && (tr.etat === 'ok' || tr.etat === 'meme') ? t('tr.hide') : t('tr.btn')}</button>
+                          </span>
+                        );
+                      })()}
+                    </>
+                  )}
+                  <span className="heure">{m.edited_at && !supprime ? `${t('chat.edited')} · ` : ''}{t.time(m.created_at)}{m.etat === 'envoi' ? ` · ${t('chat.sending')}` : mien && m.read_at && !supprime ? t('chat.read') : ''}</span>
+                </div>
+                {!supprime && groupes.length > 0 && (
+                  <div className="reacs">
+                    {groupes.map((g) => <button key={g.e} type="button" className={g.moi ? 'on' : ''} onClick={() => reagir(m, g.e)} aria-label={`${g.e} ${g.n}`}>{g.e}{g.n > 1 && <small>{g.n}</small>}</button>)}
+                  </div>
+                )}
+                {m.etat === 'echec' && <button type="button" className="reessai" onClick={() => reessayer(m)}>{t('chat.failed')}</button>}
+                {ouvert && (
+                  <div className="actions-msg" role="menu" onClick={(e) => e.stopPropagation()}>
+                    <div className="react-barre" role="group" aria-label={t('chat.react')}>
+                      {REACTIONS.map((e) => <button key={e} type="button" onClick={() => reagir(m, e)} aria-label={e}>{e}</button>)}
+                    </div>
+                    <div className="act-liste">
+                      <button type="button" onClick={() => repondre(m)}>{t('chat.reply')}</button>
+                      {!m.media_type && <button type="button" onClick={() => copier(m)}>{t('chat.copy')}</button>}
+                      {mien && !m.media_type && <button type="button" onClick={() => (premium ? commencerEdition(m) : reserve())}>{t('chat.edit')}{!premium && <small className="tag-prem">Premium</small>}</button>}
+                      {mien && <button type="button" className="danger" onClick={() => (premium ? supprimer(m) : reserve())}>{t('chat.del')}{!premium && <small className="tag-prem">Premium</small>}</button>}
+                    </div>
+                  </div>
+                )}
+                {copie === m.id && <span className="petit-toast" role="status">{t('chat.copied')}</span>}
+              </div>
+            );
+          })}
+          {ecrit && <div className="bulle2 autre ecrit" aria-hidden="true"><i /><i /><i /></div>}
+          <div ref={bas} />
+        </div>
+        {nouveaux > 0 && <button type="button" className="vers-bas" onClick={() => defiler()}>{t('chat.newMsgs')} · {nouveaux}</button>}
+      </div>
+      {err && <div className="erreur" role="alert">{err}</div>}
+      {nudge && (
+        <div className="erreur" role="alert">
+          {t('chat.premiumOnly')} <Link href="/abonnement" style={{ fontWeight: 700, textDecoration: 'underline' }}>{t('chat.seePremium')}</Link>
+        </div>
+      )}
+      {edition && (
+        <div className="reponse-barre">
+          <div><b>{t('chat.editing')}</b><span>{edition.body}</span></div>
+          <button type="button" onClick={annulerEdition} aria-label={t('chat.cancelEdit')}><XIcon size={18} /></button>
+        </div>
+      )}
+      {reponse && (
+        <div className="reponse-barre">
+          <div><b>{t('chat.replyTo', { name: nomDe(reponse) })}</b><span>{reponse.body}</span></div>
+          <button type="button" onClick={() => setReponse(null)} aria-label={t('chat.cancelReply')}><XIcon size={18} /></button>
+        </div>
+      )}
+      {emojis && <div className="emoji-panneau" role="group" aria-label={t('chat.emoji')}>{EMOJIS.map((e) => <button key={e} type="button" onClick={() => { signalerFrappe(texte + e); zone.current?.focus(); }}>{e}</button>)}</div>}
+      {rec ? (
+        <div className="compo rec" role="group" aria-label={t('chat.recording')}>
+          <button type="button" className="compo-emoji" onClick={() => arreterVocal(false)} aria-label={t('chat.recCancel')}><XIcon size={20} /></button>
+          <span className="rec-point" aria-hidden="true" />
+          <span className="rec-t" role="timer">{Math.floor(rec.ms / 60000)}:{String(Math.floor(rec.ms / 1000) % 60).padStart(2, '0')}</span>
+          <span className="rec-l">{t('chat.recording')}</span>
+          <button type="button" className="rond envoyer" onClick={() => arreterVocal(true)} aria-label={t('chat.recStop')}><SendIcon size={20} /></button>
+        </div>
+      ) : (
+        <form className="compo" onSubmit={envoyer}>
+          <button type="button" className="compo-emoji" aria-pressed={emojis} aria-label={t('chat.emoji')} onClick={() => setEmojis((v) => !v)}>😊</button>
+          <label className="sr" htmlFor="msg">{t('chat.you')}</label>
+          <textarea
+            id="msg" ref={zone} rows={1} value={texte} maxLength={1000} placeholder={t('chat.ph', { name: prenom })} autoComplete="off"
+            onChange={(e) => signalerFrappe(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && pasMobile) { e.preventDefault(); envoyer(); } }}
+          />
+          {texte.length > 850 && <span className="compo-nb" aria-hidden="true">{texte.length}/1000</span>}
+          {texte.trim() ? (
+            <button className="rond envoyer" aria-label={t('chat.send')}><SendIcon size={20} /></button>
+          ) : (
+            <>
+              <input ref={fichier} type="file" accept="image/*" hidden onChange={choisirPhoto} />
+              <button type="button" className="compo-emoji" onClick={() => setFeuilleSortie(true)} aria-label={t('so.btn')}><CalendarIcon size={22} /></button>
+              <button type="button" className="compo-emoji" onClick={() => fichier.current?.click()} aria-label={t('chat.addPhoto')}><ImageIcon size={22} /></button>
+              <button type="button" className="rond envoyer micro" onClick={demarrerVocal} aria-label={t('chat.rec')}><MicIcon size={22} /></button>
+            </>
+          )}
+        </form>
+      )}
+      {feuilleSortie && <FeuilleSortie onClose={() => setFeuilleSortie(false)} onEnvoyer={(v) => actionSortie(() => sb.rpc('proposer_sortie', { p_match: matchId, p_type: v.type, p_lieu: v.lieu, p_quand: v.quand, p_note: v.note || null })).then(() => { void fetch('/api/notif/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ matchId, kind: 'sortie' }) }).catch(() => undefined); setFeuilleSortie(false); })} />}
+    </>
+  );
+}
+
+
+/** Feuille « Proposer une sortie » : type, lieu, date et heure, mot facultatif. */
+function FeuilleSortie({ onClose, onEnvoyer }: { onClose: () => void; onEnvoyer: (v: { type: string; lieu: string; quand: string; note: string }) => Promise<void> | void }) {
+  const t = useT();
+  const [type, setType] = useState('cafe');
+  const [lieu, setLieu] = useState('');
+  const [quand, setQuand] = useState('');
+  const [note, setNote] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+  const pret = lieu.trim().length >= 3 && quand !== '';
+  async function valider(e: React.FormEvent) {
+    e.preventDefault();
+    if (!pret || envoi) return;
+    setEnvoi(true);
+    await onEnvoyer({ type, lieu: lieu.trim(), quand: new Date(quand).toISOString(), note: note.trim() });
+    setEnvoi(false);
+  }
+  return (
+    <div className="voile" role="dialog" aria-modal="true" aria-labelledby="so-t" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <form className="feuille so-form" onSubmit={valider}>
+        <div className="poignee" />
+        <h2 id="so-t">{t('so.title')}</h2>
+        <p className="small">{t('so.hint')}</p>
+        <label>{t('so.kind')}</label>
+        <div className="so-types" role="radiogroup" aria-label={t('so.kind')}>{TYPES_SORTIE.map((k) => <button type="button" key={k} role="radio" aria-checked={type === k} className={type === k ? 'on' : undefined} onClick={() => setType(k)}>{t(`so.type.${k}`)}</button>)}</div>
+        <label htmlFor="so-lieu">{t('so.place')}</label>
+        <input id="so-lieu" value={lieu} maxLength={120} placeholder={t('so.placePh')} onChange={(e) => setLieu(e.target.value)} />
+        <label htmlFor="so-quand">{t('so.when')}</label>
+        <input id="so-quand" type="datetime-local" value={quand} onChange={(e) => setQuand(e.target.value)} />
+        <label htmlFor="so-note">{t('so.note')}</label>
+        <textarea id="so-note" rows={2} maxLength={200} value={note} placeholder={t('so.notePh')} onChange={(e) => setNote(e.target.value)} />
+        <button className="cta" disabled={!pret || envoi}>{t('so.send')}</button>
+      </form>
+    </div>
+  );
+}

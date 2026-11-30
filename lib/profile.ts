@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { estPays } from '@/lib/pays';
 
 const ageMin = (d: string) => {
   const n = new Date(d);
@@ -12,12 +13,20 @@ export const Etape1 = z.object({
   nom: z.string().trim().min(2).max(60),
   birth_date: z.string().refine(ageMin, '18 ans minimum'),
   ville: z.string().trim().min(2).max(60),
+  pays: z.string().toUpperCase().refine((c) => estPays(c), 'Pays invalide'),
   genre: z.enum(['homme', 'femme']),
   recherche: z.enum(['homme', 'femme']),
 });
 
 export const LANGUES = ['Français', 'Anglais', 'Dioula', 'Baoulé', 'Bété', 'Mooré', 'Autre'] as const;
 export const ETUDES = ['Bac', 'Licence', 'Master', 'Doctorat', 'Autre'] as const;
+export const PROFESSIONS = [
+  'Étudiant(e)', 'Sans emploi', 'Entrepreneur(e)', 'Commerçant(e)', 'Fonctionnaire',
+  'Enseignant(e)', 'Ingénieur(e)', 'Médecin', 'Infirmier(e)', 'Avocat(e)',
+  'Comptable', 'Informaticien(ne)', 'Commercial(e) / Marketing', 'Artiste',
+  'Chauffeur(e)', 'Agriculteur(rice)', 'Artisan(e)', 'Militaire / Police',
+  'Ouvrier(ère)', 'Retraité(e)', 'Autre',
+] as const;
 
 export const Etape2 = z.object({
   bio: z.string().trim().max(300).optional().default(''),

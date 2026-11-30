@@ -1,0 +1,1004 @@
+import type { Lang } from '@/lib/i18n';
+
+/** Textes de l'application (espace membre, connexion, profil). Chaque clé : [français, anglais]. */
+export const D: Record<string, [string, string]> = {
+  // Commun
+  'c.back': ['Retour', 'Back'],
+  'c.continue': ['Continuer', 'Continue'],
+  'c.saving': ['Enregistrement…', 'Saving…'],
+  'c.save': ['Enregistrer', 'Save'],
+  'c.optional': ['facultatif', 'optional'],
+  'c.netErr': ['Connexion impossible. Réessaie.', 'Can’t connect. Try again.'],
+  'c.actionErr': ['Action impossible. Réessaie.', 'Couldn’t do that. Try again.'],
+  'c.reportLimit': ['Limite de signalements atteinte pour aujourd’hui.', 'You’ve reached today’s report limit.'],
+  'lang.label': ['Langue', 'Language'],
+
+  // Navigation
+  'nav.menu': ['Menu principal', 'Main menu'],
+  'nav.discover': ['Découvrir', 'Discover'],
+  'nav.likes': ['Likes', 'Likes'],
+  'nav.messages': ['Messages', 'Messages'],
+  'nav.me': ['Moi', 'Me'],
+  'nav.badge': ['{n} nouveau(x)', '{n} new'],
+
+  // Niveaux de confiance
+  'lvl.1': ['Photos vérifiées', 'Photos verified'],
+  'lvl.2': ['Selfie vérifié', 'Selfie verified'],
+  'lvl.3': ['Identité vérifiée', 'Identity verified'],
+
+  // Raisons de signalement
+  'rs.faux_profil': ['Faux profil', 'Fake profile'],
+  'rs.arnaque': ['Arnaque ou demande d’argent', 'Scam or request for money'],
+  'rs.harcelement': ['Harcèlement', 'Harassment'],
+  'rs.contenu_inapproprie': ['Contenu inapproprié', 'Inappropriate content'],
+  'rs.mineur': ['Personne mineure', 'Underage person'],
+  'rs.autre': ['Autre', 'Other'],
+
+  // Valeurs de profil
+  'v.homme': ['Un homme', 'A man'],
+  'v.femme': ['Une femme', 'A woman'],
+  'v.relation_serieuse': ['Relation sérieuse', 'Serious relationship'],
+  'v.mariage': ['Mariage', 'Marriage'],
+  'v.amitie': ['Amitié', 'Friendship'],
+  'v.decouverte': ['Découverte', 'Getting to know people'],
+  'v.aucun': ['Aucun', 'None'],
+  'v.jai': ['J’en ai', 'I have some'],
+  'v.jen_veux': ['J’en veux', 'I want some'],
+  'v.jen_veux_pas': ['Je n’en veux pas', 'I don’t want any'],
+  'v.Cuisine': ['Cuisine', 'Cooking'],
+  'v.Voyages': ['Voyages', 'Travel'],
+  'v.Musique': ['Musique', 'Music'],
+  'v.Sport': ['Sport', 'Sports'],
+  'v.Cinéma': ['Cinéma', 'Cinema'],
+  'v.Lecture': ['Lecture', 'Reading'],
+  'v.Foi': ['Foi', 'Faith'],
+  'v.Mode': ['Mode', 'Fashion'],
+  'v.Entrepreneuriat': ['Entrepreneuriat', 'Entrepreneurship'],
+  'v.Français': ['Français', 'French'],
+  'v.Anglais': ['Anglais', 'English'],
+  'v.Autre': ['Autre', 'Other'],
+  'v.Bac': ['Bac', 'High school'],
+  'v.Licence': ['Licence', 'Bachelor’s'],
+  'v.Master': ['Master', 'Master’s'],
+  'v.Doctorat': ['Doctorat', 'Doctorate'],
+  'v.Étudiant(e)': ['Étudiant(e)', 'Student'],
+  'v.Sans emploi': ['Sans emploi', 'Unemployed'],
+  'v.Entrepreneur(e)': ['Entrepreneur(e)', 'Entrepreneur'],
+  'v.Commerçant(e)': ['Commerçant(e)', 'Shopkeeper'],
+  'v.Fonctionnaire': ['Fonctionnaire', 'Civil servant'],
+  'v.Enseignant(e)': ['Enseignant(e)', 'Teacher'],
+  'v.Ingénieur(e)': ['Ingénieur(e)', 'Engineer'],
+  'v.Médecin': ['Médecin', 'Doctor'],
+  'v.Infirmier(e)': ['Infirmier(e)', 'Nurse'],
+  'v.Avocat(e)': ['Avocat(e)', 'Lawyer'],
+  'v.Comptable': ['Comptable', 'Accountant'],
+  'v.Informaticien(ne)': ['Informaticien(ne)', 'IT professional'],
+  'v.Commercial(e) / Marketing': ['Commercial(e) / Marketing', 'Sales / Marketing'],
+  'v.Artiste': ['Artiste', 'Artist'],
+  'v.Chauffeur(e)': ['Chauffeur(e)', 'Driver'],
+  'v.Agriculteur(rice)': ['Agriculteur(rice)', 'Farmer'],
+  'v.Artisan(e)': ['Artisan(e)', 'Craftsperson'],
+  'v.Militaire / Police': ['Militaire / Police', 'Military / Police'],
+  'v.Ouvrier(ère)': ['Ouvrier(ère)', 'Worker'],
+  'v.Retraité(e)': ['Retraité(e)', 'Retired'],
+  'v.Chrétienne': ['Chrétienne', 'Christian'],
+  'v.Musulmane': ['Musulmane', 'Muslim'],
+  'v.Je préfère ne pas dire': ['Je préfère ne pas dire', 'Prefer not to say'],
+  'v.Non': ['Non', 'No'],
+  'v.Parfois': ['Parfois', 'Sometimes'],
+  'v.Souvent': ['Souvent', 'Often'],
+
+  // Découverte
+  'pile.title': ['Découvrir', 'Discover'],
+  'pile.filters': ['Filtres de recherche', 'Search filters'],
+  'pile.seenAll': ['Tu as tout vu pour l’instant', 'You’ve seen everyone for now'],
+  'pile.seenFilters': ['Aucun autre profil ne correspond à tes filtres. Élargis ta recherche pour en voir plus.', 'No other profile matches your filters. Widen your search to see more.'],
+  'pile.seenNone': ['De nouveaux membres arrivent chaque jour. Reviens bientôt, ou actualise.', 'New members join every day. Come back soon, or refresh.'],
+  'pile.editFilters': ['Modifier les filtres', 'Edit filters'],
+  'pile.refresh': ['Actualiser', 'Refresh'],
+  'pile.profileOf': ['Profil de {name}, {age} ans', '{name}’s profile, {age}'],
+  'pile.photoN': ['Photo {n} de {name}', 'Photo {n} of {name}'],
+  'pile.like': ['J’AIME', 'LIKE'],
+  'pile.pass': ['PASSER', 'PASS'],
+  'pile.seeAll': ['Voir tout le profil de {name}', 'See {name}’s full profile'],
+  'pile.offers': ['Voir les offres', 'See plans'],
+  'pile.passAria': ['Passer {name}', 'Pass on {name}'],
+  'pile.writeAria': ['Écrire à {name}', 'Message {name}'],
+  'pile.likeAria': ['Aimer {name}', 'Like {name}'],
+  'pile.unlimited': ['Likes illimités', 'Unlimited likes'],
+  'pile.left.1': ['like restant aujourd’hui', 'like left today'],
+  'pile.left.n': ['likes restants aujourd’hui', 'likes left today'],
+
+  // Message d'intro
+  'msg.dialog': ['Message pour {name}', 'Message for {name}'],
+  'msg.title': ['Écrire à {name}', 'Write to {name}'],
+  'msg.explain': ['Ton message accompagne ton like. Si {name} t’aime aussi, c’est le premier message de votre conversation.', 'Your message goes with your like. If {name} likes you back, it becomes the first message of your conversation.'],
+  'msg.needVerif': ['Pour écrire un message, vérifie d’abord ton selfie vidéo. C’est ce qui rassure tout le monde ici.', 'To send a message, first verify your video selfie. It’s what keeps everyone here at ease.'],
+  'msg.verifyCta': ['Vérifier mon profil', 'Verify my profile'],
+  'msg.ph': ['Dis quelque chose à {name}…', 'Say something to {name}…'],
+  'msg.yours': ['Ton message', 'Your message'],
+  'msg.ideas': ['Idées de premier message', 'First-message ideas'],
+  'msg.sending': ['Envoi…', 'Sending…'],
+  'msg.send': ['Envoyer avec mon like', 'Send with my like'],
+  'msg.i1': ['Salut {name} ! Ton profil m’a fait sourire. Comment se passe ta semaine ?', 'Hi {name}! Your profile made me smile. How’s your week going?'],
+  'msg.i2': ['Ton intérêt pour « {x} » m’a donné envie de te parler. C’est quoi ton meilleur souvenir lié à ça ?', 'Your interest in “{x}” made me want to say hi. What’s your best memory linked to it?'],
+  'msg.i2b': ['Bonjour {name}, qu’est-ce qui te passionne en ce moment ?', 'Hi {name}, what are you into these days?'],
+  'msg.i3': ['Tu es à {city} ? Quel est ton endroit préféré là-bas ?', 'You’re in {city}? What’s your favourite spot there?'],
+  'msg.i3b': ['Quel est ton endroit préféré dans ta ville ?', 'What’s your favourite spot in your city?'],
+
+  // Filtres
+  'flt.title': ['Filtres', 'Filters'],
+  'flt.age': ['Âge', 'Age'],
+  'flt.min': ['Âge minimum', 'Minimum age'],
+  'flt.max': ['Âge maximum', 'Maximum age'],
+  'flt.to': ['à', 'to'],
+  'flt.city': ['Ville', 'City'],
+  'flt.looking': ['Ce qu’il ou elle cherche', 'What they’re looking for'],
+  'flt.any': ['Peu importe', 'Anything'],
+  'flt.apply': ['Voir les profils', 'Show profiles'],
+  'flt.reset': ['Réinitialiser', 'Reset'],
+
+  // Match
+  'match.aria': ['Nouveau match', 'New match'],
+  'match.title': ['C’est un match !', 'It’s a match!'],
+  'match.text': ['Toi et {name} vous êtes plu. Lancez la conversation maintenant.', 'You and {name} liked each other. Start the conversation now.'],
+  'match.send': ['Envoyer un message', 'Send a message'],
+  'match.see': ['Voir mes messages', 'See my messages'],
+  'match.keep': ['Continuer à découvrir', 'Keep discovering'],
+
+  // Fiche profil
+  'fiche.close': ['Fermer le profil', 'Close profile'],
+  'fiche.about': ['À propos', 'About'],
+  'fiche.info': ['Infos', 'Details'],
+  'fiche.city': ['Ville', 'City'],
+  'fiche.job': ['Profession', 'Job'],
+  'fiche.studies': ['Études', 'Education'],
+  'fiche.height': ['Taille', 'Height'],
+  'fiche.langs': ['Langues', 'Languages'],
+  'fiche.looking': ['Je cherche', 'Looking for'],
+  'fiche.interests': ['Centres d’intérêt', 'Interests'],
+  'fiche.photos': ['Photos', 'Photos'],
+  'fiche.trust': ['Confiance', 'Trust'],
+  'fiche.notDone': [' · non fait', ' · not done'],
+  'fiche.since': ['Membre depuis {date}.', 'Member since {date}.'],
+  'fiche.report': ['Signaler ou bloquer {name}', 'Report or block {name}'],
+  'fiche.reason': ['Raison du signalement', 'Reason for report'],
+  'fiche.pick': ['Choisir une raison', 'Choose a reason'],
+  'fiche.reportBtn': ['Signaler et bloquer', 'Report and block'],
+
+  // Likes reçus
+  'likes.title': ['Likes reçus', 'Likes received'],
+  'likes.needActive': ['Ton profil doit être validé pour recevoir et voir des likes.', 'Your profile must be approved before you can receive and see likes.'],
+  'likes.emptyT': ['Pas encore de like', 'No likes yet'],
+  'likes.emptyP': ['Complète ton profil et ajoute des photos : les profils soignés reçoivent bien plus de likes.', 'Complete your profile and add photos: well-kept profiles get far more likes.'],
+  'likes.improve': ['Améliorer mon profil', 'Improve my profile'],
+  'likes.banner.1': ['1 personne t’a liké', '1 person liked you'],
+  'likes.banner.n': ['{n} personnes t’ont liké', '{n} people liked you'],
+  'likes.bannerP': ['Passe en Premium pour voir qui c’est, lire leurs messages et liker en retour pour matcher tout de suite.', 'Go Premium to see who it is, read their messages and like back to match right away.'],
+  'likes.premium': ['Découvrir Premium', 'Discover Premium'],
+  'likes.msgIn': ['Message reçu', 'Message received'],
+  'likes.someone': ['Quelqu’un', 'Someone'],
+  'likes.likeBack': ['Liker', 'Like back'],
+  'likes.likeBackAria': ['Aimer {name} en retour', 'Like {name} back'],
+  'likes.match': ['C’est un match ! Écrire', 'It’s a match! Write'],
+  'likes.passed': ['Profil passé', 'Profile passed'],
+
+  // Messages
+  'msgs.title': ['Messages', 'Messages'],
+  'msgs.emptyT': ['Aucun match pour l’instant', 'No matches yet'],
+  'msgs.emptyP': ['Quand toi et quelqu’un vous aimez mutuellement, la conversation apparaît ici. Continue à découvrir des profils.', 'When you and someone like each other, the conversation shows up here. Keep discovering profiles.'],
+  'msgs.discover': ['Découvrir des profils', 'Discover profiles'],
+  'msgs.new': ['Nouveaux matchs', 'New matches'],
+  'msgs.convs': ['Conversations', 'Conversations'],
+
+  // Conversation
+  'chat.back': ['Retour aux messages', 'Back to messages'],
+  'chat.matchOn': ['Match du {date}', 'Matched on {date}'],
+  'chat.options': ['Options de la conversation', 'Conversation options'],
+  'chat.block': ['Bloquer {name}', 'Block {name}'],
+  'chat.report': ['Signaler {name}', 'Report {name}'],
+  'chat.convWith': ['Conversation avec {name}', 'Conversation with {name}'],
+  'chat.emptyT': ['Vous vous êtes plu', 'You liked each other'],
+  'chat.emptyP': ['Brise la glace avec {name}. Ne partage jamais d’argent ni de code reçu par message.', 'Break the ice with {name}. Never send money or share a code you received by message.'],
+  'chat.i1': ['Salut {name} ! Comment s’est passée ta journée ?', 'Hi {name}! How was your day?'],
+  'chat.i2': ['Qu’est-ce qui t’a plu dans mon profil ?', 'What did you like about my profile?'],
+  'chat.i3': ['Tu préfères un café ou une sortie en plein air pour une première rencontre ?', 'Would you rather have a coffee or an outdoor outing for a first meet?'],
+  'chat.read': [' · Lu', ' · Read'],
+  'chat.ph': ['Écris à {name}…', 'Write to {name}…'],
+  'chat.send': ['Envoyer', 'Send'],
+  'chat.blocked': ['{name} est bloqué(e). Vous ne vous verrez plus.', '{name} is blocked. You won’t see each other anymore.'],
+  'chat.reported': ['Merci. Notre équipe examine ton signalement et {name} est bloqué(e).', 'Thank you. Our team is reviewing your report and {name} is blocked.'],
+  'chat.you': ['Ton message', 'Your message'],
+  'e.verif': ['Vérifie ton selfie vidéo pour pouvoir écrire.', 'Verify your video selfie to be able to write.'],
+  'e.fast': ['Doucement, tu écris trop vite. Réessaie dans une minute.', 'Slow down, you’re writing too fast. Try again in a minute.'],
+  'e.gone': ['Cette conversation n’est plus disponible.', 'This conversation is no longer available.'],
+  'e.inactive': ['Ton compte n’est pas encore activé.', 'Your account isn’t active yet.'],
+  'e.notSent': ['Message non envoyé. Réessaie.', 'Message not sent. Try again.'],
+
+  // Mon profil
+  'me.title': ['Mon profil', 'My profile'],
+  'me.mainPhoto': ['Ma photo principale', 'My main photo'],
+  'me.addPhoto': ['Ajouter ma photo', 'Add my photo'],
+  'me.matches': ['Matchs', 'Matches'],
+  'me.likesIn': ['Likes reçus', 'Likes received'],
+  'me.likesLeft': ['Likes restants', 'Likes left'],
+  'me.trust': ['Confiance', 'Trust'],
+  'me.st.pending': ['En attente de validation', 'Awaiting approval'],
+  'me.st.active': ['Profil actif', 'Profile active'],
+  'me.st.suspended': ['Compte suspendu', 'Account suspended'],
+  'me.st.banned': ['Compte banni', 'Account banned'],
+  'me.todo': ['à faire', 'to do'],
+  'me.complete': ['Compléter ma vérification', 'Complete my verification'],
+  'me.aboutMe': ['À propos de moi', 'About me'],
+  'me.looking': ['Je cherche : {x}', 'Looking for: {x}'],
+  'me.edit': ['Modifier mon profil', 'Edit my profile'],
+  'me.sub': ['Abonnement', 'Subscription'],
+  'me.free': ['Gratuit', 'Free'],
+  'me.premium': ['Premium', 'Premium'],
+  'me.essential': ['Essentiel', 'Essential'],
+  'me.pay': ['Mes paiements', 'My payments'],
+  'in.t': ['Installer l’application', 'Install the app'],
+  'in.p': ['Ajoute Love Infinity à ton écran d’accueil : il s’ouvre en plein écran, comme une application.', 'Add Love Infinity to your home screen: it opens full screen, like an app.'],
+  'in.btn': ['Installer sur cet appareil', 'Install on this device'],
+  'in.done': ['L’application est déjà installée sur cet appareil.', 'The app is already installed on this device.'],
+  'in.ios': ['Touche le bouton Partager de Safari, puis « Sur l’écran d’accueil », puis « Ajouter ».', 'Tap Safari’s Share button, then “Add to Home Screen”, then “Add”.'],
+  'in.other': ['Ouvre le menu de ton navigateur (⋮ ou ⋯) puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».', 'Open your browser menu (⋮ or ⋯) and choose “Install app” or “Add to Home screen”.'],
+  'hp.title': ['Mes paiements', 'My payments'],
+  'hp.current': ['Abonnement en cours', 'Current subscription'],
+  'hp.until': ['actif jusqu’au {date}', 'active until {date}'],
+  'hp.left': ['{n} jours restants', '{n} days left'],
+  'hp.ended': ['Ton abonnement {plan} a pris fin le {date}.', 'Your {plan} subscription ended on {date}.'],
+  'hp.none': ['Tu n’as pas encore d’abonnement.', 'You don’t have a subscription yet.'],
+  'hp.renew': ['Renouveler', 'Renew'],
+  'hp.subscribe': ['Choisir une offre', 'Choose a plan'],
+  'hp.history': ['Historique', 'History'],
+  'hp.empty': ['Aucun paiement pour le moment.', 'No payments yet.'],
+  'hp.months': ['{n} mois', '{n} month(s)'],
+  'hp.promo': ['Code promo : {code}', 'Promo code: {code}'],
+  'hp.ref': ['Référence : {ref}', 'Reference: {ref}'],
+  'hp.help': ['Un souci avec un paiement ? Écris-nous en indiquant la référence :', 'Problem with a payment? Write to us with the reference:'],
+  'hp.st.paid': ['Payé', 'Paid'],
+  'hp.st.failed': ['Échoué', 'Failed'],
+  'hp.st.cancelled': ['Annulé', 'Cancelled'],
+  'hp.st.expired': ['Expiré', 'Expired'],
+  'hp.st.refunded': ['Remboursé', 'Refunded'],
+  'me.security': ['Sécurité et confidentialité', 'Safety and privacy'],
+  'me.help': ['Aide et sécurité', 'Help and safety'],
+  'me.signout': ['Se déconnecter', 'Log out'],
+  'me.settings': ['Paramètres', 'Settings'],
+  'me.strength': ['Profil complété à {n} %', 'Profile {n}% complete'],
+  'me.strengthTip': ['Chaque détail ajouté augmente tes chances de match.', 'Every detail you add increases your chances of matching.'],
+
+  // Modifier le profil
+  'ed.title': ['Modifier mon profil', 'Edit my profile'],
+  'ed.photos': ['Mes photos', 'My photos'],
+  'ed.photoN': ['Ma photo {n}', 'My photo {n}'],
+  'ed.managePhotos': ['Gérer mes photos et ma vérification', 'Manage my photos and verification'],
+  'ed.bio': ['À propos de moi', 'About me'],
+  'ed.bioPh': ['Quelques mots qui te ressemblent…', 'A few words that sound like you…'],
+  'ed.job': ['Profession', 'Job'],
+  'ed.height': ['Taille (cm)', 'Height (cm)'],
+  'ed.studies': ['Études', 'Education'],
+  'ed.unset': ['Non précisé', 'Not specified'],
+  'ed.langs': ['Langues parlées', 'Languages spoken'],
+  'ed.looking': ['Je cherche', 'Looking for'],
+  'ed.kids': ['Enfants', 'Children'],
+  'ed.tobacco': ['Tabac', 'Smoking'],
+  'ed.alcohol': ['Alcool', 'Alcohol'],
+  'ed.religion': ['Religion', 'Religion'],
+  'ed.interests': ['Centres d’intérêt (5 maximum)', 'Interests (up to 5)'],
+  'ed.saved': ['Profil enregistré.', 'Profile saved.'],
+
+  // Paramètres
+  'set.title': ['Paramètres', 'Settings'],
+  'set.language': ['Langue', 'Language'],
+  'set.languageP': ['La langue de toute l’application.', 'The language used across the whole app.'],
+  'set.account': ['Compte', 'Account'],
+  'set.email': ['Adresse email', 'Email address'],
+  'set.danger': ['Zone sensible', 'Danger zone'],
+  'set.deleteT': ['Supprimer mon compte', 'Delete my account'],
+  'set.deleteP': ['Action définitive : ton profil, tes photos, tes matchs et tes messages sont effacés. Un abonnement en cours n’est pas remboursé.', 'This is permanent: your profile, photos, matches and messages are erased. A subscription in progress is not refunded.'],
+  'set.deleteAsk': ['Pour confirmer, écris SUPPRIMER', 'To confirm, type DELETE'],
+  'set.deleteWord': ['SUPPRIMER', 'DELETE'],
+  'set.deleteGo': ['Supprimer définitivement', 'Delete permanently'],
+  'set.deleting': ['Suppression…', 'Deleting…'],
+  'set.deleteErr': ['La suppression a échoué. Réessaie ou écris-nous.', 'Deletion failed. Try again or write to us.'],
+
+  // Connexion / inscription
+  'auth.welcome': ['Content de te revoir', 'Welcome back'],
+  'auth.email': ['Email', 'Email'],
+  'auth.password': ['Mot de passe', 'Password'],
+  'auth.login': ['Me connecter', 'Log in'],
+  'auth.loggingIn': ['Connexion…', 'Logging in…'],
+  'auth.forgot': ['Mot de passe oublié ?', 'Forgot your password?'],
+  'auth.create': ['Créer un compte', 'Create an account'],
+  'auth.bad': ['Email ou mot de passe incorrect.', 'Incorrect email or password.'],
+  'auth.confirmFirst': ['Confirme d’abord ton email avec le lien reçu.', 'Please confirm your email first using the link we sent.'],
+  'su.title': ['Crée ton compte', 'Create your account'],
+  'su.emailHint': ['Nous t’envoyons un lien de confirmation.', 'We’ll send you a confirmation link.'],
+  'su.r8': ['8 caractères minimum', 'At least 8 characters'],
+  'su.rLetter': ['Une lettre', 'A letter'],
+  'su.rDigit': ['Un chiffre', 'A number'],
+  'su.confirm': ['Confirme le mot de passe', 'Confirm password'],
+  'su.mismatch': ['Les mots de passe ne sont pas identiques.', 'Passwords don’t match.'],
+  'su.website': ['Site web', 'Website'],
+  'su.cgu1': ['J’ai 18 ans ou plus et j’accepte les ', 'I’m 18 or older and I accept the '],
+  'su.cgu2': ['conditions d’utilisation', 'terms of use'],
+  'su.cgu3': [' et la ', ' and the '],
+  'su.cgu4': ['politique de confidentialité', 'privacy policy'],
+  'su.creating': ['Création…', 'Creating…'],
+  'su.submit': ['Créer mon compte', 'Create my account'],
+  'su.netErr': ['Connexion impossible. Vérifie ton réseau et réessaie.', 'Can’t connect. Check your network and try again.'],
+  'fg.title': ['Mot de passe oublié', 'Forgot password'],
+  'fg.sent': ['Si un compte existe avec cette adresse, un lien de réinitialisation vient d’être envoyé. Pense à regarder tes courriers indésirables. Le lien est valable peu de temps.', 'If an account exists for this address, a reset link has just been sent. Check your spam folder. The link is valid for a short time.'],
+  'fg.backLogin': ['Retour à la connexion', 'Back to log in'],
+  'fg.intro': ['Entre l’email de ton compte. Nous t’envoyons un lien pour choisir un nouveau mot de passe.', 'Enter your account email. We’ll send you a link to choose a new password.'],
+  'fg.sending': ['Envoi…', 'Sending…'],
+  'fg.send': ['Envoyer le lien', 'Send the link'],
+  'np.title': ['Nouveau mot de passe', 'New password'],
+  'np.hint': ['8 caractères minimum, avec au moins une lettre et un chiffre. Note-le dans un endroit sûr.', 'At least 8 characters, with at least one letter and one number. Keep it somewhere safe.'],
+  'np.show': ['Afficher le mot de passe', 'Show password'],
+  'np.err': ['Le lien a expiré ou le mot de passe est refusé. Refais une demande depuis « Mot de passe oublié ».', 'The link has expired or the password was refused. Request a new one from “Forgot password”.'],
+  'ce.title': ['Vérifie ton email', 'Check your email'],
+  'ce.t1': ['Nous avons envoyé un lien de confirmation à ', 'We sent a confirmation link to '],
+  'ce.t2': ['. Ouvre-le pour continuer.', '. Open it to continue.'],
+  'ce.addr': ['ton adresse', 'your address'],
+  'ce.spam': ['Pense à regarder tes courriers indésirables.', 'Check your spam folder too.'],
+
+  // Téléphone
+  'ph.soonT': ['Bientôt chez toi', 'Coming to you soon'],
+  'ph.soonP': ['Love Infinity est ouvert à tous les pays.', 'We’re opening country by country. We’ll keep your email and let you know as soon as we open where you live.'],
+  'ph.title': ['Ton numéro de téléphone', 'Your phone number'],
+  'ph.intro': ['Un numéro ne peut servir qu’à un seul compte. Il nous permet de te contacter si besoin. Aucun SMS ne t’est envoyé.', 'A number can only be used for one account. It lets us reach you if needed. No SMS is sent to you.'],
+  'ph.country': ['Ton pays', 'Your country'],
+  'ph.number': ['Numéro de téléphone', 'Phone number'],
+  'ph.private': ['Ton numéro reste privé : il n’apparaît jamais sur ton profil.', 'Your number stays private: it never appears on your profile.'],
+  'ph.closed': ['Love Infinity n’est pas encore ouvert dans ce pays. Nous gardons ton email et te prévenons dès l’ouverture chez toi.', 'Love Infinity isn’t open in this country yet. We’ll keep your email and let you know as soon as we open where you live.'],
+  'ph.save': ['Enregistrer mon numéro', 'Save my number'],
+
+  // Profil (onboarding)
+  'pf.t1': ['Présente-toi', 'Introduce yourself'],
+  'pf.t2': ['À propos de toi', 'About you'],
+  'pf.t3': ['Ton style de vie', 'Your lifestyle'],
+  'pf.step': ['Profil · {n}/3', 'Profile · {n}/3'],
+  'pf.privNote': ['Les informations privées sont indiquées sous chaque champ.', 'Private details are noted under each field.'],
+  'pf.first': ['Prénom', 'First name'],
+  'pf.last': ['Nom', 'Last name'],
+  'pf.nameHint': ['Seul ton prénom est affiché. Ton nom reste privé : il sert à vérifier ton identité.', 'Only your first name is shown. Your last name stays private: it’s used to verify your identity.'],
+  'pf.birth': ['Date de naissance', 'Date of birth'],
+  'pf.city': ['Ville', 'City'],
+  'pf.ageHint': ['18 ans minimum. Seul ton âge est affiché.', '18 or older. Only your age is shown.'],
+  'pf.iam': ['Je suis', 'I am'],
+  'pf.meet': ['Je veux rencontrer', 'I want to meet'],
+  'pf.photosHint': ['Les photos arrivent à l’étape de vérification.', 'Photos come at the verification step.'],
+  'pf.word': ['Un mot sur toi', 'A few words about you'],
+  'pf.wordPh': ['Passionnée de cuisine et de voyages. Je cherche quelqu’un de sincère…', 'Into cooking and travel. Looking for someone sincere…'],
+  'pf.choose': ['Choisir', 'Choose'],
+  'pf.intentHint': ['Une seule intention, que tu pourras modifier.', 'One intention only, which you can change later.'],
+  'pf.relHint': ['Visible sur ton profil uniquement si tu le choisis.', 'Shown on your profile only if you choose to.'],
+
+  // Compte suspendu
+  'cs.title': ['Compte indisponible', 'Account unavailable'],
+  'cs.text': ['Le compte {email} est suspendu ou fermé après un contrôle de notre équipe. Pour demander un réexamen, écris-nous à l’adresse indiquée sur la page de contact.', 'The account {email} is suspended or closed following a review by our team. To request a new review, write to us at the address shown on the contact page.'],
+
+  // Abonnement
+  'ab.title': ['Abonnement', 'Subscription'],
+  'ab.ok': ['Merci ! Ton paiement est en cours de confirmation. Ton abonnement s’active en quelques secondes.', 'Thank you! Your payment is being confirmed. Your subscription activates within seconds.'],
+  'ab.fail': ['Le paiement n’a pas abouti. Aucun montant n’est débité en cas d’échec. Tu peux réessayer.', 'The payment didn’t go through. Nothing is charged if it fails. You can try again.'],
+  'ab.active': ['Abonnement {plan} actif jusqu’au {date}. Renouveler ajoute 30 jours à cette date.', '{plan} subscription active until {date}. Renewing adds 30 days to that date.'],
+  'ab.methods': ['Paiement par Mobile Money (Wave, Orange Money, MTN, Moov) ou par carte bancaire, depuis n’importe quel pays. Pas de pièces qui expirent.', 'Pay with Mobile Money (Wave, Orange Money, MTN, Moov) or by bank card, from any country. No coins that expire.'],
+  'ab.for': ['pour {n} jours', 'for {n} days'],
+  'ab.renew': ['Renouveler', 'Renew'],
+  'ab.choose': ['Choisir {plan}', 'Choose {plan}'],
+  'ab.redirect': ['Redirection…', 'Redirecting…'],
+
+  // Aperçu avant validation
+  'ap.title': ['Aperçu', 'Preview'],
+  'ap.noteT': ['Aperçu avant validation', 'Preview before approval'],
+  'ap.noteP': ['Voici {n} profil(s) du jour. Tu pourras liker et écrire dès que tes photos seront validées. Ton profil n’est visible de personne en attendant.', 'Here are {n} profile(s) of the day. You’ll be able to like and write as soon as your photos are approved. Nobody can see your profile meanwhile.'],
+  'ap.none': ['Pas encore de profil à te montrer. Reviens bientôt.', 'No profile to show you yet. Come back soon.'],
+  'ap.back': ['Retour à mon dossier', 'Back to my file'],
+};
+
+export type T = ((key: string, vars?: Record<string, string | number>) => string) & {
+  lang: Lang;
+  /** Pluriel : `key.1` pour un, `key.n` sinon. */
+  n: (key: string, n: number, vars?: Record<string, string | number>) => string;
+  /** Valeur de profil (intention, intérêt, langue…) : traduite si connue, sinon telle quelle. */
+  v: (value: string) => string;
+  /** Formate une date selon la langue. */
+  date: (d: string | Date, opts?: Intl.DateTimeFormatOptions) => string;
+  time: (d: string | Date) => string;
+};
+
+export function makeT(lang: Lang): T {
+  const i = lang === 'en' ? 1 : 0;
+  const loc = lang === 'en' ? 'en-GB' : 'fr-FR';
+  const base = (key: string, vars?: Record<string, string | number>) => {
+    let s = D[key]?.[i] ?? D[key]?.[0] ?? key;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+    return s;
+  };
+  const t = base as T;
+  t.lang = lang;
+  t.n = (key, n, vars) => base(`${key}.${(lang === 'en' ? n === 1 : n < 2) ? '1' : 'n'}`, { n, ...vars });
+  t.v = (value) => D[`v.${value}`]?.[i] ?? value;
+  t.date = (d, opts) => new Date(d).toLocaleDateString(loc, opts ?? { day: 'numeric', month: 'long' });
+  t.time = (d) => new Date(d).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+  return t;
+}
+
+/** Sous-ensemble du dictionnaire envoyé au navigateur (même contenu que D : environ 20 Ko). */
+export const COOKIE_LANG = 'li_lang';
+
+D['ab.adv.e1'] = ['Likes illimités', 'Unlimited likes'];
+D['ab.adv.e2'] = ['Messages avec tous tes matchs', 'Messages with all your matches'];
+D['ab.adv.p1'] = ['Tout Essentiel', 'Everything in Essential'];
+D['ab.adv.p2'] = ['Profil mis en avant', 'Boosted profile'];
+D['ab.adv.p3'] = ['Voir qui t’a liké', 'See who liked you'];
+D['ab.heroT'] = ['Choisis comment tu veux être vu', 'Choose how you want to be seen'];
+D['ab.heroP'] = ['Des profils vérifiés pour tout le monde. Les offres te donnent plus de visibilité, plus de likes et des outils pour te démarquer.', 'Verified profiles for everyone. Plans give you more visibility, more likes and tools to stand out.'];
+D['ab.free'] = ['Inclus', 'Included'];
+D['ab.current'] = ['Ton offre actuelle', 'Your current plan'];
+
+// Questions signature et thèmes
+export const QUESTIONS = ['dimanche', 'rire', 'simple', 'voyage', 'plat', 'qualite', 'fierte', 'rdv'] as const;
+export const THEMES = ['classique', 'sahel', 'zellige', 'berbere', 'vagues', 'batik', 'pivoine', 'damas', 'emeraude', 'mandala', 'kente', 'nuit', 'or', 'soleil', 'lagune', 'bogolan', 'wax', 'gentleman'] as const;
+/** Thèmes à motif : l'image /themes/<id>.jpg entoure les photos et habille toute la carte. */
+export const THEMES_MOTIF = ['sahel', 'zellige', 'berbere', 'vagues', 'batik', 'pivoine', 'damas', 'emeraude', 'mandala', 'kente'] as const;
+D['q.dimanche'] = ['Mon dimanche idéal…', 'My ideal Sunday…'];
+D['q.rire'] = ['Ce qui me fait rire…', 'What makes me laugh…'];
+D['q.simple'] = ['Une chose simple qui me rend heureux(se)…', 'A simple thing that makes me happy…'];
+D['q.voyage'] = ['Mon prochain voyage…', 'My next trip…'];
+D['q.plat'] = ['Mon plat préféré…', 'My favourite dish…'];
+D['q.qualite'] = ['Ce que j’apprécie chez quelqu’un…', 'What I value in someone…'];
+D['q.fierte'] = ['Ce dont je suis fier(e)…', 'Something I’m proud of…'];
+D['q.rdv'] = ['Mon premier rendez-vous idéal…', 'My ideal first date…'];
+D['th.classique'] = ['Classique', 'Classic'];
+D['th.nuit'] = ['Nuit d’Abidjan', 'Abidjan Night'];
+D['th.or'] = ['Or royal', 'Royal gold'];
+D['th.soleil'] = ['Soleil', 'Sunshine'];
+D['th.lagune'] = ['Lagune', 'Lagoon'];
+D['sty.title'] = ['Mon style', 'My style'];
+D['sty.prompts'] = ['Questions signature', 'Signature questions'];
+D['sty.promptsP'] = ['Réponds à jusqu’à 3 questions : ce sont de vrais sujets pour démarrer la conversation.', 'Answer up to 3 questions: they give people a real way to start a conversation.'];
+D['sty.add'] = ['Ajouter une question', 'Add a question'];
+D['sty.pick'] = ['Choisir une question', 'Choose a question'];
+D['sty.answer'] = ['Ta réponse', 'Your answer'];
+D['sty.remove'] = ['Retirer', 'Remove'];
+D['sty.theme'] = ['Thème de profil', 'Profile theme'];
+D['sty.themeP'] = ['Choisis l’ambiance de ta fiche. Les thèmes sont réservés à Premium.', 'Choose the mood of your profile. Themes are for Premium members.'];
+D['sty.locked'] = ['Premium', 'Premium'];
+D['sty.unlock'] = ['Débloquer les thèmes avec Premium', 'Unlock themes with Premium'];
+D['sty.err'] = ['Enregistrement impossible. Réessaie.', 'Couldn’t save. Try again.'];
+D['sty.errPremium'] = ['Ce thème demande un abonnement Premium actif.', 'This theme needs an active Premium subscription.'];
+D['fiche.prompts'] = ['Questions', 'Questions'];
+D['fiche.previewNote'] = ['Aperçu : c’est ainsi que les autres voient ton profil.', 'Preview: this is how others see your profile.'];
+D['me.preview'] = ['Voir mon profil comme les autres', 'See my profile as others see it'];
+// Stories
+D['st.title'] = ['Stories', 'Stories'];
+D['st.add'] = ['Ma story', 'Your story'];
+D['st.addP'] = ['Ajouter', 'Add'];
+D['st.close'] = ['Fermer', 'Close'];
+D['st.del'] = ['Supprimer', 'Delete'];
+D['st.err'] = ['Envoi impossible. Réessaie.', 'Couldn’t upload. Try again.'];
+D['st.limit'] = ['Limite de stories atteinte pour ton offre. Passe à une offre supérieure ou attends l’expiration.', 'Story limit reached for your plan. Upgrade or wait for one to expire.'];
+D['st.sending'] = ['Envoi…', 'Uploading…'];
+D['st.hint'] = ['Disparaît après 24 h', 'Disappears after 24 h'];
+D['st.empty'] = ['Aucune story pour le moment. Publie la première !', 'No stories yet. Post the first one!'];
+D['st.views'] = ['Vues', 'Views'];
+D['st.viewsN.1'] = ['{n} vue', '{n} view'];
+D['st.viewsN.n'] = ['{n} vues', '{n} views'];
+D['st.seenBy'] = ['Vu par', 'Seen by'];
+D['st.premiumSee'] = ['Découvre qui a vu ta story avec Essentiel ou Premium', 'See who viewed your story with Essential or Premium'];
+D['st.noViews'] = ['Pas encore de vue.', 'No views yet.'];
+D['st.errBig'] = ['Vidéo trop lourde (12 Mo maximum).', 'Video too large (12 MB max).'];
+D['st.errLong'] = ['Vidéo trop longue (10 secondes maximum).', 'Video too long (10 seconds max).'];
+D['st.soundOn'] = ['Activer le son', 'Turn sound on'];
+D['st.soundOff'] = ['Couper le son', 'Turn sound off'];
+D['st.chooseT'] = ['Que veux-tu publier ?', 'What do you want to share?'];
+D['st.chooseText'] = ['Un texte', 'A text'];
+D['st.chooseMedia'] = ['Une photo ou une vidéo', 'A photo or a video'];
+D['st.text'] = ['Story texte', 'Text story'];
+D['st.textPh'] = ['Écris quelque chose…', 'Write something…'];
+D['st.bg'] = ['Fond', 'Background'];
+D['st.publish'] = ['Publier', 'Post'];
+D['st.errContact'] = ['Pas de numéro, lien ou identifiant dans une story.', 'No phone number, link or handle in a story.'];
+D['th.kente'] = ['Kente', 'Kente'];
+D['th.bogolan'] = ['Bogolan', 'Bogolan'];
+D['th.wax'] = ['Wax', 'Wax'];
+D['th.gentleman'] = ['Gentleman', 'Gentleman'];
+D['th.sahel'] = ['Sahel', 'Sahel'];
+D['th.zellige'] = ['Zellige', 'Zellige'];
+D['th.berbere'] = ['Berbère', 'Berber'];
+D['th.vagues'] = ['Vagues', 'Waves'];
+D['th.batik'] = ['Batik', 'Batik'];
+D['th.pivoine'] = ['Pivoine', 'Peony'];
+D['th.damas'] = ['Damas', 'Damask'];
+D['th.emeraude'] = ['Émeraude', 'Emerald'];
+D['th.mandala'] = ['Mandala', 'Mandala'];
+D['th.premiumPill'] = ['Thème Premium', 'Premium theme'];
+D['th.nudge'] = ['Passe Premium pour habiller ton profil comme celui-ci', 'Go Premium to style your profile like this one'];
+D['chat.reply'] = ['Répondre', 'Reply'];
+D['chat.copy'] = ['Copier', 'Copy'];
+D['chat.copied'] = ['Copié', 'Copied'];
+D['chat.del'] = ['Supprimer', 'Delete'];
+D['chat.deleted'] = ['Message supprimé', 'Message deleted'];
+D['chat.replyTo'] = ['Réponse à {name}', 'Replying to {name}'];
+D['chat.me'] = ['Toi', 'You'];
+D['chat.typing'] = ['{name} écrit…', '{name} is typing…'];
+D['chat.online'] = ['En ligne', 'Online'];
+D['chat.newMsgs'] = ['Nouveaux messages', 'New messages'];
+D['chat.down'] = ['Aller au dernier message', 'Jump to latest'];
+D['chat.failed'] = ['Non envoyé · Réessayer', 'Not sent · Retry'];
+D['chat.sending'] = ['Envoi…', 'Sending…'];
+D['chat.emoji'] = ['Emojis', 'Emojis'];
+D['chat.edit'] = ['Modifier', 'Edit'];
+D['chat.edited'] = ['modifié', 'edited'];
+D['chat.editing'] = ['Modifier le message', 'Editing message'];
+D['chat.cancelEdit'] = ['Annuler la modification', 'Cancel edit'];
+D['chat.premiumOnly'] = ['Modifier ou supprimer un message envoyé est réservé aux membres Premium.', 'Editing or deleting a sent message is for Premium members.'];
+D['chat.seePremium'] = ['Découvrir Premium', 'See Premium'];
+D['e.premium'] = ['Cette action est réservée aux membres Premium.', 'This action is for Premium members only.'];
+D['chat.cancelReply'] = ['Annuler la réponse', 'Cancel reply'];
+D['chat.react'] = ['Réagir', 'React'];
+D['chat.today'] = ['Aujourd’hui', 'Today'];
+D['chat.yesterday'] = ['Hier', 'Yesterday'];
+D['msgs.search'] = ['Rechercher une conversation', 'Search conversations'];
+D['msgs.all'] = ['Tous', 'All'];
+D['msgs.unread'] = ['Non lus', 'Unread'];
+D['msgs.noResult'] = ['Aucune conversation ne correspond.', 'No conversation matches.'];
+D['msgs.youPrefix'] = ['Toi : ', 'You: '];
+D['chat.play'] = ['Écouter', 'Play'];
+D['chat.pause'] = ['Pause', 'Pause'];
+D['chat.audioErr'] = ['Indisponible', 'Unavailable'];
+D['chat.photo'] = ['Photo envoyée', 'Photo sent'];
+D['chat.addPhoto'] = ['Envoyer une photo', 'Send a photo'];
+D['chat.rec'] = ['Message vocal', 'Voice message'];
+D['chat.recStop'] = ['Envoyer le vocal', 'Send voice message'];
+D['chat.recCancel'] = ['Annuler le vocal', 'Cancel voice message'];
+D['chat.micDenied'] = ['Autorise le micro dans ton navigateur pour envoyer un vocal.', 'Allow the microphone in your browser to send a voice message.'];
+D['chat.recording'] = ['Enregistrement…', 'Recording…'];
+D['chat.photoBody'] = ['📷 Photo', '📷 Photo'];
+D['chat.voiceBody'] = ['🎤 Vocal', '🎤 Voice'];
+D['sty.themeSaved'] = ['Thème enregistré : il s’applique déjà à ton profil.', 'Theme saved: it’s already on your profile.'];
+D['sty.preview'] = ['Aperçu de ton profil', 'Preview of your profile'];
+D['badge.premium'] = ['Premium', 'Premium'];
+D['me.styleT'] = ['Mon style', 'My style'];
+D['me.styleOn'] = ['Tu es Premium : choisis un thème et réponds aux questions signature pour te démarquer.', 'You’re Premium: pick a theme and answer the signature questions to stand out.'];
+D['me.styleOff'] = ['10 thèmes à motifs africains (Berbère, Zellige, Kente, Mandala…). Débloque-les avec Premium.', '10 African pattern themes (Berber, Zellige, Kente, Mandala…). Unlock them with Premium.'];
+D['me.styleCta'] = ['Personnaliser mon profil', 'Customise my profile'];
+D['me.styleCtaOff'] = ['Voir les thèmes', 'See the themes'];
+D['me.subT'] = ['Ton abonnement', 'Your subscription'];
+D['me.subFree'] = ['Tu es en plan gratuit. Passe à Essentiel ou Premium pour voir plus de profils et te démarquer.', 'You are on the free plan. Upgrade to Essential or Premium to see more profiles and stand out.'];
+D['me.subActive'] = ['Plan {plan} actif jusqu’au {date}.', '{plan} plan active until {date}.'];
+D['me.subGo'] = ['Choisir mon abonnement', 'Choose my subscription'];
+D['me.subRenew'] = ['Renouveler mon abonnement', 'Renew my subscription'];
+D['ab.enCours'] = ['En cours', 'Active'];
+D['ab.jusquau'] = ['Jusqu’au', 'Until'];
+D['ab.jours'] = ['{n} jours restants', '{n} days left'];
+D['hp.totalPaid'] = ['Total payé', 'Total paid'];
+D['hp.count'] = ['Paiements', 'Payments'];
+D['hp.last'] = ['Dernier', 'Last'];
+D['ed.secAbout'] = ['Présentation', 'About'];
+D['ed.secLooking'] = ['Ce que je recherche', 'What I am looking for'];
+D['ed.secLife'] = ['Mode de vie', 'Lifestyle'];
+D['ed.secInterests'] = ['Centres d’intérêt (5 maximum)', 'Interests (up to 5)'];
+D['ph.count'] = ['{n} / 6 photos', '{n} / 6 photos'];
+D['ph.addFirst'] = ['Photo principale', 'Main photo'];
+D['st.like'] = ['Liker {name}', 'Like {name}'];
+D['st.liked'] = ['Liké', 'Liked'];
+D['st.match'] = ['C’est un match avec {name} !', 'It’s a match with {name}!'];
+D['st.see'] = ['Voir', 'See'];
+// Vérification
+D['vf.lvl1'] = ['Photos', 'Photos'];
+D['vf.lvl1t'] = ['Nos équipes vérifient que tes photos sont réelles et nettes.', 'Our team checks that your photos are real and clear.'];
+D['vf.lvl2'] = ['Selfie vidéo', 'Video selfie'];
+D['vf.lvl2t'] = ['Une courte vidéo avec un geste au hasard prouve que c’est bien toi.', 'A short video with a random gesture proves it’s really you.'];
+D['vf.lvl3'] = ['Pièce d’identité', 'ID document'];
+D['vf.lvl3t'] = ['Recto et verso de ta pièce. Supprimée dès la décision.', 'Front and back of your ID. Deleted as soon as we decide.'];
+D['vf.n.photos'] = ['tes photos', 'your photos'];
+D['vf.n.selfie'] = ['ton selfie vidéo', 'your video selfie'];
+D['vf.n.document'] = ['ta pièce d’identité', 'your ID document'];
+D['vf.d.none'] = ['sous 24 heures', 'within 24 hours'];
+D['vf.d.lt1'] = ['moins d’une heure', 'less than an hour'];
+D['vf.d.h'] = ['environ {n} h', 'about {n} h'];
+D['vf.d.d'] = ['environ {n} jours', 'about {n} days'];
+D['vf.s1'] = ['Ajouter au moins 3 photos', 'Add at least 3 photos'];
+D['vf.s2'] = ['Écrire une présentation d’au moins 40 caractères', 'Write an intro of at least 40 characters'];
+D['vf.s3'] = ['Indiquer ta profession', 'Add your job'];
+D['vf.s4'] = ['Dire ce que tu recherches', 'Say what you’re looking for'];
+D['vf.s5'] = ['Choisir au moins 3 centres d’intérêt', 'Pick at least 3 interests'];
+D['vf.okT'] = ['Ton profil est validé', 'Your profile is approved'];
+D['vf.okP'] = ['Bienvenue ! Tu peux découvrir des profils dès maintenant.', 'Welcome! You can start discovering profiles now.'];
+D['vf.discover'] = ['Découvrir des profils', 'Discover profiles'];
+D['vf.reviewT'] = ['Ton dossier est en cours d’examen', 'Your file is being reviewed'];
+D['vf.r1'] = ['Dossier reçu', 'File received'];
+D['vf.r1p'] = ['Nous avons bien reçu {x}.', 'We’ve received {x}.'];
+D['vf.r2'] = ['Examen par notre équipe', 'Review by our team'];
+D['vf.r2q'] = ['Tu es n° {n} sur {total} dans la file.', 'You’re number {n} of {total} in the queue.'];
+D['vf.r2n'] = ['Ton dossier est le prochain à être examiné.', 'Your file is next in line.'];
+D['vf.r3'] = ['Décision', 'Decision'];
+D['vf.r3p'] = ['Cette page se met à jour toute seule dès que c’est décidé.', 'This page updates by itself as soon as we decide.'];
+D['vf.delay'] = ['Délai habituel : {d}.', 'Usual delay: {d}.'];
+D['vf.delayP'] = ['Tu peux fermer cette page : le statut sera à jour à ton retour.', 'You can close this page: the status will be up to date when you’re back.'];
+D['vf.preview'] = ['Voir un aperçu des profils', 'Preview profiles'];
+D['vf.waitT'] = ['Profite de l’attente', 'Make the most of the wait'];
+D['vf.waitP'] = ['Un profil complet reçoit plus de likes. Termine-le pendant que nous vérifions.', 'A complete profile gets more likes. Finish it while we check.'];
+D['vf.levels'] = ['Tes niveaux de vérification', 'Your verification levels'];
+D['vf.verify'] = ['Vérifie ton profil', 'Verify your profile'];
+D['vf.sub'] = ['Chaque niveau rassure les autres membres. Tu peux t’arrêter au niveau 1 pour commencer.', 'Each level reassures other members. You can stop at level 1 to get started.'];
+D['vf.pending'] = ['En cours de vérification.', 'Being checked.'];
+D['vf.rejected'] = ['Refusé : {r}. Tu peux réessayer.', 'Declined: {r}. You can try again.'];
+D['vf.noReason'] = ['raison non précisée', 'no reason given'];
+D['vf.approved'] = ['Validé', 'Approved'];
+D['vf.retry'] = ['Réessayer', 'Try again'];
+D['vf.start'] = ['Commencer', 'Start'];
+D['vf.footer'] = ['Ton compte sera activé dès que tes photos seront validées.', 'Your account will be activated as soon as your photos are approved.'];
+// photos
+D['vf.ph.t'] = ['Tes photos', 'Your photos'];
+D['vf.ph.sub'] = ['2 minimum, 6 maximum. Visage visible, sans lunettes de soleil. Elles seront comparées à ta vidéo.', '2 minimum, 6 maximum. Face visible, no sunglasses. They’ll be compared with your video.'];
+D['vf.ph.big'] = ['Une photo dépasse 8 Mo.', 'A photo is over 8 MB.'];
+D['vf.ph.min'] = ['Ajoute au moins 2 photos.', 'Add at least 2 photos.'];
+D['vf.ph.change'] = ['Changer les photos', 'Change photos'];
+D['vf.ph.choose'] = ['Choisir mes photos', 'Choose my photos'];
+D['vf.ph.send'] = ['Envoyer pour vérification', 'Send for review'];
+D['vf.sending'] = ['Envoi…', 'Sending…'];
+D['vf.sendErr'] = ['Envoi impossible. Réessaie.', 'Couldn’t send. Try again.'];
+D['vf.tooMany'] = ['Trop d’essais aujourd’hui. Réessaie demain.', 'Too many attempts today. Try again tomorrow.'];
+// selfie
+D['vf.sf.t'] = ['Selfie vidéo', 'Video selfie'];
+D['vf.sf.perm'] = ['Autorise la caméra et le micro pour continuer.', 'Allow the camera and microphone to continue.'];
+D['vf.sf.busy'] = ['Une vérification est déjà en cours ou impossible pour le moment.', 'A check is already in progress or isn’t possible right now.'];
+D['vf.sf.big'] = ['Vidéo trop lourde. Réessaie.', 'Video too large. Try again.'];
+D['vf.sf.rec'] = ['Enregistrement… 4 secondes', 'Recording… 4 seconds'];
+D['vf.sf.send'] = ['Envoyer', 'Send'];
+D['vf.sf.redo'] = ['Refaire', 'Redo'];
+D['vf.sf.review'] = ['Ta vidéo est prête. Tu peux l’envoyer ou la refaire.', 'Your video is ready. You can send it or redo it.'];
+D['vf.sf.intro'] = ['Place ton visage dans l’ovale, puis appuie sur Commencer. L’enregistrement dure 4 secondes et s’arrête tout seul : fais le geste demandé pendant ce temps. La vidéo est supprimée après la décision.', 'Place your face in the oval, then tap Start. Recording lasts 4 seconds and stops by itself: do the requested gesture during that time. The video is deleted after the decision.'];
+D['vf.sf.cam'] = ['Commencer', 'Start'];
+D['vf.sf.go'] = ['Je fais le geste, j’enregistre', 'I do the gesture and record'];
+D['vf.sf.stop'] = ['Terminer', 'Finish'];
+D['vf.sf.sending'] = ['Envoi en cours…', 'Sending…'];
+// gestes (stockés en français par la base)
+D['v.Tourne lentement la tête vers la droite'] = ['Tourne lentement la tête vers la droite', 'Slowly turn your head to the right'];
+D['v.Tourne lentement la tête vers la gauche'] = ['Tourne lentement la tête vers la gauche', 'Slowly turn your head to the left'];
+D['v.Cligne deux fois des yeux'] = ['Cligne deux fois des yeux', 'Blink twice'];
+D['v.Souris, puis lève la main droite'] = ['Souris, puis lève la main droite', 'Smile, then raise your right hand'];
+D['v.Touche ton oreille gauche avec ta main droite'] = ['Touche ton oreille gauche avec ta main droite', 'Touch your left ear with your right hand'];
+D['v.Dis ton prénom à voix haute'] = ['Dis ton prénom à voix haute', 'Say your first name out loud'];
+// motifs de refus (affichés au membre)
+D['v.Visage différent des photos'] = ['Visage différent des photos', 'Face doesn’t match the photos'];
+D['v.Photo floue ou trop sombre'] = ['Photo floue ou trop sombre', 'Photo blurry or too dark'];
+D['v.Geste demandé non réalisé'] = ['Geste demandé non réalisé', 'Requested gesture not performed'];
+D['v.Verso manquant'] = ['Verso manquant', 'Back side missing'];
+D['v.Document illisible ou expiré'] = ['Document illisible ou expiré', 'Document unreadable or expired'];
+D['v.Visage non visible'] = ['Visage non visible', 'Face not visible'];
+D['v.Contenu inapproprié'] = ['Contenu inapproprié', 'Inappropriate content'];
+D['v.Photo qui n’est pas la tienne'] = ['Photo qui n’est pas la tienne', 'Photo isn’t yours'];
+D['v.Vidéo floue ou trop sombre'] = ['Vidéo floue ou trop sombre', 'Video blurry or too dark'];
+D['v.Nom ou âge différent du profil'] = ['Nom ou âge différent du profil', 'Name or age doesn’t match the profile'];
+D['v.Autre'] = ['Autre', 'Other'];
+// document
+D['vf.dc.t'] = ['Pièce d’identité', 'ID document'];
+D['vf.dc.type'] = ['Type de document', 'Document type'];
+D['vf.dc.national_id'] = ['Carte nationale d’identité', 'National ID card'];
+D['vf.dc.driver_license'] = ['Permis de conduire', 'Driving licence'];
+D['vf.dc.passport'] = ['Passeport', 'Passport'];
+D['vf.dc.rectoCard'] = ['Recto, côté photo', 'Front, photo side'];
+D['vf.dc.rectoPass'] = ['Page photo du passeport', 'Passport photo page'];
+D['vf.dc.verso'] = ['Verso', 'Back'];
+D['vf.dc.tap'] = ['Touche pour photographier', 'Tap to take a photo'];
+D['vf.dc.big'] = ['Une image dépasse 8 Mo.', 'An image is over 8 MB.'];
+D['vf.dc.busy'] = ['Une vérification est déjà en cours.', 'A check is already in progress.'];
+D['vf.dc.legible'] = ['Toutes les informations doivent être lisibles. Ton nom doit être identique à celui de ton profil.', 'All details must be readable. Your name must match your profile.'];
+D['vf.dc.consent'] = ['J’accepte que ma pièce soit consultée uniquement pour confirmer mon identité, puis supprimée dès la décision.', 'I agree my document is viewed only to confirm my identity, then deleted as soon as a decision is made.'];
+D['vf.dc.send'] = ['Envoyer', 'Send'];
+// Messages d'erreur des API
+D['err.login'] = ['Connecte-toi pour continuer.', 'Sign in to continue.'];
+D['err.badreq'] = ['Requête invalide.', 'Invalid request.'];
+D['err.likes'] = ['Tu as utilisé tes 5 likes du jour. Reviens demain ou passe à un abonnement.', 'You’ve used your 5 likes for today. Come back tomorrow or upgrade.'];
+D['err.verifmsg'] = ['Vérifie ton selfie vidéo pour pouvoir écrire un message.', 'Verify your video selfie to be able to message.'];
+D['err.inactive'] = ['Ton compte n’est pas encore activé.', 'Your account isn’t activated yet.'];
+D['err.gone'] = ['Ce profil n’est plus disponible.', 'This profile is no longer available.'];
+D['err.step'] = ['Étape inconnue.', 'Unknown step.'];
+D['err.fields'] = ['Vérifie les champs du formulaire.', 'Check the form fields.'];
+D['err.save'] = ['Enregistrement impossible. Réessaie.', 'Couldn’t save. Try again.'];
+D['err.plan'] = ['Offre introuvable.', 'Plan not found.'];
+D['err.pay'] = ['Paiement indisponible. Réessaie.', 'Payment unavailable. Try again.'];
+D['err.payDown'] = ['Le service de paiement ne répond pas. Réessaie dans un instant.', 'The payment service isn’t responding. Try again in a moment.'];
+D['err.signupFields'] = ['Vérifie ton email, ton mot de passe et les conditions.', 'Check your email, password and the terms.'];
+D['err.fast'] = ['Un instant, puis réessaie.', 'One moment, then try again.'];
+D['err.tooMany'] = ['Trop d’essais. Réessaie dans une heure.', 'Too many attempts. Try again in an hour.'];
+D['err.pwd'] = ['Mot de passe : 8 caractères minimum, avec une lettre et un chiffre.', 'Password: at least 8 characters, with a letter and a number.'];
+D['err.email'] = ['Cette adresse email ne peut pas être utilisée. Essaie-en une autre.', 'This email address can’t be used. Try another one.'];
+D['err.captcha'] = ['Vérification anti-robot échouée. Réessaie.', 'Anti-bot check failed. Try again.'];
+D['err.signup'] = ['Inscription impossible pour le moment. Réessaie.', 'Sign-up isn’t possible right now. Try again.'];
+D['err.confirm'] = ['Confirme d’abord ton email.', 'Confirm your email first.'];
+D['err.phone'] = ['Numéro invalide.', 'Invalid number.'];
+D['err.phoneCountry'] = ['Ce numéro n’est pas valide pour ce pays.', 'This number isn’t valid for this country.'];
+D['err.phoneBlocked'] = ['Ce numéro ne peut pas être utilisé.', 'This number can’t be used.'];
+D['err.phoneUsed'] = ['Ce numéro est déjà utilisé. Connecte-toi ou réinitialise ton mot de passe.', 'This number is already in use. Sign in or reset your password.'];
+D['nf.t'] = ['Cette page n’existe pas', 'This page doesn’t exist'];
+D['nf.p'] = ['Le lien est peut-être incorrect, ou la page a été déplacée.', 'The link may be wrong, or the page has moved.'];
+D['nf.home'] = ['Retour à l’accueil', 'Back to home'];
+D['nf.app'] = ['Découvrir des profils', 'Discover profiles'];
+// Gestion des matchs et pause
+D['chat.unmatch'] = ['Défaire le match avec {name}', 'Unmatch from {name}'];
+D['chat.unmatchAsk'] = ['Les messages seront supprimés pour vous deux. Confirmer ?', 'Messages will be deleted for both of you. Confirm?'];
+D['chat.unmatchYes'] = ['Oui, défaire le match', 'Yes, unmatch'];
+D['chat.unmatched'] = ['Le match avec {name} a été défait.', 'You unmatched from {name}.'];
+D['set.pauseT'] = ['Mettre mon profil en pause', 'Pause my profile'];
+D['set.pauseP'] = ['Tu n’apparais plus dans Découvrir, les Likes et les Stories. Tes matchs et conversations restent actifs.', 'You no longer appear in Discover, Likes and Stories. Your matches and chats stay active.'];
+D['set.pauseOn'] = ['Profil en pause', 'Profile paused'];
+D['set.pauseOff'] = ['Profil visible', 'Profile visible'];
+D['set.pauseBtnOn'] = ['Remettre mon profil en ligne', 'Put my profile back online'];
+D['set.pauseBtnOff'] = ['Mettre en pause', 'Pause'];
+D['set.blockedT'] = ['Personnes bloquées', 'Blocked people'];
+D['set.blockedP'] = ['Gère les profils que tu as bloqués.', 'Manage the profiles you’ve blocked.'];
+D['set.blockedOpen'] = ['Voir la liste', 'View list'];
+D['blk.empty'] = ['Tu n’as bloqué personne.', 'You haven’t blocked anyone.'];
+D['blk.unblock'] = ['Débloquer', 'Unblock'];
+D['blk.done'] = ['Débloqué', 'Unblocked'];
+D['blk.note'] = ['Débloquer ne recrée pas de match : la personne pourra de nouveau apparaître dans Découvrir.', 'Unblocking doesn’t restore a match: the person may appear in Discover again.'];
+D['e.contact'] = ['Pour ta sécurité, les numéros, liens et réseaux sociaux ne sont autorisés qu’après quelques échanges.', 'For your safety, phone numbers, links and social handles are only allowed after a few messages.'];
+D['e.scam'] = ['Ce message n’est pas autorisé : les demandes d’argent ou de crypto sont interdites.', 'This message isn’t allowed: requests for money or crypto are prohibited.'];
+D['chat.live'] = ['En ligne', 'Live'];
+// Gestion des photos
+D['ph.addBtn'] = ['Ajouter une photo', 'Add a photo'];
+D['ph.left'] = ['Déplacer vers la gauche', 'Move left'];
+D['ph.right'] = ['Déplacer vers la droite', 'Move right'];
+D['ph.del'] = ['Supprimer la photo', 'Delete photo'];
+D['ph.main'] = ['Principale', 'Main'];
+D['ph.pending'] = ['En attente', 'Pending'];
+D['ph.pendingP'] = ['Les nouvelles photos sont visibles par les autres après validation de notre équipe (en général sous 24 h). Toi, tu les vois déjà.', 'New photos become visible to others once our team approves them (usually within 24 h). You can already see them.'];
+D['ph.min'] = ['Garde au moins 2 photos validées.', 'Keep at least 2 approved photos.'];
+D['ph.max'] = ['6 photos maximum.', '6 photos maximum.'];
+D['ph.err'] = ['Action impossible. Réessaie.', 'Couldn’t do that. Try again.'];
+D['ph.hint'] = ['La première photo est celle qu’on voit en premier.', 'The first photo is the one people see first.'];
+// Filtres avancés, boost, vue anonyme
+D['flt.close'] = ['Fermer les filtres', 'Close filters'];
+D['pf.country'] = ['Pays', 'Country'];
+D['pf.cityPh'] = ['Ex. Abidjan, Paris, Montréal…', 'E.g. Abidjan, Paris, Montreal…'];
+D['pf.jobOtherPh'] = ['Précise ta profession', 'Specify your profession'];
+D['flt.country'] = ['Pays', 'Country'];
+D['flt.allCountries'] = ['Tous les pays', 'All countries'];
+D['ed.place'] = ['Où tu vis', 'Where you live'];
+D['ed.placeSave'] = ['Enregistrer mon lieu', 'Save my location'];
+D['ed.placeOk'] = ['Lieu mis à jour.', 'Location updated.'];
+D['flt.adv'] = ['Filtres avancés', 'Advanced filters'];
+D['flt.advLock'] = ['Réservés aux abonnés', 'Subscribers only'];
+D['flt.advUnlock'] = ['Débloquer avec Essentiel', 'Unlock with Essential'];
+D['flt.height'] = ['Taille (cm)', 'Height (cm)'];
+D['flt.studies'] = ['Études', 'Studies'];
+D['flt.kids'] = ['Enfants', 'Children'];
+D['flt.religion'] = ['Religion', 'Religion'];
+D['flt.verified'] = ['Profils vérifiés (selfie ou plus)', 'Verified profiles (selfie or higher)'];
+D['boost.t'] = ['Boost', 'Boost'];
+D['boost.p'] = ['Passe en tête de la découverte pendant 30 minutes. Un boost par semaine.', 'Go to the top of discovery for 30 minutes. One boost per week.'];
+D['boost.go'] = ['Booster mon profil', 'Boost my profile'];
+D['boost.active'] = ['Boost actif jusqu’à {time}', 'Boost active until {time}'];
+D['boost.next'] = ['Prochain boost possible le {date}', 'Next boost available on {date}'];
+D['boost.lock'] = ['Disponible avec Premium', 'Available with Premium'];
+D['boost.err'] = ['Boost impossible pour le moment.', 'Can’t boost right now.'];
+D['set.anonT'] = ['Vue anonyme des stories', 'Anonymous story viewing'];
+D['set.anonP'] = ['Regarde les stories des autres sans apparaître dans leur liste de vues. Premium.', 'Watch other people’s stories without appearing in their viewers list. Premium.'];
+D['set.anonOn'] = ['Désactiver', 'Turn off'];
+D['set.anonOff'] = ['Activer', 'Turn on'];
+D['set.anonLock'] = ['Débloquer avec Essentiel', 'Unlock with Essential'];
+
+D['pk.title'] = ['Choisir mon abonnement', 'Choose my subscription'];
+D['pk.plan'] = ['Offre', 'Plan'];
+D['pk.duration'] = ['Durée', 'Duration'];
+D['pk.from'] = ['dès {n} FCFA / mois', 'from {n} FCFA / month'];
+D['pk.best'] = ['Meilleure offre', 'Best offer'];
+D['pk.months.1'] = ['{n} mois', '{n} month'];
+D['pk.months.n'] = ['{n} mois', '{n} months'];
+D['pk.perMonth'] = ['/ mois', '/ month'];
+D['pk.save'] = ['Économise {n} %', 'Save {n}%'];
+D['pk.noCommit'] = ['Sans engagement', 'No commitment'];
+D['pk.promo'] = ['Code promo', 'Promo code'];
+D['pk.promoPh'] = ['Entre ton code', 'Enter your code'];
+D['pk.promoOk'] = ['Code appliqué : −{n} %', 'Code applied: −{n}%'];
+D['pk.promoKo'] = ['Ce code n’est pas valide', 'This code is not valid'];
+D['pk.total'] = ['Total à payer', 'Total to pay'];
+D['pk.go'] = ['Payer · {plan}', 'Pay · {plan}'];
+D['pk.renew'] = ['Renouveler · {plan}', 'Renew · {plan}'];
+D['pk.local'] = ['Paiements locaux et internationaux', 'Local and international payments'];
+D['pk.intl'] = ['Paiements internationaux', 'International payments'];
+D['pk.note'] = ['Sans renouvellement automatique.', 'No automatic renewal.'];
+D['pk.payee'] = ['Paiement encaissé par MonWe Infinity LLC, éditeur de Love Infinity.', 'Payment collected by MonWe Infinity LLC, publisher of Love Infinity.'];
+D['nav.vip'] = ['VIP', 'VIP'];
+D['vip.title'] = ['Sélection VIP', 'VIP selection'];
+D['vip.intro'] = ['Les profils les plus fiables : identité vérifiée et membres Premium, choisis pour toi.', 'The most trusted profiles: ID-verified and Premium members, picked for you.'];
+D['vip.tag'] = ['VIP', 'VIP'];
+D['vip.locked'] = ['Verrouillé', 'Locked'];
+D['vip.tapUnlock'] = ['Appuie pour déverrouiller', 'Tap to unlock'];
+D['vip.idOk'] = ['Identité vérifiée', 'ID verified'];
+D['vip.banner.1'] = ['1 profil VIP t’attend', '1 VIP profile is waiting for you'];
+D['vip.banner.n'] = ['{n} profils VIP t’attendent', '{n} VIP profiles are waiting for you'];
+D['vip.bannerP'] = ['Passe Premium pour voir leurs photos et les liker en un geste.', 'Go Premium to see their photos and like them in one tap.'];
+D['vip.unlock'] = ['Déverrouiller avec Premium', 'Unlock with Premium'];
+D['vip.emptyT'] = ['Pas de profil VIP pour le moment', 'No VIP profile right now'];
+D['vip.emptyCta'] = ['Découvrir des profils', 'Discover profiles'];
+D['vip.emptyPrem'] = ['Voir ce qu’apporte Premium', 'See what Premium offers'];
+D['vip.emptyP'] = ['De nouveaux profils vérifiés arrivent chaque jour. Reviens bientôt.', 'New verified profiles arrive every day. Come back soon.'];
+D['likes.keepSwiping'] = ['Continuer à découvrir', 'Keep discovering'];
+D['c.or'] = ['ou', 'or'];
+D['off.sub'] = ['Une question ? Aide, sécurité et signalement', 'A question? Help, safety and reporting'];
+D['off.verified'] = ['Compte officiel', 'Official account'];
+D['me.missing'] = ['Pour atteindre 100 % :', 'To reach 100%:'];
+D['me.m.photos'] = ['Ajoute {n} photo(s) de plus', 'Add {n} more photo(s)'];
+D['me.m.bio'] = ['Écris ta présentation', 'Write your bio'];
+D['me.m.job'] = ['Indique ton métier', 'Add your job'];
+D['me.m.height'] = ['Indique ta taille', 'Add your height'];
+D['me.m.studies'] = ['Indique tes études', 'Add your studies'];
+D['me.m.langs'] = ['Ajoute tes langues', 'Add your languages'];
+D['me.m.interests'] = ['Choisis au moins 3 centres d’intérêt', 'Pick at least 3 interests'];
+D['me.m.verify'] = ['Fais vérifier ton identité', 'Get your ID verified'];
+D['pile.undo'] = ['Revenir au profil précédent', 'Go back to the previous profile'];
+D['pile.undoLock'] = ['Retour en arrière (Essentiel)', 'Go back (Essential)'];
+D['pile.undoErr'] = ['Impossible de revenir en arrière.', 'Can’t go back.'];
+D['pile.undoMatch'] = ['C’est déjà un match : impossible d’annuler.', 'It’s already a match: can’t undo.'];
+D['pile.boost'] = ['Boost', 'Boost'];
+D['pile.boostWait'] = ['Boost utilisé', 'Boost used'];
+D['pile.boostOn'] = ['Boost jusqu’à {time}', 'Boost until {time}'];
+
+// Tutoriel d'accueil
+D['tu.skip'] = ['Passer', 'Skip'];
+D['tu.next'] = ['Suivant', 'Next'];
+D['tu.start'] = ['Commencer', 'Get started'];
+D['tu.step'] = ['Étape {n} sur {total}', 'Step {n} of {total}'];
+D['tu.1t'] = ['Bienvenue sur Love Infinity', 'Welcome to Love Infinity'];
+D['tu.1p'] = ['Ici, tous les profils sont vérifiés. Je te montre les fonctions en une minute : touche Suivant.', 'All profiles here are verified. Let me show you the features in a minute: tap Next.'];
+D['tu.6t'] = ['Ta sécurité', 'Your safety'];
+D['tu.6p'] = ['Quelques règles simples pour rencontrer en confiance.', 'A few simple rules to meet with confidence.'];
+D['tu.6a'] = ['N’envoie jamais d’argent, de crypto ni de carte cadeau, même pour une urgence.', 'Never send money, crypto or gift cards, even for an emergency.'];
+D['tu.6b'] = ['Ne partage ni mot de passe, ni code reçu par SMS, ni photo de tes documents.', 'Never share a password, an SMS code or a photo of your documents.'];
+D['tu.6c'] = ['Pour un premier rendez-vous : un lieu public, et préviens un proche.', 'For a first date: a public place, and tell someone close to you.'];
+D['tu.6d'] = ['Un comportement suspect ? Signale ou bloque depuis la conversation.', 'Suspicious behaviour? Report or block from the conversation.'];
+D['tu.redo'] = ['Revoir le tutoriel', 'Replay the tutorial'];
+
+// Mises en garde dans les conversations
+D['ch.tipT'] = ['Reste prudent·e', 'Stay careful'];
+D['ch.tipP'] = ['N’envoie jamais d’argent ni de codes reçus par SMS, et ne clique pas sur des liens inconnus. Pour un rendez-vous, choisis un lieu public.', 'Never send money or SMS codes, and don’t click unknown links. For a date, choose a public place.'];
+D['ch.tipMore'] = ['Conseils de sécurité', 'Safety tips'];
+D['ch.tipOk'] = ['J’ai compris', 'Got it'];
+
+// Invitations à s'abonner
+D['up.likesT'] = ['Tu as utilisé tes likes du jour', 'You’ve used today’s likes'];
+D['up.likesP'] = ['Passe à Essentiel pour liker sans limite et continuer à rencontrer tout de suite.', 'Go Essential to like without limits and keep meeting people right now.'];
+D['up.cardT'] = ['Rencontre plus vite avec un abonnement', 'Meet people faster with a subscription'];
+D['up.freeA'] = ['Essentiel : likes illimités, filtres avancés, retour en arrière.', 'Essential: unlimited likes, advanced filters, go back.'];
+D['up.freeB'] = ['Premium : vois qui t’a liké et passe en tête de la découverte.', 'Premium: see who liked you and get to the top of discovery.'];
+D['up.from'] = ['À partir de {prix} FCFA / mois', 'From {prix} FCFA / month'];
+D['up.essT'] = ['Passe Premium pour te démarquer', 'Go Premium to stand out'];
+D['up.essA'] = ['Vois qui t’a liké et like en retour pour matcher tout de suite.', 'See who liked you and like back to match right away.'];
+D['up.essB'] = ['Boost chaque semaine : ton profil en tête de la découverte.', 'Weekly boost: your profile at the top of discovery.'];
+D['up.cta'] = ['Voir les offres', 'See plans'];
+D['up.later'] = ['Plus tard', 'Later'];
+D['up.tip'] = ['Essentiel : likes illimités', 'Essential: unlimited likes'];
+
+D['tu.sStoriesT'] = ['Les stories', 'Stories'];
+D['tu.sStoriesP'] = ['Photo, vidéo de 10 s ou texte qui dure 24 h. Touche une story pour la regarder, le + pour publier la tienne.', 'A photo, 10 s video or text that lasts 24 h. Tap a story to watch it, the + to post yours.'];
+D['tu.sFiltresT'] = ['Les filtres', 'Filters'];
+D['tu.sFiltresP'] = ['Affine par âge, pays, ville et intention. Les filtres avancés (taille, études, religion…) sont inclus dans Essentiel et Premium.', 'Refine by age, country, city and intention. Advanced filters (height, studies, religion…) are included in Essential and Premium.'];
+D['tu.sBoostT'] = ['Le boost', 'Boost'];
+D['tu.sBoostP'] = ['Ton profil passe en tête de la découverte pendant 30 minutes, une fois par semaine. Réservé à Premium.', 'Your profile goes to the top of discovery for 30 minutes, once a week. Premium only.'];
+D['tu.sCarteT'] = ['Les profils', 'Profiles'];
+D['tu.sCarteP'] = ['Touche la photo pour voir le profil complet, ou les côtés de la photo pour passer à la suivante. Tu peux aussi glisser la carte.', 'Tap the photo to see the full profile, or the sides to go to the next photo. You can also swipe the card.'];
+D['tu.sActionsT'] = ['Tes actions', 'Your actions'];
+D['tu.sActionsP'] = ['La croix passe, la bulle écrit un message, le cœur like. La flèche annule ton dernier choix (Essentiel et Premium).', 'The cross passes, the bubble writes a message, the heart likes. The arrow undoes your last choice (Essential and Premium).'];
+D['tu.sResteT'] = ['Tes likes du jour', 'Your likes today'];
+D['tu.sResteP'] = ['En gratuit, tu as 5 likes par jour. Avec Essentiel ou Premium, ils sont illimités.', 'On the free plan you get 5 likes a day. With Essential or Premium they are unlimited.'];
+D['tu.sLikesT'] = ['Likes', 'Likes'];
+D['tu.sLikesP'] = ['Les personnes qui t’ont liké. Avec Premium, tu vois qui c’est et tu peux liker en retour pour matcher tout de suite.', 'The people who liked you. With Premium you see who they are and can like back to match right away.'];
+D['tu.sVipT'] = ['VIP', 'VIP'];
+D['tu.sVipP'] = ['Une sélection de profils très vérifiés. Avec Premium, tu ouvres leur fiche complète.', 'A selection of highly verified profiles. With Premium you open their full profile.'];
+D['tu.sMatchsT'] = ['Messages', 'Messages'];
+D['tu.sMatchsP'] = ['Tes matchs et tes conversations. Une pastille t’indique les messages non lus.', 'Your matches and conversations. A badge shows unread messages.'];
+D['tu.sMoiT'] = ['Moi', 'Me'];
+D['tu.sMoiP'] = ['Ton profil, ton abonnement et tes réglages. Complète ton profil pour recevoir plus de likes.', 'Your profile, subscription and settings. Complete your profile to get more likes.'];
+
+// Sorties (rendez-vous)
+D['so.btn'] = ['Proposer une sortie', 'Suggest an outing'];
+D['so.title'] = ['Proposer une sortie', 'Suggest an outing'];
+D['so.hint'] = ['Choisis un lieu public et fréquenté. Tu pourras partager les détails avec un proche une fois la sortie acceptée.', 'Pick a busy public place. You can share the details with someone close to you once the outing is accepted.'];
+D['so.type.cafe'] = ['Café', 'Coffee'];
+D['so.type.restaurant'] = ['Restaurant', 'Restaurant'];
+D['so.type.bar'] = ['Bar', 'Bar'];
+D['so.type.balade'] = ['Balade', 'Walk'];
+D['so.type.evenement'] = ['Événement', 'Event'];
+D['so.type.autre'] = ['Autre', 'Other'];
+D['so.kind'] = ['Type de sortie', 'Type of outing'];
+D['so.place'] = ['Lieu', 'Place'];
+D['so.placePh'] = ['Ex. : Café du coin, Cocody', 'E.g. The corner café, Cocody'];
+D['so.when'] = ['Quand', 'When'];
+D['so.note'] = ['Un mot (facultatif)', 'A note (optional)'];
+D['so.notePh'] = ['Ex. : j’ai deux invitations pour le concert de samedi', 'E.g. I have two invitations for Saturday’s concert'];
+D['so.send'] = ['Envoyer la proposition', 'Send the suggestion'];
+D['so.accept'] = ['Accepter', 'Accept'];
+D['so.decline'] = ['Refuser', 'Decline'];
+D['so.cancel'] = ['Annuler la sortie', 'Cancel the outing'];
+D['so.pendingMe'] = ['En attente de {name}', 'Waiting for {name}'];
+D['so.pendingThem'] = ['{name} te propose une sortie', '{name} suggests an outing'];
+D['so.accepted'] = ['Sortie confirmée', 'Outing confirmed'];
+D['so.share'] = ['Prévenir un proche', 'Tell someone close'];
+D['so.shareMsg'] = ['Bonjour, je retrouve {name} (profil vérifié sur Love Infinity) le {date} à {time} : {lieu}. Je te donne des nouvelles après.', 'Hi, I’m meeting {name} (verified profile on Love Infinity) on {date} at {time}: {lieu}. I’ll message you afterwards.'];
+D['so.checkT'] = ['Comment s’est passé ton rendez-vous ?', 'How did your date go?'];
+D['so.checkOk'] = ['Tout va bien', 'All good'];
+D['so.checkHelp'] = ['J’ai besoin d’aide', 'I need help'];
+D['so.okThanks'] = ['Merci pour ta réponse, content que tout se soit bien passé.', 'Thanks for letting us know, glad it went well.'];
+D['so.helpT'] = ['Mets-toi en sécurité', 'Get to safety'];
+D['so.helpP'] = ['Rends-toi dans un lieu fréquenté, appelle un proche ou les secours de ton pays. Tu peux bloquer ou signaler la personne depuis le menu de la conversation.', 'Move to a busy place, call someone you trust or your local emergency services. You can block or report the person from the conversation menu.'];
+D['so.ended'] = ['Sortie passée', 'Past outing'];
+D['e.soDate'] = ['Choisis une date au moins 30 minutes à l’avance.', 'Pick a date at least 30 minutes ahead.'];
+D['e.soDup'] = ['Une proposition est déjà en attente dans cette conversation.', 'A suggestion is already pending in this conversation.'];
+D['e.soData'] = ['Vérifie le type, le lieu (3 à 120 caractères) et la date.', 'Check the type, the place (3 to 120 characters) and the date.'];
+D['e.soDone'] = ['Cette sortie n’est plus modifiable.', 'This outing can no longer be changed.'];
+D['so.autoProposed'] = ['📅 Sortie proposée', '📅 Outing suggested'];
+D['so.autoAccepted'] = ['📅 Sortie acceptée', '📅 Outing accepted'];
+D['so.autoDeclined'] = ['📅 Sortie refusée', '📅 Outing declined'];
+D['so.autoCancelled'] = ['📅 Sortie annulée', '📅 Outing cancelled'];
+
+// Traduction des messages
+D['tr.btn'] = ['Traduire', 'Translate'];
+D['tr.hide'] = ['Masquer la traduction', 'Hide translation'];
+D['tr.loading'] = ['Traduction…', 'Translating…'];
+D['tr.same'] = ['Ce message est déjà dans ta langue.', 'This message is already in your language.'];
+D['tr.err'] = ['Traduction indisponible pour le moment.', 'Translation unavailable right now.'];
+
+// Fil vertical
+D['nav.feed'] = ['Fil', 'Feed'];
+D['fil.del'] = ['Supprimer (touche encore pour confirmer)', 'Delete (tap again to confirm)'];
+D['fil.post'] = ['Publier sur le Fil', 'Post to the feed'];
+D['fil.postTitle'] = ['Publier sur le Fil', 'Post to the feed'];
+D['fil.postHint'] = ['Photo ou vidéo de 10 secondes max, visible 7 jours sur le Fil (contrairement à une story de 24 h).', 'Photo or video up to 10 seconds, visible for 7 days on the feed (unlike a 24-hour story).'];
+D['fil.postFile'] = ['▣ Choisir une photo ou une vidéo', '▣ Choose a photo or video'];
+D['fil.postCaption'] = ['Légende (facultatif, 150 caractères)', 'Caption (optional, 150 characters)'];
+D['fil.postPublish'] = ['Publier', 'Post'];
+D['fil.postErr'] = ['Publication impossible. Réessaie.', 'Could not post. Please try again.'];
+D['fil.postLimit'] = ['Limite de posts atteinte (3 actifs, 10 en Premium). Supprime-en un ou attends son expiration.', 'Post limit reached (3 active, 10 with Premium). Delete one or wait for it to expire.'];
+D['fil.postContact'] = ['Pas de numéro, lien ou identifiant dans la légende.', 'No phone number, link or handle in the caption.'];
+D['fil.now'] = ['À l’instant', 'Just now'];
+D['fil.ago'] = ['Il y a {h} h', '{h} h ago'];
+D['fil.id'] = ['Identité vérifiée', 'Identity verified'];
+D['fil.selfie'] = ['Selfie vérifié', 'Selfie verified'];
+D['fil.write'] = ['Écrire', 'Write'];
+D['fil.like'] = ['Liker', 'Like'];
+D['fil.liked'] = ['Like envoyé à {name}. Vous pourrez vous écrire si c’est réciproque.', 'Like sent to {name}. You can chat if it’s mutual.'];
+D['fil.open'] = ['Ouvrir', 'Open'];
+D['fil.mute'] = ['Couper le son', 'Mute'];
+D['fil.unmute'] = ['Activer le son', 'Unmute'];
+D['fil.report'] = ['Signaler', 'Report'];
+D['fil.reportTitle'] = ['Signaler {name}', 'Report {name}'];
+D['fil.reportNote'] = ['La personne est aussi bloquée pour toi. Notre équipe examine chaque signalement.', 'This person is also blocked for you. Our team reviews every report.'];
+D['fil.reported'] = ['Merci, signalement envoyé.', 'Thanks, report sent.'];
+D['fil.reportErr'] = ['Signalement impossible pour le moment.', 'Can’t send the report right now.'];
+D['fil.cancel'] = ['Annuler', 'Cancel'];
+D['fil.r.contenu'] = ['Contenu inapproprié', 'Inappropriate content'];
+D['fil.r.harc'] = ['Harcèlement', 'Harassment'];
+D['fil.r.faux'] = ['Faux profil', 'Fake profile'];
+D['fil.r.arnaque'] = ['Arnaque', 'Scam'];
+D['fil.r.mineur'] = ['Personne mineure', 'Underage person'];
+D['fil.sponsored'] = ['Sponsorisé', 'Sponsored'];
+D['fil.emptyTitle'] = ['Le fil est vide pour l’instant', 'The feed is empty for now'];
+D['fil.emptyText'] = ['Les stories des membres vérifiés apparaissent ici en plein écran. Publie la tienne pour lancer le mouvement.', 'Stories from verified members show up here in full screen. Post yours to get things started.'];
+D['fil.emptyCta'] = ['Publier une story', 'Post a story'];
+
+D['nt.title'] = ['Notifications', 'Notifications'];
+D['nt.on'] = ['Activées sur cet appareil', 'On for this device'];
+D['nt.off'] = ['Désactivées', 'Off'];
+D['nt.p'] = ['Sois prévenu(e) des nouveaux messages, des likes, des sorties et de ton compte. Jamais le contenu de tes messages.', 'Get alerts for new messages, likes, outings and your account. Never the content of your messages.'];
+D['nt.enable'] = ['Activer les notifications', 'Turn on notifications'];
+D['nt.disable'] = ['Désactiver sur cet appareil', 'Turn off on this device'];
+D['nt.messages'] = ['Nouveaux messages', 'New messages'];
+D['nt.likes'] = ['Likes et matchs', 'Likes and matches'];
+D['nt.sorties'] = ['Sorties : rappels et vérification de sécurité', 'Outings: reminders and safety check'];
+D['nt.compte'] = ['Compte : vérification, abonnement, vues de story', 'Account: verification, subscription, story views'];
+D['nt.indispo'] = ['Ton navigateur ne permet pas les notifications ici. Sur iPhone, ajoute d’abord Love Infinity à l’écran d’accueil.', 'Your browser does not allow notifications here. On iPhone, first add Love Infinity to your home screen.'];
+D['nt.refuse'] = ['Les notifications sont bloquées dans ton navigateur. Autorise-les dans les réglages du site, puis reviens ici.', 'Notifications are blocked in your browser. Allow them in the site settings, then come back.'];
+D['nt.err'] = ['Impossible d’activer les notifications. Réessaie.', 'Could not turn on notifications. Try again.'];
+D['ab.done'] = ['Paiement confirmé : ton abonnement {plan} est actif. Merci !', 'Payment confirmed: your {plan} subscription is active. Thank you!'];
+D['ab.payfcfa'] = ['Tu paies en FCFA.', 'You pay in FCFA.'];
+D['ab.payfcfaN'] = ['Tu paies {n} FCFA.', 'You pay {n} FCFA.'];
