@@ -12,8 +12,8 @@ import { lieu } from '@/lib/pays';
 const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
 
 /** Fiche complète : toutes les photos, infos détaillées, actions. Défile de haut en bas. */
-export function FicheProfil({ voyeurPremium = true, apercu = false, c, occupe, onClose, onPass, onLike, onMessage, onSignale }: {
-  voyeurPremium?: boolean; apercu?: boolean; c: Carte; occupe: boolean; onClose: () => void; onPass: () => void; onLike: () => void; onMessage: () => void; onSignale: () => void;
+export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, occupe, onClose, onPass, onLike, onMessage, onSignale }: {
+  voyeurPremium?: boolean; apercu?: boolean; c: Carte; communs?: { interets: string[]; langues: string[] }; occupe: boolean; onClose: () => void; onPass: () => void; onLike: () => void; onMessage: () => void; onSignale: () => void;
 }) {
   const t = useT();
   const [menu, setMenu] = useState(false);
@@ -63,6 +63,8 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, occupe, o
   }
 
   const depuis = t.date(c.membre_depuis, { month: 'long', year: 'numeric' });
+  const communsInt = (communs?.interets ?? []).filter((x) => c.interets.includes(x));
+  const communsLang = (communs?.langues ?? []).filter((x) => c.langues.includes(x));
   const infos: { icone: React.ReactNode; label: string; val: string; large?: boolean }[] = [
     { icone: <PinIcon />, label: t('fiche.city'), val: lieu(c.ville, c.pays, t.lang) },
     c.profession ? { icone: <BriefcaseIcon />, label: t('fiche.job'), val: c.profession } : null,
@@ -91,6 +93,8 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, occupe, o
             <div className="fiche-nom">{c.prenom}<span>{c.age}</span></div>
             <div className="fiche-sous"><PinIcon />{lieu(c.ville, c.pays, t.lang)}</div>
           </div>
+
+          {communsInt.length + communsLang.length > 0 && <section><h3>{t('fiche.communs')}</h3><div className="col" style={{ gap: 10 }}>{communsInt.length > 0 && <div className="dk-chips" style={{ gap: 8 }}>{communsInt.map((x) => <span key={x} className="pastille on" style={{ cursor: 'default' }}>{t.v(x)}</span>)}</div>}{communsLang.length > 0 && <p className="small" style={{ margin: 0 }}>{t('fiche.communsLang', { x: communsLang.map(t.v).join(', ') })}</p>}</div></section>}
 
           {c.bio && <section><h3>{t('fiche.about')}</h3><p className="fiche-bio">{c.bio}</p></section>}
 

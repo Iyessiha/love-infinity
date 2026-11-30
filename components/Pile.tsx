@@ -25,7 +25,7 @@ type Action = 'like' | 'pass';
 const SEUIL = 110;
 
 export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, premium, abonne, boost }: {
-  cartes: Carte[]; restants: number | null; moi: { prenom: string; photo: string | null }; filtres: Filtres; peutEcrire: boolean; stories?: React.ReactNode; premium?: boolean; abonne?: boolean; boost?: { actif_jusqua: string | null; prochain: string | null };
+  cartes: Carte[]; restants: number | null; moi: { prenom: string; photo: string | null; interets?: string[]; langues?: string[] }; filtres: Filtres; peutEcrire: boolean; stories?: React.ReactNode; premium?: boolean; abonne?: boolean; boost?: { actif_jusqua: string | null; prochain: string | null };
 }) {
   const router = useRouter();
   const t = useT();
@@ -257,7 +257,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
       </div>
       <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}{!abonne && <> · <Link href="/abonnement?plan=essentiel#choix" className="dk-up">{t('up.tip')}</Link></>}</>}</p>
 
-      {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setI((n) => n + 1); }} />}
+      {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} communs={{ interets: moi.interets ?? [], langues: moi.langues ?? [] }} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setI((n) => n + 1); }} />}
       {ecrire && <FeuilleMessage c={c} peutEcrire={peutEcrire} envoi={envoi} erreur={erreur?.message} onClose={() => setEcrire(false)} onEnvoyer={envoyerMessage} />}
       {overlays}
     </div>
