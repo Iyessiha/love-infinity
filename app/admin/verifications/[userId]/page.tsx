@@ -4,6 +4,7 @@ import { age as calcAge, dateHeure, nombre, pays, requireAdmin } from '@/lib/adm
 import { DOCS, GENRE_LABEL, KIND_LABEL, NIVEAU_LABEL, RAISONS_PAR_TYPE, type DocType, type Kind } from '@/lib/verification';
 import { mailSelfieNonRecu, refuser, toutValider, valider } from '../actions';
 import { avisIA, type AvisIA } from '@/lib/verification-ai';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,7 +66,10 @@ export default async function Dossier({ params, searchParams }: { params: Promis
     await Promise.all(items.map(async ({ d, fichiers }) => {
       const kind = d.kind as Kind;
       const urls = kind === 'photos' ? urlsPhotos : fichiers.filter((f) => f.side !== 'video').map((f) => f.url);
-      avis[d.id] = await avisIA({ prenom: p.prenom ?? '', nom: p.nom ?? '', age: ans }, { kind, urls }, urlsPhotos);
+      const a = await avisIA({ prenom: p.prenom ?? '', nom: p.nom ?? '', age: ans }, { kind, urls }, urlsPhotos);
+      avis[d.id] = a;
+      // On garde l'avis : la file admin peut ainsi trier les dossiers évidents en premier.
+      if (a) await supabaseAdmin().from('verifications').update({ avis_ia: a.suggestion, avis_ia_motif: a.motif, avis_ia_le: new Date().toISOString() }).eq('id', d.id);
     }));
   }
   const attente =Math.round((Date.now() - new Date(demandes[0].created_at).getTime()) / 3600000);
