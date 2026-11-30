@@ -1,4 +1,4 @@
-import { dateHeure, fcfa, nombre, requireAdmin, STATUT_PAIEMENT, type Stats } from '@/lib/admin';
+import { commissionEstimee, dateHeure, fcfa, netEstime, nombre, requireAdmin, STATUT_PAIEMENT, TAUX_COMMISSION, type Stats } from '@/lib/admin';
 
 type Paiement = { id: string; prenom: string | null; plan: string; montant_xof: number; statut: string; cree_le: string; paye_le: string | null };
 
@@ -20,8 +20,10 @@ export default async function Paiements() {
       </header>
 
       <div className="adm-tiles">
-        <div className="adm-tile good"><b>{nombre(s?.kpis.revenus)}</b><span>Revenus encaissés (FCFA)</span></div>
-        <div className="adm-tile"><b>{nombre(s?.kpis.revenus_30j)}</b><span>Revenus des 30 derniers jours (FCFA)</span></div>
+        <div className="adm-tile good"><b>{nombre(s?.kpis.revenus)}</b><span>Montant brut encaissé (FCFA)</span></div>
+        <div className="adm-tile"><b>{nombre(commissionEstimee(s?.kpis.revenus))}</b><span>Commission GeniusPay estimée ({TAUX_COMMISSION * 100} %)</span></div>
+        <div className="adm-tile good"><b>{nombre(netEstime(s?.kpis.revenus))}</b><span>Net reçu estimé (FCFA)</span></div>
+        <div className="adm-tile"><b>{nombre(netEstime(s?.kpis.revenus_30j))}</b><span>Net estimé des 30 derniers jours (FCFA)</span></div>
         <div className="adm-tile"><b>{nombre(s?.kpis.abonnes)}</b><span>Abonnés actifs</span></div>
       </div>
 
@@ -43,8 +45,8 @@ export default async function Paiements() {
           <h2 id="h-mois">Revenus par mois</h2>
           {!s || s.revenus_mois.length === 0 ? <p className="adm-empty">Aucun paiement encaissé pour l’instant.</p> : (
             <div className="adm-table-wrap"><table>
-              <thead><tr><th>Mois</th><th className="num">Paiements</th><th className="num">Montant</th></tr></thead>
-              <tbody>{s.revenus_mois.map((v) => <tr key={v.mois}><td>{v.mois}</td><td className="num">{nombre(v.n)}</td><td className="num">{fcfa(v.xof)}</td></tr>)}</tbody>
+              <thead><tr><th>Mois</th><th className="num">Paiements</th><th className="num">Brut</th><th className="num">Net estimé</th></tr></thead>
+              <tbody>{s.revenus_mois.map((v) => <tr key={v.mois}><td>{v.mois}</td><td className="num">{nombre(v.n)}</td><td className="num">{fcfa(v.xof)}</td><td className="num">{fcfa(netEstime(v.xof))}</td></tr>)}</tbody>
             </table></div>
           )}
         </section>
@@ -54,13 +56,14 @@ export default async function Paiements() {
         <h2 id="h-liste">Derniers paiements</h2>
         {paiements.length === 0 ? <p className="adm-empty">Aucun paiement pour l’instant.</p> : (
           <div className="adm-table-wrap"><table>
-            <thead><tr><th>Date</th><th>Membre</th><th>Formule</th><th className="num">Montant</th><th>Statut</th></tr></thead>
+            <thead><tr><th>Date</th><th>Membre</th><th>Formule</th><th className="num">Montant</th><th className="num">Net estimé</th><th>Statut</th></tr></thead>
             <tbody>{paiements.map((p) => (
               <tr key={p.id}>
                 <td style={{ whiteSpace: 'nowrap' }}>{dateHeure(p.paye_le ?? p.cree_le)}</td>
                 <td>{p.prenom ?? '—'}</td>
                 <td>{p.plan}</td>
                 <td className="num">{fcfa(p.montant_xof)}</td>
+                <td className="num">{p.statut === 'paid' ? fcfa(netEstime(p.montant_xof)) : '—'}</td>
                 <td><span className={`adm-pill ${p.statut === 'paid' ? 'good' : p.statut === 'pending' ? 'warn' : p.statut === 'failed' || p.statut === 'refunded' ? 'bad' : ''}`}>{STATUT_PAIEMENT[p.statut] ?? p.statut}</span></td>
               </tr>
             ))}</tbody>

@@ -12,6 +12,12 @@ export async function requireAdmin() {
 
 export const nombre = (n: number | string | null | undefined) => new Intl.NumberFormat('fr-FR').format(Number(n ?? 0));
 export const fcfa = (n: number | string | null | undefined) => `${nombre(n)} FCFA`;
+
+// Frais GeniusPay : 1 % du montant, prélevé sur le marchand (Love Infinity).
+// Les 100 FCFA fixes par transaction sont payés par le client, pas déduits du net.
+export const TAUX_COMMISSION = 0.01;
+export const commissionEstimee = (brut: number | null | undefined) => Math.round((Number(brut) || 0) * TAUX_COMMISSION);
+export const netEstime = (brut: number | null | undefined) => (Number(brut) || 0) - commissionEstimee(brut);
 export const pays = (code: string | null | undefined) => (code ? nomPays(code, 'fr') || code : '—');
 export const dateCourte = (d: string | null | undefined) => (d ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'Africa/Abidjan' }) : '—');
 export const dateHeure = (d: string | null | undefined) =>
