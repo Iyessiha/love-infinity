@@ -31,15 +31,21 @@ export async function avisIA(profil: { prenom: string; nom: string; age: number 
   if (demande.kind === 'selfie') return { suggestion: 'verifier', motif: 'Vidéo : analyse manuelle requise.' };
   if (demande.urls.length === 0) return null;
 
-  const images = (urls: string[]) => urls.map((url) => ({ type: 'image', source: { type: 'url', url } }));
-  const contenu = [
-    { type: 'text', text: `Profil : ${profil.prenom} ${profil.nom}${profil.age !== null ? `, ${profil.age} ans` : ''}. Photos de référence du profil :` },
-    ...images(referencePhotos),
-    { type: 'text', text: demande.kind === 'document' ? 'Pièce d’identité envoyée par le membre :' : 'Photos envoyées pour vérification :' },
-    ...images(demande.urls),
-  ];
-
+  // Les images sont téléchargées par le serveur puis envoyées en base64 : l'API ne dépend plus de l'accès aux liens.
+  const images = async (urls: string[]) => Promise.all(urls.map(async (url) => {
+    const r = await fetch(url);
+    const type = (r.headers.get('content-type') ?? 'image/jpeg').split(';')[0];
+    const data = Buffer.from(await r.arrayBuffer()).toString('base64');
+    return { type: 'image', source: { type: 'base64', media_type: type, data } };
+  }));
   try {
+    const contenu = [
+      { type: 'text', text: `Profil : ${profil.prenom} ${profil.nom}${profil.age !== null ? `, ${profil.age} ans` : ''}. Photos de référence du profil :` },
+      ...(await images(referencePhotos)),
+      { type: 'text', text: demande.kind === 'document' ? 'Pièce d’identité envoyée par le membre :' : 'Photos envoyées pour vérification :' },
+      ...(await images(demande.urls)),
+    ];
+
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': cle, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
