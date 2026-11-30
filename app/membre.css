@@ -942,3 +942,10 @@
 /* Barre flottante : le contenu passe au-dessus, rien n'est caché derrière */
 body:has(.nav) main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .ed-pro .ed-barre,.ed-barre{bottom:calc(100px + env(safe-area-inset-bottom))}
+
+/* Bouton « modifier » sur le côté droit de la photo principale */
+.moi-carte{position:relative}
+.moi-edit{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:4;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.94);color:#4A0E2E;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);text-decoration:none;transition:transform .15s ease,background .2s ease}
+.moi-edit:hover{background:#fff}
+.moi-edit:active{transform:translateY(-50%) scale(.94)}
+.moi-edit:focus-visible{outline:3px solid #E8873A;outline-offset:3px}

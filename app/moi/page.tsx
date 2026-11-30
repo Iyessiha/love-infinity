@@ -5,7 +5,7 @@ import { UpsellCarte } from '@/components/UpsellCarte';
 import { lireTarifs } from '@/lib/tarifs';
 import { MemberNav } from '@/components/MemberNav';
 import { PaiementBandeau } from '@/components/PaiementBandeau';
-import { CompassIcon, CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, ChevronRight, CardIcon } from '@/components/Icons';
+import { CompassIcon, CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, ChevronRight, CardIcon, EditIcon } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
@@ -62,6 +62,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <div className="moi-ph">{photo && <img src={photo} alt={t('me.mainPhoto')} />}</div>
           {!photo && <Link className="moi-addph" href="/moi/modifier">{t('me.addPhoto')}</Link>}
+          <Link className="moi-edit" href="/moi/modifier" aria-label={t('me.edit')}><EditIcon size={20} /></Link>
           {actif && abo?.plan === 'premium' && <em className="badge-prem moi-prem"><CrownIcon size={13} />{t('badge.premium')}</em>}
           <div className="t">
             <b>{p?.prenom}{age ? `, ${age}` : ''}</b>
