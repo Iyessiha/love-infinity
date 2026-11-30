@@ -14,12 +14,10 @@ export function SonsReglage() {
     try { localStorage.setItem(CLE_SONS, suivant ? 'on' : 'off'); } catch { /* stockage bloqué */ }
   };
   return (
-    <div className="row" style={{ gap: 12, alignItems: 'center' }}>
-      <div className="col" style={{ flex: 1, gap: 2 }}>
-        <b>Sons</b>
-        <span className="small">Un son pour un nouveau message ou un nouveau match, quand l’application est ouverte.</span>
-      </div>
-      <button className={`btn ${on ? 'gold' : 'ghost'}`} style={{ flex: 'none', minWidth: 96 }} onClick={basculer} aria-pressed={on}>{on ? 'Activés' : 'Coupés'}</button>
-    </div>
+    <section className="card col" style={{ gap: 10 }}>
+      <h2 style={{ fontSize: 18 }}>Sons</h2>
+      <p className="small" style={{ margin: 0 }}>Un son pour un nouveau message ou un nouveau match, quand l’application est ouverte.</p>
+      <button className={`cta ${on ? 'or' : 'ghost'}`} style={{ height: 50 }} onClick={basculer} aria-pressed={on}>{on ? 'Activés' : 'Coupés'}</button>
+    </section>
   );
 }
