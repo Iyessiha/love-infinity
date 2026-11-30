@@ -168,7 +168,7 @@ export default async function Dossier({ params, searchParams }: { params: Promis
               {CONSIGNES[kind].map((c) => <li key={c}>{c}</li>)}
             </ul>
 
-            <form action={decider} className="adm-row">
+            <form action={valider} className="adm-row">
               <input type="hidden" name="id" value={d.id} />
               <input type="hidden" name="userId" value={userId} />
               <input type="hidden" name="kind" value={kind} />
