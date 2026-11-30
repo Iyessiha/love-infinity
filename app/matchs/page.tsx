@@ -2,7 +2,7 @@ import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { MemberNav } from '@/components/MemberNav';
 import { MsgIcon, ShieldIcon } from '@/components/Icons';
-import { requireComplet } from '@/lib/auth';
+import { requireActif } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
 import type { T } from '@/lib/dict';
@@ -22,7 +22,7 @@ function quand(iso: string, t: T) {
 }
 
 export default async function Matchs() {
-  const { supabase } = await requireComplet();
+  const { supabase } = await requireActif();
   const t = await getT();
   const { data } = await supabase.rpc('mes_matchs');
   const liste = (data ?? []) as Match[];

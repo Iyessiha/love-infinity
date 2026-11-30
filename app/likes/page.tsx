@@ -2,7 +2,7 @@ import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { LikesGrille, type LikeRecu } from '@/components/LikesGrille';
 import { MemberNav } from '@/components/MemberNav';
-import { requireComplet } from '@/lib/auth';
+import { requireActif } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
 import '@/app/membre.css';
@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 type Ligne = { id: string; prenom: string; age: number; ville: string; pays: string; verification_level: number; photo_path: string | null; note: string | null };
 
 export default async function Likes() {
-  const { supabase, user } = await requireComplet();
+  const { supabase, user } = await requireActif();
   const t = await getT();
   const [{ data }, { data: abo }, { data: moi }] = await Promise.all([
     supabase.rpc('likes_recus'),

@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { Pile, type Carte } from '@/components/Pile';
-import { requireComplet } from '@/lib/auth';
+import { requireActif } from '@/lib/auth';
 import { ApercuProfils, type Apercu } from '@/components/Apercu';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { MemberNav } from '@/components/MemberNav';
@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 type SP = { pays?: string; min?: string; max?: string; ville?: string; but?: string; tmin?: string; tmax?: string; etu?: string; enf?: string; rel?: string; vf?: string; tuto?: string };
 
 export default async function Decouvrir({ searchParams }: { searchParams: Promise<SP> }) {
-  const { supabase, user, profil } = await requireComplet();
+  const { supabase, user, profil } = await requireActif();
   const sp = await searchParams;
   const t = await getT();
   if (profil?.account_status !== 'active') {

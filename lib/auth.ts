@@ -21,3 +21,10 @@ export async function requireComplet() {
   if (profil.lang !== lang) await supabase.rpc('definir_langue', { p_lang: lang });
   return { supabase, user, profil };
 }
+
+/** Pages de découverte : seuls les comptes actifs (photo, selfie et pièce validées) y accèdent. Les autres vont à la page Vérification. */
+export async function requireActif() {
+  const ctx = await requireComplet();
+  if (ctx.profil?.account_status !== 'active') redirect('/verification');
+  return ctx;
+}

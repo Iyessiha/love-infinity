@@ -84,7 +84,6 @@ export default async function Verification() {
             ))}
           </ol>
           <p className="small"><b>{t('vf.delay', { d: delai(d.delai_h, t) })}</b> {t('vf.delayP')}</p>
-          {photosEnvoyees && !actif && <Link className="btn ghost" style={{ height: 46 }} href="/decouvrir">{t('vf.preview')}</Link>}
         </section>
       )}
 
