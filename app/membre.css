@@ -931,3 +931,5 @@
 /* Onglet Likes : logo de la marque à la place du cœur */
 .nav a img.nav-mark{width:36px;height:auto;padding:5px;box-sizing:border-box;border-radius:14px;background:transparent;opacity:.75;transition:opacity .2s ease,background .2s ease}
 .nav a.on img.nav-mark{opacity:1;background:rgba(255,255,255,.2)}
+.nav a img.nav-mark{width:40px;padding:2px;opacity:1}
+.nav a.on img.nav-mark{background:transparent}
