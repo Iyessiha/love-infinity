@@ -473,6 +473,8 @@ D['sty.unlock'] = ['Débloquer les thèmes avec Premium', 'Unlock themes with Pr
 D['sty.err'] = ['Enregistrement impossible. Réessaie.', 'Couldn’t save. Try again.'];
 D['sty.errPremium'] = ['Ce thème demande un abonnement Premium actif.', 'This theme needs an active Premium subscription.'];
 D['fiche.prompts'] = ['Questions', 'Questions'];
+D['fiche.previewNote'] = ['Aperçu : c’est ainsi que les autres voient ton profil.', 'Preview: this is how others see your profile.'];
+D['me.preview'] = ['Voir mon profil comme les autres', 'See my profile as others see it'];
 // Stories
 D['st.title'] = ['Stories', 'Stories'];
 D['st.add'] = ['Ma story', 'Your story'];

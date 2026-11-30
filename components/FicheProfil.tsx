@@ -12,8 +12,8 @@ import { lieu } from '@/lib/pays';
 const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
 
 /** Fiche complète : toutes les photos, infos détaillées, actions. Défile de haut en bas. */
-export function FicheProfil({ voyeurPremium = true, c, occupe, onClose, onPass, onLike, onMessage, onSignale }: {
-  voyeurPremium?: boolean; c: Carte; occupe: boolean; onClose: () => void; onPass: () => void; onLike: () => void; onMessage: () => void; onSignale: () => void;
+export function FicheProfil({ voyeurPremium = true, apercu = false, c, occupe, onClose, onPass, onLike, onMessage, onSignale }: {
+  voyeurPremium?: boolean; apercu?: boolean; c: Carte; occupe: boolean; onClose: () => void; onPass: () => void; onLike: () => void; onMessage: () => void; onSignale: () => void;
 }) {
   const t = useT();
   const [menu, setMenu] = useState(false);
@@ -53,6 +53,7 @@ export function FicheProfil({ voyeurPremium = true, c, occupe, onClose, onPass, 
   return (
     <div className="fiche" data-theme={th ?? 'classique'} role="dialog" aria-modal="true" aria-label={t('pile.profileOf', { name: c.prenom, age: c.age })}>
       <button className="fiche-close" onClick={onClose} aria-label={t('fiche.close')}><XIcon size={22} /></button>
+      {apercu && <div role="status" style={{ position: 'absolute', top: 14, left: 14, right: 64, zIndex: 5, background: 'rgba(0,0,0,.65)', color: '#fff', padding: '8px 12px', borderRadius: 12, fontSize: 13 }}>{t('fiche.previewNote')}</div>}
       <div className="fiche-in">
         <div className="fiche-ph">
           {c.photos.map((src, n) => (
@@ -94,7 +95,7 @@ export function FicheProfil({ voyeurPremium = true, c, occupe, onClose, onPass, 
             </div>
           </section>
 
-          <section>
+          {!apercu && <section>
             <button className="lien-doux" onClick={() => setMenu((v) => !v)} aria-expanded={menu}><FlagIcon size={16} /> {t('fiche.report', { name: c.prenom })}</button>
             {menu && (
               <div className="col" style={{ gap: 10, marginTop: 6 }}>
@@ -106,16 +107,16 @@ export function FicheProfil({ voyeurPremium = true, c, occupe, onClose, onPass, 
                 <button className="cta ghost" disabled={!raison} onClick={signaler}>{t('fiche.reportBtn')}</button>
               </div>
             )}
-          </section>
+          </section>}
         </div>
       </div>
-      <div className="fiche-barre">
+      {!apercu && <div className="fiche-barre">
         <div>
           <button className="rond pass" disabled={occupe} onClick={onPass} aria-label={t('pile.passAria', { name: c.prenom })}><XIcon size={28} /></button>
           <button className="rond msg" disabled={occupe} onClick={onMessage} aria-label={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={24} /></button>
           <button className="rond like" disabled={occupe} onClick={onLike} aria-label={t('pile.likeAria', { name: c.prenom })}><HeartIcon size={32} /></button>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

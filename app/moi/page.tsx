@@ -118,6 +118,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
 
         <div className="liste-lien">
           <Link href="/moi/modifier"><UserIcon size={20} /> {t('me.edit')}</Link>
+          <Link href="/moi/apercu"><UserIcon size={20} /> {t('me.preview')}</Link>
           <Link href="/abonnement"><CrownIcon size={20} /> {t('me.sub')} <span className="fin">{actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free')}</span></Link>
           <Link href="/abonnement/historique"><CardIcon size={20} /> {t('me.pay')}</Link>
           <Link href="/securite"><LockIcon size={20} /> {t('me.security')}</Link>
