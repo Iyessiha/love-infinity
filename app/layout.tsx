@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { InstallApp } from '@/components/InstallApp';
+import { SonsApp } from '@/components/SonsApp';
 import { Pixels } from '@/components/Pixels';
 import { lirePixels } from '@/lib/pixels';
 import './globals.css';
@@ -32,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap"
         />
       </head>
-      <body>{children}<InstallApp /><Pixels config={pixels} /></body>
+      <body>{children}<InstallApp /><SonsApp /><Pixels config={pixels} /></body>
     </html>
   );
 }

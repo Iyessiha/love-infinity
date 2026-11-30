@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { LangSwitch, useT } from '@/components/I18n';
 import { NotifReglages } from '@/components/NotifReglages';
+import { SonsReglage } from '@/components/SonsReglage';
 import { InstallReglage } from '@/components/InstallReglage';
 import '@/app/membre.css';
 
@@ -60,6 +61,7 @@ export function Parametres({ email, pause: pause0, anon: anon0, premium }: { ema
       </section>
       <InstallReglage />
       <NotifReglages />
+      <SonsReglage />
       <section className="reglage">
         <h2>{t('set.blockedT')}</h2>
         <p>{t('set.blockedP')}</p>
