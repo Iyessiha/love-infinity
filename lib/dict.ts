@@ -149,7 +149,7 @@ export const D: Record<string, [string, string]> = {
   // Fiche profil
   'fiche.close': ['Fermer le profil', 'Close profile'],
   'fiche.about': ['À propos', 'About'],
-  'fiche.info': ['Infos', 'Details'],
+  'fiche.info': ['En bref', 'At a glance'],
   'fiche.city': ['Ville', 'City'],
   'fiche.job': ['Profession', 'Job'],
   'fiche.studies': ['Études', 'Education'],
