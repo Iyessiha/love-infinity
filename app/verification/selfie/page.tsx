@@ -6,12 +6,15 @@ import { MAX_VIDEO } from '@/lib/verification';
 import { useT } from '@/components/I18n';
 import { BarreMembre } from '@/components/BarreMembre';
 
-type Etat = 'intro' | 'pret' | 'enregistre' | 'envoi';
+type Etat = 'intro' | 'enregistre' | 'relecture' | 'envoi';
+/** Durée fixe de la vidéo : assez pour faire le geste, puis arrêt automatique. */
+const DUREE_MS = 4000;
 
 export default function Selfie() {
   const router = useRouter();
   const t = useT();
   const video = useRef<HTMLVideoElement>(null);
+  const apercu = useRef<HTMLVideoElement>(null);
   const flux = useRef<MediaStream | null>(null);
   const rec = useRef<MediaRecorder | null>(null);
   const morceaux = useRef<Blob[]>([]);
@@ -19,59 +22,89 @@ export default function Selfie() {
   const [geste, setGeste] = useState('');
   const [vid, setVid] = useState<string>();
   const [erreur, setErreur] = useState<string>();
+  const [essai, setEssai] = useState<{ blob: Blob; type: string; url: string }>();
 
+  // Arrête la caméra en quittant la page.
   useEffect(() => () => flux.current?.getTracks().forEach((k) => k.stop()), []);
 
+  // Remet la caméra dans l'aperçu dès que la vidéo de direct est affichée (après une reprise).
+  useEffect(() => {
+    if ((etat === 'enregistre' || etat === 'intro') && video.current && flux.current && !video.current.srcObject) {
+      video.current.srcObject = flux.current;
+      video.current.play().catch(() => {});
+    }
+  }, [etat]);
+
+  /** Active la caméra, crée la demande (le geste est tiré par la base), puis lance l'enregistrement tout de suite. */
   async function commencer() {
     setErreur(undefined);
     const supabase = supabaseBrowser();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return router.push('/connexion');
     try {
-      flux.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+      if (!flux.current) flux.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
     } catch {
       return setErreur(t('vf.sf.perm'));
     }
-    if (video.current) { video.current.srcObject = flux.current; await video.current.play().catch(() => {}); }
-    // Le geste est tiré au hasard par la base de données, pas par le navigateur
-    const { data, error } = await supabase.from('verifications').insert({ user_id: user.id, kind: 'selfie' }).select('id, gesture').single();
-    if (error || !data) {
-      flux.current?.getTracks().forEach((k) => k.stop());
-      return setErreur(error?.message.includes('trop_essais') ? t('vf.tooMany') : t('vf.sf.busy'));
+    if (video.current && !video.current.srcObject) { video.current.srcObject = flux.current; await video.current.play().catch(() => {}); }
+    let id = vid;
+    if (!id) {
+      const { data, error } = await supabase.from('verifications').insert({ user_id: user.id, kind: 'selfie' }).select('id, gesture').single();
+      if (error || !data) {
+        flux.current?.getTracks().forEach((k) => k.stop());
+        flux.current = null;
+        return setErreur(error?.message.includes('trop_essais') ? t('vf.tooMany') : t('vf.sf.busy'));
+      }
+      id = data.id;
+      setVid(data.id);
+      setGeste(data.gesture ?? '');
     }
-    setVid(data.id);
-    setGeste(data.gesture ?? '');
-    setEtat('pret');
+    enregistrer();
   }
 
+  /** Enregistre DUREE_MS, puis s'arrête seul et passe à la relecture. */
   function enregistrer() {
     if (!flux.current) return;
     morceaux.current = [];
     const type = MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4';
     const r = new MediaRecorder(flux.current, { mimeType: type, videoBitsPerSecond: 1_200_000 });
     r.ondataavailable = (e) => e.data.size && morceaux.current.push(e.data);
-    r.onstop = () => envoyer(new Blob(morceaux.current, { type }), type);
+    r.onstop = () => {
+      const blob = new Blob(morceaux.current, { type });
+      setEssai({ blob, type, url: URL.createObjectURL(blob) });
+      setEtat('relecture');
+    };
     r.start();
     rec.current = r;
     setEtat('enregistre');
-    setTimeout(() => r.state === 'recording' && r.stop(), 8000);
+    setTimeout(() => r.state === 'recording' && r.stop(), DUREE_MS);
   }
 
-  async function envoyer(blob: Blob, type: string) {
+  /** Refaire : une nouvelle prise, même demande et même geste. */
+  function refaire() {
+    if (essai) URL.revokeObjectURL(essai.url);
+    setEssai(undefined);
+    if (video.current && flux.current) video.current.srcObject = flux.current;
+    enregistrer();
+  }
+
+  async function envoyer() {
+    if (!essai || !vid) return;
     setEtat('envoi');
-    flux.current?.getTracks().forEach((k) => k.stop());
-    if (blob.size > MAX_VIDEO) { setEtat('intro'); return setErreur(t('vf.sf.big')); }
+    if (essai.blob.size > MAX_VIDEO) { setEtat('relecture'); return setErreur(t('vf.sf.big')); }
     const supabase = supabaseBrowser();
     const { data: { user } } = await supabase.auth.getUser();
-    const path = `${user!.id}/selfie-${vid}.${type === 'video/webm' ? 'webm' : 'mp4'}`;
-    const up = await supabase.storage.from('verifications').upload(path, blob, { contentType: type });
+    const path = `${user!.id}/selfie-${vid}.${essai.type === 'video/webm' ? 'webm' : 'mp4'}`;
+    const up = await supabase.storage.from('verifications').upload(path, essai.blob, { contentType: essai.type });
     if (up.error) {
       // Pas de dossier vide dans la file admin : on annule la demande, le membre peut recommencer.
       await supabase.rpc('annuler_verification_vide', { p_id: vid });
+      flux.current?.getTracks().forEach((k) => k.stop());
       setEtat('intro');
       return setErreur(t('vf.sendErr'));
     }
     const { error: errFichier } = await supabase.from('verification_files').insert({ verification_id: vid, side: 'video', file_path: path });
+    flux.current?.getTracks().forEach((k) => k.stop());
     if (errFichier) {
       await supabase.storage.from('verifications').remove([path]);
       await supabase.rpc('annuler_verification_vide', { p_id: vid });
@@ -86,16 +119,22 @@ export default function Selfie() {
       <div className="bar"><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i></div>
       <h1>{t('vf.sf.t')}</h1>
       <div className="cam" style={{ minHeight: 360 }}>
-        <video ref={video} muted playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }} />
+        {etat !== 'relecture' && <video ref={video} muted playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }} />}
+        {etat === 'relecture' && essai && <video ref={apercu} src={essai.url} controls playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }} />}
         <div className="oval"></div>
         {etat === 'enregistre' && <div className="rec"><i></i> {t('vf.sf.rec')}</div>}
-        {geste && etat !== 'intro' && <div className="gesture">{t.v(geste)}</div>}
+        {geste && etat === 'enregistre' && <div className="gesture">{t.v(geste)}</div>}
       </div>
       {etat === 'intro' && <p className="sub">{t('vf.sf.intro')}</p>}
+      {etat === 'relecture' && <p className="sub">{t('vf.sf.review')}</p>}
       {erreur && <div className="alert" role="alert">{erreur}</div>}
-      {etat === 'intro' && <button className="btn" style={{ flex: 'none' }} onClick={commencer}>{t('vf.sf.cam')}</button>}
-      {etat === 'pret' && <button className="btn gold" style={{ flex: 'none' }} onClick={enregistrer}>{t('vf.sf.go')}</button>}
-      {etat === 'enregistre' && <button className="btn" style={{ flex: 'none' }} onClick={() => rec.current?.stop()}>{t('vf.sf.stop')}</button>}
+      {etat === 'intro' && <button className="btn gold" style={{ flex: 'none' }} onClick={commencer}>{t('vf.sf.cam')}</button>}
+      {etat === 'relecture' && (
+        <div className="row" style={{ gap: 12 }}>
+          <button className="btn ghost" style={{ flex: 1 }} onClick={refaire}>{t('vf.sf.redo')}</button>
+          <button className="btn gold" style={{ flex: 1 }} onClick={envoyer}>{t('vf.sf.send')}</button>
+        </div>
+      )}
       {etat === 'envoi' && <p className="sub" style={{ textAlign: 'center' }}>{t('vf.sf.sending')}</p>}
     <BarreMembre />
     </main>
