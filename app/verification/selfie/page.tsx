@@ -18,6 +18,7 @@ export default function Selfie() {
   const flux = useRef<MediaStream | null>(null);
   const rec = useRef<MediaRecorder | null>(null);
   const morceaux = useRef<Blob[]>([]);
+  const capture = useRef<Blob | null>(null);
   const [etat, setEtat] = useState<Etat>('intro');
   const [geste, setGeste] = useState('');
   const [vid, setVid] = useState<string>();
@@ -77,7 +78,19 @@ export default function Selfie() {
     r.start();
     rec.current = r;
     setEtat('enregistre');
+    // Image de référence : une capture fixe de la personne, prise pendant l'enregistrement.
+    setTimeout(() => capturerReference(), 1500);
     setTimeout(() => r.state === 'recording' && r.stop(), DUREE_MS);
+  }
+
+  function capturerReference() {
+    const v = video.current;
+    if (!v || !v.videoWidth) return;
+    const c = document.createElement('canvas');
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+    c.getContext('2d')?.drawImage(v, 0, 0, c.width, c.height);
+    c.toBlob((b) => { if (b) capture.current = b; }, 'image/jpeg', 0.9);
   }
 
   /** Refaire : une nouvelle prise, même demande et même geste. */
@@ -104,6 +117,12 @@ export default function Selfie() {
       return setErreur(t('vf.sendErr'));
     }
     const { error: errFichier } = await supabase.from('verification_files').insert({ verification_id: vid, side: 'video', file_path: path });
+    // Image de référence (gardée pour contrôler les nouvelles photos), séparée de la vidéo qui sera supprimée.
+    if (!errFichier && capture.current) {
+      const refPath = `${user!.id}/reference-${vid}.jpg`;
+      const up2 = await supabase.storage.from('verifications').upload(refPath, capture.current, { contentType: 'image/jpeg' });
+      if (!up2.error) await supabase.from('reference_verification').upsert({ user_id: user!.id, path: refPath, cree_le: new Date().toISOString() }, { onConflict: 'user_id' });
+    }
     flux.current?.getTracks().forEach((k) => k.stop());
     if (errFichier) {
       await supabase.storage.from('verifications').remove([path]);

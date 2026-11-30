@@ -24,14 +24,19 @@ export async function POST(req: Request) {
   if (!ligne) return rep(200, { ok: true, controle: 'absente' });
 
   const { data: autres } = await admin.from('profile_photos').select('path').eq('user_id', user.id).neq('path', p.data.path);
-  if (!autres || autres.length === 0) return rep(200, { ok: true, controle: 'premiere' });
+  const { data: ref } = await admin.from('reference_verification').select('path').eq('user_id', user.id).maybeSingle();
+  if ((!autres || autres.length === 0) && !ref) return rep(200, { ok: true, controle: 'premiere' });
 
-  const signer = async (path: string) => (await admin.storage.from('photos').createSignedUrl(path, 600)).data?.signedUrl;
-  const urlNouvelle = await signer(p.data.path);
-  const urlsAutres = (await Promise.all(autres.map((x) => signer(x.path)))).filter(Boolean) as string[];
-  if (!urlNouvelle || urlsAutres.length === 0) return rep(200, { ok: true, controle: 'indisponible' });
+  // Références : l'image tirée de la vérification d'identité (si elle existe) et les autres photos du profil.
+  const signer = (bucket: 'photos' | 'verifications', path: string) => admin.storage.from(bucket).createSignedUrl(path, 600).then((r) => r.data?.signedUrl);
+  const urlNouvelle = await signer('photos', p.data.path);
+  const urlsRef = [
+    ...(ref ? [await signer('verifications', ref.path)] : []),
+    ...(await Promise.all((autres ?? []).map((x) => signer('photos', x.path)))),
+  ].filter(Boolean) as string[];
+  if (!urlNouvelle || urlsRef.length === 0) return rep(200, { ok: true, controle: 'indisponible' });
 
-  const avis = await avisIA({ prenom: '', nom: '', age: null }, { kind: 'photos', urls: [urlNouvelle] }, urlsAutres);
+  const avis = await avisIA({ prenom: '', nom: '', age: null }, { kind: 'photos', urls: [urlNouvelle] }, urlsRef);
   if (avis?.suggestion === 'valider') return rep(200, { ok: true, controle: 'valide' });
 
   // Doute ou refus de l'IA : la photo repasse en attente et part dans la file de l'admin.

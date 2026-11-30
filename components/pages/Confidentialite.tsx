@@ -43,6 +43,7 @@ export function Confidentialite({ lang }: { lang: Lang }) {
       <h2 className="lp-doc-h2">{t('Combien de temps nous les gardons', 'How long we keep it')}</h2>
       <ul>
         <li><b>{t('Vidéo selfie et pièce d’identité :', 'Video selfie and ID:')}</b> {t('supprimées dès la décision de vérification.', 'deleted as soon as the verification decision is made.')}</li>
+        <li><b>{t('Photo de référence :', 'Reference photo:')}</b> {t('une image fixe tirée de ta vidéo selfie, gardée tant que ton compte est actif, pour contrôler tes nouvelles photos. Elle est supprimée avec ton compte.', 'a still image taken from your selfie video, kept while your account is active, to check your new photos. It is deleted with your account.')}</li>
         <li><b>{t('Profil, photos et messages :', 'Profile, photos and messages:')}</b> {t('tant que ton compte existe.', 'as long as your account exists.')}</li>
         <li><b>{t('Stories et publications du Fil :', 'Stories and Fil posts:')}</b> {t('supprimées automatiquement après 24 heures pour les stories et 7 jours pour les publications, ou plus tôt si tu les supprimes.', 'deleted automatically after 24 hours for stories and 7 days for posts, or sooner if you delete them.')}</li>
         <li><b>{t('Notifications :', 'Notifications:')}</b> {t('l’identifiant de ton appareil est supprimé quand tu désactives les notifications ou quand il n’est plus valide.', 'your device identifier is deleted when you turn notifications off or when it is no longer valid.')}</li>
