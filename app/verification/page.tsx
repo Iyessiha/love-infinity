@@ -104,6 +104,7 @@ export default async function Verification() {
       )}
 
       <h1>{enCours || actif ? t('vf.levels') : t('vf.verify')}</h1>
+      <p className="small" style={{ margin: 0 }}><a href="/comment-on-verifie" style={{ color: '#4A0E2E', fontWeight: 700 }}>Comment on vérifie les profils ?</a></p>
       {!enCours && !actif && <p className="sub">{t('vf.sub')}</p>}
       <div className="col" style={{ gap: 14 }}>
         {NIVEAUX.map((n) => {
