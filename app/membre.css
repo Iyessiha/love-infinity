@@ -938,3 +938,7 @@
 .nav a svg,.nav a img.nav-mark{width:36px;height:36px;padding:7px;box-sizing:border-box;border-radius:14px}
 .nav a img.nav-mark{object-fit:contain;opacity:1;background:transparent}
 .nav a.on img.nav-mark{background:rgba(255,255,255,.2)}
+
+/* Barre flottante : le contenu passe au-dessus, rien n'est caché derrière */
+body:has(.nav) main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.ed-pro .ed-barre,.ed-barre{bottom:calc(100px + env(safe-area-inset-bottom))}
