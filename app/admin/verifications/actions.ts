@@ -12,10 +12,10 @@ import { RAISONS_PAR_TYPE, type Kind } from '@/lib/verification';
 type Client = Awaited<ReturnType<typeof supabaseServer>>;
 
 /** Applique une décision, puis supprime les fichiers sensibles de la demande. Seul un administrateur peut aboutir. */
-async function appliquer(supabase: Client, id: string, decision: 'approved' | 'rejected', raison: string | null) {
+async function appliquer(supabase: Client, id: string, decision: 'approved' | 'rejected', raison: string | null): Promise<'ok' | 'sans_element' | 'erreur'> {
   const { data: fichiers } = await supabase.from('verification_files').select('file_path').eq('verification_id', id);
   const { error } = await supabase.rpc('decider_verification', { p_id: id, p_decision: decision, p_reason: raison });
-  if (error) return false;
+  if (error) return error.message.includes('sans_element') ? 'sans_element' : 'erreur';
   const { data: v } = await supabaseAdmin().from('verifications').select('user_id').eq('id', id).maybeSingle();
   if (v?.user_id) {
     after(() => pousser(v.user_id, 'compte', (l) => (decision === 'approved'
@@ -25,7 +25,7 @@ async function appliquer(supabase: Client, id: string, decision: 'approved' | 'r
   const chemins = (fichiers ?? []).map((f) => f.file_path);
   if (chemins.length) await supabase.storage.from('verifications').remove(chemins);
   await supabase.from('verification_files').delete().eq('verification_id', id);
-  return true;
+  return 'ok';
 }
 
 /** Après une décision : dossier suivant dans la file (même filtre), ou retour à la file si elle est vide. */
@@ -51,7 +51,7 @@ export async function decider(formData: FormData) {
   const raison = decision === 'rejected' ? (RAISONS_PAR_TYPE[kind]?.includes(choisie) ? choisie : 'Autre') : null;
   const supabase = await supabaseServer();
   const ok = await appliquer(supabase, id, decision, raison);
-  if (!ok) redirect(`/admin/verifications/${userId}?m=erreur`);
+  if (ok !== 'ok') redirect(`/admin/verifications/${userId}?m=${ok === 'sans_element' ? 'sanselement' : 'erreur'}`);
 
   // Un seul mail pour cette décision.
   const decisions: Decision[] = [{ kind, decision, raison }];
@@ -86,7 +86,7 @@ export async function toutValider(formData: FormData) {
   let echec = false;
   const decisions: Decision[] = [];
   for (const d of demandes ?? []) {
-    if (await appliquer(supabase, d.id, 'approved', null)) decisions.push({ kind: d.kind as Kind, decision: 'approved' });
+    if ((await appliquer(supabase, d.id, 'approved', null)) === 'ok') decisions.push({ kind: d.kind as Kind, decision: 'approved' });
     else echec = true;
   }
   if (decisions.length) after(() => emailDecisions(userId, decisions));

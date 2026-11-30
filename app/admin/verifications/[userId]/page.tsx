@@ -12,6 +12,7 @@ const MESSAGES: Record<string, string> = {
   approved: 'Demande validée.',
   rejected: 'Demande refusée.',
   erreur: 'La décision n’a pas pu être enregistrée. Recharge la page et réessaie.',
+  sanselement: 'Validation impossible : il n’y a ni fichier ni photo à comparer pour cette demande. Refuse-la avec un motif, ou attends les éléments.',
   mail: 'Mail envoyé au membre.',
   mailerr: 'Le mail n’a pas pu être envoyé. Vérifie la configuration Resend (clé et domaine).',
 };
@@ -76,7 +77,7 @@ export default async function Dossier({ params, searchParams }: { params: Promis
         <div className="adm-sp" />
         <span className="muted">{nombre(restants)} autre(s) dossier(s) en attente</span>
       </div>
-      {m && MESSAGES[m] && <div className={m === 'erreur' || m === 'mailerr' ? 'adm-alert' : 'adm-ok'} role="status">{MESSAGES[m]}</div>}
+      {m && MESSAGES[m] && <div className={m === 'erreur' || m === 'mailerr' || m === 'sanselement' ? 'adm-alert' : 'adm-ok'} role="status">{MESSAGES[m]}</div>}
 
       <header className="adm-card adm-fiche">
         <div className="adm-row">
