@@ -14,9 +14,18 @@ type Client = Awaited<ReturnType<typeof supabaseServer>>;
 /** Applique une décision, puis supprime les fichiers sensibles de la demande. Seul un administrateur peut aboutir. */
 async function appliquer(supabase: Client, id: string, decision: 'approved' | 'rejected', raison: string | null): Promise<'ok' | 'sans_element' | 'erreur'> {
   const { data: fichiers } = await supabase.from('verification_files').select('file_path').eq('verification_id', id);
+  // Chemins des photos en attente, lus avant la décision (la base les retire de la file au refus).
+  const { data: enAttente } = await supabaseAdmin().from('verifications').select('user_id, kind').eq('id', id).maybeSingle();
+  const refusees: string[] = [];
+  if (decision === 'rejected' && enAttente?.kind === 'photos') {
+    const { data: lignes } = await supabaseAdmin().from('photos_en_attente').select('path').eq('user_id', enAttente.user_id);
+    refusees.push(...(lignes ?? []).map((l) => l.path));
+  }
   const { error } = await supabase.rpc('decider_verification', { p_id: id, p_decision: decision, p_reason: raison });
   if (error) return error.message.includes('sans_element') ? 'sans_element' : 'erreur';
-  const { data: v } = await supabaseAdmin().from('verifications').select('user_id').eq('id', id).maybeSingle();
+  const { data: v } = await supabaseAdmin().from('verifications').select('user_id, kind').eq('id', id).maybeSingle();
+  // Photos refusées : on efface aussi les fichiers du stockage (elles étaient retirées de la file par la base).
+  if (decision === 'rejected' && v?.kind === 'photos' && refusees.length) await supabaseAdmin().storage.from('photos').remove(refusees);
   if (v?.user_id) {
     after(() => pousser(v.user_id, 'compte', (l) => (decision === 'approved'
       ? { titre: 'Love Infinity', corps: l === 'en' ? 'Your profile is verified. Your badge is now visible.' : 'Ton profil est vérifié. Ton badge est maintenant visible.', url: '/moi', tag: 'verif' }
