@@ -475,6 +475,12 @@ D['sty.errPremium'] = ['Ce thème demande un abonnement Premium actif.', 'This t
 D['fiche.prompts'] = ['Questions', 'Questions'];
 D['fiche.previewNote'] = ['Aperçu : c’est ainsi que les autres voient ton profil.', 'Preview: this is how others see your profile.'];
 D['me.preview'] = ['Voir mon profil comme les autres', 'See my profile as others see it'];
+D['fiche.shareT'] = ['Partager', 'Share'];
+D['fiche.shareP'] = ['Tous les profils affichés sont vérifiés. Fais-le connaître à un ami.', 'Every profile shown is verified. Share it with a friend.'];
+D['fiche.recommend'] = ['Recommander à un ami', 'Recommend to a friend'];
+D['fiche.copyLink'] = ['Copier le lien', 'Copy link'];
+D['fiche.copied'] = ['Lien copié', 'Link copied'];
+D['fiche.shareText'] = ['Découvre Love Infinity, des rencontres avec des profils vérifiés.', 'Discover Love Infinity, dating with verified profiles.'];
 // Stories
 D['st.title'] = ['Stories', 'Stories'];
 D['st.add'] = ['Ma story', 'Your story'];

@@ -19,6 +19,7 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, occupe, o
   const [menu, setMenu] = useState(false);
   const [raison, setRaison] = useState('');
   const [msg, setMsg] = useState<string>();
+  const [copie, setCopie] = useState(false);
   const sb = useRef(supabaseBrowser()).current;
   const autres = c.photos.slice(1);
   const th = themeEffectif(c);
@@ -38,6 +39,28 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, occupe, o
     const { error } = await sb.rpc('signaler', { p_user: c.id, p_reason: raison });
     if (error) return setMsg(error.message.includes('trop_de') ? t('c.reportLimit') : t('c.actionErr'));
     onSignale();
+  }
+
+  function lienPartage() {
+    return typeof window !== 'undefined' ? window.location.origin : '';
+  }
+
+  async function partager() {
+    const url = lienPartage();
+    const data = { title: 'Love Infinity', text: t('fiche.shareText'), url };
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try { await navigator.share(data); } catch { /* annulé par l'utilisateur */ }
+      return;
+    }
+    copierLien();
+  }
+
+  async function copierLien() {
+    try {
+      await navigator.clipboard.writeText(lienPartage());
+      setCopie(true);
+      setTimeout(() => setCopie(false), 2000);
+    } catch { /* presse-papiers indisponible */ }
   }
 
   const depuis = t.date(c.membre_depuis, { month: 'long', year: 'numeric' });
@@ -86,12 +109,12 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, occupe, o
 
           {th && !voyeurPremium && <Link className="fiche-nudge" href="/abonnement#choix"><CrownIcon size={18} />{t('th.nudge')}</Link>}
 
-          <section><h3>{t('fiche.trust')}</h3>
-            <div className="badges">
-              {[1, 2, 3].map((n) => (
-                <div key={n} className={`badge${c.verification_level >= n ? '' : ' non'}`}><ShieldIcon />{t(`lvl.${n}`)}{c.verification_level >= n ? '' : t('fiche.notDone')}</div>
-              ))}
-              <p className="small" style={{ color: '#5E4A53', fontSize: 13 }}>{t('fiche.since', { date: depuis })}</p>
+          <section><h3>{t('fiche.shareT')}</h3>
+            <p className="small" style={{ color: '#5E4A53', fontSize: 13, margin: '0 0 10px' }}>{t('fiche.shareP')}</p>
+            <div className="col" style={{ gap: 10 }}>
+              <button className="cta" style={{ height: 50 }} onClick={partager}>{t('fiche.recommend')}</button>
+              <button className="cta ghost" style={{ height: 46 }} onClick={copierLien}>{copie ? t('fiche.copied') : t('fiche.copyLink')}</button>
+              <p className="small" style={{ color: '#5E4A53', fontSize: 13, margin: 0 }}>{t('fiche.since', { date: depuis })}</p>
             </div>
           </section>
 
