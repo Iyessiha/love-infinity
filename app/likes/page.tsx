@@ -2,7 +2,6 @@ import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { LikesGrille, type LikeRecu } from '@/components/LikesGrille';
 import { MemberNav } from '@/components/MemberNav';
-import { HeartIcon } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
@@ -35,7 +34,7 @@ export default async function Likes() {
         {moi?.account_status !== 'active' && <div className="erreur">{t('likes.needActive')}</div>}
         {liste.length === 0 ? (
           <div className="vide">
-            <div className="rond-deco"><HeartIcon size={38} /></div>
+            <div className="rond-deco"><img src="/brand/mark.png" alt="" width={38} height={34} /></div>
             <h2>{t('likes.emptyT')}</h2>
             <p>{t('likes.emptyP')}</p>
             <Link className="cta" style={{ maxWidth: 300 }} href="/decouvrir">{t('likes.keepSwiping')}</Link>

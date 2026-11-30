@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { CompassIcon, CrownIcon, HeartIcon, MsgIcon, UserIcon } from '@/components/Icons';
+import { CompassIcon, CrownIcon, MsgIcon, UserIcon } from '@/components/Icons';
 import '@/app/membre.css';
 
 /**
@@ -36,7 +36,7 @@ export function BarreMembre({ lang = 'fr' }: { lang?: 'fr' | 'en' }) {
   const fr = lang === 'fr';
   const items = [
     { href: '/decouvrir', label: fr ? 'Découvrir' : 'Discover', icone: <CompassIcon />, n: 0 },
-    { href: '/likes', label: 'Likes', icone: <HeartIcon filled={false} />, n: nb.likes },
+    { href: '/likes', label: 'Likes', icone: <img className="nav-mark" src="/brand/mark-blanc.png" alt="" width={36} height={36} />, n: nb.likes },
     { href: '/vip', label: 'VIP', icone: <CrownIcon size={24} />, n: 0 },
     { href: '/matchs', label: 'Messages', icone: <MsgIcon />, n: nb.non_lus },
     { href: '/moi', label: fr ? 'Moi' : 'Me', icone: <UserIcon />, n: 0 },
