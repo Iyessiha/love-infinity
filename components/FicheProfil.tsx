@@ -8,6 +8,7 @@ import { useDefilement } from '@/components/useDefilement';
 import { themeEffectif } from '@/lib/themes';
 import Link from 'next/link';
 import { lieu } from '@/lib/pays';
+import { signeZodiaque } from '@/lib/zodiac';
 
 const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
 
@@ -63,6 +64,7 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
   }
 
   const depuis = t.date(c.membre_depuis, { month: 'long', year: 'numeric' });
+  const astro = c.birth_date ? signeZodiaque(c.birth_date) : null;
   const communsInt = (communs?.interets ?? []).filter((x) => c.interets.includes(x));
   const communsLang = (communs?.langues ?? []).filter((x) => c.langues.includes(x));
   const infos: { icone: React.ReactNode; label: string; val: string; large?: boolean }[] = [
@@ -91,7 +93,7 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
         <div className="fiche-corps">
           <div>
             <div className="fiche-nom">{c.prenom}<span>{c.age}</span></div>
-            <div className="fiche-sous"><PinIcon />{lieu(c.ville, c.pays, t.lang)}</div>
+            <div className="fiche-sous"><PinIcon />{lieu(c.ville, c.pays, t.lang)}{c.profession ? ` · ${c.profession}` : ''}{astro ? ` · ${astro.emoji} ${t(`signe.${astro.cle}`)}` : ''}</div>
           </div>
 
           {communsInt.length + communsLang.length > 0 && <section><h3>{t('fiche.communs')}</h3><div className="col" style={{ gap: 10 }}>{communsInt.length > 0 && <div className="dk-chips" style={{ gap: 8 }}>{communsInt.map((x) => <span key={x} className="pastille on" style={{ cursor: 'default' }}>{t.v(x)}</span>)}</div>}{communsLang.length > 0 && <p className="small" style={{ margin: 0 }}>{t('fiche.communsLang', { x: communsLang.map(t.v).join(', ') })}</p>}</div></section>}
@@ -105,6 +107,12 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
               ))}
             </div>
           </section>
+
+          {astro && <section><h3>{t('fiche.astro')}</h3>
+            <div className="qa-bloc"><p style={{ fontSize: 15 }}>{astro.emoji} {t('fiche.astroSigne', { s: t(`signe.${astro.cle}`) })}</p>
+              <small style={{ display: 'block', marginTop: 4 }}>{t('fiche.astroCompat', { a: t(`signe.${astro.cle}`), b: astro.compat.map((s) => t(`signe.${s}`)).join(', ') })}</small>
+            </div>
+          </section>}
 
           {(c.prompts ?? []).length > 0 && <section><h3>{t('fiche.prompts')}</h3><div className="col" style={{ gap: 10 }}>{(c.prompts ?? []).map((p) => <div key={p.q} className="qa-bloc"><small>{t(`q.${p.q}`)}</small><p>{p.a}</p></div>)}</div></section>}
 

@@ -17,7 +17,7 @@ export type Carte = {
   id: string; prenom: string; age: number; ville: string; bio: string | null; intention: string | null;
   profession: string | null; pays?: string; interets: string[]; langues: string[]; verification_level: number;
   taille_cm: number | null; etudes: string | null; membre_depuis: string; photos: string[];
-  theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean;
+  theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean; birth_date?: string | null;
 };
 export type Filtres = { age_min: number; age_max: number; ville: string; pays?: string; intention: string; tmin?: number; tmax?: number; etu?: string; enf?: string; rel?: string; vf?: boolean };
 type Action = 'like' | 'pass';
