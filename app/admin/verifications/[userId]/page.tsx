@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { age as calcAge, dateHeure, nombre, pays, requireAdmin } from '@/lib/admin';
 import { DOCS, GENRE_LABEL, KIND_LABEL, NIVEAU_LABEL, RAISONS_PAR_TYPE, type DocType, type Kind } from '@/lib/verification';
 import { decider, mailSelfieNonRecu, toutValider } from '../actions';
+import { avisIA, type AvisIA } from '@/lib/verification-ai';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,9 +22,9 @@ const CONSIGNES: Record<Kind, string[]> = {
   document: ['Le visage de la pièce est celui des photos', 'Le nom et l’âge correspondent au profil', 'Le document est lisible et non expiré'],
 };
 
-export default async function Dossier({ params, searchParams }: { params: Promise<{ userId: string }>; searchParams: Promise<{ m?: string; kind?: string }> }) {
+export default async function Dossier({ params, searchParams }: { params: Promise<{ userId: string }>; searchParams: Promise<{ m?: string; kind?: string; ia?: string }> }) {
   const { userId } = await params;
-  const { m, kind: filtre = '' } = await searchParams;
+  const { m, kind: filtre = '', ia } = await searchParams;
   const { supabase } = await requireAdmin();
 
   const [{ data: p }, { data: photosPubliees }, { data: demandes }, { count: restants }, { data: photosAttente }] = await Promise.all([
@@ -57,7 +58,16 @@ export default async function Dossier({ params, searchParams }: { params: Promis
     }),
   );
   const ans = calcAge(p.birth_date);
-  const attente = Math.round((Date.now() - new Date(demandes[0].created_at).getTime()) / 3600000);
+  // Avis IA : uniquement sur demande explicite (?ia=1), suggestion seulement.
+  const avis: Record<string, AvisIA | null> = {};
+  if (ia === '1') {
+    await Promise.all(items.map(async ({ d, fichiers }) => {
+      const kind = d.kind as Kind;
+      const urls = kind === 'photos' ? urlsPhotos : fichiers.filter((f) => f.side !== 'video').map((f) => f.url);
+      avis[d.id] = await avisIA({ prenom: p.prenom ?? '', nom: p.nom ?? '', age: ans }, { kind, urls }, urlsPhotos);
+    }));
+  }
+  const attente =Math.round((Date.now() - new Date(demandes[0].created_at).getTime()) / 3600000);
 
   return (
     <>
@@ -77,6 +87,9 @@ export default async function Dossier({ params, searchParams }: { params: Promis
             <input type="hidden" name="userId" value={userId} />
             <button className="adm-btn" type="submit" style={{ background: '#fff', color: '#4A0E2E', border: '1px solid #4A0E2E' }}>Envoyer le mail « vidéo non reçue »</button>
           </form>
+          {ia !== '1' && (
+            <Link href={`/admin/verifications/${userId}?ia=1${filtre ? `&kind=${filtre}` : ''}`} className="adm-btn" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', background: '#fff', color: '#4A0E2E', border: '1px solid #4A0E2E' }}>Demander l’avis de l’IA</Link>
+          )}
           {items.length > 1 && (
             <form action={toutValider}>
               <input type="hidden" name="userId" value={userId} />
@@ -124,6 +137,11 @@ export default async function Dossier({ params, searchParams }: { params: Promis
               <span className="muted">Envoyé le {dateHeure(d.created_at)}</span>
             </div>
 
+            {ia === '1' && (
+              avis[d.id]
+                ? <div className="adm-alert" role="note">Suggestion IA (à confirmer) : <b>{avis[d.id]!.suggestion === 'valider' ? 'valider' : avis[d.id]!.suggestion === 'refuser' ? 'refuser' : 'vérifier à la main'}</b>. {avis[d.id]!.motif}</div>
+                : <div className="adm-alert">L’avis IA n’est pas disponible pour cette demande. Décide à la main.</div>
+            )}
             {d.gesture && <div className="adm-alert">Geste demandé au membre : <b>{d.gesture}</b></div>}
             {kind === 'document' && <div className="adm-alert">À comparer avec le document : <b>{p.prenom} {p.nom}</b>, {ans !== null ? `${ans} ans` : 'âge inconnu'}.</div>}
 
