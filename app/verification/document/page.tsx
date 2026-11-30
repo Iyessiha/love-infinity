@@ -59,12 +59,12 @@ export default function Document() {
       <div className="row" style={{ gap: 12, alignItems: 'stretch' }}>
         <label className={`drop${recto ? ' done' : ''}`} style={{ flex: 1, cursor: 'pointer' }}>
           <b>{recto ? <><Check /> </> : null}{type === 'passport' ? t('vf.dc.rectoPass') : t('vf.dc.rectoCard')}</b><span>{recto ? recto.name : t('vf.dc.tap')}</span>
-          <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onChange={choix(setRecto)} />
+          <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={choix(setRecto)} />
         </label>
         {doc.verso && (
           <label className={`drop${verso ? ' done' : ''}`} style={{ flex: 1, cursor: 'pointer' }}>
             <b>{verso ? <><Check /> </> : null}{t('vf.dc.verso')}</b><span>{verso ? verso.name : t('vf.dc.tap')}</span>
-            <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onChange={choix(setVerso)} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={choix(setVerso)} />
           </label>
         )}
       </div>
