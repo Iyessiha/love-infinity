@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { age as calcAge, dateHeure, nombre, pays, requireAdmin } from '@/lib/admin';
 import { DOCS, GENRE_LABEL, KIND_LABEL, NIVEAU_LABEL, RAISONS_PAR_TYPE, type DocType, type Kind } from '@/lib/verification';
-import { decider, mailSelfieNonRecu, toutValider } from '../actions';
+import { mailSelfieNonRecu, refuser, toutValider, valider } from '../actions';
 import { avisIA, type AvisIA } from '@/lib/verification-ai';
 
 export const dynamic = 'force-dynamic';
@@ -173,13 +173,13 @@ export default async function Dossier({ params, searchParams }: { params: Promis
               <input type="hidden" name="userId" value={userId} />
               <input type="hidden" name="kind" value={kind} />
               <input type="hidden" name="filtre" value={filtre} />
-              <button className="adm-btn" name="decision" value="approved">Valider</button>
+              <button className="adm-btn" formAction={valider}>Valider</button>
               <div className="adm-sp" />
               <label className="muted" htmlFor={`r-${d.id}`}>Si refus, motif</label>
               <select id={`r-${d.id}`} className="adm-select" name="raison" defaultValue={RAISONS_PAR_TYPE[kind][0]}>
                 {RAISONS_PAR_TYPE[kind].map((r) => <option key={r}>{r}</option>)}
               </select>
-              <button className="adm-btn danger" name="decision" value="rejected">Refuser</button>
+              <button className="adm-btn danger" formAction={refuser}>Refuser</button>
             </form>
           </section>
         );

@@ -41,7 +41,10 @@ async function suite(supabase: Client, userId: string, kind: string, msg: string
 export async function decider(formData: FormData) {
   const id = String(formData.get('id'));
   const userId = String(formData.get('userId'));
-  const decision = formData.get('decision') === 'approved' ? 'approved' : 'rejected';
+  const lu = formData.get('decision');
+  // Jamais de refus par défaut : si la décision est absente, on ne fait rien et on signale l’erreur.
+  if (lu !== 'approved' && lu !== 'rejected') redirect(`/admin/verifications/${userId}?m=erreur`);
+  const decision = lu;
   const kind = String(formData.get('kind')) as Kind;
   const filtre = String(formData.get('filtre') || '');
   const choisie = String(formData.get('raison') || 'Autre');
@@ -61,6 +64,17 @@ export async function decider(formData: FormData) {
     redirect(`/admin/verifications/${userId}?m=${decision}${filtre ? `&kind=${filtre}` : ''}`);
   }
   await suite(supabase, userId, filtre, decision);
+}
+
+/** Boutons séparés : la décision est fixée par le bouton lui-même, sans dépendre du navigateur. */
+export async function valider(formData: FormData) {
+  formData.set('decision', 'approved');
+  return decider(formData);
+}
+
+export async function refuser(formData: FormData) {
+  formData.set('decision', 'rejected');
+  return decider(formData);
 }
 
 /** Valide d'un coup toutes les demandes en attente d'un membre : un seul mail récapitulatif. */
