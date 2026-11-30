@@ -21,7 +21,6 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, occupe, o
   const [msg, setMsg] = useState<string>();
   const [copie, setCopie] = useState(false);
   const sb = useRef(supabaseBrowser()).current;
-  const autres = c.photos.slice(1);
   const th = themeEffectif(c);
   const [vue, setVue] = useState(0);
   useDefilement(c.photos.length, vue, setVue, true);
@@ -84,16 +83,16 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, occupe, o
             <img key={src} className={n === vue ? 'on' : ''} src={src} alt={n === vue ? t('pile.photoN', { n: n + 1, name: c.prenom }) : ''} aria-hidden={n === vue ? undefined : true} decoding="async" />
           ))}
           {c.photos.length > 1 && <div className="fiche-bars" aria-hidden="true">{c.photos.map((_, n) => <i key={n} className={n === vue ? 'on' : ''} />)}</div>}
+          {c.verification_level > 0 && <span className="fiche-coin gauche"><ShieldIcon size={13} />{t(`lvl.${c.verification_level}`)}</span>}
+          {c.premium && <span className="fiche-coin droite badge-prem"><CrownIcon size={13} />{t('badge.premium')}</span>}
         </div>
         <div className="fiche-corps">
           <div>
-            <div className="fiche-nom">{c.prenom}<span>{c.age}</span>{c.premium && <em className="badge-prem"><CrownIcon size={13} />{t('badge.premium')}</em>}</div>
+            <div className="fiche-nom">{c.prenom}<span>{c.age}</span></div>
             <div className="fiche-sous"><PinIcon />{lieu(c.ville, c.pays, t.lang)}</div>
           </div>
 
           {c.bio && <section><h3>{t('fiche.about')}</h3><p className="fiche-bio">{c.bio}</p></section>}
-
-          {(c.prompts ?? []).length > 0 && <section><h3>{t('fiche.prompts')}</h3><div className="col" style={{ gap: 10 }}>{(c.prompts ?? []).map((p) => <div key={p.q} className="qa-bloc"><small>{t(`q.${p.q}`)}</small><p>{p.a}</p></div>)}</div></section>}
 
           <section><h3>{t('fiche.info')}</h3>
             <div className="fiche-grille">
@@ -103,9 +102,9 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, occupe, o
             </div>
           </section>
 
-          {c.interets.length > 0 && <section><h3>{t('fiche.interests')}</h3><div className="dk-chips" style={{ gap: 8 }}>{c.interets.map((x) => <span key={x} className="pastille on" style={{ cursor: 'default' }}>{t.v(x)}</span>)}</div></section>}
+          {(c.prompts ?? []).length > 0 && <section><h3>{t('fiche.prompts')}</h3><div className="col" style={{ gap: 10 }}>{(c.prompts ?? []).map((p) => <div key={p.q} className="qa-bloc"><small>{t(`q.${p.q}`)}</small><p>{p.a}</p></div>)}</div></section>}
 
-          {autres.length > 0 && <section><h3>{t('fiche.photos')}</h3><div className="fiche-photos">{/* eslint-disable-next-line @next/next/no-img-element */ autres.map((p, i) => <img key={p} src={p} alt={t('pile.photoN', { n: i + 2, name: c.prenom })} loading="lazy" />)}</div></section>}
+          {c.interets.length > 0 && <section><h3>{t('fiche.interests')}</h3><div className="dk-chips" style={{ gap: 8 }}>{c.interets.map((x) => <span key={x} className="pastille on" style={{ cursor: 'default' }}>{t.v(x)}</span>)}</div></section>}
 
           {th && !voyeurPremium && <Link className="fiche-nudge" href="/abonnement#choix"><CrownIcon size={18} />{t('th.nudge')}</Link>}
 
