@@ -48,7 +48,7 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium }: 
     setEnvoi(true); setErreur(undefined); setOk(false);
     const e2 = await sauverEtape(2, { bio: f.bio, profession: f.profession, taille_cm: f.taille ? Number(f.taille) : undefined, etudes: f.etudes || undefined, langues: f.langues }, router.push);
     const e3 = e2 ?? await sauverEtape(3, { intention: f.intention, enfants: f.enfants, tabac: f.tabac, alcool: f.alcool, religion: f.religion, interets: f.interets }, router.push);
-    const lieuxPropres = lieux.map((l) => ({ nom: l.nom.trim(), type: l.type.trim() })).filter((l) => l.nom.length >= 2 && l.type.length >= 2);
+    const lieuxPropres = lieux.map((l) => ({ nom: l.nom.trim(), type: l.type.trim() })).filter((l) => l.nom.length > 0);
     const e4 = e3 ?? await sauverEtape(4, { style_vie: f.style_vie, premier_rdv: f.premier_rdv, musique: f.musique, lieux_favoris: lieuxPropres }, router.push);
     let lieuOk = true;
     if (!e4 && lieuChange) {

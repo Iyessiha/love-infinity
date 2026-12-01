@@ -233,7 +233,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
           </div>
           {c.photos.length > 1 && <div className="dk-bars" aria-hidden="true">{c.photos.map((_, n) => <i key={n} className={n === photo ? 'on' : ''} />)}</div>}
           {th && !premium && <button type="button" className="dk-pill" onClick={(e) => { e.stopPropagation(); router.push('/abonnement#choix'); }}><CrownIcon size={12} />{t('th.premiumPill')}</button>}
-          {c.verification_level > 0 && <span className="dk-verif"><ShieldIcon size={14} />{t(`lvl.${c.verification_level}`)}</span>}
+          {c.verification_level > 0 && <span className="dk-verif"><ShieldIcon size={14} />{t(`lvl.${Math.min(3, c.verification_level)}`)}</span>}
           <span className="dk-stamp l" style={{ opacity: dx > 0 ? p : 0 }}>{t('pile.like')}</span>
           <span className="dk-stamp p" style={{ opacity: dx < 0 ? p : 0 }}>{t('pile.pass')}</span>
           <div className="dk-info">
@@ -261,7 +261,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
       </div>
       <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}{!abonne && <> · <Link href="/abonnement?plan=essentiel#choix" className="dk-up">{t('up.tip')}</Link></>}</>}</p>
 
-      {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} commun={{ interets: moi.interets, langues: moi.langues }} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setI((n) => n + 1); }} />}
+      {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} commun={{ interets: moi.interets, langues: moi.langues }} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setPhoto(0); setI((n) => n + 1); }} />}
       {ecrire && <FeuilleMessage c={c} peutEcrire={peutEcrire} envoi={envoi} erreur={erreur?.message} onClose={() => setEcrire(false)} onEnvoyer={envoyerMessage} />}
       {overlays}
     </div>

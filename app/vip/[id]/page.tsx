@@ -30,15 +30,16 @@ export default async function FicheVipPage({ params }: { params: Promise<{ id: s
   if (!p) redirect('/vip');
   const [urls, extras] = await Promise.all([
     urlsPhotos(supabase, [...(p.photos ?? []), moiPhoto?.[0]?.path]),
-    enrichirProfils([p.id]),
+    enrichirProfils([p.id], supabase),
   ]);
+  const extra = extras.get(p.id);
   const carte: Carte = {
     ...p,
-    ...(extras.get(p.id) ?? {}),
+    ...(extra ?? {}),
     interets: p.interets ?? [],
     langues: p.langues ?? [],
     photos: (p.photos ?? []).map((x) => urls.get(x)).filter((x): x is string => !!x),
-    premium: true,
+    premium: Boolean(extra?.premium || (p.theme && p.theme !== 'classique')),
   };
 
   return (

@@ -8,6 +8,6 @@ export function ApercuFiche({ c }: { c: Carte }) {
   const router = useRouter();
   const retour = () => router.push('/moi');
   return (
-    <FicheProfil apercu voyeurPremium={false} c={c} occupe={false} onClose={retour} onPass={() => {}} onLike={() => {}} onMessage={() => {}} onSignale={() => {}} />
+    <FicheProfil apercu voyeurPremium={Boolean(c.premium)} c={c} occupe={false} onClose={retour} onPass={() => {}} onLike={() => {}} onMessage={() => {}} onSignale={() => {}} />
   );
 }

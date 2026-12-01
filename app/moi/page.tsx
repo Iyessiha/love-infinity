@@ -63,7 +63,12 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           <Link className="moi-ph" href="/moi/apercu" aria-label={t('me.preview')}>{photo && <img src={photo} alt={t('me.mainPhoto')} />}</Link>
           {!photo && <Link className="moi-addph" href="/moi/modifier">{t('me.addPhoto')}</Link>}
           <Link className="moi-edit" href="/moi/modifier" aria-label={t('me.edit')}><EditIcon size={20} /></Link>
-          {actif && abo?.plan === 'premium' && <em className="badge-prem moi-prem"><CrownIcon size={13} />{t('badge.premium')}</em>}
+          {(niveau > 0 || (actif && abo?.plan === 'premium')) && (
+            <div className="moi-badges">
+              {niveau > 0 && <span className="fiche-badge-verif"><ShieldIcon size={13} />{t(`lvl.${Math.min(3, niveau)}`)}</span>}
+              {actif && abo?.plan === 'premium' && <em className="badge-prem"><CrownIcon size={13} />{t('badge.premium')}</em>}
+            </div>
+          )}
           <div className="t">
             <b>{p?.prenom}{age ? `, ${age}` : ''}</b>
             <span style={{ fontSize: 14, fontWeight: 700 }}>{[lieu(p?.ville, p?.pays, t.lang), p?.profession].filter(Boolean).join(' · ')}</span>

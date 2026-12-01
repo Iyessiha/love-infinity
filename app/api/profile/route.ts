@@ -24,8 +24,8 @@ export async function POST(req: Request) {
 
   const { error } = await supabase.from('profiles').update(parsed.data).eq('id', user.id);
   if (error) {
-    // Tolère l'absence éventuelle des colonnes optionnelles de la migration 0049 tant qu'elle n'est pas jouée.
-    if (step === 4 && (error.code === '42703' || error.code === 'PGRST204')) return rep(200, { ok: true });
+    // Tolère l'absence éventuelle des colonnes ou droits optionnels de la migration 0049 tant qu'elle n'est pas jouée.
+    if (step === 4 && (error.code === '42703' || error.code === 'PGRST204' || error.code === '42501')) return rep(200, { ok: true });
     return rep(500, { ok: false, message: t('err.save') });
   }
   return rep(200, { ok: true });
