@@ -462,9 +462,12 @@
 .dk-ph{position:absolute;inset:0;overflow:hidden}
 .dk-ph .dk-img{opacity:0;transition:opacity .6s ease}
 .dk-ph .dk-img.on{opacity:1}
-.fiche-coin{position:absolute;top:14px;z-index:4;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font:800 12.5px Nunito,sans-serif;color:#fff;background:rgba(33,6,20,.55);backdrop-filter:blur(6px)}
+.fiche-coin{position:absolute;top:14px;z-index:4;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font:800 12.5px Nunito,sans-serif;background:#E8873A;color:#12060E}
 .fiche-coin.gauche{left:14px}
 .fiche-coin.droite{right:14px;margin-left:0}
+.fiche-coin.badge-prem{background:linear-gradient(135deg,#F7B042,#E8873A);color:#33081F}
+.chip-commun{border-radius:999px;background:var(--or);color:#12060E;padding:7px 14px;font:700 14px Nunito,sans-serif}
+.chip-interet{border-radius:999px;border:1px solid var(--or);background:transparent;color:var(--txt);padding:7px 14px;font:700 14px Nunito,sans-serif}
 
 /* carte Découvrir habillée par le thème du membre */
 .dk-card[data-theme]{background:var(--creme) var(--img,none) center/cover no-repeat}

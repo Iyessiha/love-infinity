@@ -99,7 +99,7 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
             <div className="fiche-sous"><PinIcon />{lieu(c.ville, c.pays, t.lang)}{c.profession ? ` · ${c.profession}` : ''}{astro ? ` · ${astro.emoji} ${t(`signe.${astro.cle}`)}` : ''}</div>
           </div>
 
-          {communsInt.length + communsLang.length > 0 && <section><h3>{t('fiche.communs')}</h3><div className="col" style={{ gap: 10 }}>{communsInt.length > 0 && <div className="dk-chips" style={{ gap: 8 }}>{communsInt.map((x) => <span key={x} className="pastille on" style={{ cursor: 'default' }}>{t.v(x)}</span>)}</div>}{communsLang.length > 0 && <p className="small" style={{ margin: 0 }}>{t('fiche.communsLang', { x: communsLang.map(t.v).join(', ') })}</p>}</div></section>}
+          {communsInt.length + communsLang.length > 0 && <section><h3>{t('fiche.communs')}</h3><div className="col" style={{ gap: 10 }}>{communsInt.length > 0 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{communsInt.map((x) => <span key={x} className="chip-commun">{t.v(x)}</span>)}</div>}{communsLang.length > 0 && <p className="small" style={{ margin: 0 }}>{t('fiche.communsLang', { x: communsLang.map(t.v).join(', ') })}</p>}</div></section>}
 
           {c.bio && <section><h3>{t('fiche.about')}</h3><p className="fiche-bio">{c.bio}</p></section>}
 
@@ -119,7 +119,7 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
 
           {(c.prompts ?? []).length > 0 && <section><h3>{t('fiche.prompts')}</h3><div className="col" style={{ gap: 10 }}>{(c.prompts ?? []).map((p) => <div key={p.q} className="qa-bloc"><small>{t(`q.${p.q}`)}</small><p>{p.a}</p></div>)}</div></section>}
 
-          {c.interets.length > 0 && <section><h3>{t('fiche.interests')}</h3><div className="dk-chips" style={{ gap: 8 }}>{c.interets.map((x) => <span key={x} className="pastille on" style={{ cursor: 'default' }}>{t.v(x)}</span>)}</div></section>}
+          {c.interets.length > 0 && <section><h3>{t('fiche.interests')}</h3><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{c.interets.map((x) => <span key={x} className="chip-interet">{t.v(x)}</span>)}</div></section>}
 
           <section><h3>{t('fiche.shareT')}</h3>
             <p className="small" style={{ color: '#5E4A53', fontSize: 13, margin: '0 0 10px' }}>{t('fiche.shareP')}</p>
