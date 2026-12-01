@@ -98,6 +98,8 @@ export const D: Record<string, [string, string]> = {
   'pile.refresh': ['Actualiser', 'Refresh'],
   'pile.profileOf': ['Profil de {name}, {age} ans', '{name}’s profile, {age}'],
   'pile.photoN': ['Photo {n} de {name}', 'Photo {n} of {name}'],
+  'pile.prevPhoto': ['Photo précédente', 'Previous photo'],
+  'pile.nextPhoto': ['Photo suivante', 'Next photo'],
   'pile.like': ['J’AIME', 'LIKE'],
   'pile.pass': ['PASSER', 'PASS'],
   'pile.seeAll': ['Voir tout le profil de {name}', 'See {name}’s full profile'],

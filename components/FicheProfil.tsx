@@ -5,8 +5,6 @@ import { BriefcaseIcon, CapIcon, CrownIcon, FlagIcon, GlobeIcon, HeartIcon, MsgI
 import { useT } from '@/components/I18n';
 import type { Carte } from '@/components/Pile';
 import { useDefilement } from '@/components/useDefilement';
-import { themeEffectif } from '@/lib/themes';
-import Link from 'next/link';
 import { lieu } from '@/lib/pays';
 import { signeZodiaque } from '@/lib/zodiac';
 
@@ -22,7 +20,6 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
   const [msg, setMsg] = useState<string>();
   const [copie, setCopie] = useState(false);
   const sb = useRef(supabaseBrowser()).current;
-  const th = themeEffectif(c);
   const [vue, setVue] = useState(0);
   useDefilement(c.photos.length, vue, setVue, true);
 
@@ -77,18 +74,24 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
   ].filter(Boolean) as { icone: React.ReactNode; label: string; val: string; large?: boolean }[];
 
   return (
-    <div className="fiche" data-theme={th ?? 'classique'} role="dialog" aria-modal="true" aria-label={t('pile.profileOf', { name: c.prenom, age: c.age })}>
+    <div className="fiche" data-theme="classique" role="dialog" aria-modal="true" aria-label={t('pile.profileOf', { name: c.prenom, age: c.age })}>
       <button className="fiche-close" onClick={onClose} aria-label={t('fiche.close')}><XIcon size={22} /></button>
       {apercu && <div role="status" style={{ position: 'absolute', top: 14, left: 14, right: 64, zIndex: 5, background: 'rgba(0,0,0,.65)', color: '#fff', padding: '8px 12px', borderRadius: 12, fontSize: 13 }}>{t('fiche.previewNote')}</div>}
       <div className="fiche-in">
-        <div className="fiche-ph">
-          {c.photos.map((src, n) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} className={n === vue ? 'on' : ''} src={src} alt={n === vue ? t('pile.photoN', { n: n + 1, name: c.prenom }) : ''} aria-hidden={n === vue ? undefined : true} decoding="async" />
-          ))}
-          {c.photos.length > 1 && <div className="fiche-bars" aria-hidden="true">{c.photos.map((_, n) => <i key={n} className={n === vue ? 'on' : ''} />)}</div>}
-          {c.verification_level > 0 && <span className="fiche-coin gauche"><ShieldIcon size={13} />{t(`lvl.${c.verification_level}`)}</span>}
-          {c.premium && <span className="fiche-coin droite badge-prem"><CrownIcon size={13} />{t('badge.premium')}</span>}
+        <div className="fiche-carrousel">
+          <div className="fiche-ph">
+            {c.photos.map((src, n) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={src} className={n === vue ? 'on' : ''} src={src} alt={n === vue ? t('pile.photoN', { n: n + 1, name: c.prenom }) : ''} aria-hidden={n === vue ? undefined : true} decoding="async" />
+            ))}
+            {c.photos.length > 1 && <>
+              <button type="button" className="fiche-zone g" aria-label={t('pile.prevPhoto')} onClick={() => setVue((vue - 1 + c.photos.length) % c.photos.length)} />
+              <button type="button" className="fiche-zone d" aria-label={t('pile.nextPhoto')} onClick={() => setVue((vue + 1) % c.photos.length)} />
+            </>}
+            {c.verification_level > 0 && <span className="fiche-coin gauche"><ShieldIcon size={13} />{t(`lvl.${c.verification_level}`)}</span>}
+            {c.premium && <span className="fiche-coin droite badge-prem"><CrownIcon size={13} />{t('badge.premium')}</span>}
+          </div>
+          {c.photos.length > 1 && <div className="fiche-dots" aria-hidden="true">{c.photos.map((_, n) => <i key={n} className={n === vue ? 'on' : ''} />)}</div>}
         </div>
         <div className="fiche-corps">
           <div>
@@ -117,8 +120,6 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
           {(c.prompts ?? []).length > 0 && <section><h3>{t('fiche.prompts')}</h3><div className="col" style={{ gap: 10 }}>{(c.prompts ?? []).map((p) => <div key={p.q} className="qa-bloc"><small>{t(`q.${p.q}`)}</small><p>{p.a}</p></div>)}</div></section>}
 
           {c.interets.length > 0 && <section><h3>{t('fiche.interests')}</h3><div className="dk-chips" style={{ gap: 8 }}>{c.interets.map((x) => <span key={x} className="pastille on" style={{ cursor: 'default' }}>{t.v(x)}</span>)}</div></section>}
-
-          {th && !voyeurPremium && <Link className="fiche-nudge" href="/abonnement#choix"><CrownIcon size={18} />{t('th.nudge')}</Link>}
 
           <section><h3>{t('fiche.shareT')}</h3>
             <p className="small" style={{ color: '#5E4A53', fontSize: 13, margin: '0 0 10px' }}>{t('fiche.shareP')}</p>
