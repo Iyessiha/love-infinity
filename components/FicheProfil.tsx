@@ -14,7 +14,7 @@ const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie',
 
 const normInteret = (s: string) => (s.trim().toLowerCase() === 'voyages' ? 'voyage' : s.trim().toLowerCase());
 
-/** Fiche profil signature (sombre) : photo encadrée, points communs, en bref, astro, intérêts, langues, lieux favoris, mon idéal et partage. */
+/** Fiche profil signature (Crème & Prune) : photo encadrée, points communs, en bref, astro, intérêts, langues, lieux favoris, mon idéal et partage. */
 export function FicheProfil({
   voyeurPremium = true,
   apercu = false,
