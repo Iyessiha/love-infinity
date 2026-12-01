@@ -103,7 +103,6 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
                 <button type="button" className="fiche-zone g" aria-label={t('pile.prevPhoto')} onClick={() => setVue((vue - 1 + c.photos.length) % c.photos.length)} />
                 <button type="button" className="fiche-zone d" aria-label={t('pile.nextPhoto')} onClick={() => setVue((vue + 1) % c.photos.length)} />
               </>}
-              {c.verification_level > 0 && <span className="fiche-coin gauche"><ShieldIcon size={13} />{t(c.verification_level === 2 ? 'badge.verif2' : `lvl.${c.verification_level}`)}</span>}
               {c.premium && <span className="fiche-coin droite badge-prem"><CrownIcon size={13} />{t('badge.premium')}</span>}
             </div>
           </div>
@@ -111,7 +110,7 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
         </div>
         <div className="fiche-corps">
           <div>
-            <div className="fiche-nom">{c.prenom}<span>{c.age}</span>{enLigne && <i className="fiche-point" title={t('chat.online')} aria-label={t('chat.online')} />}</div>
+            <div className="fiche-nom">{c.prenom}<span>{c.age}</span>{enLigne && <i className="fiche-point" title={t('chat.online')} aria-label={t('chat.online')} />}{c.verification_level > 0 && <span className="badge-verif"><ShieldIcon size={12} />{t(c.verification_level === 2 ? 'badge.verif2' : `lvl.${c.verification_level}`)}</span>}</div>
             <div className="fiche-sous"><PinIcon />{lieu(c.ville, c.pays, t.lang)}{c.profession ? ` · ${c.profession}` : ''}{astro ? ` · ${astro.emoji} ${t(`signe.${astro.cle}`)}` : ''}</div>
           </div>
 
