@@ -86,7 +86,7 @@
 .fiche-corps{padding:20px 24px;display:flex;flex-direction:column;gap:28px;position:relative;background:var(--creme)}
 .fiche-nom{font:700 32px/1.1 'Playfair Display',Georgia,serif;color:var(--prune);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .fiche-point{width:10px;height:10px;border-radius:5px;background:#5FD16B;flex:none;align-self:center}
-.fiche-nom span{font:600 26px Nunito,sans-serif;color:var(--mute)}
+.fiche-nom > span:not(.badge-verif){font:600 26px Nunito,sans-serif;color:var(--mute)}
 .fiche-sous{display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:700;font-size:15px;margin-top:6px}
 .fiche h3{margin:0 0 10px;font:800 13px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .fiche-bio{font-size:16px;line-height:1.55;color:var(--txt);white-space:pre-wrap}
