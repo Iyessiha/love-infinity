@@ -7,6 +7,7 @@ import type { Carte } from '@/components/Pile';
 import { useDefilement } from '@/components/useDefilement';
 import { lieu } from '@/lib/pays';
 import { signeZodiaque } from '@/lib/zodiac';
+import { themeEffectif } from '@/lib/themes';
 
 const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
 
@@ -72,6 +73,7 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
   }
 
   const depuis = t.date(c.membre_depuis, { month: 'long', year: 'numeric' });
+  const th = themeEffectif(c);
   const astro = c.birth_date ? signeZodiaque(c.birth_date) : null;
   const communsInt = (communs?.interets ?? []).filter((x) => c.interets.includes(x));
   const communsLang = (communs?.langues ?? []).filter((x) => c.langues.includes(x));
@@ -91,17 +93,19 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
       {apercu && <div role="status" style={{ position: 'absolute', top: 14, left: 14, right: 64, zIndex: 5, background: 'rgba(0,0,0,.65)', color: '#fff', padding: '8px 12px', borderRadius: 12, fontSize: 13 }}>{t('fiche.previewNote')}</div>}
       <div className="fiche-in">
         <div className="fiche-carrousel">
-          <div className="fiche-ph">
-            {c.photos.map((src, n) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} className={n === vue ? 'on' : ''} src={src} alt={n === vue ? t('pile.photoN', { n: n + 1, name: c.prenom }) : ''} aria-hidden={n === vue ? undefined : true} decoding="async" />
-            ))}
-            {c.photos.length > 1 && <>
-              <button type="button" className="fiche-zone g" aria-label={t('pile.prevPhoto')} onClick={() => setVue((vue - 1 + c.photos.length) % c.photos.length)} />
-              <button type="button" className="fiche-zone d" aria-label={t('pile.nextPhoto')} onClick={() => setVue((vue + 1) % c.photos.length)} />
-            </>}
-            {c.verification_level > 0 && <span className="fiche-coin gauche"><ShieldIcon size={13} />{t(c.verification_level === 2 ? 'badge.verif2' : `lvl.${c.verification_level}`)}</span>}
-            {c.premium && <span className="fiche-coin droite badge-prem"><CrownIcon size={13} />{t('badge.premium')}</span>}
+          <div className={`fiche-cadre${th ? ` cadre-${th}` : ''}`}>
+            <div className="fiche-ph">
+              {c.photos.map((src, n) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={src} className={n === vue ? 'on' : ''} src={src} alt={n === vue ? t('pile.photoN', { n: n + 1, name: c.prenom }) : ''} aria-hidden={n === vue ? undefined : true} decoding="async" />
+              ))}
+              {c.photos.length > 1 && <>
+                <button type="button" className="fiche-zone g" aria-label={t('pile.prevPhoto')} onClick={() => setVue((vue - 1 + c.photos.length) % c.photos.length)} />
+                <button type="button" className="fiche-zone d" aria-label={t('pile.nextPhoto')} onClick={() => setVue((vue + 1) % c.photos.length)} />
+              </>}
+              {c.verification_level > 0 && <span className="fiche-coin gauche"><ShieldIcon size={13} />{t(c.verification_level === 2 ? 'badge.verif2' : `lvl.${c.verification_level}`)}</span>}
+              {c.premium && <span className="fiche-coin droite badge-prem"><CrownIcon size={13} />{t('badge.premium')}</span>}
+            </div>
           </div>
           {c.photos.length > 1 && <div className="fiche-dots" aria-hidden="true">{c.photos.map((_, n) => <i key={n} className={n === vue ? 'on' : ''} />)}</div>}
         </div>

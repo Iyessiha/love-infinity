@@ -59,6 +59,16 @@
 .fiche-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s ease}
 .fiche-ph img.on{opacity:1}
 .fiche-ph::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,rgba(33,6,20,.45));pointer-events:none}
+.fiche-cadre{border-radius:32px}
+.fiche-cadre.cadre-nuit,.fiche-cadre.cadre-or,.fiche-cadre.cadre-soleil,.fiche-cadre.cadre-lagune,.fiche-cadre.cadre-bogolan,.fiche-cadre.cadre-wax,.fiche-cadre.cadre-gentleman{padding:4px}
+.fiche-cadre.cadre-nuit .fiche-ph,.fiche-cadre.cadre-or .fiche-ph,.fiche-cadre.cadre-soleil .fiche-ph,.fiche-cadre.cadre-lagune .fiche-ph,.fiche-cadre.cadre-bogolan .fiche-ph,.fiche-cadre.cadre-wax .fiche-ph,.fiche-cadre.cadre-gentleman .fiche-ph{border-radius:28px}
+.fiche-cadre.cadre-nuit{background:linear-gradient(135deg,#F7B042,#18274F)}
+.fiche-cadre.cadre-or{background:linear-gradient(135deg,#F7B042,#201B13)}
+.fiche-cadre.cadre-soleil{background:linear-gradient(135deg,#F08A24,#FFF4E2)}
+.fiche-cadre.cadre-lagune{background:linear-gradient(135deg,#E3A92F,#0B5A52)}
+.fiche-cadre.cadre-bogolan{background:linear-gradient(135deg,#B5651D,#5A3A1E)}
+.fiche-cadre.cadre-wax{background:linear-gradient(135deg,#E8602C,#0F5E73)}
+.fiche-cadre.cadre-gentleman{background:linear-gradient(135deg,#C9B27C,#16191F)}
 .fiche-zone{position:absolute;top:0;bottom:0;width:38%;border:0;background:transparent;cursor:pointer;z-index:2}
 .fiche-zone.g{left:0}
 .fiche-zone.d{right:0}
