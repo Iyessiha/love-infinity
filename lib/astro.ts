@@ -23,19 +23,20 @@ type MetaAstro = {
   compEn: string;
 };
 
+// \uFE0E force le rendu typographique monochrome (évite le carré violet emoji sur Windows/Chrome/Android).
 const SIGNES: Record<SigneAstro, MetaAstro> = {
-  belier: { emoji: '♈', fr: 'Bélier', avecFr: 'le Bélier', compFr: 'Lion, Sagittaire', en: 'Aries', compEn: 'Leo, Sagittarius' },
-  taureau: { emoji: '♉', fr: 'Taureau', avecFr: 'le Taureau', compFr: 'Vierge, Capricorne', en: 'Taurus', compEn: 'Virgo, Capricorn' },
-  gemeaux: { emoji: '♊', fr: 'Gémeaux', avecFr: 'les Gémeaux', compFr: 'Balance, Verseau', en: 'Gemini', compEn: 'Libra, Aquarius' },
-  cancer: { emoji: '♋', fr: 'Cancer', avecFr: 'le Cancer', compFr: 'Scorpion, Poissons', en: 'Cancer', compEn: 'Scorpio, Pisces' },
-  lion: { emoji: '♌', fr: 'Lion', avecFr: 'le Lion', compFr: 'Bélier, Sagittaire', en: 'Leo', compEn: 'Aries, Sagittarius' },
-  vierge: { emoji: '♍', fr: 'Vierge', avecFr: 'la Vierge', compFr: 'Taureau, Capricorne', en: 'Virgo', compEn: 'Taurus, Capricorn' },
-  balance: { emoji: '♎', fr: 'Balance', avecFr: 'la Balance', compFr: 'Gémeaux, Verseau', en: 'Libra', compEn: 'Gemini, Aquarius' },
-  scorpion: { emoji: '♏', fr: 'Scorpion', avecFr: 'le Scorpion', compFr: 'Cancer, Poissons', en: 'Scorpio', compEn: 'Cancer, Pisces' },
-  sagittaire: { emoji: '♐', fr: 'Sagittaire', avecFr: 'le Sagittaire', compFr: 'Bélier, Lion', en: 'Sagittarius', compEn: 'Aries, Leo' },
-  capricorne: { emoji: '♑', fr: 'Capricorne', avecFr: 'le Capricorne', compFr: 'Taureau, Vierge', en: 'Capricorn', compEn: 'Taurus, Virgo' },
-  verseau: { emoji: '♒', fr: 'Verseau', avecFr: 'le Verseau', compFr: 'Gémeaux, Balance', en: 'Aquarius', compEn: 'Gemini, Libra' },
-  poissons: { emoji: '♓', fr: 'Poissons', avecFr: 'les Poissons', compFr: 'Cancer, Scorpion', en: 'Pisces', compEn: 'Cancer, Scorpio' },
+  belier: { emoji: '♈\uFE0E', fr: 'Bélier', avecFr: 'le Bélier', compFr: 'Lion, Sagittaire', en: 'Aries', compEn: 'Leo, Sagittarius' },
+  taureau: { emoji: '♉\uFE0E', fr: 'Taureau', avecFr: 'le Taureau', compFr: 'Vierge, Capricorne', en: 'Taurus', compEn: 'Virgo, Capricorn' },
+  gemeaux: { emoji: '♊\uFE0E', fr: 'Gémeaux', avecFr: 'les Gémeaux', compFr: 'Balance, Verseau', en: 'Gemini', compEn: 'Libra, Aquarius' },
+  cancer: { emoji: '♋\uFE0E', fr: 'Cancer', avecFr: 'le Cancer', compFr: 'Scorpion, Poissons', en: 'Cancer', compEn: 'Scorpio, Pisces' },
+  lion: { emoji: '♌\uFE0E', fr: 'Lion', avecFr: 'le Lion', compFr: 'Bélier, Sagittaire', en: 'Leo', compEn: 'Aries, Sagittarius' },
+  vierge: { emoji: '♍\uFE0E', fr: 'Vierge', avecFr: 'la Vierge', compFr: 'Taureau, Capricorne', en: 'Virgo', compEn: 'Taurus, Capricorn' },
+  balance: { emoji: '♎\uFE0E', fr: 'Balance', avecFr: 'la Balance', compFr: 'Gémeaux, Verseau', en: 'Libra', compEn: 'Gemini, Aquarius' },
+  scorpion: { emoji: '♏\uFE0E', fr: 'Scorpion', avecFr: 'le Scorpion', compFr: 'Cancer, Poissons', en: 'Scorpio', compEn: 'Cancer, Pisces' },
+  sagittaire: { emoji: '♐\uFE0E', fr: 'Sagittaire', avecFr: 'le Sagittaire', compFr: 'Bélier, Lion', en: 'Sagittarius', compEn: 'Aries, Leo' },
+  capricorne: { emoji: '♑\uFE0E', fr: 'Capricorne', avecFr: 'le Capricorne', compFr: 'Taureau, Vierge', en: 'Capricorn', compEn: 'Taurus, Virgo' },
+  verseau: { emoji: '♒\uFE0E', fr: 'Verseau', avecFr: 'le Verseau', compFr: 'Gémeaux, Balance', en: 'Aquarius', compEn: 'Gemini, Libra' },
+  poissons: { emoji: '♓\uFE0E', fr: 'Poissons', avecFr: 'les Poissons', compFr: 'Cancer, Scorpion', en: 'Pisces', compEn: 'Cancer, Scorpio' },
 };
 
 /** Calcule le signe astrologique à partir d'une date AAAA-MM-JJ sans exposer la date de naissance. */
@@ -82,6 +83,6 @@ export function infoAstro(signe: SigneAstro, lang: Lang = 'fr') {
     emoji: s.emoji,
     nom: s.fr,
     titre: `Signe : ${s.fr}`,
-    texte: `Signes qui s'entendent souvent bien avec ${s.avecFr} : ${s.compFr}. Pour rire, pas pour décider.`,
+    texte: `Signes qui s’entendent souvent bien avec ${s.avecFr} : ${s.compFr}. Pour rire, pas pour décider.`,
   };
 }

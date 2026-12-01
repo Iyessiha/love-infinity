@@ -7,13 +7,23 @@ import { LangSwitch, useT } from '@/components/I18n';
 import { NotifReglages } from '@/components/NotifReglages';
 import { SonsReglage } from '@/components/SonsReglage';
 import { InstallReglage } from '@/components/InstallReglage';
+import { EVT_PRESENCE } from '@/components/PresenceApp';
 import '@/app/membre.css';
 
-export function Parametres({ email, pause: pause0, anon: anon0, premium }: { email: string; pause: boolean; anon: boolean; premium: boolean }) {
+export function Parametres({ email, pause: pause0, anon: anon0, presence: presence0, premium }: { email: string; pause: boolean; anon: boolean; presence: boolean; premium: boolean }) {
   const t = useT();
   const router = useRouter();
   const [pause, setPause] = useState(pause0);
   const [anon, setAnon] = useState(anon0);
+  const [presence, setPresence] = useState(presence0);
+  async function basculerPresence() {
+    const nv = !presence;
+    const { error } = await supabaseBrowser().rpc('regler_presence', { p_actif: nv });
+    if (!error) {
+      setPresence(nv);
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVT_PRESENCE, { detail: nv }));
+    }
+  }
   async function basculerAnon() {
     const nv = !anon;
     const { error } = await supabaseBrowser().rpc('regler_vue_anonyme', { p_actif: nv });
@@ -58,6 +68,11 @@ export function Parametres({ email, pause: pause0, anon: anon0, premium }: { ema
         {premium
           ? <button type="button" className="cta ghost" onClick={basculerAnon}>{anon ? t('set.anonOn') : t('set.anonOff')}</button>
           : <Link className="cta ghost" href="/abonnement">{t('set.anonLock')}</Link>}
+      </section>
+      <section className="reglage">
+        <h2>{t('set.presenceT')} <span className="small">· {presence ? t('set.presenceOn') : t('set.presenceOff')}</span></h2>
+        <p>{t('set.presenceP')}</p>
+        <button type="button" className="cta ghost" onClick={basculerPresence}>{presence ? t('set.presenceBtnOff') : t('set.presenceBtnOn')}</button>
       </section>
       <InstallReglage />
       <NotifReglages />

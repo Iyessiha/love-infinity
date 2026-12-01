@@ -40,7 +40,7 @@ export const StyleProfil = forwardRef<StyleHandle, { theme: string; prompts: Pro
 
   return (
     <section className="ed-style">
-      <details className="ed-acc"><summary className="ed-sum"><span>{t('sty.prompts')}</span></summary>
+      <details className="ed-acc"><summary className="ed-sum"><span className="ed-sum-t">{t('sty.prompts')}</span><span className="ed-sum-v">{`${prompts.filter((p) => p.q && p.a.trim()).length} / 3`}</span></summary>
       <p className="small">{t('sty.promptsP')}</p>
       {prompts.map((p, i) => (
         <div key={i} className="qa">
@@ -56,7 +56,7 @@ export const StyleProfil = forwardRef<StyleHandle, { theme: string; prompts: Pro
 
       </details>
 
-      <details className="ed-acc" open><summary className="ed-sum"><span>{t('sty.theme')}</span></summary>
+      <details className="ed-acc" open><summary className="ed-sum"><span className="ed-sum-t">{t('sty.theme')}</span><span className="ed-sum-v">{t(`th.${theme}`)}</span></summary>
       <p className="small">{t('sty.themeP')}</p>
       {apercu && (
         <div className="apercu-wrap" aria-label={t('sty.preview')}>

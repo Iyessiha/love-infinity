@@ -70,15 +70,19 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
   const liste = (profils ?? []) as Ligne[];
   const [urls, extras] = await Promise.all([
     urlsPhotos(supabase, [...liste.flatMap((p) => p.photos ?? []), moiPhoto?.[0]?.path]),
-    enrichirProfils(liste.map((p) => p.id)),
+    enrichirProfils(liste.map((p) => p.id), supabase),
   ]);
-  const cartes: Carte[] = liste.map((p) => ({
-    ...p,
-    ...(extras.get(p.id) ?? {}),
-    interets: p.interets ?? [],
-    langues: p.langues ?? [],
-    photos: (p.photos ?? []).map((x) => urls.get(x)).filter((x): x is string => !!x),
-  }));
+  const cartes: Carte[] = liste.map((p) => {
+    const extra = extras.get(p.id);
+    return {
+      ...p,
+      ...(extra ?? {}),
+      premium: Boolean(p.premium || extra?.premium),
+      interets: p.interets ?? [],
+      langues: p.langues ?? [],
+      photos: (p.photos ?? []).map((x) => urls.get(x)).filter((x): x is string => !!x),
+    };
+  });
 
   return (
     <>

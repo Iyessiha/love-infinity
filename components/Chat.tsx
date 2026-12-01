@@ -105,31 +105,40 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
 
   useEffect(() => {
     charger();
-    const ch = sb.channel(`chat-${matchId}`, { config: { presence: { key: moi } } })
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, (p) => {
-        const m = p.new as Msg;
-        setMsgs((l) => (l.some((x) => x.id === m.id) ? l : [...l, m]));
-        if (m.sender_id !== moi) {
-          void sb.rpc('marquer_lus', { p_match: matchId }).then(() => undefined);
-          if (!procheBas.current) setNouveaux((n) => n + 1);
-        }
-      })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, (p) => {
-        const m = p.new as Msg;
-        setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, read_at: m.read_at, deleted_at: m.deleted_at, body: m.body, edited_at: m.edited_at } : x)));
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, () => { void charger(); })
-      .on('presence', { event: 'sync' }, () => {
-        const autres = (ch.presenceState() as Record<string, { typing?: boolean }[]>)[autreId] ?? [];
-        setEnLigne(autres.length > 0);
-        setEcrit(autres.some((x) => x.typing));
-      })
-      .subscribe((statut) => { if (statut === 'SUBSCRIBED') void ch.track({ typing: false }); });
-    canal.current = ch;
+    let annule = false;
+    let ch: ReturnType<typeof sb.channel> | null = null;
+    (async () => {
+      const nom = `chat-${matchId}`;
+      const existants = sb.getChannels().filter((x) => x.topic === `realtime:${nom}`);
+      if (existants.length) await Promise.all(existants.map((x) => sb.removeChannel(x)));
+      if (annule) return;
+      const canalActif = sb.channel(nom, { config: { presence: { key: moi } } })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, (p) => {
+          const m = p.new as Msg;
+          setMsgs((l) => (l.some((x) => x.id === m.id) ? l : [...l, m]));
+          if (m.sender_id !== moi) {
+            void sb.rpc('marquer_lus', { p_match: matchId }).then(() => undefined);
+            if (!procheBas.current) setNouveaux((n) => n + 1);
+          }
+        })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, (p) => {
+          const m = p.new as Msg;
+          setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, read_at: m.read_at, deleted_at: m.deleted_at, body: m.body, edited_at: m.edited_at } : x)));
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, () => { void charger(); })
+        .on('presence', { event: 'sync' }, () => {
+          const autres = (canalActif.presenceState() as Record<string, { typing?: boolean }[]>)[autreId] ?? [];
+          setEnLigne(autres.length > 0);
+          setEcrit(autres.some((x) => x.typing));
+        })
+        .subscribe((statut) => { if (statut === 'SUBSCRIBED') void canalActif.track({ typing: false }); });
+      ch = canalActif;
+      canal.current = canalActif;
+    })();
     const filet = setInterval(() => { if (document.visibilityState === 'visible') charger(); }, 30000);
     const retour = () => { if (document.visibilityState === 'visible') charger(); };
     document.addEventListener('visibilitychange', retour);
-    return () => { clearInterval(filet); document.removeEventListener('visibilitychange', retour); canal.current = null; void sb.removeChannel(ch); };
+    return () => { annule = true; clearInterval(filet); document.removeEventListener('visibilitychange', retour); canal.current = null; if (ch) void sb.removeChannel(ch); };
   }, [charger, sb, matchId, moi, autreId]);
 
   const defiler = useCallback((doux = true) => { bas.current?.scrollIntoView({ block: 'end', behavior: doux ? 'smooth' : 'auto' }); setNouveaux(0); }, []);

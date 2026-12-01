@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Chat } from '@/components/Chat';
-import { monThemeFond } from '@/lib/themes';
+import { themeFond } from '@/lib/themes';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
@@ -13,18 +13,21 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { supabase, user } = await requireComplet();
   const t = await getT();
-  const themeF = await monThemeFond(supabase, user.id);
-  const { data: abo } = await supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle();
-  const premium = Boolean(abo && abo.plan === 'premium' && new Date(abo.expires_at) > new Date());
 
-  const { data: matchs } = await supabase.rpc('mes_matchs');
+  // Tout ce qui ne dépend pas du match est lancé en parallèle (au lieu d'être enchaîné requête après requête, ce qui ralentissait l'ouverture d'une conversation).
+  const [{ data: pr }, { data: abo }, { data: matchs }, { data: msgs }] = await Promise.all([
+    supabase.from('profiles').select('theme').eq('id', user.id).maybeSingle(),
+    supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
+    supabase.rpc('mes_matchs'),
+    supabase.from('messages').select('id,sender_id,body,created_at,read_at,reply_to,deleted_at,edited_at').eq('match_id', id).order('created_at', { ascending: true }).limit(200),
+  ]);
+  const premium = Boolean(abo && abo.plan === 'premium' && new Date(abo.expires_at) > new Date());
+  const themeF = themeFond(pr?.theme, premium);
+
   const m = (matchs ?? []).find((x: { match_id: string }) => x.match_id === id) as { autre_id: string; prenom: string; photo_path: string | null; cree_le: string } | undefined;
   if (!m) notFound();
 
-  const [{ data: msgs }, urls] = await Promise.all([
-    supabase.from('messages').select('id,sender_id,body,created_at,read_at,reply_to,deleted_at,edited_at').eq('match_id', id).order('created_at', { ascending: true }).limit(200),
-    urlsPhotos(supabase, [m.photo_path]),
-  ]);
+  const urls = await urlsPhotos(supabase, [m.photo_path]);
 
   return (
     <I18nProvider lang={t.lang}>

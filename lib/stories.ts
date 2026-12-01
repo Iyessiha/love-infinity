@@ -14,7 +14,8 @@ export async function chargerStories(supabase: SupabaseClient): Promise<StoryGro
     const ch = lignes.filter((l) => l.path && (l.kind === 'video') === video).map((l) => l.path as string);
     return ch.length ? (await adm.storage.from(bucket).createSignedUrls(ch, 3600)).data ?? [] : [];
   };
-  const signees = [...(await sign('photos', false)), ...(await sign('clips', true))];
+  const [photos, clips] = await Promise.all([sign('photos', false), sign('clips', true)]);
+  const signees = [...photos, ...clips];
   const groupes: StoryGroup[] = [];
   for (const l of lignes) {
     const url = l.kind === 'texte' ? '' : signees.find((s) => s.path === l.path)?.signedUrl ?? undefined;

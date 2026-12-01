@@ -23,7 +23,7 @@ export async function ApercuProfils({ profils }: { profils: Apercu[] }) {
           <div className="col" style={{ padding: 16, gap: 4 }}>
             <b style={{ fontSize: 20 }}>{p.prenom}, {p.age}</b>
             <span className="small">{[p.ville, p.intention ? t.v(p.intention) : null].filter(Boolean).join(' · ')}</span>
-            {p.verification_level > 0 && <span className="small" style={{ color: '#1F6B41' }}>{t(`lvl.${p.verification_level}`)}</span>}
+            {p.verification_level > 0 && <span className="small" style={{ color: '#1F6B41' }}>{t(p.verification_level === 2 ? 'badge.verif2' : `lvl.${p.verification_level}`)}</span>}
           </div>
         </article>
       ))}
