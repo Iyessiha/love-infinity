@@ -532,6 +532,15 @@
 .bulle2.ecrit i:nth-child(2){animation-delay:.18s}.bulle2.ecrit i:nth-child(3){animation-delay:.36s}
 @keyframes ecrit{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
 .vers-bas{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);border:0;background:var(--prune);color:var(--creme);font:800 13px Nunito,sans-serif;border-radius:999px;padding:9px 16px;min-height:40px;box-shadow:0 8px 18px -8px rgba(33,6,20,.6);cursor:pointer}
+@keyframes nudgeChute{from{transform:translateY(-120%)}to{transform:translateY(0)}}
+.nudge-inactif{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(14px,calc(50% - 223px));right:max(14px,calc(50% - 223px));z-index:60;display:flex;gap:10px;align-items:flex-start;background:#FFF;color:#2E1A12;border-radius:18px;padding:14px;box-shadow:0 14px 30px -12px rgba(33,6,20,.4);animation:nudgeChute .35s cubic-bezier(.2,.9,.3,1)}
+.nudge-inactif svg{flex:none;margin-top:2px;color:#E8873A}
+.nudge-inactif b{display:block;font-size:14px}
+.nudge-inactif p{margin:2px 0 0;font-size:13px;color:#5E4A53}
+.nudge-inactif-act{display:flex;flex-direction:column;gap:6px;flex:none}
+.nudge-inactif-act .cta{padding:0 14px;font-size:13px;white-space:nowrap}
+.nudge-inactif-act button{border:0;background:transparent;color:#5E4A53;font:700 12px Nunito,sans-serif;cursor:pointer;padding:2px}
+@media (prefers-reduced-motion:reduce){.nudge-inactif{animation:none}}
 .chat-av{position:relative;overflow:visible}
 .chat-av img{border-radius:23px}
 .chat-on{position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:#2FB26B;border:2.5px solid var(--creme)}

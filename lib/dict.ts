@@ -29,6 +29,10 @@ export const D: Record<string, [string, string]> = {
   'fiche.modeClair': ['Passer en mode clair', 'Switch to light mode'],
   'fiche.modeSombre': ['Passer en mode sombre', 'Switch to dark mode'],
   'fiche.swipeClose': ['Glisser vers le bas pour fermer', 'Swipe down to close'],
+  'dec.idleT': ['Toujours là ?', 'Still there?'],
+  'dec.idleP': ['Pendant que tu réfléchis, jette un œil à tes conversations en cours.', "While you think it over, check out your ongoing conversations."],
+  'dec.idleGo': ['Voir le fil', 'Go to messages'],
+  'dec.idleStay': ['Continuer ici', 'Keep browsing'],
 
   // Raisons de signalement
   'rs.faux_profil': ['Faux profil', 'Fake profile'],

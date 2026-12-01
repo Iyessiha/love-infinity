@@ -48,6 +48,19 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
     ch.on('presence', { event: 'sync' }, maj).subscribe();
     return () => { void sb.removeChannel(ch); };
   }, []);
+  const [inactif, setInactif] = useState(false);
+  const minuteurInactif = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => {
+    function reinitialiser() {
+      setInactif(false);
+      clearTimeout(minuteurInactif.current);
+      minuteurInactif.current = setTimeout(() => setInactif(true), 25000);
+    }
+    reinitialiser();
+    const evs = ['pointerdown', 'keydown', 'touchstart', 'scroll', 'wheel'] as const;
+    evs.forEach((e) => window.addEventListener(e, reinitialiser, { passive: true }));
+    return () => { clearTimeout(minuteurInactif.current); evs.forEach((e) => window.removeEventListener(e, reinitialiser)); };
+  }, [i]);
   const [mode, setMode] = useState<'' | 'glisse' | 'vole' | 'retour'>('');
   const [boostJusqua, setBoostJusqua] = useState(boost?.actif_jusqua ?? null);
   const [boostOccupe, setBoostOccupe] = useState(false);
@@ -187,6 +200,16 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
       {filtreOuvert && <FeuilleFiltres f={filtres} premium={Boolean(abonne)} onClose={() => setFiltreOuvert(false)} />}
       {upsell && <FeuilleLimite onClose={() => setUpsell(false)} />}
       {match && <EcranMatch c={match.c} moi={moi} matchId={match.id} onClose={() => setMatch(null)} />}
+      {inactif && !fiche && !match && !filtreOuvert && !ecrire && !upsell && (
+        <div className="nudge-inactif" role="note">
+          <MsgIcon size={18} />
+          <div><b>{t('dec.idleT')}</b><p>{t('dec.idleP')}</p></div>
+          <div className="nudge-inactif-act">
+            <Link href="/matchs" className="cta" style={{ height: 38 }}>{t('dec.idleGo')}</Link>
+            <button type="button" onClick={() => setInactif(false)}>{t('dec.idleStay')}</button>
+          </div>
+        </div>
+      )}
     </>
   );
 
