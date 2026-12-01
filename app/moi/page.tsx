@@ -65,7 +65,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           <Link className="moi-edit" href="/moi/modifier" aria-label={t('me.edit')}><EditIcon size={20} /></Link>
           {(niveau > 0 || (actif && abo?.plan === 'premium')) && (
             <div className="moi-badges">
-              {niveau > 0 && <span className="fiche-badge-verif"><ShieldIcon size={13} />{t(`lvl.${Math.min(3, niveau)}`)}</span>}
+              {niveau > 0 && <span className="fiche-badge-verif"><ShieldIcon size={13} />{t(niveau === 2 ? 'badge.verif2' : `lvl.${Math.min(3, niveau)}`)}</span>}
               {actif && abo?.plan === 'premium' && <em className="badge-prem"><CrownIcon size={13} />{t('badge.premium')}</em>}
             </div>
           )}

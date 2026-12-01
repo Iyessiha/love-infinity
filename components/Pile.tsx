@@ -18,7 +18,7 @@ export type Carte = {
   id: string; prenom: string; age: number; ville: string; bio: string | null; intention: string | null;
   profession: string | null; pays?: string; interets: string[]; langues: string[]; verification_level: number;
   taille_cm: number | null; etudes: string | null; membre_depuis: string; photos: string[];
-  theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean;
+  theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean; birth_date?: string | null; presence_visible?: boolean;
   astro?: SigneAstro; en_ligne?: boolean; booste?: boolean;
   style_vie?: string | null; premier_rdv?: string | null; musique?: string | null;
   enfants?: string | null; religion?: string | null; lieux_favoris?: LieuFavori[];
@@ -44,6 +44,27 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const [ecrire, setEcrire] = useState(false);
   const [filtreOuvert, setFiltreOuvert] = useState(false);
   const [dx, setDx] = useState(0);
+  const [enLigne, setEnLigne] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    const sb = supabaseBrowser();
+    const ch = sb.channel('presence-global');
+    const maj = () => setEnLigne(new Set(Object.keys(ch.presenceState())));
+    ch.on('presence', { event: 'sync' }, maj).subscribe();
+    return () => { void sb.removeChannel(ch); };
+  }, []);
+  const [inactif, setInactif] = useState(false);
+  const minuteurInactif = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => {
+    function reinitialiser() {
+      setInactif(false);
+      clearTimeout(minuteurInactif.current);
+      minuteurInactif.current = setTimeout(() => setInactif(true), 25000);
+    }
+    reinitialiser();
+    const evs = ['pointerdown', 'keydown', 'touchstart', 'scroll', 'wheel'] as const;
+    evs.forEach((e) => window.addEventListener(e, reinitialiser, { passive: true }));
+    return () => { clearTimeout(minuteurInactif.current); evs.forEach((e) => window.removeEventListener(e, reinitialiser)); };
+  }, [i]);
   const [mode, setMode] = useState<'' | 'glisse' | 'vole' | 'retour'>('');
   const [boostJusqua, setBoostJusqua] = useState(boost?.actif_jusqua ?? null);
   const [boostOccupe, setBoostOccupe] = useState(false);
@@ -183,6 +204,16 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
       {filtreOuvert && <FeuilleFiltres f={filtres} premium={Boolean(abonne)} onClose={() => setFiltreOuvert(false)} />}
       {upsell && <FeuilleLimite onClose={() => setUpsell(false)} />}
       {match && <EcranMatch c={match.c} moi={moi} matchId={match.id} onClose={() => setMatch(null)} />}
+      {inactif && !fiche && !match && !filtreOuvert && !ecrire && !upsell && (
+        <div className="nudge-inactif" role="note">
+          <MsgIcon size={18} />
+          <div><b>{t('dec.idleT')}</b><p>{t('dec.idleP')}</p></div>
+          <div className="nudge-inactif-act">
+            <Link href="/matchs" className="cta" style={{ height: 38 }}>{t('dec.idleGo')}</Link>
+            <button type="button" onClick={() => setInactif(false)}>{t('dec.idleStay')}</button>
+          </div>
+        </div>
+      )}
     </>
   );
 
@@ -233,7 +264,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
           </div>
           {c.photos.length > 1 && <div className="dk-bars" aria-hidden="true">{c.photos.map((_, n) => <i key={n} className={n === photo ? 'on' : ''} />)}</div>}
           {th && !premium && <button type="button" className="dk-pill" onClick={(e) => { e.stopPropagation(); router.push('/abonnement#choix'); }}><CrownIcon size={12} />{t('th.premiumPill')}</button>}
-          {c.verification_level > 0 && <span className="dk-verif"><ShieldIcon size={14} />{t(`lvl.${Math.min(3, c.verification_level)}`)}</span>}
+          {c.verification_level > 0 && <span className="dk-verif"><ShieldIcon size={14} />{t(c.verification_level === 2 ? 'badge.verif2' : `lvl.${Math.min(3, c.verification_level)}`)}</span>}
           <span className="dk-stamp l" style={{ opacity: dx > 0 ? p : 0 }}>{t('pile.like')}</span>
           <span className="dk-stamp p" style={{ opacity: dx < 0 ? p : 0 }}>{t('pile.pass')}</span>
           <div className="dk-info">
@@ -261,7 +292,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
       </div>
       <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}{!abonne && <> · <Link href="/abonnement?plan=essentiel#choix" className="dk-up">{t('up.tip')}</Link></>}</>}</p>
 
-      {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} commun={{ interets: moi.interets, langues: moi.langues }} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setPhoto(0); setI((n) => n + 1); }} />}
+      {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} commun={{ interets: moi.interets, langues: moi.langues }} enLigne={c.presence_visible !== false && Boolean(enLigne.has(c.id) || c.en_ligne)} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setPhoto(0); setI((n) => n + 1); }} />}
       {ecrire && <FeuilleMessage c={c} peutEcrire={peutEcrire} envoi={envoi} erreur={erreur?.message} onClose={() => setEcrire(false)} onEnvoyer={envoyerMessage} />}
       {overlays}
     </div>

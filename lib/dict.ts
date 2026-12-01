@@ -25,6 +25,14 @@ export const D: Record<string, [string, string]> = {
   'lvl.1': ['Photos vérifiées', 'Photos verified'],
   'lvl.2': ['Selfie vérifié', 'Selfie verified'],
   'lvl.3': ['Identité vérifiée', 'Identity verified'],
+  'badge.verif2': ['Vérifié', 'Verified'],
+  'fiche.modeClair': ['Passer en mode clair', 'Switch to light mode'],
+  'fiche.modeSombre': ['Passer en mode sombre', 'Switch to dark mode'],
+  'fiche.swipeClose': ['Glisser vers le bas pour fermer', 'Swipe down to close'],
+  'dec.idleT': ['Toujours là ?', 'Still there?'],
+  'dec.idleP': ['Pendant que tu réfléchis, jette un œil à tes conversations en cours.', "While you think it over, check out your ongoing conversations."],
+  'dec.idleGo': ['Voir le fil', 'Go to messages'],
+  'dec.idleStay': ['Continuer ici', 'Keep browsing'],
 
   // Raisons de signalement
   'rs.faux_profil': ['Faux profil', 'Fake profile'],
@@ -99,6 +107,8 @@ export const D: Record<string, [string, string]> = {
   'pile.refresh': ['Actualiser', 'Refresh'],
   'pile.profileOf': ['Profil de {name}, {age} ans', '{name}’s profile, {age}'],
   'pile.photoN': ['Photo {n} de {name}', 'Photo {n} of {name}'],
+  'pile.prevPhoto': ['Photo précédente', 'Previous photo'],
+  'pile.nextPhoto': ['Photo suivante', 'Next photo'],
   'pile.like': ['J’AIME', 'LIKE'],
   'pile.pass': ['PASSER', 'PASS'],
   'pile.seeAll': ['Voir tout le profil de {name}', 'See {name}’s full profile'],
@@ -150,7 +160,7 @@ export const D: Record<string, [string, string]> = {
   // Fiche profil
   'fiche.close': ['Fermer le profil', 'Close profile'],
   'fiche.about': ['À propos', 'About'],
-  'fiche.info': ['Infos', 'Details'],
+  'fiche.info': ['En bref', 'At a glance'],
   'fiche.city': ['Ville', 'City'],
   'fiche.job': ['Profession', 'Job'],
   'fiche.studies': ['Études', 'Education'],
@@ -476,6 +486,23 @@ D['sty.errPremium'] = ['Ce thème demande un abonnement Premium actif.', 'This t
 D['fiche.prompts'] = ['Questions', 'Questions'];
 D['fiche.previewNote'] = ['Aperçu : c’est ainsi que les autres voient ton profil.', 'Preview: this is how others see your profile.'];
 D['me.preview'] = ['Voir mon profil comme les autres', 'See my profile as others see it'];
+D['fiche.communs'] = ['Points communs avec toi', 'In common with you'];
+D['fiche.communsLang'] = ['Langues en commun : {x}', 'Languages in common: {x}'];
+D['fiche.astro'] = ['Pour le fun : astro', 'Just for fun: astro'];
+D['fiche.astroSigne'] = ['Signe : {s}', 'Sign: {s}'];
+D['fiche.astroCompat'] = ["Signes qui s'entendent souvent bien avec {a} : {b}. Pour rire, pas pour décider.", "Signs that often get along well with {a}: {b}. For fun, not for deciding."];
+D['signe.belier'] = ['Bélier', 'Aries'];
+D['signe.taureau'] = ['Taureau', 'Taurus'];
+D['signe.gemeaux'] = ['Gémeaux', 'Gemini'];
+D['signe.cancer'] = ['Cancer', 'Cancer'];
+D['signe.lion'] = ['Lion', 'Leo'];
+D['signe.vierge'] = ['Vierge', 'Virgo'];
+D['signe.balance'] = ['Balance', 'Libra'];
+D['signe.scorpion'] = ['Scorpion', 'Scorpio'];
+D['signe.sagittaire'] = ['Sagittaire', 'Sagittarius'];
+D['signe.capricorne'] = ['Capricorne', 'Capricorn'];
+D['signe.verseau'] = ['Verseau', 'Aquarius'];
+D['signe.poissons'] = ['Poissons', 'Pisces'];
 D['fiche.shareT'] = ['Partager', 'Share'];
 D['fiche.shareP'] = ['Tous les profils affichés sont vérifiés. Fais-le connaître à un ami.', 'Every profile shown is verified. Share it with a friend.'];
 D['fiche.recommend'] = ['Recommander à un ami', 'Recommend to a friend'];
@@ -793,6 +820,12 @@ D['set.anonP'] = ['Regarde les stories des autres sans apparaître dans leur lis
 D['set.anonOn'] = ['Désactiver', 'Turn off'];
 D['set.anonOff'] = ['Activer', 'Turn on'];
 D['set.anonLock'] = ['Débloquer avec Essentiel', 'Unlock with Essential'];
+D['set.presenceT'] = ['Présence en ligne', 'Online presence'];
+D['set.presenceP'] = ['Montre aux autres membres un point vert quand tu es sur l’app en ce moment.', 'Shows other members a green dot when you’re currently on the app.'];
+D['set.presenceOn'] = ['Visible', 'Visible'];
+D['set.presenceOff'] = ['Masquée', 'Hidden'];
+D['set.presenceBtnOn'] = ['Rendre visible', 'Make visible'];
+D['set.presenceBtnOff'] = ['Masquer', 'Hide'];
 
 D['pk.title'] = ['Choisir mon abonnement', 'Choose my subscription'];
 D['pk.plan'] = ['Offre', 'Plan'];

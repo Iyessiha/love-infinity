@@ -18,6 +18,8 @@ export const RulerIcon = ({ size = 16 }: P) => <svg {...s} width={size} height={
 export const GlobeIcon = ({ size = 16 }: P) => <svg {...s} width={size} height={size}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg>;
 export const TargetIcon = ({ size = 16 }: P) => <svg {...s} width={size} height={size}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /></svg>;
 export const ShieldIcon = ({ size = 16 }: P) => <svg {...s} width={size} height={size} strokeWidth={2.4}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.500 12l2.500 2.500 4.500-5" /></svg>;
+export const SunIcon = ({ size = 16 }: P) => <svg {...s} width={size} height={size}><circle cx="12" cy="12" r="4.5" /><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></svg>;
+export const MoonIcon = ({ size = 16 }: P) => <svg {...s} width={size} height={size}><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" /></svg>;
 export const LockIcon = ({ size = 18 }: P) => <svg {...s} width={size} height={size}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>;
 export const FlagIcon = ({ size = 18 }: P) => <svg {...s} width={size} height={size}><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></svg>;
 export const SendIcon = ({ size = 20 }: P) => <svg {...s} width={size} height={size}><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" /></svg>;
