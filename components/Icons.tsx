@@ -47,3 +47,7 @@ export const InstagramIcon = ({ size = 20 }: P) => <svg viewBox="0 0 24 24" widt
 export const TiktokIcon =({ size = 20 }: P) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="currentColor"><path d="M16.5 2h-3v13.4a2.6 2.6 0 1 1-2-2.5V9.7a5.6 5.6 0 1 0 5 5.6V9.3a7.7 7.7 0 0 0 4.4 1.4v-3a4.7 4.7 0 0 1-4.4-4.2z" /></svg>;
 export const CardIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3 10h18M7 15h4" /></svg>;
 export const EditIcon = ({ size = 20 }: P) => <svg {...s} width={size} height={size}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>;
+export const TrashIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><path d="M4 7h16M9 7V4h6v3M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M10 11v6M14 11v6" /></svg>;
+export const VolumeIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><path d="M11 5L6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>;
+export const VolumeOffIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><path d="M11 5L6 9H3v6h3l5 4V5zM22 9l-6 6M16 9l6 6" /></svg>;
+export const SparklesIcon = ({ size = 26 }: P) => <svg {...s} width={size} height={size}><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15zM5 15l.7 1.8L7.5 17.5l-1.8.7L5 20l-.7-1.8L2.5 17.5l1.8-.7L5 15z" /></svg>;

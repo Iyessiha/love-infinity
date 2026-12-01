@@ -11,6 +11,7 @@ import { lieu, listePays } from '@/lib/pays';
 import { LockIcon, CrownIcon, HeartIcon, InfoIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, XIcon, SendIcon, UndoIcon, BoltIcon } from '@/components/Icons';
 import { SwitchFil } from '@/components/SwitchFil';
 import { useT } from '@/components/I18n';
+import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import '@/app/membre.css';
 
@@ -44,14 +45,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const [ecrire, setEcrire] = useState(false);
   const [filtreOuvert, setFiltreOuvert] = useState(false);
   const [dx, setDx] = useState(0);
-  const [enLigne, setEnLigne] = useState<Set<string>>(new Set());
-  useEffect(() => {
-    const sb = supabaseBrowser();
-    const ch = sb.channel('presence-global');
-    const maj = () => setEnLigne(new Set(Object.keys(ch.presenceState())));
-    ch.on('presence', { event: 'sync' }, maj).subscribe();
-    return () => { void sb.removeChannel(ch); };
-  }, []);
+  const enLigne = usePresenceEnLigne();
   const [inactif, setInactif] = useState(false);
   const minuteurInactif = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {

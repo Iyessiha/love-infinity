@@ -7,6 +7,7 @@ import { LangSwitch, useT } from '@/components/I18n';
 import { NotifReglages } from '@/components/NotifReglages';
 import { SonsReglage } from '@/components/SonsReglage';
 import { InstallReglage } from '@/components/InstallReglage';
+import { EVT_PRESENCE } from '@/components/PresenceApp';
 import '@/app/membre.css';
 
 export function Parametres({ email, pause: pause0, anon: anon0, presence: presence0, premium }: { email: string; pause: boolean; anon: boolean; presence: boolean; premium: boolean }) {
@@ -18,7 +19,10 @@ export function Parametres({ email, pause: pause0, anon: anon0, presence: presen
   async function basculerPresence() {
     const nv = !presence;
     const { error } = await supabaseBrowser().rpc('regler_presence', { p_actif: nv });
-    if (!error) setPresence(nv);
+    if (!error) {
+      setPresence(nv);
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVT_PRESENCE, { detail: nv }));
+    }
   }
   async function basculerAnon() {
     const nv = !anon;

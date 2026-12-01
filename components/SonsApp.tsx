@@ -16,9 +16,10 @@ export function jouer(nom: 'message' | 'match') {
 
 export function SonsApp() {
   const path = usePathname();
+  const estMembre = MEMBRE.test(path);
 
   useEffect(() => {
-    if (!MEMBRE.test(path)) return;
+    if (!estMembre) return;
     const sb = supabaseBrowser();
     let ch: ReturnType<typeof sb.channel> | null = null;
     let annule = false;
@@ -27,7 +28,12 @@ export function SonsApp() {
       const { data: { user } } = await sb.auth.getUser();
       if (!user || annule) return;
       const moi = user.id;
-      ch = sb.channel(`sons-${moi}`)
+      const nom = `sons-${moi}`;
+      const existants = sb.getChannels().filter((x) => x.topic === `realtime:${nom}`);
+      if (existants.length) await Promise.all(existants.map((x) => sb.removeChannel(x)));
+      if (annule) return;
+
+      ch = sb.channel(nom)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (p) => {
           const m = p.new as { sender_id: string; match_id: string };
           if (m.sender_id === moi) return;
@@ -40,7 +46,7 @@ export function SonsApp() {
     })();
 
     return () => { annule = true; if (ch) void sb.removeChannel(ch); };
-  }, [path]);
+  }, [estMembre]);
 
   return null;
 }

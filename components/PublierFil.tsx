@@ -1,25 +1,66 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
+import { ImageIcon, XIcon } from '@/components/Icons';
 import { MAX_VIDEO, DUREE_MAX, dureeVideo, reduire } from '@/components/Stories';
 
-/** Bouton « + » du Fil : publier une photo ou une courte vidéo avec légende, visible 7 jours. */
-export function PublierFil() {
+const FONDS = [0, 1, 2, 3, 4, 5] as const;
+
+/** Bouton « + » et feuille de création du Fil : photo/vidéo (7 j) avec aperçu ou pensée texte colorée (24 h). */
+export function PublierFil({
+  ouvertExterne = false,
+  onFermerExterne,
+}: {
+  ouvertExterne?: boolean;
+  onFermerExterne?: () => void;
+} = {}) {
   const t = useT();
   const router = useRouter();
-  const [ouvert, setOuvert] = useState(false);
+  const [ouvertLocal, setOuvertLocal] = useState(false);
+  const ouvert = ouvertLocal || ouvertExterne;
+
+  const [mode, setMode] = useState<'media' | 'texte'>('media');
   const [fichier, setFichier] = useState<File | null>(null);
+  const [apercuUrl, setApercuUrl] = useState<string | null>(null);
   const [legende, setLegende] = useState('');
+  const [texte, setTexte] = useState('');
+  const [fond, setFond] = useState<number>(0);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string>();
   const champ = useRef<HTMLInputElement>(null);
 
-  function fermer() { setOuvert(false); setFichier(null); setLegende(''); setErreur(undefined); }
+  useEffect(() => {
+    if (!fichier) {
+      setApercuUrl(null);
+      return;
+    }
+    const u = URL.createObjectURL(fichier);
+    setApercuUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [fichier]);
 
-  async function publier() {
+  useEffect(() => {
+    if (!ouvert) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !envoi) fermer(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ouvert, envoi]);
+
+  function fermer() {
+    if (envoi) return;
+    setOuvertLocal(false);
+    onFermerExterne?.();
+    setFichier(null);
+    setLegende('');
+    setTexte('');
+    setErreur(undefined);
+  }
+
+  async function publierMedia() {
     if (!fichier) return;
     setEnvoi(true); setErreur(undefined);
     try {
@@ -42,25 +83,157 @@ export function PublierFil() {
         setErreur(error.message.includes('limite_posts') ? t('fil.postLimit') : error.message.includes('contact_interdit') ? t('fil.postContact') : t('fil.postErr'));
         return;
       }
-      fermer(); router.refresh();
+      setOuvertLocal(false);
+      onFermerExterne?.();
+      setFichier(null);
+      setLegende('');
+      router.refresh();
     } catch { setErreur(t('fil.postErr')); } finally { setEnvoi(false); }
   }
 
+  async function publierTexte() {
+    const propre = texte.trim();
+    if (!propre) return;
+    setEnvoi(true); setErreur(undefined);
+    try {
+      const sb = supabaseBrowser();
+      const { error } = await sb.rpc('ajouter_story_texte', { p_texte: propre, p_fond: fond });
+      if (error) {
+        setErreur(
+          error.message.includes('limite_stories') ? t('st.limit')
+            : error.message.includes('contact_interdit') ? t('fil.postContact')
+            : t('fil.postErr'),
+        );
+        return;
+      }
+      setOuvertLocal(false);
+      onFermerExterne?.();
+      setTexte('');
+      router.refresh();
+    } catch { setErreur(t('fil.postErr')); } finally { setEnvoi(false); }
+  }
+
+  const estVideo = Boolean(fichier?.type.startsWith('video/'));
+  const peutPublier = mode === 'media' ? Boolean(fichier) : texte.trim().length > 0;
+
   return (
     <>
-      <button type="button" className="fil-plus" aria-label={t('fil.post')} onClick={() => setOuvert(true)}>+</button>
+      <button type="button" className="fil-plus" aria-label={t('fil.post')} onClick={() => setOuvertLocal(true)}>+</button>
       {ouvert && typeof document !== 'undefined' && createPortal(
         <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t('fil.postTitle')} onClick={fermer}>
-          <div className="fil-feuille-in" onClick={(e) => e.stopPropagation()}>
-            <h2>{t('fil.postTitle')}</h2>
-            <p>{t('fil.postHint')}</p>
-            <input ref={champ} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden onChange={(e) => { setFichier(e.target.files?.[0] ?? null); e.target.value = ''; }} />
-            <button type="button" onClick={() => champ.current?.click()}>{fichier ? `▣ ${fichier.name}` : t('fil.postFile')}</button>
-            <textarea value={legende} maxLength={150} rows={3} placeholder={t('fil.postCaption')} aria-label={t('fil.postCaption')} onChange={(e) => setLegende(e.target.value)} />
-            <small>{legende.length}/150</small>
+          <div className="fil-feuille-in fil-composer" onClick={(e) => e.stopPropagation()}>
+            <div className="fil-comp-tete">
+              <h2>{t('fil.postTitle')}</h2>
+              <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={fermer}><XIcon size={18} /></button>
+            </div>
+
+            <div className="fil-comp-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'media'}
+                className={mode === 'media' ? 'on' : ''}
+                onClick={() => { setMode('media'); setErreur(undefined); }}
+              >
+                {t('fil.tabMedia')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'texte'}
+                className={mode === 'texte' ? 'on' : ''}
+                onClick={() => { setMode('texte'); setErreur(undefined); }}
+              >
+                {t('fil.tabTexte')}
+              </button>
+            </div>
+
+            {mode === 'media' ? (
+              <>
+                <p className="fil-comp-hint">{t('fil.postHint')}</p>
+                <input
+                  ref={champ}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+                  hidden
+                  onChange={(e) => { setFichier(e.target.files?.[0] ?? null); e.target.value = ''; setErreur(undefined); }}
+                />
+                {apercuUrl ? (
+                  <div className="fil-apercu-media">
+                    {estVideo ? (
+                      <video src={apercuUrl} controls muted playsInline />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={apercuUrl} alt="" />
+                    )}
+                    <button type="button" className="fil-changer-media" onClick={() => champ.current?.click()}>
+                      {t('fil.changeFile')}
+                    </button>
+                  </div>
+                ) : (
+                  <button type="button" className="fil-drop" onClick={() => champ.current?.click()}>
+                    <span className="fil-drop-ico"><ImageIcon size={26} /></span>
+                    <b>{t('fil.dropTitle')}</b>
+                    <small>{t('fil.dropSub')}</small>
+                  </button>
+                )}
+                <div className="fil-champ-wrap">
+                  <textarea
+                    value={legende}
+                    maxLength={150}
+                    rows={2}
+                    placeholder={t('fil.postCaption')}
+                    aria-label={t('fil.postCaption')}
+                    onChange={(e) => setLegende(e.target.value)}
+                  />
+                  <small>{legende.length}/150</small>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="fil-comp-hint">{t('fil.textHint')}</p>
+                <div className={`fil-carte-texte st-fond f${fond}`}>
+                  <textarea
+                    value={texte}
+                    maxLength={200}
+                    rows={4}
+                    placeholder={t('fil.textPh')}
+                    aria-label={t('fil.textPh')}
+                    onChange={(e) => setTexte(e.target.value)}
+                  />
+                </div>
+                <div className="fil-comp-fonds-bar">
+                  <div className="st-fonds" role="radiogroup" aria-label={t('fil.bgLabel')}>
+                    {FONDS.map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        role="radio"
+                        aria-checked={fond === f}
+                        aria-label={`${t('fil.bgLabel')} ${f + 1}`}
+                        className={`st-fond f${f}${fond === f ? ' on' : ''}`}
+                        onClick={() => setFond(f)}
+                      />
+                    ))}
+                  </div>
+                  <small>{texte.length}/200</small>
+                </div>
+              </>
+            )}
+
             {erreur && <div className="alert" role="alert">{erreur}</div>}
-            <button type="button" className="fil-publier" disabled={!fichier || envoi} onClick={() => void publier()}>{envoi ? t('st.sending') : t('fil.postPublish')}</button>
-            <button type="button" className="annule" onClick={fermer}>{t('fil.cancel')}</button>
+
+            <div className="fil-comp-actions">
+              <button type="button" className="annule" onClick={fermer}>{t('fil.cancel')}</button>
+              <button
+                type="button"
+                className="fil-publier"
+                disabled={!peutPublier || envoi}
+                onClick={() => void (mode === 'media' ? publierMedia() : publierTexte())}
+              >
+                {envoi ? t('st.sending') : t('fil.postPublish')}
+              </button>
+            </div>
           </div>
         </div>,
         document.body,
