@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { BriefcaseIcon, CapIcon, CrownIcon, FlagIcon, GlobeIcon, HeartIcon, MsgIcon, PinIcon, RulerIcon, ShieldIcon, TargetIcon, XIcon } from '@/components/Icons';
+import { BriefcaseIcon, CapIcon, CrownIcon, FlagIcon, GlobeIcon, HeartIcon, MoonIcon, MsgIcon, PinIcon, RulerIcon, ShieldIcon, SunIcon, TargetIcon, XIcon } from '@/components/Icons';
 import { useT } from '@/components/I18n';
 import type { Carte } from '@/components/Pile';
 import { useDefilement } from '@/components/useDefilement';
@@ -22,6 +22,17 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
   const sb = useRef(supabaseBrowser()).current;
   const [vue, setVue] = useState(0);
   useDefilement(c.photos.length, vue, setVue, true);
+  const [mode, setMode] = useState<'classique' | 'clair'>('classique');
+
+  useEffect(() => {
+    const v = typeof window !== 'undefined' ? localStorage.getItem('fiche-mode') : null;
+    if (v === 'clair') setMode('clair');
+  }, []);
+  function basculerMode() {
+    const suivant = mode === 'clair' ? 'classique' : 'clair';
+    setMode(suivant);
+    try { localStorage.setItem('fiche-mode', suivant); } catch { /* stockage indisponible */ }
+  }
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -74,8 +85,9 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
   ].filter(Boolean) as { icone: React.ReactNode; label: string; val: string; large?: boolean }[];
 
   return (
-    <div className="fiche" data-theme="classique" role="dialog" aria-modal="true" aria-label={t('pile.profileOf', { name: c.prenom, age: c.age })}>
+    <div className="fiche" data-theme={mode} role="dialog" aria-modal="true" aria-label={t('pile.profileOf', { name: c.prenom, age: c.age })}>
       <button className="fiche-close" onClick={onClose} aria-label={t('fiche.close')}><XIcon size={22} /></button>
+      <button className="fiche-mode" onClick={basculerMode} aria-label={t(mode === 'clair' ? 'fiche.modeSombre' : 'fiche.modeClair')}>{mode === 'clair' ? <MoonIcon size={19} /> : <SunIcon size={19} />}</button>
       {apercu && <div role="status" style={{ position: 'absolute', top: 14, left: 14, right: 64, zIndex: 5, background: 'rgba(0,0,0,.65)', color: '#fff', padding: '8px 12px', borderRadius: 12, fontSize: 13 }}>{t('fiche.previewNote')}</div>}
       <div className="fiche-in">
         <div className="fiche-carrousel">
