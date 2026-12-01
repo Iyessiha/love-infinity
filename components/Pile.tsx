@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ENFANTS, ETUDES, RELIGIONS } from '@/lib/profile';
+import { ENFANTS, ETUDES, RELIGIONS, type LieuFavori } from '@/lib/profile';
+import type { SigneAstro } from '@/lib/astro';
 import { FicheProfil } from '@/components/FicheProfil';
 import { useDefilement } from '@/components/useDefilement';
 import { aMotif, themeEffectif } from '@/lib/themes';
@@ -18,6 +19,9 @@ export type Carte = {
   profession: string | null; pays?: string; interets: string[]; langues: string[]; verification_level: number;
   taille_cm: number | null; etudes: string | null; membre_depuis: string; photos: string[];
   theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean; birth_date?: string | null; presence_visible?: boolean;
+  astro?: SigneAstro; en_ligne?: boolean; booste?: boolean;
+  style_vie?: string | null; premier_rdv?: string | null; musique?: string | null;
+  enfants?: string | null; religion?: string | null; lieux_favoris?: LieuFavori[];
 };
 export type Filtres = { age_min: number; age_max: number; ville: string; pays?: string; intention: string; tmin?: number; tmax?: number; etu?: string; enf?: string; rel?: string; vf?: boolean };
 type Action = 'like' | 'pass';
@@ -260,7 +264,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
           </div>
           {c.photos.length > 1 && <div className="dk-bars" aria-hidden="true">{c.photos.map((_, n) => <i key={n} className={n === photo ? 'on' : ''} />)}</div>}
           {th && !premium && <button type="button" className="dk-pill" onClick={(e) => { e.stopPropagation(); router.push('/abonnement#choix'); }}><CrownIcon size={12} />{t('th.premiumPill')}</button>}
-          {c.verification_level > 0 && <span className="dk-verif"><ShieldIcon size={14} />{t(c.verification_level === 2 ? 'badge.verif2' : `lvl.${c.verification_level}`)}</span>}
+          {c.verification_level > 0 && <span className="dk-verif"><ShieldIcon size={14} />{t(c.verification_level === 2 ? 'badge.verif2' : `lvl.${Math.min(3, c.verification_level)}`)}</span>}
           <span className="dk-stamp l" style={{ opacity: dx > 0 ? p : 0 }}>{t('pile.like')}</span>
           <span className="dk-stamp p" style={{ opacity: dx < 0 ? p : 0 }}>{t('pile.pass')}</span>
           <div className="dk-info">
@@ -288,7 +292,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
       </div>
       <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}{!abonne && <> · <Link href="/abonnement?plan=essentiel#choix" className="dk-up">{t('up.tip')}</Link></>}</>}</p>
 
-      {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} communs={{ interets: moi.interets ?? [], langues: moi.langues ?? [] }} enLigne={c.presence_visible !== false && enLigne.has(c.id)} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setI((n) => n + 1); }} />}
+      {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} commun={{ interets: moi.interets, langues: moi.langues }} enLigne={c.presence_visible !== false && Boolean(enLigne.has(c.id) || c.en_ligne)} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setPhoto(0); setI((n) => n + 1); }} />}
       {ecrire && <FeuilleMessage c={c} peutEcrire={peutEcrire} envoi={envoi} erreur={erreur?.message} onClose={() => setEcrire(false)} onEnvoyer={envoyerMessage} />}
       {overlays}
     </div>

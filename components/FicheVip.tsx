@@ -6,7 +6,7 @@ import { EcranMatch, FeuilleMessage, type Carte } from '@/components/Pile';
 import { useT } from '@/components/I18n';
 
 /** Fiche complète d'un profil de la Sélection VIP : même fiche que dans Découvrir, avec les mêmes actions. */
-export function FicheVip({ c, moi, peutEcrire }: { c: Carte; moi: { prenom: string; photo: string | null }; peutEcrire: boolean }) {
+export function FicheVip({ c, moi, peutEcrire }: { c: Carte; moi: { prenom: string; photo: string | null; interets?: string[]; langues?: string[] }; peutEcrire: boolean }) {
   const router = useRouter();
   const t = useT();
   const [envoi, setEnvoi] = useState(false);
@@ -30,8 +30,8 @@ export function FicheVip({ c, moi, peutEcrire }: { c: Carte; moi: { prenom: stri
 
   return (
     <>
-      <FicheProfil voyeurPremium c={c} occupe={envoi} onClose={() => router.push('/vip')} onPass={() => agir('pass')} onLike={() => agir('like')} onMessage={() => setEcrire(true)} onSignale={retour} />
-      {erreur && !ecrire && <div className="erreur" role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 96, zIndex: 80 }}>{erreur}</div>}
+      <FicheProfil voyeurPremium c={c} commun={{ interets: moi.interets, langues: moi.langues }} occupe={envoi} onClose={() => router.push('/vip')} onPass={() => agir('pass')} onLike={() => agir('like')} onMessage={() => setEcrire(true)} onSignale={retour} />
+      {erreur && !ecrire && <div className="erreur" role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 'calc(108px + env(safe-area-inset-bottom))', maxWidth: 448, margin: '0 auto', zIndex: 80 }}>{erreur}</div>}
       {ecrire && <FeuilleMessage c={c} peutEcrire={peutEcrire} envoi={envoi} erreur={erreur} onClose={() => setEcrire(false)} onEnvoyer={(n) => agir('like', n)} />}
       {match && <EcranMatch c={c} moi={moi} matchId={match.id} onClose={retour} />}
     </>
