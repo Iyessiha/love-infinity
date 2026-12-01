@@ -11,8 +11,8 @@ import { signeZodiaque } from '@/lib/zodiac';
 const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
 
 /** Fiche complète : toutes les photos, infos détaillées, actions. Défile de haut en bas. */
-export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, occupe, onClose, onPass, onLike, onMessage, onSignale }: {
-  voyeurPremium?: boolean; apercu?: boolean; c: Carte; communs?: { interets: string[]; langues: string[] }; occupe: boolean; onClose: () => void; onPass: () => void; onLike: () => void; onMessage: () => void; onSignale: () => void;
+export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, enLigne = false, occupe, onClose, onPass, onLike, onMessage, onSignale }: {
+  voyeurPremium?: boolean; apercu?: boolean; c: Carte; communs?: { interets: string[]; langues: string[] }; enLigne?: boolean; occupe: boolean; onClose: () => void; onPass: () => void; onLike: () => void; onMessage: () => void; onSignale: () => void;
 }) {
   const t = useT();
   const [menu, setMenu] = useState(false);
@@ -107,7 +107,7 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
         </div>
         <div className="fiche-corps">
           <div>
-            <div className="fiche-nom">{c.prenom}<span>{c.age}</span></div>
+            <div className="fiche-nom">{c.prenom}<span>{c.age}</span>{enLigne && <i className="fiche-point" title={t('chat.online')} aria-label={t('chat.online')} />}</div>
             <div className="fiche-sous"><PinIcon />{lieu(c.ville, c.pays, t.lang)}{c.profession ? ` · ${c.profession}` : ''}{astro ? ` · ${astro.emoji} ${t(`signe.${astro.cle}`)}` : ''}</div>
           </div>
 

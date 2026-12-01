@@ -17,7 +17,7 @@ export type Carte = {
   id: string; prenom: string; age: number; ville: string; bio: string | null; intention: string | null;
   profession: string | null; pays?: string; interets: string[]; langues: string[]; verification_level: number;
   taille_cm: number | null; etudes: string | null; membre_depuis: string; photos: string[];
-  theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean; birth_date?: string | null;
+  theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean; birth_date?: string | null; presence_visible?: boolean;
 };
 export type Filtres = { age_min: number; age_max: number; ville: string; pays?: string; intention: string; tmin?: number; tmax?: number; etu?: string; enf?: string; rel?: string; vf?: boolean };
 type Action = 'like' | 'pass';
@@ -40,6 +40,14 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const [ecrire, setEcrire] = useState(false);
   const [filtreOuvert, setFiltreOuvert] = useState(false);
   const [dx, setDx] = useState(0);
+  const [enLigne, setEnLigne] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    const sb = supabaseBrowser();
+    const ch = sb.channel('presence-global');
+    const maj = () => setEnLigne(new Set(Object.keys(ch.presenceState())));
+    ch.on('presence', { event: 'sync' }, maj).subscribe();
+    return () => { void sb.removeChannel(ch); };
+  }, []);
   const [mode, setMode] = useState<'' | 'glisse' | 'vole' | 'retour'>('');
   const [boostJusqua, setBoostJusqua] = useState(boost?.actif_jusqua ?? null);
   const [boostOccupe, setBoostOccupe] = useState(false);
@@ -257,7 +265,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
       </div>
       <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}{!abonne && <> · <Link href="/abonnement?plan=essentiel#choix" className="dk-up">{t('up.tip')}</Link></>}</>}</p>
 
-      {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} communs={{ interets: moi.interets ?? [], langues: moi.langues ?? [] }} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setI((n) => n + 1); }} />}
+      {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} communs={{ interets: moi.interets ?? [], langues: moi.langues ?? [] }} enLigne={c.presence_visible !== false && enLigne.has(c.id)} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setI((n) => n + 1); }} />}
       {ecrire && <FeuilleMessage c={c} peutEcrire={peutEcrire} envoi={envoi} erreur={erreur?.message} onClose={() => setEcrire(false)} onEnvoyer={envoyerMessage} />}
       {overlays}
     </div>

@@ -814,6 +814,12 @@ D['set.anonP'] = ['Regarde les stories des autres sans apparaître dans leur lis
 D['set.anonOn'] = ['Désactiver', 'Turn off'];
 D['set.anonOff'] = ['Activer', 'Turn on'];
 D['set.anonLock'] = ['Débloquer avec Essentiel', 'Unlock with Essential'];
+D['set.presenceT'] = ['Présence en ligne', 'Online presence'];
+D['set.presenceP'] = ['Montre aux autres membres un point vert quand tu es sur l’app en ce moment.', 'Shows other members a green dot when you’re currently on the app.'];
+D['set.presenceOn'] = ['Visible', 'Visible'];
+D['set.presenceOff'] = ['Masquée', 'Hidden'];
+D['set.presenceBtnOn'] = ['Rendre visible', 'Make visible'];
+D['set.presenceBtnOff'] = ['Masquer', 'Hide'];
 
 D['pk.title'] = ['Choisir mon abonnement', 'Choose my subscription'];
 D['pk.plan'] = ['Offre', 'Plan'];

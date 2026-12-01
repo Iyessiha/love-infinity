@@ -69,7 +69,8 @@
 .fiche-mode{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,calc(50% - 228px));z-index:70;width:44px;height:44px;border-radius:22px;border:0;background:rgba(33,6,20,.6);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(6px)}
 .fiche[data-theme=clair] .fiche-mode,.fiche[data-theme=clair] .fiche-close{background:rgba(255,255,255,.75);color:#2E1A12}
 .fiche-corps{padding:20px 24px;display:flex;flex-direction:column;gap:28px;position:relative;background:var(--creme)}
-.fiche-nom{font:700 32px/1.1 'Playfair Display',Georgia,serif;color:var(--prune);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fiche-nom{font:700 32px/1.1 'Playfair Display',Georgia,serif;color:var(--prune);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fiche-point{width:10px;height:10px;border-radius:5px;background:#5FD16B;flex:none;align-self:center}
 .fiche-nom span{font:600 26px Nunito,sans-serif;color:var(--mute)}
 .fiche-sous{display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:700;font-size:15px;margin-top:6px}
 .fiche h3{margin:0 0 10px;font:800 13px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
