@@ -1,5 +1,5 @@
 /** Envoie une étape du profil. Renvoie null si tout va bien, sinon le message d'erreur. */
-export async function sauverEtape(step: 1 | 2 | 3, data: unknown, aller: (url: string) => void): Promise<string | null> {
+export async function sauverEtape(step: 1 | 2 | 3 | 4, data: unknown, aller: (url: string) => void): Promise<string | null> {
   try {
     const r = await fetch('/api/profile', {
       method: 'POST',

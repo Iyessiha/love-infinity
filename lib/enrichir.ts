@@ -1,0 +1,92 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { signeAstro, type SigneAstro } from '@/lib/astro';
+import type { LieuFavori } from '@/lib/profile';
+import { supabaseAdmin } from '@/lib/supabase/admin';
+
+export type EnrichiProfil = {
+  astro?: SigneAstro;
+  en_ligne?: boolean;
+  booste?: boolean;
+  style_vie?: string | null;
+  premier_rdv?: string | null;
+  musique?: string | null;
+  enfants?: string | null;
+  religion?: string | null;
+  lieux_favoris?: LieuFavori[];
+};
+
+function normaliserLieux(raw: unknown): LieuFavori[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((x): x is { nom: string; type: string } => Boolean(x && typeof x === 'object' && typeof (x as { nom?: unknown }).nom === 'string' && typeof (x as { type?: unknown }).type === 'string'))
+    .map((x) => ({ nom: x.nom.trim(), type: x.type.trim() }))
+    .filter((x) => x.nom && x.type)
+    .slice(0, 4);
+}
+
+/**
+ * Enrichit une liste de profils côté serveur (signe astro dérivé de birth_date sans exposer la date,
+ * boost actif, présence récente, infos En bref et lieux favoris). Tolère l'absence de la migration 0049.
+ */
+export async function enrichirProfils(ids: string[], clientFallback?: SupabaseClient): Promise<Map<string, EnrichiProfil>> {
+  const out = new Map<string, EnrichiProfil>();
+  const uniques = Array.from(new Set(ids.filter(Boolean)));
+  if (!uniques.length) return out;
+
+  const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? supabaseAdmin() : clientFallback;
+  if (!db) return out;
+
+  try {
+    type Row = {
+      id: string;
+      birth_date?: string | null;
+      enfants?: string | null;
+      religion?: string | null;
+      updated_at?: string | null;
+      style_vie?: string | null;
+      premier_rdv?: string | null;
+      musique?: string | null;
+      lieux_favoris?: unknown;
+    };
+
+    const [{ data: full, error }, { data: boosts }] = await Promise.all([
+      db.from('profiles')
+        .select('id,birth_date,enfants,religion,updated_at,style_vie,premier_rdv,musique,lieux_favoris')
+        .in('id', uniques),
+      db.from('boosts')
+        .select('user_id')
+        .in('user_id', uniques)
+        .gt('fin', new Date().toISOString()),
+    ]);
+
+    let rows = (full ?? []) as Row[];
+    if (error) {
+      const { data: base } = await db
+        .from('profiles')
+        .select('id,birth_date,enfants,religion,updated_at')
+        .in('id', uniques);
+      rows = (base ?? []) as Row[];
+    }
+
+    const boostSet = new Set((boosts ?? []).map((b: { user_id: string }) => b.user_id));
+    const seuilEnLigne = Date.now() - 24 * 3600 * 1000;
+
+    for (const r of rows) {
+      out.set(r.id, {
+        astro: signeAstro(r.birth_date),
+        en_ligne: Boolean(r.updated_at && new Date(r.updated_at).getTime() >= seuilEnLigne),
+        booste: boostSet.has(r.id),
+        style_vie: r.style_vie ?? null,
+        premier_rdv: r.premier_rdv ?? null,
+        musique: r.musique ?? null,
+        enfants: r.enfants ?? null,
+        religion: r.religion ?? null,
+        lieux_favoris: normaliserLieux(r.lieux_favoris),
+      });
+    }
+  } catch {
+    // Enrichissement facultatif : ne bloque jamais l'affichage d'un profil.
+  }
+
+  return out;
+}
