@@ -8,6 +8,7 @@ import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
 import { estPays } from '@/lib/pays';
 import { ENFANTS, ETUDES, RELIGIONS } from '@/lib/profile';
+import { enrichirProfils } from '@/lib/enrichir';
 import { Tutoriel } from '@/components/Tutoriel';
 import { Stories } from '@/components/Stories';
 import { chargerStories } from '@/lib/stories';
@@ -57,7 +58,7 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
     supabase.rpc('decouvrir', { p_limit: 15, p_age_min: f.age_min, p_age_max: f.age_max, p_ville: f.ville || null, p_pays: f.pays || null, p_intention: f.intention || null, p_taille_min: f.tmin ?? null, p_taille_max: f.tmax ?? null, p_etudes: f.etu ?? null, p_enfants: f.enf ?? null, p_religion: f.rel ?? null, p_verif_min: f.vf ? 2 : null }),
     supabase.rpc('likes_restants'),
     supabase.from('profile_photos').select('path').eq('user_id', user.id).order('position').limit(1),
-    supabase.from('profiles').select('prenom,verification_level,tuto_vu').eq('id', user.id).single(),
+    supabase.from('profiles').select('prenom,verification_level,tuto_vu,interets,langues').eq('id', user.id).single(),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
     supabase.rpc('etat_boost'),
     chargerStories(supabase),
@@ -67,9 +68,13 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
 
   type Ligne = Omit<Carte, 'photos'> & { photos: string[] | null };
   const liste = (profils ?? []) as Ligne[];
-  const urls = await urlsPhotos(supabase, [...liste.flatMap((p) => p.photos ?? []), moiPhoto?.[0]?.path]);
+  const [urls, extras] = await Promise.all([
+    urlsPhotos(supabase, [...liste.flatMap((p) => p.photos ?? []), moiPhoto?.[0]?.path]),
+    enrichirProfils(liste.map((p) => p.id)),
+  ]);
   const cartes: Carte[] = liste.map((p) => ({
     ...p,
+    ...(extras.get(p.id) ?? {}),
     interets: p.interets ?? [],
     langues: p.langues ?? [],
     photos: (p.photos ?? []).map((x) => urls.get(x)).filter((x): x is string => !!x),
@@ -78,7 +83,7 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
   return (
     <>
       <main className="mb" style={{ height: '100dvh' }}>
-        <Pile abonne={abonne} cartes={cartes} restants={restants ?? null} filtres={f} moi={{ prenom: moiProfil?.prenom ?? '', photo: moiPhoto?.[0]?.path ? urls.get(moiPhoto[0].path) ?? null : null }} peutEcrire={(moiProfil?.verification_level ?? 0) >= 2} stories={<Stories groupes={groupesStories} />} premium={premium} boost={(boostEtat ?? [])[0] ?? undefined} />
+        <Pile abonne={abonne} cartes={cartes} restants={restants ?? null} filtres={f} moi={{ prenom: moiProfil?.prenom ?? '', photo: moiPhoto?.[0]?.path ? urls.get(moiPhoto[0].path) ?? null : null, interets: (moiProfil?.interets as string[] | null) ?? [], langues: (moiProfil?.langues as string[] | null) ?? [] }} peutEcrire={(moiProfil?.verification_level ?? 0) >= 2} stories={<Stories groupes={groupesStories} />} premium={premium} boost={(boostEtat ?? [])[0] ?? undefined} />
         {(!moiProfil?.tuto_vu || sp.tuto === '1') && <Tutoriel />}
       </main>
       <MemberNav actif="decouvrir" />

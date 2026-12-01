@@ -4,6 +4,7 @@ import { MemberNav } from '@/components/MemberNav';
 import { ChevronLeft } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
+import { enrichirProfils } from '@/lib/enrichir';
 import { getT } from '@/lib/lang';
 import type { PhotoItem } from '@/components/GestionPhotos';
 import '@/app/membre.css';
@@ -13,12 +14,14 @@ export const dynamic = 'force-dynamic';
 export default async function Modifier() {
   const { supabase, user } = await requireComplet();
   const t = await getT();
-  const [{ data: p }, { data: photos }, { data: abo }, { data: attente }] = await Promise.all([
+  const [{ data: p }, { data: photos }, { data: abo }, { data: attente }, extras] = await Promise.all([
     supabase.from('profiles').select('ville,pays,bio,profession,taille_cm,etudes,langues,intention,enfants,tabac,alcool,religion,interets,theme,prompts').eq('id', user.id).single(),
     supabase.from('profile_photos').select('path').eq('user_id', user.id).order('position'),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
     supabase.from('photos_en_attente').select('path').eq('user_id', user.id).order('created_at'),
+    enrichirProfils([user.id], supabase),
   ]);
+  const extra = extras.get(user.id);
   const premium = Boolean(abo && abo.plan === 'premium' && new Date(abo.expires_at) > new Date());
   const urls = await urlsPhotos(supabase, [...(photos ?? []), ...(attente ?? [])].map((x) => x.path));
   const liste: PhotoItem[] = [
@@ -35,6 +38,8 @@ export default async function Modifier() {
           bio: p?.bio ?? '', profession: p?.profession ?? '', taille: p?.taille_cm ? String(p.taille_cm) : '', etudes: p?.etudes ?? '',
           langues: p?.langues ?? [], intention: p?.intention ?? '', enfants: p?.enfants ?? '', tabac: p?.tabac ?? 'Non', alcool: p?.alcool ?? 'Non',
           religion: p?.religion ?? 'Je préfère ne pas dire', interets: p?.interets ?? [],
+          style_vie: extra?.style_vie ?? '', premier_rdv: extra?.premier_rdv ?? '', musique: extra?.musique ?? '',
+          lieux_favoris: extra?.lieux_favoris ?? [],
         }} photos={liste} theme={p?.theme ?? 'classique'} prompts={(p?.prompts as { q: string; a: string }[]) ?? []} premium={premium} />
       </main>
       <MemberNav actif="moi" />

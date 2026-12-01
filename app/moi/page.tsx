@@ -60,7 +60,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
 
         <div className="moi-carte" data-theme={actif && abo?.plan === 'premium' && p?.theme && p.theme !== 'classique' ? p.theme : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <div className="moi-ph">{photo && <img src={photo} alt={t('me.mainPhoto')} />}</div>
+          <Link className="moi-ph" href="/moi/apercu" aria-label={t('me.preview')}>{photo && <img src={photo} alt={t('me.mainPhoto')} />}</Link>
           {!photo && <Link className="moi-addph" href="/moi/modifier">{t('me.addPhoto')}</Link>}
           <Link className="moi-edit" href="/moi/modifier" aria-label={t('me.edit')}><EditIcon size={20} /></Link>
           {actif && abo?.plan === 'premium' && <em className="badge-prem moi-prem"><CrownIcon size={13} />{t('badge.premium')}</em>}

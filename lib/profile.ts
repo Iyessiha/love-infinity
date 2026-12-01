@@ -61,4 +61,25 @@ export const Etape3 = z.object({
   interets: z.array(z.enum(INTERETS)).max(5),
 });
 
-export const SCHEMAS = { 1: Etape1, 2: Etape2, 3: Etape3 } as const;
+export const STYLES_VIE = ['Sortir souvent', 'Équilibré', 'Casanier(ère)', 'Sport & plein air', 'Créatif & culturel'] as const;
+export const PREMIERS_RDV = ['Restaurant', 'Café', 'Verre en terrasse', 'Balade', 'Activité originale'] as const;
+export const TYPES_LIEU = ['Café', 'Restaurant', 'Plage', 'Rooftop', 'Parc', 'Culture', 'Quartier', 'Autre'] as const;
+
+export type LieuFavori = { nom: string; type: string };
+
+const sansContact = (s: string) =>
+  !/(https?:\/\/|www\.|@|\.(com|net|org|co|ci)\b)/i.test(s) && !/(\d[\s.\-]*){7,}/.test(s);
+
+export const Etape4 = z.object({
+  style_vie: z.string().trim().max(60).optional().transform((v) => v || null),
+  premier_rdv: z.string().trim().max(60).optional().transform((v) => v || null),
+  musique: z.string().trim().max(80).refine(sansContact, 'Contact externe interdit').optional().transform((v) => v || null),
+  lieux_favoris: z.array(
+    z.object({
+      nom: z.string().trim().min(2).max(50).refine(sansContact, 'Contact externe interdit'),
+      type: z.string().trim().min(2).max(30).refine(sansContact, 'Contact externe interdit'),
+    }),
+  ).max(4).optional().default([]),
+});
+
+export const SCHEMAS = { 1: Etape1, 2: Etape2, 3: Etape3, 4: Etape4 } as const;

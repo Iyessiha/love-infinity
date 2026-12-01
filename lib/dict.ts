@@ -46,7 +46,8 @@ export const D: Record<string, [string, string]> = {
   'v.jen_veux': ['J’en veux', 'I want some'],
   'v.jen_veux_pas': ['Je n’en veux pas', 'I don’t want any'],
   'v.Cuisine': ['Cuisine', 'Cooking'],
-  'v.Voyages': ['Voyages', 'Travel'],
+  'v.Voyages': ['Voyage', 'Travel'],
+  'v.Voyage': ['Voyage', 'Travel'],
   'v.Musique': ['Musique', 'Music'],
   'v.Sport': ['Sport', 'Sports'],
   'v.Cinéma': ['Cinéma', 'Cinema'],
@@ -1008,3 +1009,57 @@ D['nt.err'] = ['Impossible d’activer les notifications. Réessaie.', 'Could no
 D['ab.done'] = ['Paiement confirmé : ton abonnement {plan} est actif. Merci !', 'Payment confirmed: your {plan} subscription is active. Thank you!'];
 D['ab.payfcfa'] = ['Tu paies en FCFA.', 'You pay in FCFA.'];
 D['ab.payfcfaN'] = ['Tu paies {n} FCFA.', 'You pay {n} FCFA.'];
+
+// Fiche profil signature (sombre)
+D['fiche.commonT'] = ['Points communs avec toi', 'In common with you'];
+D['fiche.commonBoth'] = ['Vous aimez tous les deux :', 'You both like:'];
+D['fiche.commonLangs'] = ['Langues en commun : {list}', 'Languages in common: {list}'];
+D['fiche.boostT'] = ['Mise en avant aujourd’hui', 'Featured today'];
+D['fiche.boostP'] = ['Ce profil est en tête de la découverte', 'This profile is at the top of discovery'];
+D['fiche.briefT'] = ['En bref', 'In brief'];
+D['fiche.lifestyle'] = ['Style de vie', 'Lifestyle'];
+D['fiche.firstDate'] = ['Premier rendez-vous', 'First date'];
+D['fiche.origin'] = ['Origine', 'Origin'];
+D['fiche.music'] = ['Musique', 'Music'];
+D['fiche.kids'] = ['Enfants', 'Children'];
+D['fiche.religion'] = ['Religion', 'Religion'];
+D['fiche.astroT'] = ['Pour le fun : astro', 'Just for fun: astrology'];
+D['fiche.interestsShort'] = ['Intérêts', 'Interests'];
+D['fiche.favPlaces'] = ['Lieux favoris', 'Favourite places'];
+D['fiche.idealT'] = ['Mon idéal', 'My ideal'];
+D['fiche.photoN'] = ['Photo {n}', 'Photo {n}'];
+
+D['qp.dimanche'] = ['Un dimanche parfait', 'A perfect Sunday'];
+D['qp.rire'] = ['Ce qui me fait rire', 'What makes me laugh'];
+D['qp.simple'] = ['Un bonheur simple', 'A simple pleasure'];
+D['qp.voyage'] = ['Mon prochain voyage', 'My next trip'];
+D['qp.plat'] = ['Mon plat préféré', 'My favourite dish'];
+D['qp.qualite'] = ['Ce que j’apprécie chez quelqu’un', 'What I value in someone'];
+D['qp.fierte'] = ['Ce dont je suis fier(e)', 'Something I’m proud of'];
+D['qp.rdv'] = ['Un premier rendez-vous parfait', 'A perfect first date'];
+
+D['v.Sortir souvent'] = ['Sortir souvent', 'Going out often'];
+D['v.Équilibré'] = ['Équilibré', 'Balanced'];
+D['v.Casanier(ère)'] = ['Casanier(ère)', 'Homebody'];
+D['v.Sport & plein air'] = ['Sport & plein air', 'Sports & outdoors'];
+D['v.Créatif & culturel'] = ['Créatif & culturel', 'Creative & cultural'];
+D['v.Restaurant'] = ['Restaurant', 'Restaurant'];
+D['v.Café'] = ['Café', 'Café'];
+D['v.Verre en terrasse'] = ['Verre en terrasse', 'Drinks on a terrace'];
+D['v.Balade'] = ['Balade', 'Walk'];
+D['v.Activité originale'] = ['Activité originale', 'Fun activity'];
+D['v.Plage'] = ['Plage', 'Beach'];
+D['v.Rooftop'] = ['Rooftop', 'Rooftop'];
+D['v.Parc'] = ['Parc', 'Park'];
+D['v.Culture'] = ['Culture', 'Culture'];
+D['v.Quartier'] = ['Quartier', 'Neighbourhood'];
+
+D['ed.lifestyle'] = ['Style de vie', 'Lifestyle'];
+D['ed.firstDate'] = ['Premier rendez-vous', 'First date'];
+D['ed.music'] = ['Musique préférée', 'Favourite music'];
+D['ed.musicPh'] = ['Ex. : Rumba, RnB, Afrobeats…', 'E.g. Rumba, RnB, Afrobeats…'];
+D['ed.favPlaces'] = ['Lieux favoris', 'Favourite places'];
+D['ed.favPlacesP'] = ['Jusqu’à 4 coins que tu aimes (quartier, café, plage…).', 'Up to 4 spots you love (neighbourhood, café, beach…).'];
+D['ed.placeNamePh'] = ['Ex. : Plateau, Assinie…', 'E.g. Plateau, Assinie…'];
+D['ed.addPlace'] = ['Ajouter un lieu', 'Add a place'];
+
