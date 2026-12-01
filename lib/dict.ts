@@ -1131,3 +1131,43 @@ D['ed.favPlacesP'] = ['Jusqu’à 4 coins que tu aimes (quartier, café, plage�
 D['ed.placeNamePh'] = ['Ex. : Plateau, Assinie…', 'E.g. Plateau, Assinie…'];
 D['ed.addPlace'] = ['Ajouter un lieu', 'Add a place'];
 
+// Améliorations Likes, Messages & VIP
+D['likes.sub'] = ['Celles et ceux qui ont déjà fait le premier pas vers toi.', 'Members who already made the first move toward you.'];
+D['likes.all'] = ['Tous', 'All'];
+D['likes.withMsg'] = ['Avec message', 'With message'];
+D['likes.online'] = ['En ligne', 'Online'];
+D['likes.newTag'] = ['Nouveau', 'New'];
+D['likes.todayTag'] = ['Aujourd’hui', 'Today'];
+D['likes.tapUnlock'] = ['Débloquer avec Premium', 'Unlock with Premium'];
+D['likes.viewProfile'] = ['Voir le profil de {name}', 'View {name}’s profile'];
+D['likes.bannerNotes.1'] = ['Dont 1 personne qui t’a écrit un mot doux', 'Including 1 person who sent you an intro note'];
+D['likes.bannerNotes.n'] = ['Dont {n} personnes qui t’ont écrit un mot doux', 'Including {n} people who sent you an intro note'];
+D['likes.noFilter'] = ['Aucun like ne correspond à ce filtre pour l’instant.', 'No likes match this filter right now.'];
+D['likes.seeAll'] = ['Voir tous les likes', 'See all likes'];
+D['likes.matchBtn'] = ['Écrire maintenant', 'Message now'];
+
+D['msgs.sub'] = ['Tes affinités mutuelles et conversations privées.', 'Your mutual matches and private conversations.'];
+D['msgs.online'] = ['En ligne', 'Online'];
+D['msgs.sayHi'] = ['Brise la glace', 'Say hi'];
+D['msgs.startT'] = ['À toi de lancer la discussion !', 'Make the first move!'];
+D['msgs.startP'] = ['Appuie sur l’un de tes nouveaux matchs ci-dessus pour envoyer le premier mot.', 'Tap one of your new matches above to send the first message.'];
+D['msgs.clear'] = ['Effacer la recherche', 'Clear search'];
+D['msgs.helpLink'] = ['Aide & conseils sécurité', 'Help & safety tips'];
+
+D['chat.viewProfile'] = ['Profil', 'Profile'];
+D['chat.viewProfileFull'] = ['Voir le profil de {name}', 'View {name}’s profile'];
+D['chat.planOuting'] = ['Proposer une sortie avec {name}', 'Suggest an outing with {name}'];
+D['chat.iceHint'] = ['Appuie sur une idée pour briser la glace :', 'Tap an icebreaker to start chatting:'];
+D['chat.modTitle'] = ['Sécurité & modération', 'Safety & moderation'];
+
+D['vip.badgeTop'] = ['Cercle vérifié', 'Verified circle'];
+D['vip.all'] = ['Tous', 'All'];
+D['vip.sameCountry'] = ['Dans mon pays', 'In my country'];
+D['vip.idFilter'] = ['Identité vérifiée', 'ID verified'];
+D['vip.online'] = ['En ligne', 'Online'];
+D['vip.liked'] = ['Liké', 'Liked'];
+D['vip.verified2'] = ['Profil vérifié', 'Verified profile'];
+D['vip.noFilter'] = ['Aucun profil VIP ne correspond à ce filtre.', 'No VIP profile matches this filter.'];
+D['vip.seeAll'] = ['Voir toute la sélection', 'See all VIP profiles'];
+
+

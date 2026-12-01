@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Carte } from '@/components/Pile';
 import { signeAstro, type SigneAstro } from '@/lib/astro';
+import { urlsPhotos } from '@/lib/photos';
 import type { LieuFavori } from '@/lib/profile';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
@@ -24,6 +26,17 @@ function normaliserLieux(raw: unknown): LieuFavori[] {
     .map((x) => ({ nom: x.nom.trim(), type: x.type.trim() }))
     .filter((x) => x.nom && x.type)
     .slice(0, 4);
+}
+
+function calculerAge(birthDate?: string | null): number {
+  if (!birthDate) return 0;
+  const d = new Date(birthDate);
+  if (Number.isNaN(d.getTime())) return 0;
+  const now = new Date();
+  let age = now.getUTCFullYear() - d.getUTCFullYear();
+  const m = now.getUTCMonth() - d.getUTCMonth();
+  if (m < 0 || (m === 0 && now.getUTCDate() < d.getUTCDate())) age--;
+  return Math.max(18, age);
 }
 
 /**
@@ -117,6 +130,116 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
     }
   } catch {
     // Enrichissement facultatif : ne bloque jamais l'affichage d'un profil.
+  }
+
+  return out;
+}
+
+export type BaseCarteSecours = {
+  id: string;
+  prenom: string;
+  age?: number;
+  ville?: string;
+  pays?: string;
+  verification_level?: number;
+  photo_path?: string | null;
+};
+
+/**
+ * Construit côté serveur des fiches `Carte` complètes (sans exposer birth_date ni téléphone)
+ * uniquement pour des profils déjà autorisés (ex. match confirmé ou likes reçus d'un abonné Premium).
+ */
+export async function chargerCartesProfils(
+  bases: BaseCarteSecours[],
+  client: SupabaseClient,
+): Promise<Map<string, Carte>> {
+  const out = new Map<string, Carte>();
+  if (!bases.length) return out;
+  const ids = Array.from(new Set(bases.map((b) => b.id).filter(Boolean)));
+  const aCleAdmin = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const db = aCleAdmin ? supabaseAdmin() : client;
+
+  type ProfilRow = {
+    id: string;
+    prenom: string;
+    birth_date?: string | null;
+    ville: string | null;
+    pays?: string | null;
+    bio: string | null;
+    intention: string | null;
+    profession: string | null;
+    interets: string[] | null;
+    langues: string[] | null;
+    verification_level: number | null;
+    taille_cm: number | null;
+    etudes: string | null;
+    created_at: string | null;
+    theme?: string | null;
+    prompts?: { q: string; a: string }[] | null;
+  };
+
+  let profilsParId = new Map<string, ProfilRow>();
+  let photosParId = new Map<string, string[]>();
+
+  try {
+    const [{ data: rows }, { data: phRows }] = await Promise.all([
+      db.from('profiles')
+        .select('id,prenom,birth_date,ville,pays,bio,intention,profession,interets,langues,verification_level,taille_cm,etudes,created_at,theme,prompts')
+        .in('id', ids),
+      db.from('profile_photos')
+        .select('user_id,path,position')
+        .in('user_id', ids)
+        .order('position', { ascending: true }),
+    ]);
+    for (const r of (rows ?? []) as ProfilRow[]) profilsParId.set(r.id, r);
+    for (const ph of (phRows ?? []) as { user_id: string; path: string }[]) {
+      const l = photosParId.get(ph.user_id) ?? [];
+      l.push(ph.path);
+      photosParId.set(ph.user_id, l);
+    }
+  } catch {
+    // Repli gracieux sur les données de base issues du RPC.
+  }
+
+  const tousChemins: (string | null | undefined)[] = [];
+  for (const b of bases) {
+    const phs = photosParId.get(b.id);
+    if (phs?.length) tousChemins.push(...phs);
+    else if (b.photo_path) tousChemins.push(b.photo_path);
+  }
+
+  const [urls, extras] = await Promise.all([
+    urlsPhotos(db, tousChemins),
+    enrichirProfils(ids, client),
+  ]);
+
+  for (const b of bases) {
+    const r = profilsParId.get(b.id);
+    const extra = extras.get(b.id);
+    const chemins = photosParId.get(b.id)?.length ? photosParId.get(b.id)! : (b.photo_path ? [b.photo_path] : []);
+    const photos = chemins.map((p) => urls.get(p)).filter((u): u is string => Boolean(u));
+    const estPrem = Boolean(extra?.premium);
+    out.set(b.id, {
+      id: b.id,
+      prenom: r?.prenom ?? b.prenom,
+      age: b.age && b.age >= 18 ? b.age : calculerAge(r?.birth_date),
+      ville: r?.ville ?? b.ville ?? '',
+      pays: r?.pays ?? b.pays ?? undefined,
+      bio: r?.bio ?? null,
+      intention: r?.intention ?? null,
+      profession: r?.profession ?? null,
+      interets: r?.interets ?? [],
+      langues: r?.langues ?? [],
+      verification_level: r?.verification_level ?? b.verification_level ?? 0,
+      taille_cm: r?.taille_cm ?? null,
+      etudes: r?.etudes ?? null,
+      membre_depuis: r?.created_at ?? '',
+      photos,
+      theme: estPrem && r?.theme ? r.theme : 'classique',
+      prompts: Array.isArray(r?.prompts) ? r!.prompts! : [],
+      ...(extra ?? {}),
+      premium: estPrem,
+    });
   }
 
   return out;
