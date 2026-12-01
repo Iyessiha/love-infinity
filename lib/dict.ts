@@ -28,6 +28,7 @@ export const D: Record<string, [string, string]> = {
   'badge.verif2': ['Vérifié', 'Verified'],
   'fiche.modeClair': ['Passer en mode clair', 'Switch to light mode'],
   'fiche.modeSombre': ['Passer en mode sombre', 'Switch to dark mode'],
+  'fiche.swipeClose': ['Glisser vers le bas pour fermer', 'Swipe down to close'],
 
   // Raisons de signalement
   'rs.faux_profil': ['Faux profil', 'Fake profile'],

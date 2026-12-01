@@ -24,6 +24,27 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
   const [vue, setVue] = useState(0);
   useDefilement(c.photos.length, vue, setVue, true);
   const [mode, setMode] = useState<'classique' | 'clair'>('classique');
+  const inRef = useRef<HTMLDivElement>(null);
+  const [glisse, setGlisse] = useState(0);
+  const [enGlissade, setEnGlissade] = useState(false);
+  const toucheDepart = useRef(0);
+  const depuisHaut = useRef(true);
+
+  function toucheDebut(e: React.TouchEvent) {
+    depuisHaut.current = (inRef.current?.scrollTop ?? 0) <= 2;
+    if (!depuisHaut.current) return;
+    toucheDepart.current = e.touches[0].clientY;
+    setEnGlissade(true);
+  }
+  function toucheBouge(e: React.TouchEvent) {
+    if (!depuisHaut.current) return;
+    const dy = e.touches[0].clientY - toucheDepart.current;
+    if (dy > 0) setGlisse(Math.min(dy, 260));
+  }
+  function toucheFin() {
+    if (glisse > 110) { onClose(); } else { setGlisse(0); }
+    setEnGlissade(false);
+  }
 
   useEffect(() => {
     const v = typeof window !== 'undefined' ? localStorage.getItem('fiche-mode') : null;
@@ -87,11 +108,22 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
   ].filter(Boolean) as { icone: React.ReactNode; label: string; val: string; large?: boolean }[];
 
   return (
-    <div className="fiche" data-theme={mode} role="dialog" aria-modal="true" aria-label={t('pile.profileOf', { name: c.prenom, age: c.age })}>
-      <button className="fiche-close" onClick={onClose} aria-label={t('fiche.close')}><XIcon size={22} /></button>
+    <div
+      className="fiche"
+      data-theme={mode}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('pile.profileOf', { name: c.prenom, age: c.age })}
+      style={glisse ? { transform: `translateY(${glisse}px)`, transition: enGlissade ? 'none' : 'transform .25s ease', opacity: Math.max(1 - glisse / 400, 0.55) } : undefined}
+      onTouchStart={toucheDebut}
+      onTouchMove={toucheBouge}
+      onTouchEnd={toucheFin}
+    >
+      <div className="fiche-glisse" aria-hidden="true" title={t('fiche.swipeClose')} />
+      {c.premium && <span className="fiche-close fiche-close-prem"><CrownIcon size={18} />{t('badge.premium')}</span>}
       <button className="fiche-mode" onClick={basculerMode} aria-label={t(mode === 'clair' ? 'fiche.modeSombre' : 'fiche.modeClair')}>{mode === 'clair' ? <MoonIcon size={19} /> : <SunIcon size={19} />}</button>
       {apercu && <div role="status" style={{ position: 'absolute', top: 14, left: 14, right: 64, zIndex: 5, background: 'rgba(0,0,0,.65)', color: '#fff', padding: '8px 12px', borderRadius: 12, fontSize: 13 }}>{t('fiche.previewNote')}</div>}
-      <div className="fiche-in">
+      <div className="fiche-in" ref={inRef}>
         <div className="fiche-carrousel">
           <div className={`fiche-cadre${th ? ` cadre-${th}` : ''}`}>
             <div className="fiche-ph">
@@ -103,7 +135,6 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
                 <button type="button" className="fiche-zone g" aria-label={t('pile.prevPhoto')} onClick={() => setVue((vue - 1 + c.photos.length) % c.photos.length)} />
                 <button type="button" className="fiche-zone d" aria-label={t('pile.nextPhoto')} onClick={() => setVue((vue + 1) % c.photos.length)} />
               </>}
-              {c.premium && <span className="fiche-coin droite badge-prem"><CrownIcon size={13} />{t('badge.premium')}</span>}
             </div>
           </div>
           {c.photos.length > 1 && <div className="fiche-dots" aria-hidden="true">{c.photos.map((_, n) => <i key={n} className={n === vue ? 'on' : ''} />)}</div>}
