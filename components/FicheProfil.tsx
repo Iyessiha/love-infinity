@@ -88,7 +88,7 @@ export function FicheProfil({ voyeurPremium = true, apercu = false, c, communs, 
               <button type="button" className="fiche-zone g" aria-label={t('pile.prevPhoto')} onClick={() => setVue((vue - 1 + c.photos.length) % c.photos.length)} />
               <button type="button" className="fiche-zone d" aria-label={t('pile.nextPhoto')} onClick={() => setVue((vue + 1) % c.photos.length)} />
             </>}
-            {c.verification_level > 0 && <span className="fiche-coin gauche"><ShieldIcon size={13} />{t(`lvl.${c.verification_level}`)}</span>}
+            {c.verification_level > 0 && <span className="fiche-coin gauche"><ShieldIcon size={13} />{t(c.verification_level === 2 ? 'badge.verif2' : `lvl.${c.verification_level}`)}</span>}
             {c.premium && <span className="fiche-coin droite badge-prem"><CrownIcon size={13} />{t('badge.premium')}</span>}
           </div>
           {c.photos.length > 1 && <div className="fiche-dots" aria-hidden="true">{c.photos.map((_, n) => <i key={n} className={n === vue ? 'on' : ''} />)}</div>}

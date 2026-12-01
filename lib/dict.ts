@@ -25,6 +25,7 @@ export const D: Record<string, [string, string]> = {
   'lvl.1': ['Photos vérifiées', 'Photos verified'],
   'lvl.2': ['Selfie vérifié', 'Selfie verified'],
   'lvl.3': ['Identité vérifiée', 'Identity verified'],
+  'badge.verif2': ['Vérifié', 'Verified'],
 
   // Raisons de signalement
   'rs.faux_profil': ['Faux profil', 'Fake profile'],

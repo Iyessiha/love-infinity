@@ -229,7 +229,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
           </div>
           {c.photos.length > 1 && <div className="dk-bars" aria-hidden="true">{c.photos.map((_, n) => <i key={n} className={n === photo ? 'on' : ''} />)}</div>}
           {th && !premium && <button type="button" className="dk-pill" onClick={(e) => { e.stopPropagation(); router.push('/abonnement#choix'); }}><CrownIcon size={12} />{t('th.premiumPill')}</button>}
-          {c.verification_level > 0 && <span className="dk-verif"><ShieldIcon size={14} />{t(`lvl.${c.verification_level}`)}</span>}
+          {c.verification_level > 0 && <span className="dk-verif"><ShieldIcon size={14} />{t(c.verification_level === 2 ? 'badge.verif2' : `lvl.${c.verification_level}`)}</span>}
           <span className="dk-stamp l" style={{ opacity: dx > 0 ? p : 0 }}>{t('pile.like')}</span>
           <span className="dk-stamp p" style={{ opacity: dx < 0 ? p : 0 }}>{t('pile.pass')}</span>
           <div className="dk-info">
