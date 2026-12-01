@@ -39,29 +39,33 @@ function traduireVal(t: ReturnType<typeof useT>, raw: string): string {
 export function FicheProfil({
   voyeurPremium = true,
   apercu = false,
+  sansActions = false,
+  masquerMessage = false,
   c,
   commun,
   communs,
   enLigne = false,
-  occupe,
+  occupe = false,
   onClose,
-  onPass,
-  onLike,
-  onMessage,
-  onSignale,
+  onPass = () => undefined,
+  onLike = () => undefined,
+  onMessage = () => undefined,
+  onSignale = () => undefined,
 }: {
   voyeurPremium?: boolean;
   apercu?: boolean;
+  sansActions?: boolean;
+  masquerMessage?: boolean;
   c: Carte;
   commun?: { interets?: string[]; langues?: string[] };
   communs?: { interets?: string[]; langues?: string[] };
   enLigne?: boolean;
-  occupe: boolean;
+  occupe?: boolean;
   onClose: () => void;
-  onPass: () => void;
-  onLike: () => void;
-  onMessage: () => void;
-  onSignale: () => void;
+  onPass?: () => void;
+  onLike?: () => void;
+  onMessage?: () => void;
+  onSignale?: () => void;
 }) {
   const t = useT();
   const [menu, setMenu] = useState(false);
@@ -262,7 +266,7 @@ export function FicheProfil({
   return (
     <div
       ref={ficheRef}
-      className={`fiche${apercu ? ' fiche-apercu' : ''}`}
+      className={`fiche${apercu || sansActions ? ' fiche-apercu' : ''}`}
       data-ambiance={ambiance}
       role="dialog"
       aria-modal="true"
@@ -545,11 +549,13 @@ export function FicheProfil({
           </div>
         </div>
 
-        {!apercu && (
+        {!apercu && !sansActions && (
           <div className="fiche-barre">
             <div className="fiche-barre-capsule">
               <button type="button" className="rond pass" disabled={occupe} onClick={onPass} aria-label={t('pile.passAria', { name: c.prenom })}><XIcon size={26} /></button>
-              <button type="button" className="rond msg" disabled={occupe} onClick={onMessage} aria-label={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={22} /></button>
+              {!masquerMessage && (
+                <button type="button" className="rond msg" disabled={occupe} onClick={onMessage} aria-label={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={22} /></button>
+              )}
               <button type="button" className="rond like" disabled={occupe} onClick={onLike} aria-label={t('pile.likeAria', { name: c.prenom })}><HeartIcon size={30} /></button>
             </div>
           </div>
