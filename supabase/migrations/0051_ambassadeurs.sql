@@ -3,8 +3,13 @@
 create table if not exists public.ambassadeurs (
   user_id uuid primary key references auth.users (id) on delete cascade,
   statut text not null default 'en_attente' check (statut in ('en_attente', 'actif', 'refuse', 'suspendu')),
+  pays text not null default 'CI',
+  plateforme text not null default '',
   reseau_social text not null default '',
+  audience text not null default '',
+  moyen_paiement text not null default 'mobile_money',
   telephone_momo text not null default '',
+  motivation text not null default '',
   prime_inscription_xof integer not null default 50,
   taux_abo_pct numeric(5,2) not null default 5.00,
   created_at timestamptz not null default now(),

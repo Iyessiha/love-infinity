@@ -11,20 +11,40 @@ export async function POST(req: Request) {
 
   const body = (await req.json().catch(() => ({}))) as {
     action?: string;
+    pays?: string;
+    plateforme?: string;
     reseau_social?: string;
+    audience?: string;
+    moyen_paiement?: string;
     telephone_momo?: string;
+    motivation?: string;
   };
 
   const db = supabaseAdmin();
 
   if (body.action === 'demander') {
+    const pays = (body.pays ?? 'CI').trim().toUpperCase().slice(0, 2);
+    const plateforme = (body.plateforme ?? '').trim().slice(0, 40);
     const reseau = (body.reseau_social ?? '').trim().slice(0, 120);
-    const tel = (body.telephone_momo ?? '').trim().slice(0, 30);
-    if (!reseau || !tel) {
-      return NextResponse.json({ ok: false, message: 'Indique ton réseau social et ton numéro Mobile Money.' }, { status: 400 });
+    const audience = (body.audience ?? '').trim().slice(0, 40);
+    const moyen = (body.moyen_paiement ?? 'mobile_money').trim().slice(0, 40);
+    const tel = (body.telephone_momo ?? '').trim().slice(0, 80);
+    const motivation = (body.motivation ?? '').trim().slice(0, 200);
+    if (!plateforme || !reseau || !tel) {
+      return NextResponse.json({ ok: false, message: 'Complète la plateforme, ton @pseudo/lien et ton compte de paiement.' }, { status: 400 });
     }
     const { error } = await db.from('ambassadeurs').upsert(
-      { user_id: user.id, statut: 'en_attente', reseau_social: reseau, telephone_momo: tel },
+      {
+        user_id: user.id,
+        statut: 'en_attente',
+        pays,
+        plateforme,
+        reseau_social: `${plateforme} · ${reseau}`,
+        audience,
+        moyen_paiement: moyen,
+        telephone_momo: `${moyen} : ${tel}`,
+        motivation,
+      },
       { onConflict: 'user_id' },
     );
     if (error) return NextResponse.json({ ok: false, message: 'Impossible d’enregistrer la demande.' }, { status: 500 });

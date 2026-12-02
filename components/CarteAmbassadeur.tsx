@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -12,7 +13,7 @@ export type AmbassadeurInfo = {
   telephoneMomo?: string;
 };
 
-export function CarteAmbassadeur({ info }: { info: AmbassadeurInfo }) {
+export function CarteAmbassadeur({ info, niveau }: { info: AmbassadeurInfo; niveau: number }) {
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
   const [reseau, setReseau] = useState('');
@@ -89,33 +90,10 @@ export function CarteAmbassadeur({ info }: { info: AmbassadeurInfo }) {
       </div>
       {info.statut === 'en_attente' ? (
         <p className="small" style={{ fontWeight: 700, color: '#8a3d0a' }}>⏳ Ta demande est en cours d’examen par l’équipe.</p>
-      ) : !ouvert ? (
-        <button type="button" className="cta ghost" onClick={() => setOuvert(true)}>
-          Devenir Ambassadeur rémunéré
-        </button>
       ) : (
-        <form onSubmit={postuler} className="col" style={{ gap: 8 }}>
-          <input
-            type="text"
-            className="zone"
-            required
-            value={reseau}
-            onChange={(e) => setReseau(e.target.value)}
-            placeholder="Ton réseau social principal (ex. TikTok @nom, Instagram...)"
-          />
-          <input
-            type="tel"
-            className="zone"
-            required
-            value={tel}
-            onChange={(e) => setTel(e.target.value)}
-            placeholder="Numéro Mobile Money (Wave / Orange / MTN)"
-          />
-          <div className="row" style={{ gap: 8 }}>
-            <button type="button" className="cta ghost" style={{ flex: 1 }} onClick={() => setOuvert(false)}>Annuler</button>
-            <button type="submit" className="cta" style={{ flex: 1 }} disabled={envoi}>Envoyer</button>
-          </div>
-        </form>
+        <Link href="/moi/ambassadeur" className="cta ghost">
+          Devenir Ambassadeur rémunéré
+        </Link>
       )}
       {msg && <p className="small" style={{ color: '#236b43', fontWeight: 700 }} role="status">{msg}</p>}
       {err && <p className="small" style={{ color: '#b42318', fontWeight: 700 }} role="alert">{err}</p>}

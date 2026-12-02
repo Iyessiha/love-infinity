@@ -159,7 +159,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           confiance={
             <div className="col" style={{ gap: 14 }}>
               <CarteParrainage code={codeParrain} valides={parrainValides} enAttente={parrainAttente} />
-              <CarteAmbassadeur info={ambInfo} />
+              <CarteAmbassadeur info={ambInfo} niveau={niveau} />
 
               {!(actif && abo?.plan === 'premium') && <UpsellCarte t={t} plan={actif ? 'essentiel' : 'gratuit'} prix={(actif ? plans.find((x) => x.code === 'premium') : plans.find((x) => x.code === 'essentiel'))?.prix ?? (actif ? 9000 : 5000)} />}
 
