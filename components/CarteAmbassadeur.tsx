@@ -13,7 +13,7 @@ export type AmbassadeurInfo = {
   telephoneMomo?: string;
 };
 
-export function CarteAmbassadeur({ info }: { info: AmbassadeurInfo }) {
+export function CarteAmbassadeur({ info, niveau }: { info: AmbassadeurInfo; niveau: number }) {
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
   const [reseau, setReseau] = useState('');

@@ -8,6 +8,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function PageAmbassadeur() {
   const { supabase, user } = await requireComplet();
+  const { data: p } = await supabase.from('profiles').select('verification_level').eq('id', user.id).maybeSingle();
+  const niveau = p?.verification_level ?? 0;
   let statut = 'aucun';
   try {
     const { data } = await supabase.from('ambassadeurs').select('statut').eq('user_id', user.id).maybeSingle();
@@ -26,10 +28,10 @@ export default async function PageAmbassadeur() {
         <h2 style={{ fontSize: 19 }}>Gagne de l’argent en faisant connaître Love Infinity</h2>
         <p className="small">• <b>50 FCFA</b> pour chaque inscription vérifiée (Selfie validé).</p>
         <p className="small">• <b>5 %</b> sur le 1er abonnement payé par chacun de tes filleuls.</p>
-        <p className="small">• Retrait dès <b>2 500 FCFA</b> via Mobile Money (Wave, Orange, MTN, Moov) ou PayPal / Virement.</p>
+        <p className="small">• Retrait dès <b>2 500 FCFA</b> via Mobile Money (CEDEAO) ou <b>USDT</b> (Hors CEDEAO).</p>
       </section>
 
-      <FormulaireAmbassadeur statutInitial={statut} />
+      <FormulaireAmbassadeur statutInitial={statut} niveau={niveau} />
     </main>
   );
 }

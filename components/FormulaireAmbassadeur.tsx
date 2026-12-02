@@ -3,14 +3,18 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { listePays } from '@/lib/pays';
 
+const CEDEAO = new Set(['CI', 'SN', 'ML', 'BF', 'BJ', 'TG', 'NE', 'GN', 'GW', 'CV', 'GM', 'GH', 'LR', 'NG', 'SL']);
 const PLATEFORMES = ['TikTok', 'Instagram', 'YouTube', 'Facebook', 'Snapchat', 'X / Twitter', 'Communauté / Blog'];
 const AUDIENCES = ['Moins de 1 000', '1 000 – 10 000', '10 000 – 50 000', '50 000+'];
-const PAIEMENTS = ['Wave', 'Orange Money', 'MTN MoMo', 'Moov Money', 'PayPal / Virement'];
+const PAIEMENTS_CEDEAO = ['Wave', 'Orange Money', 'MTN MoMo', 'Moov Money'];
+const PAIEMENTS_INTL = ['USDT (TRC20)', 'USDT (BEP20)'];
 
-export function FormulaireAmbassadeur({ statutInitial }: { statutInitial: string }) {
+export function FormulaireAmbassadeur({ statutInitial, niveau }: { statutInitial: string; niveau: number }) {
   const router = useRouter();
   const [pays, setPays] = useState('CI');
   const { tete: PAYS_PRIORITAIRES, reste: PAYS_RESTE } = listePays('fr');
+  const estCedeao = CEDEAO.has(pays);
+  const optionsPaiement = estCedeao ? PAIEMENTS_CEDEAO : PAIEMENTS_INTL;
   const [plateforme, setPlateforme] = useState('TikTok');
   const [reseau, setReseau] = useState('');
   const [audience, setAudience] = useState('1 000 – 10 000');
@@ -20,6 +24,11 @@ export function FormulaireAmbassadeur({ statutInitial }: { statutInitial: string
   const [envoi, setEnvoi] = useState(false);
   const [err, setErr] = useState<string>();
   const [ok, setOk] = useState(statutInitial === 'en_attente');
+
+  function changerPays(code: string) {
+    setPays(code);
+    setMoyen(CEDEAO.has(code) ? 'Wave' : 'USDT (TRC20)');
+  }
 
   async function soumettre(e: React.FormEvent) {
     e.preventDefault();
@@ -46,6 +55,16 @@ export function FormulaireAmbassadeur({ statutInitial }: { statutInitial: string
     } catch { setErr('Erreur réseau.'); } finally { setEnvoi(false); }
   }
 
+  if (niveau < 3) {
+    return (
+      <section className="card col" style={{ gap: 12 }}>
+        <span className="ref-badge">🔒 Vérification requise</span>
+        <h2 style={{ fontSize: 19 }}>Complète toutes tes vérifications (niveau 3)</h2>
+        <p className="small">Pour garantir la sécurité du programme, seuls les membres entièrement vérifiés (photos, selfie et pièce d’identité) peuvent devenir Ambassadeurs rémunérés.</p>
+      </section>
+    );
+  }
+
   if (ok) {
     return (
       <section className="card col" style={{ gap: 12 }}>
@@ -60,7 +79,7 @@ export function FormulaireAmbassadeur({ statutInitial }: { statutInitial: string
     <form onSubmit={soumettre} className="card col" style={{ gap: 14 }}>
       <div>
         <label className="lib" htmlFor="amb-pays">Pays de résidence / Nationalité</label>
-        <select id="amb-pays" className="zone" value={pays} onChange={(e) => setPays(e.target.value)}>
+        <select id="amb-pays" className="zone" value={pays} onChange={(e) => changerPays(e.target.value)}>
           <optgroup label="★">{PAYS_PRIORITAIRES.map((p) => <option key={p.code} value={p.code}>{p.nom}</option>)}</optgroup>
           <optgroup label="A–Z">{PAYS_RESTE.map((p) => <option key={p.code} value={p.code}>{p.nom}</option>)}</optgroup>
         </select>
@@ -88,14 +107,14 @@ export function FormulaireAmbassadeur({ statutInitial }: { statutInitial: string
 
       <div className="rang">
         <div>
-          <label className="lib" htmlFor="amb-moy">Moyen de paiement</label>
+          <label className="lib" htmlFor="amb-moy">Moyen de paiement ({estCedeao ? 'CEDEAO' : 'Hors CEDEAO · USDT'})</label>
           <select id="amb-moy" className="zone" value={moyen} onChange={(e) => setMoyen(e.target.value)}>
-            {PAIEMENTS.map((x) => <option key={x} value={x}>{x}</option>)}
+            {optionsPaiement.map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
         </div>
         <div>
-          <label className="lib" htmlFor="amb-tel">Numéro ou email de paiement</label>
-          <input id="amb-tel" type="text" className="zone" required value={tel} onChange={(e) => setTel(e.target.value)} placeholder="Ex. +225 07... ou email PayPal" />
+          <label className="lib" htmlFor="amb-tel">{estCedeao ? 'Numéro Mobile Money' : 'Adresse wallet USDT'}</label>
+          <input id="amb-tel" type="text" className="zone" required value={tel} onChange={(e) => setTel(e.target.value)} placeholder={estCedeao ? 'Ex. +225 07...' : 'Adresse USDT (TRC20 / BEP20)'} />
         </div>
       </div>
 
