@@ -93,14 +93,6 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium }: 
 
   return (
     <div className="ed-pro">
-      <div className="ed-acc" style={{ marginBottom: 14 }}>
-        <EditeurVocalProfil
-          initialUrl={init.vocal_url}
-          initialMs={init.vocal_ms}
-          initialQuestion={init.vocal_question}
-        />
-      </div>
-
       <form className="ed" onSubmit={enregistrer}>
         <details className="ed-acc" open><summary className="ed-sum"><span className="ed-sum-t">{t('ed.photos')}</span><span className="ed-sum-v">{`${photos.length} / 6`}</span></summary>
           <GestionPhotos items={photos} />
@@ -108,6 +100,13 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium }: 
         </details>
 
         <details className="ed-acc" open><summary className="ed-sum"><span className="ed-sum-t">{t('ed.secAbout')}</span><span className="ed-sum-v">{f.bio ? (f.bio.length > 48 ? f.bio.slice(0, 48) + '…' : f.bio) : t('ed.unset')}</span></summary>
+          <div className="voc-dans-pres">
+            <EditeurVocalProfil
+              initialUrl={init.vocal_url}
+              initialMs={init.vocal_ms}
+              initialQuestion={init.vocal_question}
+            />
+          </div>
           <div>
             <label className="lib" htmlFor="bio">{t('ed.bio')}</label>
             <textarea id="bio" className="zone" maxLength={300} value={f.bio} onChange={(e) => set('bio')(e.target.value)} placeholder={t('ed.bioPh')} />

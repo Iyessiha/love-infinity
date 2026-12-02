@@ -1330,7 +1330,7 @@ body:has(.nav) main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 
 /* Deck pills */
 .dk-cdc {
-  position: absolute; top: 14px; left: 14px; z-index: 6;
+  position: absolute; top: 26px; left: 14px; z-index: 6;
   padding: 5px 11px; border-radius: 999px;
   background: rgba(255,246,236,.94); color: #8a3d0a;
   font-size: 11px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,.15);
@@ -1349,23 +1349,32 @@ body:has(.nav) main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 }
 
 /* La Voix du Profil */
+.voc-dans-pres {
+  padding: 14px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255,248,242,.95), rgba(253,241,231,.9));
+  border: 1px solid rgba(232,135,58,.25);
+  margin-bottom: 6px;
+}
 .voc-carte {
-  background: rgba(255,255,255,.92); border: 1px solid rgba(74,14,46,.12);
+  background: rgba(255,255,255,.96); border: 1px solid rgba(74,14,46,.12);
   border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  box-shadow: 0 2px 10px rgba(74,14,46,.05);
 }
 .voc-q { font-size: 12px; font-weight: 800; color: var(--prune, #4a0e2e); }
-.voc-lecteur { display: flex; align-items: center; gap: 10px; }
+.voc-lecteur { display: flex; align-items: center; gap: 12px; }
 .voc-play {
-  width: 38px; height: 38px; border-radius: 50%; border: none;
-  background: var(--prune, #4a0e2e); color: #fff; font-weight: 900;
+  width: 40px; height: 40px; border-radius: 50%; border: none;
+  background: linear-gradient(135deg, #4a0e2e, #7b1e4c); color: #fff; font-weight: 900;
   display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(74,14,46,.22);
 }
-.voc-ondes { display: flex; align-items: center; gap: 3px; flex: 1; height: 24px; }
-.voc-ondes > i { display: block; flex: 1; border-radius: 3px; background: rgba(74,14,46,.2); transition: background .15s; }
-.voc-ondes > i.on { background: #e8873a; }
-.voc-dur { font-size: 12px; font-weight: 700; color: #6b5360; min-width: 34px; text-align: right; }
+.voc-ondes { display: flex; align-items: center; gap: 3px; flex: 1; height: 28px; }
+.voc-ondes > i { display: block; flex: 1; border-radius: 999px; background: rgba(74,14,46,.18); transition: background .15s, transform .15s; }
+.voc-ondes > i.on { background: linear-gradient(180deg, #e8873a, #c9641e); }
+.voc-dur { font-size: 12px; font-weight: 800; color: #6b5360; min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
 .voc-studio { display: flex; flex-direction: column; gap: 10px; }
 .voc-studio-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.voc-studio-actions .cta { height: 40px !important; font-size: 13px !important; padding: 0 16px !important; flex: 1; min-width: 150px; }
 
 /* Stories quick reactions */
 .st-pied-react { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }

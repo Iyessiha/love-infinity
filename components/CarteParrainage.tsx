@@ -26,7 +26,7 @@ export function CarteParrainage({ code, valides, enAttente }: { code: string; va
   }
 
   return (
-    <section className="moi-carte ref-carte" aria-label={t('ref.title')}>
+    <section className="card ref-carte" aria-label={t('ref.title')}>
       <div className="ref-haut">
         <span className="ref-badge">🤝 {t('ref.badge')}</span>
         <strong>{t('ref.title')}</strong>
