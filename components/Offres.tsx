@@ -1,7 +1,7 @@
 import { Montant, Prix, SelecteurDevise } from '@/components/Devise';
 import type { ReactNode } from 'react';
 import { tr, type Lang } from '@/lib/i18n';
-import { Check } from '@/components/Icons';
+import { Check, CrownIcon } from '@/components/Icons';
 import { mensuelRemise, type Remises } from '@/lib/tarifs';
 import '@/app/offres.css';
 
@@ -36,7 +36,13 @@ export function Offres({ lang, plans, cta, actif, cartes = true, remises }: { la
   const t = tr(lang);
   const loc = lang === 'en' ? 'en-GB' : 'fr-FR';
   const prix = (code: 'essentiel' | 'premium') => plans.find((p) => p.code === code)?.prix;
-  const cellule = (v: boolean | string) => (v === true ? <Check size={18} /> : v === false ? <span className="of-non" aria-label={t('Non inclus', 'Not included')}>–</span> : <b>{v}</b>);
+  const cellule = (v: boolean | string, estPrem = false) => (
+    v === true
+      ? <span className={`of-ok${estPrem ? ' or' : ''}`}><Check size={14} /></span>
+      : v === false
+        ? <span className="of-non" aria-label={t('Non inclus', 'Not included')}>–</span>
+        : <b className="of-val">{v}</b>
+  );
 
   return (
     <div className="of">
@@ -60,18 +66,36 @@ export function Offres({ lang, plans, cta, actif, cartes = true, remises }: { la
         })}
       </div>}
 
-      <h3 className="of-titre">{t('Comparer les offres', 'Compare plans')}</h3>
-      <div className="of-table" role="table" aria-label={t('Comparatif des offres', 'Plan comparison')}>
-        <div className="of-tr of-th" role="row"><span role="columnheader" /><span role="columnheader">{PLANS.gratuit[lang]}</span><span role="columnheader">{PLANS.essentiel[lang]}</span><span role="columnheader" className="pr">Premium</span></div>
-        {LIGNES.map((l) => (
-          <div className="of-tr" role="row" key={l.fr}>
-            <span role="rowheader" className="of-lib">{lang === 'en' ? l.en : l.fr}{l.bientot && <i>{t('Bientôt', 'Soon')}</i>}</span>
-            <span role="cell">{cellule(l.gratuit)}</span><span role="cell">{cellule(l.essentiel)}</span><span role="cell" className="pr">{cellule(l.premium)}</span>
+      <div className="of-comp-wrap">
+        <h3 className="of-titre">{t('Comparer les offres', 'Compare plans')}</h3>
+        <div className="of-table" role="table" aria-label={t('Comparatif des offres', 'Plan comparison')}>
+          <div className="of-tr of-th" role="row">
+            <span role="columnheader" className="of-lib">{t('Avantages', 'Features')}</span>
+            <span role="columnheader">{PLANS.gratuit[lang]}</span>
+            <span role="columnheader" className={actif === 'essentiel' ? 'col-actif' : undefined}>
+              {PLANS.essentiel[lang]}
+              {actif === 'essentiel' && <em className="of-col-tag">{t('Actuel', 'Current')}</em>}
+            </span>
+            <span role="columnheader" className={`pr${actif === 'premium' ? ' col-actif' : ''}`}>
+              <span className="of-th-prem"><CrownIcon size={13} /> Premium</span>
+              {actif === 'premium' && <em className="of-col-tag">{t('Actuel', 'Current')}</em>}
+            </span>
           </div>
-        ))}
+          {LIGNES.map((l) => (
+            <div className="of-tr" role="row" key={l.fr}>
+              <span role="rowheader" className="of-lib">{lang === 'en' ? l.en : l.fr}{l.bientot && <i>{t('Bientôt', 'Soon')}</i>}</span>
+              <span role="cell">{cellule(l.gratuit)}</span>
+              <span role="cell" className={actif === 'essentiel' ? 'col-actif' : undefined}>{cellule(l.essentiel)}</span>
+              <span role="cell" className={`pr${actif === 'premium' ? ' col-actif' : ''}`}>{cellule(l.premium, true)}</span>
+            </div>
+          ))}
+        </div>
       </div>
-      <p className="of-note">{t('Les prix sont fixés en FCFA, et c’est en FCFA que tu paies. Les montants en euros et en dollars sont indicatifs.', 'Prices are set in FCFA, and you pay in FCFA. Euro and dollar amounts are indicative.')}</p>
-      <p className="of-note">{t('Choisis 1, 3, 6 ou 12 mois : plus la durée est longue, moins le mois coûte cher. Pas de renouvellement automatique, et les jours restants sont conservés si tu renouvelles avant la fin.', 'Choose 1, 3, 6 or 12 months: the longer, the cheaper per month. No automatic renewal, and remaining days are kept if you renew before the end.')}</p>
+
+      <div className="of-notes">
+        <p className="of-note">{t('Les prix sont fixés en FCFA, et c’est en FCFA que tu paies. Les montants en euros et en dollars sont indicatifs.', 'Prices are set in FCFA, and you pay in FCFA. Euro and dollar amounts are indicative.')}</p>
+        <p className="of-note">{t('Choisis 1, 3, 6 ou 12 mois : plus la durée est longue, moins le mois coûte cher. Pas de renouvellement automatique, et les jours restants sont conservés si tu renouvelles avant la fin.', 'Choose 1, 3, 6 or 12 months: the longer, the cheaper per month. No automatic renewal, and remaining days are kept if you renew before the end.')}</p>
+      </div>
     </div>
   );
 }

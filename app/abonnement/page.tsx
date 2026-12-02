@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ChoixAbonnement } from '@/components/ChoixAbonnement';
 import { Offres, type PlanPrix } from '@/components/Offres';
-import { Chevron } from '@/components/Icons';
+import { CardIcon, Check, ChevronLeft, CrownIcon, ShieldIcon, SparklesIcon } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { getT } from '@/lib/lang';
 import { MemberNav } from '@/components/MemberNav';
@@ -21,35 +21,70 @@ export default async function Abonnement({ searchParams }: { searchParams: Promi
     supabase.from('plan_durees').select('mois,remise_pct'),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
   ]);
-  const actif = abo && new Date(abo.expires_at) > new Date();
-  const nomPlan = abo?.plan === 'premium' ? t('me.premium') : t('me.essential');
+  const actif = Boolean(abo && new Date(abo.expires_at) > new Date());
+  const planActuel: 'essentiel' | 'premium' | null = actif && (abo?.plan === 'essentiel' || abo?.plan === 'premium') ? abo.plan : null;
+  const nomPlan = planActuel === 'premium' ? t('me.premium') : t('me.essential');
   const mensuels = { essentiel: 5000, premium: 9000, ...Object.fromEntries((plans ?? []).map((p) => [p.code, p.prix_xof])) } as Record<'essentiel' | 'premium', number>;
   const remises = { 1: 0, 3: 15, 6: 25, 12: 35, ...Object.fromEntries((durees ?? []).map((d) => [d.mois, d.remise_pct])) } as Record<1 | 3 | 6 | 12, number>;
   const prix: PlanPrix[] = (plans ?? []).map((p) => ({ code: p.code as PlanPrix['code'], prix: p.prix_xof, jours: p.duree_jours }));
+  const joursRestants = abo ? Math.max(0, Math.ceil((new Date(abo.expires_at).getTime() - Date.now()) / 86400000)) : 0;
 
   return (
     <>
-    <main className="of-page">
-      <Link className="back" href="/moi"><Chevron /> {t('c.back')}</Link>
-      <header className="of-tete">
-        <h1>{t('ab.heroT')}</h1>
-      </header>
-      {paiement === 'echec' && <div className="alert" role="alert">{t('ab.fail')}</div>}
-      {actif && (
-        <section className="ab-actif" aria-label={t('me.subT')}>
-          <div className="ab-actif-top"><span className="ab-actif-label">{t('me.subT')}</span><span className="ab-actif-pill">{t('ab.enCours')}</span></div>
-          <b className="ab-actif-plan">{nomPlan}</b>
-          <div className="ab-actif-bas">
-            <span>{t('ab.jusquau')} {t.date(abo.expires_at, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-            <span>{t('ab.jours', { n: Math.max(0, Math.ceil((new Date(abo.expires_at).getTime() - Date.now()) / 86400000)) })}</span>
+      <main className="of-page ab-page">
+        <div className="ab-topbar">
+          <Link className="ab-nav-btn" href="/moi">
+            <ChevronLeft size={18} />
+            <span>{t('c.back')}</span>
+          </Link>
+          <Link className="ab-nav-btn hist" href="/abonnement/historique">
+            <CardIcon size={17} />
+            <span>{t('me.pay')}</span>
+          </Link>
+        </div>
+
+        <header className="of-tete ab-hero">
+          <h1>{t('ab.heroT')}</h1>
+          <p>{t('ab.heroP')}</p>
+          <div className="ab-garanties">
+            <span><ShieldIcon size={14} /> {t('ab.trust1')}</span>
+            <span><CardIcon size={14} /> {t('ab.trust2')}</span>
+            <span><Check size={14} /> {t('ab.trust3')}</span>
           </div>
-        </section>
-      )}
-      <p className="small"><Link href="/abonnement/historique">{t('me.pay')}</Link></p>
-      <div id="choix"><ChoixAbonnement initial={planDemande === 'essentiel' || planDemande === 'premium' ? planDemande : abo?.plan === 'essentiel' ? 'essentiel' : 'premium'} mensuels={mensuels} remises={remises} labelRenew={Boolean(actif)} /></div>
-      <Offres lang={t.lang} plans={prix} actif={actif ? (abo?.plan as 'essentiel' | 'premium') : null} cartes={false} cta={() => null} />
-    </main>
-    <MemberNav actif="moi" />
+        </header>
+
+        {paiement === 'echec' && <div className="alert" role="alert">{t('ab.fail')}</div>}
+
+        {actif && abo && (
+          <section className={`ab-actif${planActuel === 'premium' ? ' est-prem' : ''}`} aria-label={t('me.subT')}>
+            <div className="ab-actif-top">
+              <span className="ab-actif-label">
+                {planActuel === 'premium' ? <CrownIcon size={15} /> : <SparklesIcon size={15} />}
+                {t('me.subT')}
+              </span>
+              <span className="ab-actif-pill">{t('ab.enCours')}</span>
+            </div>
+            <b className="ab-actif-plan">{nomPlan}</b>
+            <div className="ab-actif-bas">
+              <span>{t('ab.jusquau')} {t.date(abo.expires_at, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+              <span className="ab-jours-pill">{t('ab.jours', { n: joursRestants })}</span>
+            </div>
+          </section>
+        )}
+
+        <div id="choix" className="ab-choix-wrap">
+          <ChoixAbonnement
+            initial={planDemande === 'essentiel' || planDemande === 'premium' ? planDemande : planActuel === 'essentiel' ? 'essentiel' : 'premium'}
+            mensuels={mensuels}
+            remises={remises}
+            labelRenew={actif}
+            planActuel={planActuel}
+          />
+        </div>
+
+        <Offres lang={t.lang} plans={prix} actif={planActuel} cartes={false} cta={() => null} />
+      </main>
+      <MemberNav actif="moi" />
     </>
   );
 }

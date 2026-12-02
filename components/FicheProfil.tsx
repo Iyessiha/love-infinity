@@ -3,13 +3,15 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import {
-  BoltIcon, BriefcaseIcon, CapIcon, ChevronLeft, CrownIcon, FlagIcon,
+  BoltIcon, BriefcaseIcon, CalendarIcon, CapIcon, ChevronLeft, CrownIcon, FlagIcon,
   GlobeIcon, HeartIcon, MoonIcon, MsgIcon, PinIcon, RulerIcon,
-  ShieldIcon, SunIcon, TargetIcon, UserIcon, XIcon,
+  ShieldIcon, SparklesIcon, SunIcon, TargetIcon, UserIcon, XIcon,
 } from '@/components/Icons';
 import { useT } from '@/components/I18n';
 import type { Carte } from '@/components/Pile';
+import { LecteurVocalProfil } from '@/components/VocalProfil';
 import { useDefilement } from '@/components/useDefilement';
+import { calculerAffinite, sejourEstActif, type MonProfilAffinite, type RaisonAffinite } from '@/lib/affinite';
 import { themeEffectif } from '@/lib/themes';
 import { lieu, nomPays } from '@/lib/pays';
 import { infoAstro, signeAstro } from '@/lib/astro';
@@ -35,33 +37,47 @@ function traduireVal(t: ReturnType<typeof useT>, raw: string): string {
   return s === s.toLowerCase() ? cap : s;
 }
 
-/** Fiche profil signature (Crème & Prune par défaut, bascule Prune adouci disponible) : photo encadrée, badges à leur place, points communs, en bref, astro, questions, intérêts, langues, lieux favoris et partage. */
+function libelleRaisonAffinite(t: ReturnType<typeof useT>, r: RaisonAffinite): string {
+  if (r.cle === 'interets') return t.n('aff.r.interets', r.n);
+  if (r.cle === 'langues') return t.n('aff.r.langues', r.n);
+  return t(`aff.r.${r.cle}`);
+}
+
+/** Fiche profil signature (Crème & Prune par défaut, bascule Prune adouci disponible) : photo encadrée, badges à leur place, affinité, voix 15 s, diaspora/séjour, réactions contextuelles, points communs, en bref, astro, questions, intérêts, langues, lieux favoris et partage. */
 export function FicheProfil({
   voyeurPremium = true,
   apercu = false,
+  sansActions = false,
+  masquerMessage = false,
+  coupDeCoeur = false,
   c,
   commun,
   communs,
   enLigne = false,
-  occupe,
+  occupe = false,
   onClose,
-  onPass,
-  onLike,
-  onMessage,
-  onSignale,
+  onPass = () => undefined,
+  onLike = () => undefined,
+  onMessage = () => undefined,
+  onReagirElement,
+  onSignale = () => undefined,
 }: {
   voyeurPremium?: boolean;
   apercu?: boolean;
+  sansActions?: boolean;
+  masquerMessage?: boolean;
+  coupDeCoeur?: boolean;
   c: Carte;
-  commun?: { interets?: string[]; langues?: string[] };
-  communs?: { interets?: string[]; langues?: string[] };
+  commun?: MonProfilAffinite;
+  communs?: MonProfilAffinite;
   enLigne?: boolean;
-  occupe: boolean;
+  occupe?: boolean;
   onClose: () => void;
-  onPass: () => void;
-  onLike: () => void;
-  onMessage: () => void;
-  onSignale: () => void;
+  onPass?: () => void;
+  onLike?: () => void;
+  onMessage?: () => void;
+  onReagirElement?: (prefill: string) => void;
+  onSignale?: () => void;
 }) {
   const t = useT();
   const [menu, setMenu] = useState(false);
@@ -232,6 +248,21 @@ export function FicheProfil({
   const interetsCommuns = interets.filter((x) => setIntCommun.has(normInteret(x)));
   const languesCommunes = langues.filter((x) => setLangCommun.has(x.trim().toLowerCase()));
 
+  const affinite = !apercu && sourceCommun ? calculerAffinite(sourceCommun, c) : null;
+  const peutReagir = Boolean(!apercu && !sansActions && !masquerMessage && onReagirElement);
+
+  // Racines & prochain séjour (Diaspora / Voyage)
+  const origineNom = c.origine_pays && (!c.pays || c.origine_pays.toUpperCase() !== c.pays.toUpperCase())
+    ? nomPays(c.origine_pays, t.lang)
+    : '';
+  const sejourValide = Boolean(c.sejour_pays && (!c.sejour_fin || sejourEstActif(c.sejour_fin)));
+  const lieuSejour = sejourValide ? lieu(c.sejour_ville ?? '', c.sejour_pays, t.lang) : '';
+  const texteSejour = lieuSejour
+    ? (c.sejour_fin
+        ? t('dia.tripBadge', { place: lieuSejour, date: t.date(c.sejour_fin, { day: 'numeric', month: 'short' }) })
+        : t('dia.tripBadgeNoDate', { place: lieuSejour }))
+    : '';
+
   // En bref : attributs complémentaires normalisés, sans répéter inutilement Ville & Profession déjà présents sous le nom.
   const brefPrincipaux: ({ icone: React.ReactNode; label: string; val: string } | null)[] = [
     c.intention ? { icone: <TargetIcon size={14} />, label: t('fiche.looking'), val: traduireVal(t, c.intention) } : null,
@@ -262,7 +293,7 @@ export function FicheProfil({
   return (
     <div
       ref={ficheRef}
-      className={`fiche${apercu ? ' fiche-apercu' : ''}`}
+      className={`fiche${apercu || sansActions ? ' fiche-apercu' : ''}`}
       data-ambiance={ambiance}
       role="dialog"
       aria-modal="true"
@@ -365,6 +396,16 @@ export function FicheProfil({
           )}
 
           <div className="fiche-corps">
+            {coupDeCoeur && (
+              <div className="fiche-cdc" role="status">
+                <span className="fiche-cdc-ico" aria-hidden="true"><SparklesIcon size={18} /></span>
+                <div>
+                  <b>{t('dec.cdc')}</b>
+                  <span>{t('dec.cdcSub')}</span>
+                </div>
+              </div>
+            )}
+
             <div className="fiche-entete">
               <div className="fiche-nom">
                 <span>{c.prenom}</span>
@@ -378,6 +419,20 @@ export function FicheProfil({
                   {astro && <span className="astro-sym">{(lieuAffiche || metierAffiche) ? ' · ' : ''}{astro.emoji} {astro.nom}</span>}
                 </div>
               )}
+              {(origineNom || texteSejour) && (
+                <div className="fiche-diaspora">
+                  {origineNom && (
+                    <span className="fiche-dia-pill">
+                      <GlobeIcon size={13} /> {t('dia.rootsBadge', { country: origineNom })}
+                    </span>
+                  )}
+                  {texteSejour && (
+                    <span className="fiche-dia-pill sejour">
+                      <CalendarIcon size={13} /> {texteSejour}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             {c.booste && (
@@ -388,6 +443,40 @@ export function FicheProfil({
                   <span>{t('fiche.boostP')}</span>
                 </div>
               </div>
+            )}
+
+            {affinite && (
+              <section className="fiche-sec">
+                <div className="fiche-affinite">
+                  <div className="fiche-aff-haut">
+                    <span className="fiche-aff-titre"><HeartIcon size={14} /> {t('aff.title')}</span>
+                    <b className="fiche-aff-score">{t('aff.badge', { n: affinite.score })}</b>
+                  </div>
+                  <div className="fiche-aff-jauge" aria-hidden="true">
+                    <i style={{ width: `${affinite.score}%` }} />
+                  </div>
+                  {affinite.raisons.length > 0 && (
+                    <div className="fiche-pills" style={{ marginTop: 8 }}>
+                      {affinite.raisons.map((r, idx) => (
+                        <span key={`${r.cle}-${idx}`} className="fiche-pill-or">
+                          {libelleRaisonAffinite(t, r)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {c.vocal_url && (
+              <section className="fiche-sec">
+                <LecteurVocalProfil
+                  url={c.vocal_url}
+                  ms={c.vocal_ms}
+                  question={c.vocal_question}
+                  onReagir={peutReagir ? () => onReagirElement!(t('react.quoteVoice')) : undefined}
+                />
+              </section>
             )}
 
             {!apercu && (interetsCommuns.length > 0 || languesCommunes.length > 0) && (
@@ -413,7 +502,20 @@ export function FicheProfil({
               </section>
             )}
 
-            {bioPropre && <p className="fiche-bio">{bioPropre}</p>}
+            {bioPropre && (
+              <div className="fiche-bio-wrap">
+                <p className="fiche-bio">{bioPropre}</p>
+                {peutReagir && (
+                  <button
+                    type="button"
+                    className="fp-react-btn fp-react-inline"
+                    onClick={() => onReagirElement!(t('react.quoteBio', { txt: bioPropre.length > 42 ? `${bioPropre.slice(0, 42)}…` : bioPropre }))}
+                  >
+                    <MsgIcon size={12} /> {t('react.btn')}
+                  </button>
+                )}
+              </div>
+            )}
 
             {bref.length > 0 && (
               <section className="fiche-sec">
@@ -454,7 +556,18 @@ export function FicheProfil({
                     const labelQ = titreQ !== clePropre ? titreQ : (titreLong !== cleLongue ? titreLong : p.q);
                     return (
                       <div key={`${p.q}-${idx}`} className="qa-bloc">
-                        <small>{labelQ}</small>
+                        <div className="qa-bloc-haut">
+                          <small>{labelQ}</small>
+                          {peutReagir && (
+                            <button
+                              type="button"
+                              className="fp-react-btn"
+                              onClick={() => onReagirElement!(t('react.quotePrompt', { txt: p.a.length > 36 ? `${p.a.slice(0, 36)}…` : p.a }))}
+                            >
+                              <MsgIcon size={12} /> {t('react.btn')}
+                            </button>
+                          )}
+                        </div>
                         <p>{p.a}</p>
                       </div>
                     );
@@ -545,11 +658,13 @@ export function FicheProfil({
           </div>
         </div>
 
-        {!apercu && (
+        {!apercu && !sansActions && (
           <div className="fiche-barre">
             <div className="fiche-barre-capsule">
               <button type="button" className="rond pass" disabled={occupe} onClick={onPass} aria-label={t('pile.passAria', { name: c.prenom })}><XIcon size={26} /></button>
-              <button type="button" className="rond msg" disabled={occupe} onClick={onMessage} aria-label={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={22} /></button>
+              {!masquerMessage && (
+                <button type="button" className="rond msg" disabled={occupe} onClick={onMessage} aria-label={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={22} /></button>
+              )}
               <button type="button" className="rond like" disabled={occupe} onClick={onLike} aria-label={t('pile.likeAria', { name: c.prenom })}><HeartIcon size={30} /></button>
             </div>
           </div>

@@ -1,12 +1,18 @@
 'use client';
 import Link from 'next/link';
-import { CalendarIcon, ChevronLeft, FlagIcon, ImageIcon, MicIcon, SendIcon, ShieldIcon, XIcon } from '@/components/Icons';
+import {
+  CalendarIcon, ChevronLeft, ChevronRight, FlagIcon, HeartIcon, ImageIcon,
+  MicIcon, SendIcon, ShieldIcon, UserIcon, XIcon,
+} from '@/components/Icons';
 import '@/app/membre.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { AUTO } from '@/lib/auto';
+import { FicheProfil } from '@/components/FicheProfil';
+import type { Carte } from '@/components/Pile';
+import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { PhotoChat, Vocal, formatAudio, reduirePhoto } from '@/components/MediaChat';
 
 export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; edited_at?: string | null; media_path?: string | null; media_type?: 'audio' | 'image' | null; media_ms?: number | null; etat?: 'envoi' | 'echec' };
@@ -20,9 +26,42 @@ type Sortie = { id: string; proposeur: string; type: string; lieu: string; quand
 const TYPES_SORTIE = ['cafe', 'restaurant', 'bar', 'balade', 'evenement', 'autre'];
 const REACTIONS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
 const EMOJIS = ['😊', '😂', '😍', '🥰', '😘', '😉', '🙂', '😅', '🤗', '🥹', '😎', '🤩', '👍', '🙏', '👏', '🔥', '❤️', '💕', '✨', '🌹', '☕', '🎶', '🌴', '🎉'];
+const JEUX_Q = ['q1', 'q2', 'q3', 'q4'] as const;
+const JEUX_KEYS: Record<string, string> = { q1: 'chat.gameQ1', q2: 'chat.gameQ2', q3: 'chat.gameQ3', q4: 'chat.gameQ4' };
 
-export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, premium, traduction }: { matchId: string; moi: string; prenom: string; autreId: string; initial: Msg[]; photo: string | null; depuis: string; premium: boolean; traduction?: boolean }) {
+function parseJeuMsg(body: string): { kind: 'JEU' | 'REP'; qKey: string; ans: string } | null {
+  const m = body.match(/^🎲(JEU|REP)\|([^|]+)\|([\s\S]+)$/);
+  if (!m) return null;
+  return { kind: m[1] as 'JEU' | 'REP', qKey: m[2], ans: m[3] };
+}
+
+export function Chat({
+  matchId,
+  moi,
+  prenom,
+  autreId,
+  initial,
+  photo,
+  depuis,
+  premium,
+  traduction,
+  profilAutre,
+  commun,
+}: {
+  matchId: string;
+  moi: string;
+  prenom: string;
+  autreId: string;
+  initial: Msg[];
+  photo: string | null;
+  depuis: string;
+  premium: boolean;
+  traduction?: boolean;
+  profilAutre?: Carte;
+  commun?: { interets?: string[]; langues?: string[] };
+}) {
   const t = useT();
+  const presencesGlobal = usePresenceEnLigne();
   const erreur = (m: string) => t(Object.entries(ERREURS).find(([k]) => m.includes(k))?.[1] ?? 'e.notSent');
   const sb = useRef(supabaseBrowser()).current;
   const [msgs, setMsgs] = useState<Msg[]>(initial);
@@ -32,6 +71,12 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
   useEffect(() => { try { setConseil(localStorage.getItem(cleConseil) !== '1'); } catch { setConseil(true); } }, [cleConseil]);
   const [sorties, setSorties] = useState<Sortie[]>([]);
   const [feuilleSortie, setFeuilleSortie] = useState(false);
+  const [feuilleJeu, setFeuilleJeu] = useState(false);
+  const [jeuQ, setJeuQ] = useState<string>('q1');
+  const [jeuRep, setJeuRep] = useState('');
+  const [jeuInline, setJeuInline] = useState<Record<string, string>>({});
+  const [ficheOuverte, setFicheOuverte] = useState(false);
+
   type Trad = { etat: 'charge' | 'ok' | 'meme' | 'erreur'; texte?: string; montre: boolean };
   const [trads, setTrads] = useState<Record<string, Trad>>({});
   async function traduire(id: string) {
@@ -46,8 +91,8 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
   }
   const [aide, setAide] = useState<string | null>(null);
   const chargerSorties = useCallback(async () => {
-    const depuis = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-    const { data } = await sb.from('sorties').select('id,proposeur,type,lieu,quand,note,statut,bilan_proposeur,bilan_autre').eq('match_id', matchId).in('statut', ['propose', 'accepte']).gte('quand', depuis).order('quand');
+    const dep = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const { data } = await sb.from('sorties').select('id,proposeur,type,lieu,quand,note,statut,bilan_proposeur,bilan_autre').eq('match_id', matchId).in('statut', ['propose', 'accepte']).gte('quand', dep).order('quand');
     setSorties((data ?? []) as Sortie[]);
   }, [sb, matchId]);
   useEffect(() => { void chargerSorties(); }, [chargerSorties, msgs.length]);
@@ -72,7 +117,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
   const [edition, setEdition] = useState<Msg | null>(null);
   const [nudge, setNudge] = useState(false);
   const [emojis, setEmojis] = useState(false);
-  const [enLigne, setEnLigne] = useState(false);
+  const [enLigneCanal, setEnLigneCanal] = useState(false);
   const [ecrit, setEcrit] = useState(false);
   const [nouveaux, setNouveaux] = useState(0);
   const [copie, setCopie] = useState<string | null>(null);
@@ -87,6 +132,9 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
   const attentes = useRef(new Map<string, { blob: Blob; type: 'audio' | 'image'; ms: number; ext: string; mime: string }>());
   const [rec, setRec] = useState<{ ms: number } | null>(null);
   const enreg = useRef<{ mr: MediaRecorder; flux: MediaStream; morceaux: Blob[]; debut: number; fmt: { mime: string; ext: string }; envoyer: boolean; tick: ReturnType<typeof setInterval> } | null>(null);
+
+  const presenceAutorisee = profilAutre?.presence_visible !== false;
+  const enLigne = presenceAutorisee && (enLigneCanal || presencesGlobal.has(autreId));
 
   const chargerReacs = useCallback(async (ids: string[]) => {
     if (!ids.length) return;
@@ -128,7 +176,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
         .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, () => { void charger(); })
         .on('presence', { event: 'sync' }, () => {
           const autres = (canalActif.presenceState() as Record<string, { typing?: boolean }[]>)[autreId] ?? [];
-          setEnLigne(autres.length > 0);
+          setEnLigneCanal(autres.length > 0);
           setEcrit(autres.some((x) => x.typing));
         })
         .subscribe((statut) => { if (statut === 'SUBSCRIBED') void canalActif.track({ typing: false }); });
@@ -144,11 +192,13 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
   const defiler = useCallback((doux = true) => { bas.current?.scrollIntoView({ block: 'end', behavior: doux ? 'smooth' : 'auto' }); setNouveaux(0); }, []);
   useEffect(() => { if (procheBas.current) defiler(false); }, [msgs.length, ecrit, defiler]);
   useEffect(() => {
-    if (!actif) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setActif(null); };
+    if (!actif && !menu) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setActif(null); setMenu(false); }
+    };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [actif]);
+  }, [actif, menu]);
 
   function surDefilement() {
     const el = fil.current; if (!el) return;
@@ -306,17 +356,20 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
   function repondre(m: Msg) { setReponse(m); setActif(null); zone.current?.focus(); }
 
   async function bloquer() {
+    setMenu(false);
     const { error } = await sb.rpc('bloquer', { p_user: autreId });
     setFini(error ? undefined : t('chat.blocked', { name: prenom }));
     if (error) setErr(t('c.actionErr'));
   }
   async function defaire() {
+    setMenu(false);
     const { error } = await sb.rpc('defaire_match', { p_match: matchId });
     if (error) return setErr(t('c.actionErr'));
     setFini(t('chat.unmatched', { name: prenom }));
   }
   async function signaler() {
     if (!raison) return;
+    setMenu(false);
     const { error } = await sb.rpc('signaler', { p_user: autreId, p_reason: raison });
     if (error) return setErr(error.message.includes('trop_de') ? t('c.reportLimit') : t('c.actionErr'));
     setFini(t('chat.reported', { name: prenom }));
@@ -340,6 +393,21 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
     return t.date(iso, { weekday: 'long', day: 'numeric', month: 'long' });
   };
   const parId = new Map(msgs.map((m) => [m.id, m]));
+  const mesReponsesJeu = new Set(
+    msgs
+      .filter((m) => m.sender_id === moi && !m.deleted_at)
+      .map((m) => parseJeuMsg(m.body))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p && p.kind === 'REP'))
+      .map((p) => p.qKey),
+  );
+  async function envoyerJeu(kind: 'JEU' | 'REP', qKey: string, ans: string) {
+    const clean = ans.trim().replace(/\|/g, ' ');
+    if (!clean) return;
+    const body = `🎲${kind}|${qKey}|${clean}`;
+    const { data, error } = await sb.from('messages').insert({ match_id: matchId, sender_id: moi, body }).select(COLS).single();
+    if (error) { setErr(erreur(error.message)); return; }
+    if (data) setMsgs((x) => [...x, data as Msg]);
+  }
   const nomDe = (m: Msg) => (m.sender_id === moi ? t('chat.me') : prenom);
   const pasMobile = typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
 
@@ -347,27 +415,67 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
     <>
       <header className="chat-top">
         <Link className="mb-ico" href="/matchs" aria-label={t('chat.back')}><ChevronLeft /></Link>
-        <div className="chat-av">{/* eslint-disable-next-line @next/next/no-img-element */ photo && <img src={photo} alt="" />}{enLigne && <i className="chat-on" aria-hidden="true" />}</div>
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <b className="chat-nom">{prenom}</b>
-          <span className={`small${enLigne ? ' chat-etat' : ''}`}>{ecrit ? t('chat.typing', { name: prenom }) : enLigne ? t('chat.online') : t('chat.matchOn', { date: depuis })}</span>
-        </div>
-        <button className="mb-ico" aria-expanded={menu} aria-label={t('chat.options')} onClick={() => setMenu((v) => !v)}><FlagIcon size={18} /></button>
+
+        {profilAutre ? (
+          <button
+            type="button"
+            className="chat-profil-btn"
+            onClick={() => setFicheOuverte(true)}
+            aria-label={t('chat.viewProfileFull', { name: prenom })}
+          >
+            <div className="chat-av">
+              {photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photo} alt="" />
+              ) : (
+                <span className="av-init">{prenom.charAt(0).toUpperCase()}</span>
+              )}
+              {enLigne && <i className="chat-on" aria-hidden="true" />}
+            </div>
+            <div className="chat-profil-txt">
+              <b className="chat-nom">
+                <span>{prenom}</span>
+                {profilAutre.verification_level >= 2 && <ShieldIcon size={14} />}
+              </b>
+              <span className={`small${enLigne || ecrit ? ' chat-etat' : ''}`}>
+                {ecrit ? t('chat.typing', { name: prenom }) : enLigne ? t('chat.online') : t('chat.matchOn', { date: depuis })}
+              </span>
+            </div>
+            <span className="chat-voir-pill">
+              {t('chat.viewProfile')} <ChevronRight size={14} />
+            </span>
+          </button>
+        ) : (
+          <div className="chat-profil-statique">
+            <div className="chat-av">
+              {photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photo} alt="" />
+              ) : (
+                <span className="av-init">{prenom.charAt(0).toUpperCase()}</span>
+              )}
+              {enLigne && <i className="chat-on" aria-hidden="true" />}
+            </div>
+            <div className="chat-profil-txt">
+              <b className="chat-nom">{prenom}</b>
+              <span className={`small${enLigne || ecrit ? ' chat-etat' : ''}`}>
+                {ecrit ? t('chat.typing', { name: prenom }) : enLigne ? t('chat.online') : t('chat.matchOn', { date: depuis })}
+              </span>
+            </div>
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="mb-ico"
+          aria-expanded={menu}
+          aria-label={t('chat.options')}
+          onClick={() => { setConfirme(false); setMenu((v) => !v); }}
+        >
+          <FlagIcon size={18} />
+        </button>
       </header>
-      {menu && (
-        <div className="card col" style={{ gap: 10 }}>
-          <button className="cta ghost" style={{ height: 44, fontSize: 15 }} onClick={bloquer}>{t('chat.block', { name: prenom })}</button>
-          {!confirme
-            ? <button className="cta ghost" style={{ height: 44, fontSize: 15 }} onClick={() => setConfirme(true)}>{t('chat.unmatch', { name: prenom })}</button>
-            : <div className="col" style={{ gap: 8 }}><p className="small" role="alert">{t('chat.unmatchAsk')}</p><button className="cta rouge" style={{ height: 44, fontSize: 15 }} onClick={defaire}>{t('chat.unmatchYes')}</button></div>}
-          <label className="small" style={{ fontWeight: 800 }} htmlFor="raison">{t('chat.report', { name: prenom })}</label>
-          <select id="raison" className="zone" style={{ minHeight: 48, height: 48 }} value={raison} onChange={(e) => setRaison(e.target.value)}>
-            <option value="">{t('fiche.pick')}</option>
-            {RAISONS.map((k) => <option key={k} value={k}>{t(`rs.${k}`)}</option>)}
-          </select>
-          <button className="cta" style={{ height: 44, fontSize: 15 }} disabled={!raison} onClick={signaler}>{t('fiche.reportBtn')}</button>
-        </div>
-      )}
+
       {sorties.length > 0 && (
         <div className="so-liste">
           {sorties.map((so) => {
@@ -401,6 +509,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
           })}
         </div>
       )}
+
       {conseil && (
         <aside className="ch-tip" role="note">
           <ShieldIcon size={20} />
@@ -411,15 +520,33 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
           </div>
         </aside>
       )}
+
       <div className="fil-wrap">
         <div className="fil2" ref={fil} onScroll={surDefilement} onClick={() => setActif(null)} role="log" aria-live="polite" aria-label={t('chat.convWith', { name: prenom })}>
           {msgs.length === 0 && (
-            <div className="vide" style={{ padding: '18px 4px' }}>
+            <div className="chat-vide-match">
+              <div className="chat-vide-av">
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photo} alt="" />
+                ) : (
+                  <span className="av-init">{prenom.charAt(0).toUpperCase()}</span>
+                )}
+                <span className="chat-vide-coeur" aria-hidden="true"><HeartIcon size={15} /></span>
+              </div>
               <h2>{t('chat.emptyT')}</h2>
               <p>{t('chat.emptyP', { name: prenom })}</p>
-              <div className="pastilles" style={{ justifyContent: 'center' }}>{idees.map((x) => <button key={x} className="pastille" onClick={() => { setTexte(x); zone.current?.focus(); }}>{x}</button>)}</div>
+              <small className="chat-ice-label">{t('chat.iceHint')}</small>
+              <div className="chat-idees">
+                {idees.map((x) => (
+                  <button key={x} type="button" className="pastille chat-idee" onClick={() => { signalerFrappe(x); zone.current?.focus(); }}>
+                    <span>« {x} »</span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
+
           {msgs.map((m, n) => {
             const nouveauJour = n === 0 || cle(m.created_at) !== cle(msgs[n - 1].created_at);
             const mien = m.sender_id === moi;
@@ -446,7 +573,41 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
                       )}
                       {m.media_type === 'audio' && m.media_path ? <Vocal path={m.media_path} ms={m.media_ms ?? 1000} />
                         : m.media_type === 'image' && m.media_path ? <PhotoChat path={m.media_path} />
-                        : (AUTO[m.body] ? t(AUTO[m.body]) : m.body)}
+                        : (() => {
+                            const jeu = parseJeuMsg(m.body);
+                            if (jeu) {
+                              const qLabel = JEUX_KEYS[jeu.qKey] ? t(JEUX_KEYS[jeu.qKey]) : jeu.qKey;
+                              const floute = jeu.kind === 'JEU' && !mien && !mesReponsesJeu.has(jeu.qKey);
+                              return (
+                                <div className="chat-jeu" onClick={(e) => e.stopPropagation()}>
+                                  <span className="chat-jeu-tag">🎲 {t('chat.gameTitle')}</span>
+                                  <strong className="chat-jeu-q">{qLabel}</strong>
+                                  <p className={`chat-jeu-a${floute ? ' flou' : ''}`}>{jeu.ans}</p>
+                                  {floute && (
+                                    <form className="chat-jeu-form" onSubmit={(e) => {
+                                      e.preventDefault();
+                                      const val = jeuInline[m.id] ?? '';
+                                      if (!val.trim()) return;
+                                      void envoyerJeu('REP', jeu.qKey, val);
+                                      setJeuInline((x) => ({ ...x, [m.id]: '' }));
+                                    }}>
+                                      <input
+                                        type="text"
+                                        className="zone"
+                                        value={jeuInline[m.id] ?? ''}
+                                        onChange={(e) => setJeuInline((x) => ({ ...x, [m.id]: e.target.value.slice(0, 140) }))}
+                                        placeholder={t('chat.gameAnswerPh')}
+                                      />
+                                      <button type="submit" className="cta" style={{ height: 36, fontSize: 13 }} disabled={!(jeuInline[m.id] ?? '').trim()}>
+                                        {t('chat.gameReveal')}
+                                      </button>
+                                    </form>
+                                  )}
+                                </div>
+                              );
+                            }
+                            return AUTO[m.body] ? t(AUTO[m.body]) : m.body;
+                          })()}
                       {traduction && !mien && !m.media_path && !m.etat && !AUTO[m.body] && (() => {
                         const tr = trads[m.id];
                         return (
@@ -460,7 +621,11 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
                       })()}
                     </>
                   )}
-                  <span className="heure">{m.edited_at && !supprime ? `${t('chat.edited')} · ` : ''}{t.time(m.created_at)}{m.etat === 'envoi' ? ` · ${t('chat.sending')}` : mien && m.read_at && !supprime ? t('chat.read') : ''}</span>
+                  <span className="heure">
+                    {m.edited_at && !supprime ? `${t('chat.edited')} · ` : ''}
+                    {t.time(m.created_at)}
+                    {m.etat === 'envoi' ? ` · ${t('chat.sending')}` : mien && m.read_at && !supprime ? <span className="lu-coche">{t('chat.read')}</span> : ''}
+                  </span>
                 </div>
                 {!supprime && groupes.length > 0 && (
                   <div className="reacs">
@@ -490,10 +655,11 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
         </div>
         {nouveaux > 0 && <button type="button" className="vers-bas" onClick={() => defiler()}>{t('chat.newMsgs')} · {nouveaux}</button>}
       </div>
+
       {err && <div className="erreur" role="alert">{err}</div>}
       {nudge && (
         <div className="erreur" role="alert">
-          {t('chat.premiumOnly')} <Link href="/abonnement" style={{ fontWeight: 700, textDecoration: 'underline' }}>{t('chat.seePremium')}</Link>
+          {t('chat.premiumOnly')} <Link href="/abonnement?plan=premium#choix" style={{ fontWeight: 800, textDecoration: 'underline' }}>{t('chat.seePremium')}</Link>
         </div>
       )}
       {edition && (
@@ -532,6 +698,7 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
           ) : (
             <>
               <input ref={fichier} type="file" accept="image/*" hidden onChange={choisirPhoto} />
+              <button type="button" className="compo-emoji" onClick={() => setFeuilleJeu(true)} aria-label={t('chat.gameBtn')}>🎲</button>
               <button type="button" className="compo-emoji" onClick={() => setFeuilleSortie(true)} aria-label={t('so.btn')}><CalendarIcon size={22} /></button>
               <button type="button" className="compo-emoji" onClick={() => fichier.current?.click()} aria-label={t('chat.addPhoto')}><ImageIcon size={22} /></button>
               <button type="button" className="rond envoyer micro" onClick={demarrerVocal} aria-label={t('chat.rec')}><MicIcon size={22} /></button>
@@ -539,6 +706,119 @@ export function Chat({ matchId, moi, prenom, autreId, initial, photo, depuis, pr
           )}
         </form>
       )}
+
+      {feuilleJeu && (
+        <div className="voile" role="dialog" aria-modal="true" aria-label={t('chat.gameTitle')} onClick={(e) => { if (e.target === e.currentTarget) setFeuilleJeu(false); }}>
+          <div className="feuille chat-menu-feuille">
+            <div className="poignee" />
+            <div className="chat-menu-tete">
+              <h2>🎲 {t('chat.gameTitle')}</h2>
+              <button type="button" className="flt-x" onClick={() => setFeuilleJeu(false)} aria-label={t('fiche.close')}><XIcon size={18} /></button>
+            </div>
+            <p className="small">{t('chat.gameSub', { name: prenom })}</p>
+            <div className="col" style={{ gap: 6 }}>
+              {JEUX_Q.map((qk) => (
+                <button
+                  key={qk}
+                  type="button"
+                  className={`pastille${jeuQ === qk ? ' on' : ''}`}
+                  style={{ justifyContent: 'flex-start', textAlign: 'left', padding: '10px 12px', height: 'auto' }}
+                  onClick={() => setJeuQ(qk)}
+                >
+                  {t(JEUX_KEYS[qk])}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              className="zone"
+              value={jeuRep}
+              onChange={(e) => setJeuRep(e.target.value.slice(0, 140))}
+              placeholder={t('chat.gameAnswerPh')}
+            />
+            <button
+              type="button"
+              className="cta"
+              disabled={!jeuRep.trim()}
+              onClick={() => {
+                void envoyerJeu('JEU', jeuQ, jeuRep);
+                setJeuRep('');
+                setFeuilleJeu(false);
+              }}
+            >
+              {t('chat.gameSend')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {menu && (
+        <div className="voile" role="dialog" aria-modal="true" aria-label={t('chat.options')} onClick={(e) => { if (e.target === e.currentTarget) setMenu(false); }}>
+          <div className="feuille chat-menu-feuille">
+            <div className="poignee" />
+            <div className="chat-menu-tete">
+              <h2>{prenom}</h2>
+              <button type="button" className="flt-x" onClick={() => setMenu(false)} aria-label={t('fiche.close')}><XIcon size={18} /></button>
+            </div>
+
+            {profilAutre && (
+              <button type="button" className="chat-menu-action" onClick={() => { setMenu(false); setFicheOuverte(true); }}>
+                <UserIcon size={19} />
+                <span>{t('chat.viewProfileFull', { name: prenom })}</span>
+                <ChevronRight size={17} />
+              </button>
+            )}
+
+            <button type="button" className="chat-menu-action" onClick={() => { setMenu(false); setFeuilleSortie(true); }}>
+              <CalendarIcon size={19} />
+              <span>{t('chat.planOuting', { name: prenom })}</span>
+              <ChevronRight size={17} />
+            </button>
+
+            <hr className="chat-menu-sep" />
+            <small className="chat-menu-lab">{t('chat.modTitle')}</small>
+
+            <button type="button" className="cta ghost" style={{ height: 44, fontSize: 15 }} onClick={bloquer}>
+              {t('chat.block', { name: prenom })}
+            </button>
+
+            {!confirme ? (
+              <button type="button" className="cta ghost" style={{ height: 44, fontSize: 15 }} onClick={() => setConfirme(true)}>
+                {t('chat.unmatch', { name: prenom })}
+              </button>
+            ) : (
+              <div className="col" style={{ gap: 8 }}>
+                <p className="small" role="alert">{t('chat.unmatchAsk')}</p>
+                <button type="button" className="cta rouge" style={{ height: 44, fontSize: 15 }} onClick={defaire}>
+                  {t('chat.unmatchYes')}
+                </button>
+              </div>
+            )}
+
+            <label className="small" style={{ fontWeight: 800, marginTop: 4 }} htmlFor="raison">{t('chat.report', { name: prenom })}</label>
+            <select id="raison" className="zone" style={{ minHeight: 48, height: 48 }} value={raison} onChange={(e) => setRaison(e.target.value)}>
+              <option value="">{t('fiche.pick')}</option>
+              {RAISONS.map((k) => <option key={k} value={k}>{t(`rs.${k}`)}</option>)}
+            </select>
+            <button type="button" className="cta" style={{ height: 44, fontSize: 15 }} disabled={!raison} onClick={signaler}>
+              {t('fiche.reportBtn')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {ficheOuverte && profilAutre && (
+        <FicheProfil
+          sansActions
+          voyeurPremium={premium}
+          c={profilAutre}
+          commun={commun}
+          enLigne={enLigne}
+          onClose={() => setFicheOuverte(false)}
+          onSignale={() => { setFicheOuverte(false); setFini(t('chat.reported', { name: prenom })); }}
+        />
+      )}
+
       {feuilleSortie && <FeuilleSortie onClose={() => setFeuilleSortie(false)} onEnvoyer={(v) => actionSortie(() => sb.rpc('proposer_sortie', { p_match: matchId, p_type: v.type, p_lieu: v.lieu, p_quand: v.quand, p_note: v.note || null })).then(() => { void fetch('/api/notif/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ matchId, kind: 'sortie' }) }).catch(() => undefined); setFeuilleSortie(false); })} />}
     </>
   );

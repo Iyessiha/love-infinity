@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   const db = supabaseAdmin();
   const now = Date.now();
   const iso = (ms: number) => new Date(ms).toISOString();
-  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0 };
+  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0 };
 
   // 1) Sorties acceptées : rappel 24 h avant et 2 h avant ; vérification de sécurité 2 à 14 h après le début.
   const { data: sorties } = await db.from('sorties').select('id,match_id,lieu,quand').eq('statut', 'accepte').gte('quand', iso(now - 14 * H)).lte('quand', iso(now + 25 * H));
@@ -50,7 +50,143 @@ export async function GET(req: Request) {
     }
   }
 
-  // 4) Ménage des clés de dédoublonnage de plus de 10 jours.
+  // 4) Relance douce des matchs silencieux (24 à 48 h sans aucun message).
+  try {
+    const { data: silencieux } = await db
+      .from('matches')
+      .select('id,user_a,user_b,created_at')
+      .is('unmatched_at', null)
+      .gte('created_at', iso(now - 48 * H))
+      .lte('created_at', iso(now - 24 * H))
+      .limit(50);
+    if (silencieux?.length) {
+      const ids = silencieux.map((m) => m.id);
+      const { data: msgs } = await db.from('messages').select('match_id').in('match_id', ids);
+      const avecMsg = new Set((msgs ?? []).map((x) => x.match_id));
+      for (const m of silencieux) {
+        if (avecMsg.has(m.id)) continue;
+        for (const uid of [m.user_a, m.user_b]) {
+          stats.relances += await pousser(
+            uid,
+            'messages',
+            (l) => ({
+              titre: l === 'en' ? 'Your match is waiting ✨' : 'Ton match attend ton premier mot ✨',
+              corps: l === 'en' ? 'Break the ice with a quick message or the 2-player game!' : 'Brise la glace avec un petit mot ou le jeu à 2 !',
+              url: `/matchs/${m.id}`,
+              tag: `relance-${m.id}`,
+            }),
+            `relance:${m.id}`,
+          );
+        }
+      }
+    }
+  } catch { /* relance non critique */ }
+
+  // 5) Marketing & Rétention : Coup de Cœur du Jour, likes en attente, intro vocale, conversion abonnement, réactivation J+3/J+7, parrainage.
+  try {
+    const heureUtc = new Date(now).getUTCHours();
+    const jour = new Date(now).toISOString().slice(0, 10);
+    const semaine = `${new Date(now).getUTCFullYear()}-W${Math.ceil((new Date(now).getUTCDate() + 6) / 7)}`;
+
+    const [{ data: actifs }, { data: abosActifs }] = await Promise.all([
+      db.from('profiles').select('id,ville,verification_level,created_at,vocal_path,last_seen_at').eq('account_status', 'active').eq('en_pause', false).limit(200),
+      db.from('subscriptions').select('user_id').gt('expires_at', iso(now)),
+    ]);
+    const estAbo = new Set((abosActifs ?? []).map((x) => x.user_id));
+
+    for (const u of actifs ?? []) {
+      const lastSeenMs = u.last_seen_at ? new Date(u.last_seen_at).getTime() : 0;
+      const joursInactif = lastSeenMs ? (now - lastSeenMs) / (24 * H) : 0;
+      const ageCompteJ = (now - new Date(u.created_at).getTime()) / (24 * H);
+
+      // Réactivation J+3 et J+7
+      if (joursInactif >= 7 && joursInactif < 8) {
+        stats.marketing += await pousser(
+          u.id,
+          'compte',
+          (l) => ({
+            titre: l === 'en' ? 'Your next match might be waiting ✨' : 'Ton prochain match est peut-être déjà là ✨',
+            corps: l === 'en' ? 'Come back and discover compatible profiles near you.' : 'Reviens découvrir les nouveaux profils compatibles autour de toi.',
+            url: '/decouvrir',
+            tag: 'reactivation-7j',
+          }),
+          `inactif7:${jour}`,
+        );
+      } else if (joursInactif >= 3 && joursInactif < 4) {
+        stats.marketing += await pousser(
+          u.id,
+          'compte',
+          (l) => ({
+            titre: l === 'en' ? `New profiles in ${u.ville || 'your city'}` : `Nouveaux profils à ${u.ville || 'découvrir'}`,
+            corps: l === 'en' ? 'Check out today’s compatible members on Love Infinity.' : 'Découvre les membres compatibles qui viennent de nous rejoindre.',
+            url: '/decouvrir',
+            tag: 'reactivation-3j',
+          }),
+          `inactif3:${jour}`,
+        );
+      } else if (heureUtc === 18 && joursInactif >= 0.5) {
+        // Coup de Cœur du Jour à 18h UTC pour ceux qui ne se sont pas encore connectés aujourd'hui
+        stats.marketing += await pousser(
+          u.id,
+          'compte',
+          (l) => ({
+            titre: l === 'en' ? 'Your Daily Pick is ready ✨' : 'Ton Coup de Cœur du Jour est prêt ✨',
+            corps: l === 'en' ? 'Selected today based on your values and affinity.' : 'Sélectionné aujourd’hui selon tes valeurs et ton affinité.',
+            url: '/decouvrir',
+            tag: 'cdc-jour',
+          }),
+          `cdc:${jour}`,
+        );
+      }
+
+      // Nudge Intro Vocale (1x/semaine max si pas encore de vocal)
+      if (!u.vocal_path && ageCompteJ >= 1) {
+        stats.marketing += await pousser(
+          u.id,
+          'compte',
+          (l) => ({
+            titre: l === 'en' ? 'Stand out with your Voice Intro 🎙️' : 'Démarque-toi avec ta Voix du Profil 🎙️',
+            corps: l === 'en' ? 'Add a 15s voice intro to get more meaningful matches.' : 'Ajoute 15 s de voix sur ton profil pour multiplier tes matchs.',
+            url: '/moi/modifier',
+            tag: 'vocal-nudge',
+          }),
+          `vocal_nudge:${semaine}`,
+        );
+      }
+
+      // Conversion Abonnement (1x/semaine max pour les membres gratuits actifs > 3 jours)
+      if (!estAbo.has(u.id) && ageCompteJ >= 3) {
+        stats.marketing += await pousser(
+          u.id,
+          'compte',
+          (l) => ({
+            titre: l === 'en' ? 'Unlock unlimited likes & see who likes you 💛' : 'Débloque les likes illimités & vois qui t’aime 💛',
+            corps: l === 'en' ? 'Upgrade to Essential or Premium to boost your chances.' : 'Passe à Essentiel ou Premium pour multiplier tes rencontres.',
+            url: '/abonnement',
+            tag: 'abo-promo',
+          }),
+          `abo_promo:${semaine}`,
+        );
+      }
+
+      // Amplification Parrainage (1x/semaine max pour les membres vérifiés >= 2)
+      if ((u.verification_level ?? 0) >= 2 && ageCompteJ >= 2) {
+        stats.marketing += await pousser(
+          u.id,
+          'compte',
+          (l) => ({
+            titre: l === 'en' ? 'Earn 7 free days of Essential 🤝' : 'Gagne 7 jours Essentiel offerts 🤝',
+            corps: l === 'en' ? 'Invite a friend with your Trusted Circle code!' : 'Invite un(e) ami(e) avec ton code Cercle de Confiance !',
+            url: '/moi',
+            tag: 'parrainage-nudge',
+          }),
+          `ref_nudge:${semaine}`,
+        );
+      }
+    }
+  } catch { /* marketing non critique */ }
+
+  // 6) Ménage des clés de dédoublonnage de plus de 10 jours.
   await db.from('notif_envoyees').delete().lt('created_at', iso(now - 10 * 24 * H));
   return NextResponse.json({ ok: true, ...stats });
 }

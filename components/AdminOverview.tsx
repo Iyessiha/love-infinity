@@ -2,7 +2,14 @@ import Link from 'next/link';
 import { fcfa, nombre, pays, MOTIFS_SIGNALEMENT, type Stats } from '@/lib/admin';
 import { KIND_LABEL, type Kind } from '@/lib/verification';
 
-export default function AdminOverview({ s, email, lien }: { s: Stats; email?: string | null; lien?: string }) {
+export type InnovationsStats = {
+  vocaux: number;
+  diaspora: number;
+  parrainagesValides: number;
+  parrainagesTotal: number;
+};
+
+export default function AdminOverview({ s, innovations, email, lien }: { s: Stats; innovations?: InnovationsStats; email?: string | null; lien?: string }) {
   const k = s.kpis;
   const aTraiter = k.verifs + k.signalements;
 
@@ -23,6 +30,11 @@ export default function AdminOverview({ s, email, lien }: { s: Stats; email?: st
             : 'Rien n’attend une décision pour le moment.'}{' '}
           <span className="muted">Connecté : {email}</span>
         </p>
+        <div className="adm-row" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+          {k.verifs > 0 && <Link href="/admin/verifications" className="adm-btn">Traiter les vérifications ({k.verifs})</Link>}
+          {k.signalements > 0 && <Link href="/admin/signalements" className="adm-btn">Traiter les signalements ({k.signalements})</Link>}
+          <Link href="/admin/paiements/export" className="adm-btn ghost">Exporter paiements CSV</Link>
+        </div>
       </header>
 
       <section aria-labelledby="h-cles">
@@ -42,6 +54,17 @@ export default function AdminOverview({ s, email, lien }: { s: Stats; email?: st
           <div className="adm-tile"><b>{nombre(k.suspendus)}</b><span>Comptes suspendus ou bannis</span></div>
         </div>
       </section>
+
+      {innovations && (
+        <section aria-labelledby="h-innov">
+          <h2 id="h-innov">Adoption des innovations</h2>
+          <div className="adm-tiles">
+            <div className="adm-tile"><b>{nombre(innovations.vocaux)}</b><span>Intros vocales actives (15 s)</span></div>
+            <div className="adm-tile"><b>{nombre(innovations.diaspora)}</b><span>Profils Diaspora / Prochain séjour</span></div>
+            <div className="adm-tile good"><b>{nombre(innovations.parrainagesValides)} / {nombre(innovations.parrainagesTotal)}</b><span>Parrainages validés (Cercle de Confiance)</span></div>
+          </div>
+        </section>
+      )}
 
       <section className="adm-card" aria-labelledby="h-ins">
         <div className="adm-row"><h2 id="h-ins" style={{ margin: 0 }}>Inscriptions des 30 derniers jours</h2><div className="adm-sp" /><span className="muted">{nombre(total30)} au total</span></div>

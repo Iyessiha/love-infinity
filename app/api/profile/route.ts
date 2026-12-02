@@ -1,9 +1,12 @@
 import { getT } from '@/lib/lang';
 import { NextResponse } from 'next/server';
-import { SCHEMAS } from '@/lib/profile';
+import { Etape4, SCHEMAS } from '@/lib/profile';
 import { supabaseServer } from '@/lib/supabase/server';
 
 const rep = (status: number, body: Record<string, unknown>) => NextResponse.json(body, { status });
+
+const estColonneManquante = (code?: string) =>
+  code === '42703' || code === 'PGRST204' || code === '42501';
 
 /** Enregistre une étape du profil. RLS : chacun ne modifie que son profil, et seulement les colonnes autorisées. */
 export async function POST(req: Request) {
@@ -24,9 +27,40 @@ export async function POST(req: Request) {
 
   const { error } = await supabase.from('profiles').update(parsed.data).eq('id', user.id);
   if (error) {
-    // Tolère l'absence éventuelle des colonnes ou droits optionnels de la migration 0049 tant qu'elle n'est pas jouée.
-    if (step === 4 && (error.code === '42703' || error.code === 'PGRST204' || error.code === '42501')) return rep(200, { ok: true });
+    if (step === 4 && estColonneManquante(error.code)) {
+      // Repli transparent si la migration 0050 n'est pas encore appliquée : conserve origines & séjour dans lieux_favoris (0049)
+      const d4 = parsed.data as z.infer<typeof Etape4>;
+      const aDiaspora = Boolean(d4.origine_pays || d4.sejour_pays || d4.sejour_ville || d4.sejour_fin);
+      const lieuxAvecMeta = aDiaspora
+        ? [
+            ...d4.lieux_favoris,
+            {
+              nom: JSON.stringify({
+                op: d4.origine_pays ?? null,
+                sp: d4.sejour_pays ?? null,
+                sv: d4.sejour_ville ?? null,
+                sf: d4.sejour_fin ?? null,
+              }),
+              type: '__diaspora',
+            },
+          ]
+        : d4.lieux_favoris;
+
+      const { error: err49 } = await supabase
+        .from('profiles')
+        .update({
+          style_vie: d4.style_vie,
+          premier_rdv: d4.premier_rdv,
+          musique: d4.musique,
+          lieux_favoris: lieuxAvecMeta,
+        })
+        .eq('id', user.id);
+
+      if (!err49 || estColonneManquante(err49.code)) return rep(200, { ok: true });
+    }
     return rep(500, { ok: false, message: t('err.save') });
   }
   return rep(200, { ok: true });
 }
+
+import type { z } from 'zod';

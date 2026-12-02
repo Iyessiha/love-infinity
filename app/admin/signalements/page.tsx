@@ -41,9 +41,15 @@ export default async function Signalements({ searchParams }: { searchParams: Pro
     : { data: [] as { id: string; prenom: string | null; nom: string | null; account_status: string }[] };
   const nom = new Map((profils ?? []).map((p) => [p.id, p]));
   const lib = (id: string) => { const p = nom.get(id); return p ? `${p.prenom ?? ''} ${p.nom ?? ''}`.trim() || 'Sans nom' : 'Compte supprimé'; };
-  // Un même membre signalé plusieurs fois remonte en premier.
+  // Un même membre signalé plusieurs fois ou pour motif critique remonte en premier.
   const nbParMembre = new Map<string, number>();
   (ouverts ?? []).forEach((r) => nbParMembre.set(r.reported_id, (nbParMembre.get(r.reported_id) ?? 0) + 1));
+  const POIDS_MOTIF: Record<string, number> = { mineur: 100, arnaque: 50, harcelement: 30 };
+  const ouvertsTries = [...(ouverts ?? [])].sort((a, b) => {
+    const scoreA = (nbParMembre.get(a.reported_id) ?? 1) * 20 + (POIDS_MOTIF[a.reason] ?? 0);
+    const scoreB = (nbParMembre.get(b.reported_id) ?? 1) * 20 + (POIDS_MOTIF[b.reason] ?? 0);
+    return scoreB - scoreA;
+  });
 
   return (
     <>
@@ -54,7 +60,7 @@ export default async function Signalements({ searchParams }: { searchParams: Pro
       {m && MESSAGES[m] && <div className={m === 'erreur' ? 'adm-alert' : 'adm-ok'} role="status">{MESSAGES[m]}</div>}
       {(ouverts ?? []).length === 0 && <div className="adm-card"><p className="adm-empty">Aucun signalement ouvert.</p></div>}
 
-      {(ouverts ?? []).map((r) => {
+      {ouvertsTries.map((r) => {
         const p = nom.get(r.reported_id);
         const deja = p && p.account_status !== 'active' && p.account_status !== 'pending';
         return (

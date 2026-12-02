@@ -38,7 +38,7 @@ function Mini({ it }: { it: StoryItem }) {
   return it.kind === 'video' ? <video src={`${it.url}#t=0.1`} muted playsInline preload="metadata" /> : <img src={it.url} alt="" />;
 }
 
-export function Stories({ groupes }: { groupes: StoryGroup[] }) {
+export function Stories({ groupes, peutReagir = true }: { groupes: StoryGroup[]; peutReagir?: boolean }) {
   const t = useT();
   const router = useRouter();
   const [ouvert, setOuvert] = useState<{ g: number; i: number } | null>(null);
@@ -103,6 +103,25 @@ export function Stories({ groupes }: { groupes: StoryGroup[] }) {
       if (!j.ok) return setInfo({ msg: j.message ?? t('c.actionErr'), lien: j.code === 'limite' ? '/abonnement' : undefined });
       setLikes((x) => new Set(x).add(g.user_id));
       if (j.match) setInfo({ msg: t('st.match', { name: g.prenom }), lien: j.matchId ? `/matchs/${j.matchId}` : '/matchs' });
+    } catch { setInfo({ msg: t('c.netErr') }); }
+  }
+
+  async function reagir(g: StoryGroup, emoji: string) {
+    if (likes.has(g.user_id)) return;
+    setInfo(undefined);
+    try {
+      const note = peutReagir ? `${emoji} ${t('st.reactNote')}` : undefined;
+      const r = await fetch('/api/swipe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: g.user_id, action: 'like', note }),
+      });
+      if (r.status === 401) return router.push('/connexion');
+      const j = await r.json();
+      if (!j.ok) return setInfo({ msg: j.message ?? t('c.actionErr'), lien: j.code === 'limite' ? '/abonnement' : undefined });
+      setLikes((x) => new Set(x).add(g.user_id));
+      if (j.match) setInfo({ msg: t('st.match', { name: g.prenom }), lien: j.matchId ? `/matchs/${j.matchId}` : '/matchs' });
+      else setInfo({ msg: t('st.reactSent', { emoji, name: g.prenom }) });
     } catch { setInfo({ msg: t('c.netErr') }); }
   }
 
@@ -217,7 +236,12 @@ export function Stories({ groupes }: { groupes: StoryGroup[] }) {
           <button type="button" className="st-z st-g" onClick={precedent} aria-label="‹" />
           <button type="button" className="st-z st-d" onClick={suivant} aria-label="›" />
           {!g.est_moi && (
-            <div className="st-pied">
+            <div className="st-pied st-pied-react">
+              <div className="st-reacts" role="group" aria-label={t('st.reactAria')}>
+                {['😍', '🔥', '👏', '✨'].map((em) => (
+                  <button key={em} type="button" className="st-react" disabled={likes.has(g.user_id)} onClick={() => reagir(g, em)} aria-label={`${em} ${g.prenom}`}>{em}</button>
+                ))}
+              </div>
               <button type="button" className={`st-like${likes.has(g.user_id) ? ' on' : ''}`} disabled={likes.has(g.user_id)} onClick={() => aimer(g)}>♥ {likes.has(g.user_id) ? t('st.liked') : t('st.like', { name: g.prenom })}</button>
             </div>
           )}

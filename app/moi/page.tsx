@@ -2,6 +2,10 @@ import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { BoostCarte } from '@/components/BoostCarte';
 import { UpsellCarte } from '@/components/UpsellCarte';
+import { MoiOnglets } from '@/components/MoiOnglets';
+import { CarteParrainage } from '@/components/CarteParrainage';
+import { CarteAmbassadeur, type AmbassadeurInfo } from '@/components/CarteAmbassadeur';
+import { codeParrainDe } from '@/lib/parrainage';
 import { lireTarifs } from '@/lib/tarifs';
 import { MemberNav } from '@/components/MemberNav';
 import { PaiementBandeau } from '@/components/PaiementBandeau';
@@ -29,6 +33,39 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
     supabase.rpc('etat_boost'),
   ]);
   const { plans } = await lireTarifs();
+  let parrainValides = 0;
+  let parrainAttente = 0;
+  try {
+    const { data: pars } = await supabase.from('parrainages').select('statut').eq('parrain_id', user.id);
+    for (const row of pars ?? []) {
+      if (row.statut === 'valide') parrainValides += 1;
+      else if (row.statut === 'en_attente') parrainAttente += 1;
+    }
+  } catch { /* 0050 non encore appliquée */ }
+  const codeParrain = codeParrainDe(user.id);
+  let ambInfo: AmbassadeurInfo = { statut: 'aucun', inscrits: 0, abonnements: 0, totalXof: 0, retireXof: 0, disponibleXof: 0 };
+  try {
+    const { data: amb } = await supabase.from('ambassadeurs').select('statut,telephone_momo').eq('user_id', user.id).maybeSingle();
+    if (amb) {
+      const [{ data: gains }, { data: retraits }] = await Promise.all([
+        supabase.from('ambassadeur_gains').select('type,montant_xof').eq('ambassadeur_id', user.id),
+        supabase.from('ambassadeur_retraits').select('montant_xof,statut').eq('ambassadeur_id', user.id).in('statut', ['en_attente', 'paye']),
+      ]);
+      const inscrits = (gains ?? []).filter((g) => g.type === 'inscription').length;
+      const abonnements = (gains ?? []).filter((g) => g.type === 'abonnement').length;
+      const totalXof = (gains ?? []).reduce((s, g) => s + g.montant_xof, 0);
+      const retireXof = (retraits ?? []).reduce((s, r) => s + r.montant_xof, 0);
+      ambInfo = {
+        statut: amb.statut as AmbassadeurInfo['statut'],
+        inscrits,
+        abonnements,
+        totalXof,
+        retireXof,
+        disponibleXof: Math.max(0, totalXof - retireXof),
+        telephoneMomo: amb.telephone_momo,
+      };
+    }
+  } catch { /* 0051 non encore appliquée */ }
   const etatBoost = (boost ?? [])[0] as { actif_jusqua: string | null; prochain: string | null } | undefined;
   const urls = await urlsPhotos(supabase, (photos ?? []).map((x) => x.path));
   const photo = photos?.[0]?.path ? urls.get(photos[0].path) : undefined;
@@ -98,40 +135,55 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           <Link className="cta" href={actif && abo?.plan === 'premium' ? '/moi/style' : '/abonnement'}>{actif && abo?.plan === 'premium' ? t('me.styleCta') : t('me.styleCtaOff')}</Link>
         </section>
 
-        {force < 100 && (
-          <section className="force" aria-label={t('me.strength', { n: force })}>
-            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r={R} fill="none" stroke="rgba(74,14,46,.12)" strokeWidth="6" /><circle cx="32" cy="32" r={R} fill="none" stroke="#E8873A" strokeWidth="6" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - force / 100)} transform="rotate(-90 32 32)" /></svg>
-            <div><b>{t('me.strength', { n: force })}</b><span>{t('me.missing')}</span>
-              <ul className="force-liste">{manques.map((m) => <li key={m.cle}><Link href={m.href}>{t(`me.m.${m.cle}`, { n: m.n ?? 0 })} <i>+{m.pts} %</i></Link></li>)}</ul>
+        <MoiOnglets
+          profil={
+            <div className="col" style={{ gap: 14 }}>
+              {force < 100 && (
+                <section className="force" aria-label={t('me.strength', { n: force })}>
+                  <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r={R} fill="none" stroke="rgba(74,14,46,.12)" strokeWidth="6" /><circle cx="32" cy="32" r={R} fill="none" stroke="#E8873A" strokeWidth="6" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - force / 100)} transform="rotate(-90 32 32)" /></svg>
+                  <div><b>{t('me.strength', { n: force })}</b><span>{t('me.missing')}</span>
+                    <ul className="force-liste">{manques.map((m) => <li key={m.cle}><Link href={m.href}>{t(`me.m.${m.cle}`, { n: m.n ?? 0 })} <i>+{m.pts} %</i></Link></li>)}</ul>
+                  </div>
+                </section>
+              )}
+
+              <div className="liste-lien">
+                <Link href="/moi/modifier"><UserIcon size={20} /> {t('me.edit')}</Link>
+                <Link href="/moi/apercu"><UserIcon size={20} /> {t('me.preview')}</Link>
+                <Link href="/decouvrir?tuto=1"><CompassIcon size={20} /> {t('tu.redo')}</Link>
+                <Link href="/moi/parametres"><SettingsIcon size={20} /> {t('me.settings')}</Link>
+                <form action="/auth/signout" method="post"><button type="submit">{t('me.signout')}</button></form>
+              </div>
             </div>
-          </section>
-        )}
+          }
+          confiance={
+            <div className="col" style={{ gap: 14 }}>
+              <CarteParrainage code={codeParrain} valides={parrainValides} enAttente={parrainAttente} />
+              <CarteAmbassadeur info={ambInfo} niveau={niveau} />
 
-        {!(actif && abo?.plan === 'premium') && <UpsellCarte t={t} plan={actif ? 'essentiel' : 'gratuit'} prix={(actif ? plans.find((x) => x.code === 'premium') : plans.find((x) => x.code === 'essentiel'))?.prix ?? (actif ? 9000 : 5000)} />}
+              {!(actif && abo?.plan === 'premium') && <UpsellCarte t={t} plan={actif ? 'essentiel' : 'gratuit'} prix={(actif ? plans.find((x) => x.code === 'premium') : plans.find((x) => x.code === 'essentiel'))?.prix ?? (actif ? 9000 : 5000)} />}
 
-        <section className="card col" style={{ gap: 12 }}>
-          <div className="row"><h2 style={{ fontSize: 18 }}>{t('me.trust')}</h2><span className="sp" /><span className="small">{t(`me.st.${p?.account_status ?? 'pending'}`)}</span></div>
-          <div className="niveaux">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className={`nv-ligne${niveau >= n ? ' ok' : ''}`}><span className="pt"><ShieldIcon size={14} /></span>{t(`lvl.${n}`)}{niveau >= n ? '' : <span className="small" style={{ marginLeft: 'auto' }}>{t('me.todo')}</span>}</div>
-            ))}
-          </div>
-          {niveau < 3 && <Link className="cta ghost" style={{ height: 46, fontSize: 15 }} href="/verification">{t('me.complete')}</Link>}
-        </section>
+              <section className="card col" style={{ gap: 12 }}>
+                <div className="row"><h2 style={{ fontSize: 18 }}>{t('me.trust')}</h2><span className="sp" /><span className="small">{t(`me.st.${p?.account_status ?? 'pending'}`)}</span></div>
+                <div className="niveaux">
+                  {[1, 2, 3].map((n) => (
+                    <div key={n} className={`nv-ligne${niveau >= n ? ' ok' : ''}`}><span className="pt"><ShieldIcon size={14} /></span>{t(`lvl.${n}`)}{niveau >= n ? '' : <span className="small" style={{ marginLeft: 'auto' }}>{t('me.todo')}</span>}</div>
+                  ))}
+                </div>
+                {niveau < 3 && <Link className="cta ghost" style={{ height: 46, fontSize: 15 }} href="/verification">{t('me.complete')}</Link>}
+              </section>
 
-        {p?.bio && <section className="card"><h2 style={{ fontSize: 18, marginBottom: 6 }}>{t('me.aboutMe')}</h2><p>{p.bio}</p>{p.intention && <p className="small" style={{ marginTop: 8 }}>{t('me.looking', { x: t.v(p.intention) })}</p>}</section>}
+              {p?.bio && <section className="card"><h2 style={{ fontSize: 18, marginBottom: 6 }}>{t('me.aboutMe')}</h2><p>{p.bio}</p>{p.intention && <p className="small" style={{ marginTop: 8 }}>{t('me.looking', { x: t.v(p.intention) })}</p>}</section>}
 
-        <div className="liste-lien">
-          <Link href="/moi/modifier"><UserIcon size={20} /> {t('me.edit')}</Link>
-          <Link href="/moi/apercu"><UserIcon size={20} /> {t('me.preview')}</Link>
-          <Link href="/abonnement"><CrownIcon size={20} /> {t('me.sub')} <span className="fin">{actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free')}</span></Link>
-          <Link href="/abonnement/historique"><CardIcon size={20} /> {t('me.pay')}</Link>
-          <Link href="/securite"><LockIcon size={20} /> {t('me.security')}</Link>
-          <Link href="/faq"><FlagIcon size={20} /> {t('me.help')}</Link>
-          <Link href="/decouvrir?tuto=1"><CompassIcon size={20} /> {t('tu.redo')}</Link>
-          <Link href="/moi/parametres"><SettingsIcon size={20} /> {t('me.settings')}</Link>
-          <form action="/auth/signout" method="post"><button type="submit">{t('me.signout')}</button></form>
-        </div>
+              <div className="liste-lien">
+                <Link href="/abonnement"><CrownIcon size={20} /> {t('me.sub')} <span className="fin">{actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free')}</span></Link>
+                <Link href="/abonnement/historique"><CardIcon size={20} /> {t('me.pay')}</Link>
+                <Link href="/securite"><LockIcon size={20} /> {t('me.security')}</Link>
+                <Link href="/faq"><FlagIcon size={20} /> {t('me.help')}</Link>
+              </div>
+            </div>
+          }
+        />
       </main>
       <MemberNav actif="moi" />
     </>

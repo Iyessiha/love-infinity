@@ -41,6 +41,18 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
   ]);
   if (!p) notFound();
   const { data: admin } = await db.from('admins').select('user_id').eq('user_id', id).maybeSingle();
+  let extraMembre: { origine_pays?: string | null; sejour_pays?: string | null; sejour_ville?: string | null; sejour_fin?: string | null; vocal_path?: string | null; vocal_ms?: number | null } | null = null;
+  let parrainValides = 0;
+  let parrainTotal = 0;
+  try {
+    const [{ data: ex }, { data: pars }] = await Promise.all([
+      db.from('profiles').select('origine_pays,sejour_pays,sejour_ville,sejour_fin,vocal_path,vocal_ms').eq('id', id).maybeSingle(),
+      db.from('parrainages').select('recompense_le').eq('parrain_id', id),
+    ]);
+    extraMembre = ex;
+    parrainTotal = (pars ?? []).length;
+    parrainValides = (pars ?? []).filter((x) => Boolean(x.recompense_le)).length;
+  } catch { /* 0050 non encore appliquée */ }
   const urls = await urlsPhotos(db, (photos ?? []).map((x) => x.path));
   const premium = abo && abo.plan === 'premium' && new Date(abo.expires_at) > new Date();
   const abonne = abo && new Date(abo.expires_at) > new Date();
@@ -74,6 +86,10 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
             <dt className="muted">Centres d’intérêt</dt><dd style={{ margin: 0 }}>{(p.interets ?? []).join(', ') || '—'}</dd>
             <dt className="muted">Thème</dt><dd style={{ margin: 0 }}>{p.theme ?? 'classique'}{p.en_pause ? ' · en pause' : ''}</dd>
             <dt className="muted">Activité</dt><dd style={{ margin: 0 }}>{matchs ?? 0} match(s) · {nbMsgs ?? 0} message(s) envoyé(s)</dd>
+            {extraMembre?.origine_pays && <><dt className="muted">Origines</dt><dd style={{ margin: 0 }}>{pays(extraMembre.origine_pays)}</dd></>}
+            {extraMembre?.sejour_pays && <><dt className="muted">Prochain séjour</dt><dd style={{ margin: 0 }}>{extraMembre.sejour_ville ? `${extraMembre.sejour_ville}, ` : ''}{pays(extraMembre.sejour_pays)}{extraMembre.sejour_fin ? ` (jusqu’au ${dateCourte(extraMembre.sejour_fin)})` : ''}</dd></>}
+            <dt className="muted">Intro vocale</dt><dd style={{ margin: 0 }}>{extraMembre?.vocal_path ? `Oui (${Math.round((extraMembre.vocal_ms ?? 0) / 1000)} s)` : 'Non'}</dd>
+            <dt className="muted">Parrainages</dt><dd style={{ margin: 0 }}>{parrainValides} validé(s) / {parrainTotal} total</dd>
           </dl>
           {p.bio && <blockquote style={{ margin: '10px 0 0', padding: '10px 14px', background: '#FBF6EE', borderLeft: '3px solid #E8873A', borderRadius: 8 }}>{p.bio}</blockquote>}
         </section>

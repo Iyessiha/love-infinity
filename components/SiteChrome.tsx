@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 import { NavMenu } from '@/components/NavMenu';
 import { LangSetter } from '@/components/LangSetter';
-import { YoutubeIcon, FacebookIcon, TiktokIcon, InstagramIcon } from '@/components/Icons';
+import { YoutubeIcon, FacebookIcon, TiktokIcon, InstagramIcon, LinkedinIcon } from '@/components/Icons';
 import { SITE } from '@/lib/site';
 import { href, tr, type Lang } from '@/lib/i18n';
 import '@/app/landing.css';
@@ -44,6 +44,7 @@ export function SiteFooter({ lang, path, credits }: { lang: Lang; path: string; 
             <a href={SITE.reseaux.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FacebookIcon size={18} /></a>
             <a href={SITE.reseaux.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok"><TiktokIcon size={18} /></a>
             <a href={SITE.reseaux.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><InstagramIcon size={18} /></a>
+            <a href={SITE.reseaux.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><LinkedinIcon size={18} /></a>
           </div>
         </div>
         <div>
