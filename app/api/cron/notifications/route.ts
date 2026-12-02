@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   const db = supabaseAdmin();
   const now = Date.now();
   const iso = (ms: number) => new Date(ms).toISOString();
-  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0 };
+  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0 };
 
   // 1) Sorties acceptées : rappel 24 h avant et 2 h avant ; vérification de sécurité 2 à 14 h après le début.
   const { data: sorties } = await db.from('sorties').select('id,match_id,lieu,quand').eq('statut', 'accepte').gte('quand', iso(now - 14 * H)).lte('quand', iso(now + 25 * H));
@@ -50,7 +50,39 @@ export async function GET(req: Request) {
     }
   }
 
-  // 4) Ménage des clés de dédoublonnage de plus de 10 jours.
+  // 4) Relance douce des matchs silencieux (24 à 48 h sans aucun message).
+  try {
+    const { data: silencieux } = await db
+      .from('matches')
+      .select('id,user_a,user_b,created_at')
+      .is('unmatched_at', null)
+      .gte('created_at', iso(now - 48 * H))
+      .lte('created_at', iso(now - 24 * H))
+      .limit(50);
+    if (silencieux?.length) {
+      const ids = silencieux.map((m) => m.id);
+      const { data: msgs } = await db.from('messages').select('match_id').in('match_id', ids);
+      const avecMsg = new Set((msgs ?? []).map((x) => x.match_id));
+      for (const m of silencieux) {
+        if (avecMsg.has(m.id)) continue;
+        for (const uid of [m.user_a, m.user_b]) {
+          stats.relances += await pousser(
+            uid,
+            'messages',
+            (l) => ({
+              titre: l === 'en' ? 'Your match is waiting ✨' : 'Ton match attend ton premier mot ✨',
+              corps: l === 'en' ? 'Break the ice with a quick message or the 2-player game!' : 'Brise la glace avec un petit mot ou le jeu à 2 !',
+              url: `/matchs/${m.id}`,
+              tag: `relance-${m.id}`,
+            }),
+            `relance:${m.id}`,
+          );
+        }
+      }
+    }
+  } catch { /* relance non critique */ }
+
+  // 5) Ménage des clés de dédoublonnage de plus de 10 jours.
   await db.from('notif_envoyees').delete().lt('created_at', iso(now - 10 * 24 * H));
   return NextResponse.json({ ok: true, ...stats });
 }

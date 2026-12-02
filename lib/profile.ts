@@ -64,11 +64,26 @@ export const Etape3 = z.object({
 export const STYLES_VIE = ['Sortir souvent', 'Équilibré', 'Casanier(ère)', 'Sport & plein air', 'Créatif & culturel'] as const;
 export const PREMIERS_RDV = ['Restaurant', 'Café', 'Verre en terrasse', 'Balade', 'Activité originale'] as const;
 export const TYPES_LIEU = ['Café', 'Restaurant', 'Plage', 'Rooftop', 'Parc', 'Culture', 'Quartier', 'Autre'] as const;
+export const QUESTIONS_VOCALES = ['sourire', 'dimanche', 'recherche', 'voix'] as const;
+export type QuestionVocale = (typeof QUESTIONS_VOCALES)[number];
 
 export type LieuFavori = { nom: string; type: string };
 
 const sansContact = (s: string) =>
   !/(https?:\/\/|www\.|@|\.(com|net|org|co|ci)\b)/i.test(s) && !/(\d[\s.\-]*){7,}/.test(s);
+
+const codePaysOpt = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => (v ? v.toUpperCase() : null))
+  .refine((v) => !v || estPays(v), 'Pays invalide');
+
+const dateIsoOpt = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null));
 
 export const Etape4 = z.object({
   style_vie: z.string().trim().max(60).optional().transform((v) => v || null),
@@ -80,6 +95,10 @@ export const Etape4 = z.object({
       type: z.string().trim().min(2).max(30).refine(sansContact, 'Contact externe interdit'),
     }),
   ).max(4).optional().default([]),
+  origine_pays: codePaysOpt,
+  sejour_pays: codePaysOpt,
+  sejour_ville: z.string().trim().max(60).refine(sansContact, 'Contact externe interdit').optional().transform((v) => v || null),
+  sejour_fin: dateIsoOpt,
 });
 
 export const SCHEMAS = { 1: Etape1, 2: Etape2, 3: Etape3, 4: Etape4 } as const;

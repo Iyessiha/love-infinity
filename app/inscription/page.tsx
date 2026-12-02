@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Turnstile } from '@/components/Turnstile';
 import { passwordRules, passwordStrength } from '@/lib/password';
 import { Check, Chevron } from '@/components/Icons';
@@ -22,6 +22,15 @@ export default function Inscription() {
   const [erreur, setErreur] = useState<string>();
   const [envoi, setEnvoi] = useState(false);
   const onToken = useCallback((t: string) => setToken(t), []);
+
+  useEffect(() => {
+    try {
+      const ref = new URLSearchParams(window.location.search).get('ref');
+      if (ref && /^[A-Za-z0-9]{6,12}$/.test(ref)) {
+        localStorage.setItem('li_ref', ref.toUpperCase());
+      }
+    } catch { /* ignore */ }
+  }, []);
 
   const regles = passwordRules(password);
   const force = passwordStrength(password);

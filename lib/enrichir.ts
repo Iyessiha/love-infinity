@@ -17,15 +17,51 @@ export type EnrichiProfil = {
   enfants?: string | null;
   religion?: string | null;
   lieux_favoris?: LieuFavori[];
+  origine_pays?: string | null;
+  sejour_pays?: string | null;
+  sejour_ville?: string | null;
+  sejour_fin?: string | null;
+  vocal_url?: string | null;
+  vocal_ms?: number | null;
+  vocal_question?: string | null;
 };
 
-function normaliserLieux(raw: unknown): LieuFavori[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .filter((x): x is { nom: string; type: string } => Boolean(x && typeof x === 'object' && typeof (x as { nom?: unknown }).nom === 'string' && typeof (x as { type?: unknown }).type === 'string'))
-    .map((x) => ({ nom: x.nom.trim(), type: x.type.trim() }))
-    .filter((x) => x.nom && x.type)
-    .slice(0, 4);
+type MetaDiaspora = {
+  op?: string | null;
+  sp?: string | null;
+  sv?: string | null;
+  sf?: string | null;
+};
+
+function extraireLieuxEtDiaspora(raw: unknown): { lieux: LieuFavori[]; meta: MetaDiaspora | null } {
+  if (!Array.isArray(raw)) return { lieux: [], meta: null };
+  let meta: MetaDiaspora | null = null;
+  const lieux: LieuFavori[] = [];
+  for (const x of raw) {
+    if (!x || typeof x !== 'object') continue;
+    const nom = typeof (x as { nom?: unknown }).nom === 'string' ? (x as { nom: string }).nom.trim() : '';
+    const type = typeof (x as { type?: unknown }).type === 'string' ? (x as { type: string }).type.trim() : '';
+    if (!nom || !type) continue;
+    if (type === '__diaspora') {
+      try {
+        const parsed = JSON.parse(nom) as MetaDiaspora;
+        if (parsed && typeof parsed === 'object') meta = parsed;
+      } catch {
+        // Ignore métadonnée malformée
+      }
+      continue;
+    }
+    if (lieux.length < 4) lieux.push({ nom, type });
+  }
+  return { lieux, meta };
+}
+
+function decoderNomVocal(fileName: string): { ms: number; question: string } {
+  // Format : intro_{ms}_{question}_{timestamp}.{ext}
+  const m = /^intro_(\d+)_([a-z]+)_/i.exec(fileName);
+  if (!m) return { ms: 6000, question: 'voix' };
+  const ms = Math.max(800, Math.min(16000, Number(m[1]) || 6000));
+  return { ms, question: m[2].toLowerCase() };
 }
 
 function calculerAge(birthDate?: string | null): number {
@@ -41,8 +77,9 @@ function calculerAge(birthDate?: string | null): number {
 
 /**
  * Enrichit une liste de profils côté serveur (signe astro dérivé de birth_date sans exposer la date,
- * statut Premium réel, boost actif, préférence de présence, infos En bref et lieux favoris).
- * Tolère l'absence éventuelle de migrations récentes.
+ * statut Premium réel, boost actif, préférence de présence, infos En bref, lieux favoris,
+ * origines/séjour Diaspora et présentation vocale signée).
+ * Tolère l'absence éventuelle des migrations récentes (0049 / 0050).
  */
 export async function enrichirProfils(ids: string[], clientFallback?: SupabaseClient): Promise<Map<string, EnrichiProfil>> {
   const out = new Map<string, EnrichiProfil>();
@@ -65,15 +102,22 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
       premier_rdv?: string | null;
       musique?: string | null;
       lieux_favoris?: unknown;
+      origine_pays?: string | null;
+      sejour_pays?: string | null;
+      sejour_ville?: string | null;
+      sejour_fin?: string | null;
+      vocal_path?: string | null;
+      vocal_question?: string | null;
+      vocal_ms?: number | null;
     };
 
     const nowIso = new Date().toISOString();
     const seuilMs = Date.now() - 15 * 60 * 1000;
     const seuilIso = new Date(seuilMs).toISOString();
 
-    const [{ data: full, error }, { data: boosts }, { data: abos }, { data: swipesRecents }] = await Promise.all([
+    const [{ data: full50, error: err50 }, { data: boosts }, { data: abos }, { data: swipesRecents }] = await Promise.all([
       db.from('profiles')
-        .select('id,birth_date,enfants,religion,updated_at,presence_visible,style_vie,premier_rdv,musique,lieux_favoris')
+        .select('id,birth_date,enfants,religion,updated_at,presence_visible,style_vie,premier_rdv,musique,lieux_favoris,origine_pays,sejour_pays,sejour_ville,sejour_fin,vocal_path,vocal_question,vocal_ms')
         .in('id', uniques),
       db.from('boosts')
         .select('user_id')
@@ -90,20 +134,77 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
         .gte('created_at', seuilIso),
     ]);
 
-    let rows = (full ?? []) as Row[];
-    if (error) {
-      const { data: mid, error: errMid } = await db
+    let rows = (full50 ?? []) as Row[];
+    let migration50Active = !err50;
+
+    if (err50) {
+      const { data: full49, error: err49 } = await db
         .from('profiles')
-        .select('id,birth_date,enfants,religion,updated_at,presence_visible')
+        .select('id,birth_date,enfants,religion,updated_at,presence_visible,style_vie,premier_rdv,musique,lieux_favoris')
         .in('id', uniques);
-      if (!errMid) {
-        rows = (mid ?? []) as Row[];
+      if (!err49) {
+        rows = (full49 ?? []) as Row[];
       } else {
-        const { data: base } = await db
+        const { data: mid, error: errMid } = await db
           .from('profiles')
-          .select('id,birth_date,enfants,religion,updated_at')
+          .select('id,birth_date,enfants,religion,updated_at,presence_visible')
           .in('id', uniques);
-        rows = (base ?? []) as Row[];
+        if (!errMid) {
+          rows = (mid ?? []) as Row[];
+        } else {
+          const { data: base } = await db
+            .from('profiles')
+            .select('id,birth_date,enfants,religion,updated_at')
+            .in('id', uniques);
+          rows = (base ?? []) as Row[];
+        }
+      }
+    }
+
+    // Résolution des vocaux de profil (via colonne 0050 ou inspection légère du dossier Storage si <= 16 profils)
+    const vocauxChemins = new Map<string, { path: string; ms: number; question: string }>();
+    for (const r of rows) {
+      if (r.vocal_path) {
+        vocauxChemins.set(r.id, {
+          path: r.vocal_path,
+          ms: r.vocal_ms ?? 6000,
+          question: r.vocal_question ?? 'voix',
+        });
+      }
+    }
+
+    if (aCleAdmin && !migration50Active && uniques.length <= 16) {
+      await Promise.all(
+        uniques.map(async (uid) => {
+          if (vocauxChemins.has(uid)) return;
+          try {
+            const { data: files } = await db.storage.from('chat').list(`profil-vocal/${uid}`, { limit: 3 });
+            const f = (files ?? []).find((x) => x.name.startsWith('intro_'));
+            if (f) {
+              const info = decoderNomVocal(f.name);
+              vocauxChemins.set(uid, {
+                path: `profil-vocal/${uid}/${f.name}`,
+                ms: info.ms,
+                question: info.question,
+              });
+            }
+          } catch {
+            // Pas de vocal
+          }
+        }),
+      );
+    }
+
+    const urlsVocaux = new Map<string, string>();
+    if (aCleAdmin && vocauxChemins.size > 0) {
+      const chemins = Array.from(vocauxChemins.values()).map((v) => v.path);
+      try {
+        const { data: signees } = await db.storage.from('chat').createSignedUrls(chemins, 3600);
+        for (const s of signees ?? []) {
+          if (s.path && s.signedUrl) urlsVocaux.set(s.path, s.signedUrl);
+        }
+      } catch {
+        // Signature optionnelle
       }
     }
 
@@ -114,6 +215,10 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
     for (const r of rows) {
       const visible = r.presence_visible !== false;
       const majRecente = Boolean(r.updated_at && new Date(r.updated_at).getTime() >= seuilMs);
+      const { lieux, meta } = extraireLieuxEtDiaspora(r.lieux_favoris);
+      const voc = vocauxChemins.get(r.id);
+      const vocUrl = voc ? urlsVocaux.get(voc.path) ?? null : null;
+
       out.set(r.id, {
         astro: signeAstro(r.birth_date),
         presence_visible: visible,
@@ -125,7 +230,14 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
         musique: r.musique ?? null,
         enfants: r.enfants ?? null,
         religion: r.religion ?? null,
-        lieux_favoris: normaliserLieux(r.lieux_favoris),
+        lieux_favoris: lieux,
+        origine_pays: r.origine_pays ?? meta?.op ?? null,
+        sejour_pays: r.sejour_pays ?? meta?.sp ?? null,
+        sejour_ville: r.sejour_ville ?? meta?.sv ?? null,
+        sejour_fin: r.sejour_fin ?? meta?.sf ?? null,
+        vocal_url: vocUrl,
+        vocal_ms: vocUrl && voc ? voc.ms : null,
+        vocal_question: vocUrl && voc ? voc.question : null,
       });
     }
   } catch {
@@ -178,8 +290,8 @@ export async function chargerCartesProfils(
     prompts?: { q: string; a: string }[] | null;
   };
 
-  let profilsParId = new Map<string, ProfilRow>();
-  let photosParId = new Map<string, string[]>();
+  const profilsParId = new Map<string, ProfilRow>();
+  const photosParId = new Map<string, string[]>();
 
   try {
     const [{ data: rows }, { data: phRows }] = await Promise.all([

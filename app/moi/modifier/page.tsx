@@ -40,6 +40,13 @@ export default async function Modifier() {
           religion: p?.religion ?? 'Je préfère ne pas dire', interets: p?.interets ?? [],
           style_vie: extra?.style_vie ?? '', premier_rdv: extra?.premier_rdv ?? '', musique: extra?.musique ?? '',
           lieux_favoris: extra?.lieux_favoris ?? [],
+          origine_pays: extra?.origine_pays ?? '',
+          sejour_pays: extra?.sejour_pays ?? '',
+          sejour_ville: extra?.sejour_ville ?? '',
+          sejour_fin: extra?.sejour_fin ?? '',
+          vocal_url: extra?.vocal_url ?? null,
+          vocal_ms: extra?.vocal_ms ?? null,
+          vocal_question: extra?.vocal_question ?? null,
         }} photos={liste} theme={p?.theme ?? 'classique'} prompts={(p?.prompts as { q: string; a: string }[]) ?? []} premium={premium} />
       </main>
       <MemberNav actif="moi" />

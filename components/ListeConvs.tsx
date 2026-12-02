@@ -176,7 +176,11 @@ export function ListeConvs({
                           ) : (
                             <>
                               {m.moi && <span className="toi">{t('msgs.youPrefix')}</span>}
-                              {AUTO[m.dernier] ? t(AUTO[m.dernier]) : m.dernier}
+                              {AUTO[m.dernier]
+                                ? t(AUTO[m.dernier])
+                                : m.dernier.startsWith('🎲JEU|') || m.dernier.startsWith('🎲REP|')
+                                  ? t('jeu.preview')
+                                  : m.dernier}
                             </>
                           )}
                         </p>
