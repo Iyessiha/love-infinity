@@ -11,7 +11,7 @@ export const metadata = {
 
 export default function AmbassadeursPublic() {
   return (
-    <>
+    <div className="lp">
       <SiteNav lang="fr" path="/ambassadeurs" />
       <main className="mb amb-page">
         <section className="amb-hero">
@@ -100,6 +100,6 @@ export default function AmbassadeursPublic() {
         </div>
       </main>
       <SiteFooter lang="fr" path="/ambassadeurs" />
-    </>
+    </div>
   );
 }
