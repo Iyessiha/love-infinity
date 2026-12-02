@@ -29,6 +29,9 @@ export default async function PageAmbassadeur() {
         <p className="small">• <b>50 FCFA</b> pour chaque inscription vérifiée (Selfie validé).</p>
         <p className="small">• <b>5 %</b> sur le 1er abonnement payé par chacun de tes filleuls.</p>
         <p className="small">• Retrait dès <b>2 500 FCFA</b> via Mobile Money (CEDEAO) ou <b>USDT</b> (Hors CEDEAO).</p>
+        <a href="/docs/programme-ambassadeur-love-infinity.pdf" download className="cta ghost" style={{ alignSelf: 'flex-start', height: 38, fontSize: 13 }}>
+          📄 Télécharger le guide PDF
+        </a>
       </section>
 
       <FormulaireAmbassadeur statutInitial={statut} niveau={niveau} />
