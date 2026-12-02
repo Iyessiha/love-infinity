@@ -4,6 +4,7 @@ import { BoostCarte } from '@/components/BoostCarte';
 import { UpsellCarte } from '@/components/UpsellCarte';
 import { MoiOnglets } from '@/components/MoiOnglets';
 import { CarteParrainage } from '@/components/CarteParrainage';
+import { CarteAmbassadeur, type AmbassadeurInfo } from '@/components/CarteAmbassadeur';
 import { codeParrainDe } from '@/lib/parrainage';
 import { lireTarifs } from '@/lib/tarifs';
 import { MemberNav } from '@/components/MemberNav';
@@ -42,6 +43,29 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
     }
   } catch { /* 0050 non encore appliquée */ }
   const codeParrain = codeParrainDe(user.id);
+  let ambInfo: AmbassadeurInfo = { statut: 'aucun', inscrits: 0, abonnements: 0, totalXof: 0, retireXof: 0, disponibleXof: 0 };
+  try {
+    const { data: amb } = await supabase.from('ambassadeurs').select('statut,telephone_momo').eq('user_id', user.id).maybeSingle();
+    if (amb) {
+      const [{ data: gains }, { data: retraits }] = await Promise.all([
+        supabase.from('ambassadeur_gains').select('type,montant_xof').eq('ambassadeur_id', user.id),
+        supabase.from('ambassadeur_retraits').select('montant_xof,statut').eq('ambassadeur_id', user.id).in('statut', ['en_attente', 'paye']),
+      ]);
+      const inscrits = (gains ?? []).filter((g) => g.type === 'inscription').length;
+      const abonnements = (gains ?? []).filter((g) => g.type === 'abonnement').length;
+      const totalXof = (gains ?? []).reduce((s, g) => s + g.montant_xof, 0);
+      const retireXof = (retraits ?? []).reduce((s, r) => s + r.montant_xof, 0);
+      ambInfo = {
+        statut: amb.statut as AmbassadeurInfo['statut'],
+        inscrits,
+        abonnements,
+        totalXof,
+        retireXof,
+        disponibleXof: Math.max(0, totalXof - retireXof),
+        telephoneMomo: amb.telephone_momo,
+      };
+    }
+  } catch { /* 0051 non encore appliquée */ }
   const etatBoost = (boost ?? [])[0] as { actif_jusqua: string | null; prochain: string | null } | undefined;
   const urls = await urlsPhotos(supabase, (photos ?? []).map((x) => x.path));
   const photo = photos?.[0]?.path ? urls.get(photos[0].path) : undefined;
@@ -135,6 +159,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           confiance={
             <div className="col" style={{ gap: 14 }}>
               <CarteParrainage code={codeParrain} valides={parrainValides} enAttente={parrainAttente} />
+              <CarteAmbassadeur info={ambInfo} />
 
               {!(actif && abo?.plan === 'premium') && <UpsellCarte t={t} plan={actif ? 'essentiel' : 'gratuit'} prix={(actif ? plans.find((x) => x.code === 'premium') : plans.find((x) => x.code === 'essentiel'))?.prix ?? (actif ? 9000 : 5000)} />}
 
