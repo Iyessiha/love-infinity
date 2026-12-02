@@ -13,31 +13,38 @@ export default function AmbassadeursPublic() {
   return (
     <>
       <SiteNav lang="fr" path="/ambassadeurs" />
-      <main className="mb" style={{ paddingTop: 0, paddingBottom: 48 }}>
+      <main className="mb amb-page">
         <section className="amb-hero">
-          <div className="amb-hero-top">
-            <Logo width={36} blanc />
-            <div><b>LOVE INFINITY</b><span>MonWe Infinity LLC</span></div>
-          </div>
-          <span className="amb-kicker">💘 Programme Ambassadeur rémunéré</span>
-          <h1>Gagne de l’argent en <em>partageant l’amour</em> 💰</h1>
-          <p>Tu crées du contenu sur TikTok, Instagram, YouTube ou tu animes une communauté ? Rejoins le programme officiel des Ambassadeurs Love Infinity.</p>
-          <div className="amb-hero-emojis">✨ 💵 🤝 🌍 🔥</div>
-          <div className="amb-hero-cta">
-            <Link href="/moi/ambassadeur" className="cta or" style={{ height: 48, paddingInline: 22 }}>Postuler maintenant</Link>
-            <a href="/docs/programme-ambassadeur-love-infinity.pdf" download className="cta ghost" style={{ height: 48, paddingInline: 22, background: 'rgba(255,255,255,.14)', color: '#FBF6EE', border: '1px solid rgba(255,255,255,.4)' }}>
-              📄 Télécharger le guide PDF
-            </a>
+          <div className="amb-wrap">
+            <div className="amb-hero-in">
+              <div className="amb-hero-top">
+                <Logo width={36} blanc />
+                <div><b>LOVE INFINITY</b><span>MonWe Infinity LLC</span></div>
+              </div>
+              <span className="amb-kicker">💘 Programme Ambassadeur rémunéré</span>
+              <h1>Gagne de l’argent en <em>partageant l’amour</em> 💰</h1>
+              <p>Tu crées du contenu sur TikTok, Instagram, YouTube ou tu animes une communauté ? Rejoins le programme officiel des Ambassadeurs Love Infinity.</p>
+              <div className="amb-hero-emojis">✨ 💵 🤝 🌍 🔥</div>
+              <div className="amb-hero-cta">
+                <Link href="/moi/ambassadeur" className="cta or" style={{ height: 48, paddingInline: 22 }}>Postuler maintenant</Link>
+                <a href="/docs/programme-ambassadeur-love-infinity.pdf" download className="cta ghost" style={{ height: 48, paddingInline: 22, background: 'rgba(255,255,255,.14)', color: '#FBF6EE', border: '1px solid rgba(255,255,255,.4)' }}>
+                  📄 Guide PDF (Français)
+                </a>
+                <a href="/docs/programme-ambassadeur-love-infinity-en.pdf" download className="cta ghost" style={{ height: 48, paddingInline: 22, background: 'rgba(255,255,255,.14)', color: '#FBF6EE', border: '1px solid rgba(255,255,255,.4)' }}>
+                  📄 PDF Guide (English)
+                </a>
+              </div>
+            </div>
           </div>
         </section>
 
-        <div className="amb-stats">
-          <div className="amb-stat"><b>50 FCFA</b><span>📩 par inscription</span></div>
-          <div className="amb-stat"><b>5 %</b><span>💳 sur le 1ᵉʳ abonnement</span></div>
-          <div className="amb-stat"><b>2 500 FCFA</b><span>🏦 seuil retrait</span></div>
-        </div>
+        <div className="amb-wrap">
+          <div className="amb-stats">
+            <div className="amb-stat"><b>50 FCFA</b><span>📩 par inscription</span></div>
+            <div className="amb-stat"><b>5 %</b><span>💳 sur le 1ᵉʳ abonnement</span></div>
+            <div className="amb-stat"><b>2 500 FCFA</b><span>🏦 seuil retrait</span></div>
+          </div>
 
-        <div style={{ padding: '0 16px' }}>
           <section className="amb-section">
             <div className="amb-section-head"><div className="amb-num">1</div><h2>💰 Rémunération</h2></div>
             <div className="amb-card">
