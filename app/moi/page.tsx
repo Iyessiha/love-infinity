@@ -123,8 +123,6 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
                 </section>
               )}
 
-              {p?.bio && <section className="card"><h2 style={{ fontSize: 18, marginBottom: 6 }}>{t('me.aboutMe')}</h2><p>{p.bio}</p>{p.intention && <p className="small" style={{ marginTop: 8 }}>{t('me.looking', { x: t.v(p.intention) })}</p>}</section>}
-
               <div className="liste-lien">
                 <Link href="/moi/modifier"><UserIcon size={20} /> {t('me.edit')}</Link>
                 <Link href="/moi/apercu"><UserIcon size={20} /> {t('me.preview')}</Link>
@@ -149,6 +147,8 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
                 </div>
                 {niveau < 3 && <Link className="cta ghost" style={{ height: 46, fontSize: 15 }} href="/verification">{t('me.complete')}</Link>}
               </section>
+
+              {p?.bio && <section className="card"><h2 style={{ fontSize: 18, marginBottom: 6 }}>{t('me.aboutMe')}</h2><p>{p.bio}</p>{p.intention && <p className="small" style={{ marginTop: 8 }}>{t('me.looking', { x: t.v(p.intention) })}</p>}</section>}
 
               <div className="liste-lien">
                 <Link href="/abonnement"><CrownIcon size={20} /> {t('me.sub')} <span className="fin">{actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free')}</span></Link>
