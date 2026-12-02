@@ -53,6 +53,13 @@ export default async function Apercu() {
     premier_rdv: extra?.premier_rdv ?? null,
     musique: extra?.musique ?? null,
     lieux_favoris: extra?.lieux_favoris ?? [],
+    origine_pays: extra?.origine_pays ?? null,
+    sejour_pays: extra?.sejour_pays ?? null,
+    sejour_ville: extra?.sejour_ville ?? null,
+    sejour_fin: extra?.sejour_fin ?? null,
+    vocal_url: extra?.vocal_url ?? null,
+    vocal_ms: extra?.vocal_ms ?? null,
+    vocal_question: extra?.vocal_question ?? null,
   };
   return <ApercuFiche c={carte} />;
 }

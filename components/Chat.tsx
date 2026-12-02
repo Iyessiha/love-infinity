@@ -26,6 +26,14 @@ type Sortie = { id: string; proposeur: string; type: string; lieu: string; quand
 const TYPES_SORTIE = ['cafe', 'restaurant', 'bar', 'balade', 'evenement', 'autre'];
 const REACTIONS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
 const EMOJIS = ['😊', '😂', '😍', '🥰', '😘', '😉', '🙂', '😅', '🤗', '🥹', '😎', '🤩', '👍', '🙏', '👏', '🔥', '❤️', '💕', '✨', '🌹', '☕', '🎶', '🌴', '🎉'];
+const JEUX_Q = ['q1', 'q2', 'q3', 'q4'] as const;
+const JEUX_KEYS: Record<string, string> = { q1: 'chat.gameQ1', q2: 'chat.gameQ2', q3: 'chat.gameQ3', q4: 'chat.gameQ4' };
+
+function parseJeuMsg(body: string): { kind: 'JEU' | 'REP'; qKey: string; ans: string } | null {
+  const m = body.match(/^🎲(JEU|REP)\|([^|]+)\|([\s\S]+)$/);
+  if (!m) return null;
+  return { kind: m[1] as 'JEU' | 'REP', qKey: m[2], ans: m[3] };
+}
 
 export function Chat({
   matchId,
@@ -63,6 +71,10 @@ export function Chat({
   useEffect(() => { try { setConseil(localStorage.getItem(cleConseil) !== '1'); } catch { setConseil(true); } }, [cleConseil]);
   const [sorties, setSorties] = useState<Sortie[]>([]);
   const [feuilleSortie, setFeuilleSortie] = useState(false);
+  const [feuilleJeu, setFeuilleJeu] = useState(false);
+  const [jeuQ, setJeuQ] = useState<string>('q1');
+  const [jeuRep, setJeuRep] = useState('');
+  const [jeuInline, setJeuInline] = useState<Record<string, string>>({});
   const [ficheOuverte, setFicheOuverte] = useState(false);
 
   type Trad = { etat: 'charge' | 'ok' | 'meme' | 'erreur'; texte?: string; montre: boolean };
@@ -381,6 +393,21 @@ export function Chat({
     return t.date(iso, { weekday: 'long', day: 'numeric', month: 'long' });
   };
   const parId = new Map(msgs.map((m) => [m.id, m]));
+  const mesReponsesJeu = new Set(
+    msgs
+      .filter((m) => m.sender_id === moi && !m.deleted_at)
+      .map((m) => parseJeuMsg(m.body))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p && p.kind === 'REP'))
+      .map((p) => p.qKey),
+  );
+  async function envoyerJeu(kind: 'JEU' | 'REP', qKey: string, ans: string) {
+    const clean = ans.trim().replace(/\|/g, ' ');
+    if (!clean) return;
+    const body = `🎲${kind}|${qKey}|${clean}`;
+    const { data, error } = await sb.from('messages').insert({ match_id: matchId, sender_id: moi, body }).select(COLS).single();
+    if (error) { setErr(erreur(error.message)); return; }
+    if (data) setMsgs((x) => [...x, data as Msg]);
+  }
   const nomDe = (m: Msg) => (m.sender_id === moi ? t('chat.me') : prenom);
   const pasMobile = typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
 
@@ -546,7 +573,41 @@ export function Chat({
                       )}
                       {m.media_type === 'audio' && m.media_path ? <Vocal path={m.media_path} ms={m.media_ms ?? 1000} />
                         : m.media_type === 'image' && m.media_path ? <PhotoChat path={m.media_path} />
-                        : (AUTO[m.body] ? t(AUTO[m.body]) : m.body)}
+                        : (() => {
+                            const jeu = parseJeuMsg(m.body);
+                            if (jeu) {
+                              const qLabel = JEUX_KEYS[jeu.qKey] ? t(JEUX_KEYS[jeu.qKey]) : jeu.qKey;
+                              const floute = jeu.kind === 'JEU' && !mien && !mesReponsesJeu.has(jeu.qKey);
+                              return (
+                                <div className="chat-jeu" onClick={(e) => e.stopPropagation()}>
+                                  <span className="chat-jeu-tag">🎲 {t('chat.gameTitle')}</span>
+                                  <strong className="chat-jeu-q">{qLabel}</strong>
+                                  <p className={`chat-jeu-a${floute ? ' flou' : ''}`}>{jeu.ans}</p>
+                                  {floute && (
+                                    <form className="chat-jeu-form" onSubmit={(e) => {
+                                      e.preventDefault();
+                                      const val = jeuInline[m.id] ?? '';
+                                      if (!val.trim()) return;
+                                      void envoyerJeu('REP', jeu.qKey, val);
+                                      setJeuInline((x) => ({ ...x, [m.id]: '' }));
+                                    }}>
+                                      <input
+                                        type="text"
+                                        className="zone"
+                                        value={jeuInline[m.id] ?? ''}
+                                        onChange={(e) => setJeuInline((x) => ({ ...x, [m.id]: e.target.value.slice(0, 140) }))}
+                                        placeholder={t('chat.gameAnswerPh')}
+                                      />
+                                      <button type="submit" className="cta" style={{ height: 36, fontSize: 13 }} disabled={!(jeuInline[m.id] ?? '').trim()}>
+                                        {t('chat.gameReveal')}
+                                      </button>
+                                    </form>
+                                  )}
+                                </div>
+                              );
+                            }
+                            return AUTO[m.body] ? t(AUTO[m.body]) : m.body;
+                          })()}
                       {traduction && !mien && !m.media_path && !m.etat && !AUTO[m.body] && (() => {
                         const tr = trads[m.id];
                         return (
@@ -637,12 +698,58 @@ export function Chat({
           ) : (
             <>
               <input ref={fichier} type="file" accept="image/*" hidden onChange={choisirPhoto} />
+              <button type="button" className="compo-emoji" onClick={() => setFeuilleJeu(true)} aria-label={t('chat.gameBtn')}>🎲</button>
               <button type="button" className="compo-emoji" onClick={() => setFeuilleSortie(true)} aria-label={t('so.btn')}><CalendarIcon size={22} /></button>
               <button type="button" className="compo-emoji" onClick={() => fichier.current?.click()} aria-label={t('chat.addPhoto')}><ImageIcon size={22} /></button>
               <button type="button" className="rond envoyer micro" onClick={demarrerVocal} aria-label={t('chat.rec')}><MicIcon size={22} /></button>
             </>
           )}
         </form>
+      )}
+
+      {feuilleJeu && (
+        <div className="voile" role="dialog" aria-modal="true" aria-label={t('chat.gameTitle')} onClick={(e) => { if (e.target === e.currentTarget) setFeuilleJeu(false); }}>
+          <div className="feuille chat-menu-feuille">
+            <div className="poignee" />
+            <div className="chat-menu-tete">
+              <h2>🎲 {t('chat.gameTitle')}</h2>
+              <button type="button" className="flt-x" onClick={() => setFeuilleJeu(false)} aria-label={t('fiche.close')}><XIcon size={18} /></button>
+            </div>
+            <p className="small">{t('chat.gameSub', { name: prenom })}</p>
+            <div className="col" style={{ gap: 6 }}>
+              {JEUX_Q.map((qk) => (
+                <button
+                  key={qk}
+                  type="button"
+                  className={`pastille${jeuQ === qk ? ' on' : ''}`}
+                  style={{ justifyContent: 'flex-start', textAlign: 'left', padding: '10px 12px', height: 'auto' }}
+                  onClick={() => setJeuQ(qk)}
+                >
+                  {t(JEUX_KEYS[qk])}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              className="zone"
+              value={jeuRep}
+              onChange={(e) => setJeuRep(e.target.value.slice(0, 140))}
+              placeholder={t('chat.gameAnswerPh')}
+            />
+            <button
+              type="button"
+              className="cta"
+              disabled={!jeuRep.trim()}
+              onClick={() => {
+                void envoyerJeu('JEU', jeuQ, jeuRep);
+                setJeuRep('');
+                setFeuilleJeu(false);
+              }}
+            >
+              {t('chat.gameSend')}
+            </button>
+          </div>
+        </div>
       )}
 
       {menu && (

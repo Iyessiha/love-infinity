@@ -4,11 +4,12 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ENFANTS, ETUDES, RELIGIONS, type LieuFavori } from '@/lib/profile';
 import type { SigneAstro } from '@/lib/astro';
+import { calculerAffinite, sejourEstActif, type MonProfilAffinite } from '@/lib/affinite';
 import { FicheProfil } from '@/components/FicheProfil';
 import { useDefilement } from '@/components/useDefilement';
 import { aMotif, themeEffectif } from '@/lib/themes';
-import { lieu, listePays } from '@/lib/pays';
-import { LockIcon, CrownIcon, HeartIcon, InfoIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, XIcon, SendIcon, UndoIcon, BoltIcon } from '@/components/Icons';
+import { lieu, listePays, nomPays } from '@/lib/pays';
+import { LockIcon, CrownIcon, HeartIcon, InfoIcon, MicIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, SparklesIcon, XIcon, SendIcon, UndoIcon, BoltIcon } from '@/components/Icons';
 import { SwitchFil } from '@/components/SwitchFil';
 import { useT } from '@/components/I18n';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
@@ -23,14 +24,31 @@ export type Carte = {
   astro?: SigneAstro; en_ligne?: boolean; booste?: boolean;
   style_vie?: string | null; premier_rdv?: string | null; musique?: string | null;
   enfants?: string | null; religion?: string | null; lieux_favoris?: LieuFavori[];
+  origine_pays?: string | null; sejour_pays?: string | null; sejour_ville?: string | null; sejour_fin?: string | null;
+  vocal_url?: string | null; vocal_ms?: number | null; vocal_question?: string | null;
 };
-export type Filtres = { age_min: number; age_max: number; ville: string; pays?: string; intention: string; tmin?: number; tmax?: number; etu?: string; enf?: string; rel?: string; vf?: boolean };
+
+export type Filtres = {
+  age_min: number; age_max: number; ville: string; pays?: string; intention: string;
+  tmin?: number; tmax?: number; etu?: string; enf?: string; rel?: string; vf?: boolean;
+  ha?: boolean; dia?: boolean;
+};
+
 type Action = 'like' | 'pass';
 
 const SEUIL = 110;
 
-export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, premium, abonne, boost }: {
-  cartes: Carte[]; restants: number | null; moi: { prenom: string; photo: string | null; interets?: string[]; langues?: string[] }; filtres: Filtres; peutEcrire: boolean; stories?: React.ReactNode; premium?: boolean; abonne?: boolean; boost?: { actif_jusqua: string | null; prochain: string | null };
+export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, premium, abonne, boost, coupDeCoeurId }: {
+  cartes: Carte[];
+  restants: number | null;
+  moi: { prenom: string; photo: string | null } & MonProfilAffinite;
+  filtres: Filtres;
+  peutEcrire: boolean;
+  stories?: React.ReactNode;
+  premium?: boolean;
+  abonne?: boolean;
+  boost?: { actif_jusqua: string | null; prochain: string | null };
+  coupDeCoeurId?: string | null;
 }) {
   const router = useRouter();
   const t = useT();
@@ -43,6 +61,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const [envoi, setEnvoi] = useState(false);
   const [fiche, setFiche] = useState(false);
   const [ecrire, setEcrire] = useState(false);
+  const [brouillon, setBrouillon] = useState('');
   const [filtreOuvert, setFiltreOuvert] = useState(false);
   const [dx, setDx] = useState(0);
   const enLigne = usePresenceEnLigne();
@@ -72,7 +91,20 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const suivante = cartes[i + 1];
   const th = c ? themeEffectif(c) : null;
   useDefilement(c?.photos.length ?? 0, photo, setPhoto, Boolean(c) && !fiche && !ecrire && !filtreOuvert && !match && mode === '' && !envoi);
-  const nbFiltres = (filtres.age_min > 18 ? 1 : 0) + (filtres.age_max < 99 ? 1 : 0) + (filtres.ville ? 1 : 0) + (filtres.pays ? 1 : 0) + (filtres.intention ? 1 : 0) + (filtres.tmin ? 1 : 0) + (filtres.tmax ? 1 : 0) + (filtres.etu ? 1 : 0) + (filtres.enf ? 1 : 0) + (filtres.rel ? 1 : 0) + (filtres.vf ? 1 : 0);
+  const nbFiltres =
+    (filtres.age_min > 18 ? 1 : 0) +
+    (filtres.age_max < 99 ? 1 : 0) +
+    (filtres.ville ? 1 : 0) +
+    (filtres.pays ? 1 : 0) +
+    (filtres.intention ? 1 : 0) +
+    (filtres.ha ? 1 : 0) +
+    (filtres.dia ? 1 : 0) +
+    (filtres.tmin ? 1 : 0) +
+    (filtres.tmax ? 1 : 0) +
+    (filtres.etu ? 1 : 0) +
+    (filtres.enf ? 1 : 0) +
+    (filtres.rel ? 1 : 0) +
+    (filtres.vf ? 1 : 0);
 
   const agir = useCallback(async (action: Action, note?: string): Promise<boolean> => {
     if (!c || envoi) return false;
@@ -133,7 +165,10 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
 
   async function envoyerMessage(note: string) {
     const ok = await agir('like', note);
-    if (ok) setEcrire(false);
+    if (ok) {
+      setEcrire(false);
+      setBrouillon('');
+    }
     return ok;
   }
 
@@ -233,6 +268,11 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const p = Math.max(0, Math.min(1, Math.abs(dx) / SEUIL));
   const style: React.CSSProperties = { transform: `translateX(${dx}px) rotate(${rot}deg)`, opacity: mode === 'vole' ? 0 : 1 };
 
+  const estCdc = Boolean(coupDeCoeurId && c.id === coupDeCoeurId);
+  const affinite = calculerAffinite(moi, c);
+  const sejourActif = Boolean(c.sejour_pays && (!c.sejour_fin || sejourEstActif(c.sejour_fin)));
+  const destSejour = sejourActif ? (c.sejour_ville?.trim() || nomPays(c.sejour_pays, t.lang)) : '';
+
   return (
     <div className="dk">
       {haut}
@@ -243,7 +283,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
         {suivante?.photos[0] && <img src={suivante.photos[0]} alt="" width={1} height={1} decoding="async" style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }} />}
         <div
           key={c.id}
-          className={`dk-card ${mode} ${mode === '' ? 'arrive' : ''}`}
+          className={`dk-card ${mode} ${mode === '' ? 'arrive' : ''}${estCdc ? ' cdc' : ''}`}
           data-theme={th ?? undefined}
           style={style}
           onPointerDown={bas} onPointerMove={deplace} onPointerUp={lache} onPointerCancel={lache}
@@ -257,7 +297,13 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
             ))}
           </div>
           {c.photos.length > 1 && <div className="dk-bars" aria-hidden="true">{c.photos.map((_, n) => <i key={n} className={n === photo ? 'on' : ''} />)}</div>}
-          {th && !premium && <button type="button" className="dk-pill" onClick={(e) => { e.stopPropagation(); router.push('/abonnement#choix'); }}><CrownIcon size={12} />{t('th.premiumPill')}</button>}
+          {estCdc ? (
+            <span className="dk-cdc"><SparklesIcon size={13} />{t('dec.cdc')}</span>
+          ) : th && !premium ? (
+            <button type="button" className="dk-pill" onClick={(e) => { e.stopPropagation(); router.push('/abonnement#choix'); }}><CrownIcon size={12} />{t('th.premiumPill')}</button>
+          ) : (
+            <span className="dk-aff">{affinite.score} %</span>
+          )}
           {c.verification_level > 0 && <span className="dk-verif"><ShieldIcon size={14} />{t(c.verification_level === 2 ? 'badge.verif2' : `lvl.${Math.min(3, c.verification_level)}`)}</span>}
           <span className="dk-stamp l" style={{ opacity: dx > 0 ? p : 0 }}>{t('pile.like')}</span>
           <span className="dk-stamp p" style={{ opacity: dx < 0 ? p : 0 }}>{t('pile.pass')}</span>
@@ -265,8 +311,10 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
             <div className="dk-nom">{c.prenom}<span>{c.age}</span>{c.premium && <em className="badge-prem"><CrownIcon size={12} />{t('badge.premium')}</em>}</div>
             <div className="dk-ligne"><PinIcon size={15} />{lieu(c.ville, c.pays, t.lang)}{c.profession ? ` · ${c.profession}` : ''}</div>
             <div className="dk-chips">
+              {c.vocal_url && <span className="dk-chip-voc"><MicIcon size={12} /> {t('voc.title')}</span>}
+              {destSejour && <span className="dk-chip-dia">✈ {destSejour}</span>}
               {c.intention && <span>{t.v(c.intention)}</span>}
-              {c.interets.slice(0, 2).map((x) => <span key={x}>{t.v(x)}</span>)}
+              {c.interets.slice(0, c.vocal_url || destSejour ? 1 : 2).map((x) => <span key={x}>{t.v(x)}</span>)}
             </div>
           </div>
           <button className="dk-more" onClick={(e) => { e.stopPropagation(); setFiche(true); }} aria-label={t('pile.seeAll', { name: c.prenom })}><InfoIcon size={22} /></button>
@@ -281,23 +329,48 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
       <div className="dk-actions">
         <button className="rond undo" disabled={envoi || i === 0} onClick={annuler} aria-label={t(abonne ? 'pile.undo' : 'pile.undoLock')}><UndoIcon size={22} />{!abonne && <span className="undo-lock"><LockIcon size={11} /></span>}</button>
         <button className="rond pass" disabled={envoi} onClick={() => envoler('pass')} aria-label={t('pile.passAria', { name: c.prenom })}><XIcon size={28} /></button>
-        <button className="rond msg" disabled={envoi} onClick={() => setEcrire(true)} aria-label={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={24} /></button>
+        <button className="rond msg" disabled={envoi} onClick={() => { setBrouillon(''); setEcrire(true); }} aria-label={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={24} /></button>
         <button className="rond like" disabled={envoi} onClick={() => envoler('like')} aria-label={t('pile.likeAria', { name: c.prenom })}><HeartIcon size={34} /></button>
       </div>
       <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}{!abonne && <> · <Link href="/abonnement?plan=essentiel#choix" className="dk-up">{t('up.tip')}</Link></>}</>}</p>
 
-      {fiche && <FicheProfil voyeurPremium={Boolean(premium)} c={c} commun={{ interets: moi.interets, langues: moi.langues }} enLigne={c.presence_visible !== false && Boolean(enLigne.has(c.id) || c.en_ligne)} occupe={envoi} onClose={() => setFiche(false)} onPass={() => envoler('pass')} onLike={() => envoler('like')} onMessage={() => { setFiche(false); setEcrire(true); }} onSignale={() => { setFiche(false); setPhoto(0); setI((n) => n + 1); }} />}
-      {ecrire && <FeuilleMessage c={c} peutEcrire={peutEcrire} envoi={envoi} erreur={erreur?.message} onClose={() => setEcrire(false)} onEnvoyer={envoyerMessage} />}
+      {fiche && (
+        <FicheProfil
+          voyeurPremium={Boolean(premium)}
+          coupDeCoeur={estCdc}
+          c={c}
+          commun={moi}
+          enLigne={c.presence_visible !== false && Boolean(enLigne.has(c.id) || c.en_ligne)}
+          occupe={envoi}
+          onClose={() => setFiche(false)}
+          onPass={() => envoler('pass')}
+          onLike={() => envoler('like')}
+          onMessage={() => { setFiche(false); setBrouillon(''); setEcrire(true); }}
+          onReagirElement={(prefill) => { setFiche(false); setBrouillon(prefill); setEcrire(true); }}
+          onSignale={() => { setFiche(false); setPhoto(0); setI((n) => n + 1); }}
+        />
+      )}
+      {ecrire && (
+        <FeuilleMessage
+          c={c}
+          initialTexte={brouillon}
+          peutEcrire={peutEcrire}
+          envoi={envoi}
+          erreur={erreur?.message}
+          onClose={() => { setEcrire(false); setBrouillon(''); }}
+          onEnvoyer={envoyerMessage}
+        />
+      )}
       {overlays}
     </div>
   );
 }
 
-export function FeuilleMessage({ c, peutEcrire, envoi, erreur, onClose, onEnvoyer }: {
-  c: Carte; peutEcrire: boolean; envoi: boolean; erreur?: string; onClose: () => void; onEnvoyer: (t: string) => Promise<boolean>;
+export function FeuilleMessage({ c, initialTexte = '', peutEcrire, envoi, erreur, onClose, onEnvoyer }: {
+  c: Carte; initialTexte?: string; peutEcrire: boolean; envoi: boolean; erreur?: string; onClose: () => void; onEnvoyer: (t: string) => Promise<boolean>;
 }) {
   const t = useT();
-  const [texte, setTexte] = useState('');
+  const [texte, setTexte] = useState(initialTexte);
   const idees = [
     t('msg.i1', { name: c.prenom }),
     c.interets[0] ? t('msg.i2', { x: t.v(c.interets[0]).toLowerCase() }) : t('msg.i2b', { name: c.prenom }),
@@ -318,7 +391,7 @@ export function FeuilleMessage({ c, peutEcrire, envoi, erreur, onClose, onEnvoye
           <>
             <textarea className="zone" value={texte} maxLength={280} onChange={(e) => setTexte(e.target.value)} placeholder={t('msg.ph', { name: c.prenom })} aria-label={t('msg.yours')} autoFocus />
             <div className="small" style={{ textAlign: 'right', marginTop: -8 }}>{texte.length}/280</div>
-            <div className="pastilles" aria-label={t('msg.ideas')}>{idees.map((t) => <button key={t} className="pastille" onClick={() => setTexte(t)}>{t}</button>)}</div>
+            <div className="pastilles" aria-label={t('msg.ideas')}>{idees.map((idee) => <button key={idee} className="pastille" onClick={() => setTexte(idee)}>{idee}</button>)}</div>
             {erreur && <div className="erreur" role="alert">{erreur}</div>}
             <button className="cta or" disabled={envoi || !texte.trim()} onClick={() => onEnvoyer(texte.trim())}><SendIcon size={18} /> {envoi ? t('msg.sending') : t('msg.send')}</button>
           </>
@@ -337,6 +410,8 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
   const [pays, setPays] = useState(f.pays ?? '');
   const liste = listePays(t.lang);
   const [intention, setIntention] = useState(f.intention);
+  const [ha, setHa] = useState(Boolean(f.ha));
+  const [dia, setDia] = useState(Boolean(f.dia));
   const [tmin, setTmin] = useState(f.tmin ? String(f.tmin) : '');
   const [tmax, setTmax] = useState(f.tmax ? String(f.tmax) : '');
   const [etu, setEtu] = useState(f.etu ?? '');
@@ -345,7 +420,12 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
   const [vf, setVf] = useState(Boolean(f.vf));
 
   const nActifs = [
-    (parseInt(min, 10) || 18) > 18 || (parseInt(max, 10) || 99) < 99, ville.trim() !== '', pays !== '', intention !== '',
+    (parseInt(min, 10) || 18) > 18 || (parseInt(max, 10) || 99) < 99,
+    ville.trim() !== '',
+    pays !== '',
+    intention !== '',
+    ha,
+    Boolean(pays && dia),
     ...(premium ? [Boolean(parseInt(tmin, 10) || parseInt(tmax, 10)), etu !== '', enf !== '', rel !== '', vf] : []),
   ].filter(Boolean).length;
 
@@ -357,12 +437,14 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
       if (a > 18) q.set('min', String(a));
       if (b < 99) q.set('max', String(b));
       if (pays) q.set('pays', pays);
+      if (pays && dia) q.set('dia', '1');
       if (ville.trim()) q.set('ville', ville.trim());
       if (intention) q.set('but', intention);
+      if (ha) q.set('ha', '1');
       if (premium) {
-        const a = parseInt(tmin, 10), b = parseInt(tmax, 10);
-        if (a >= 120) q.set('tmin', String(a));
-        if (b >= 120 && b <= 230) q.set('tmax', String(b));
+        const a2 = parseInt(tmin, 10), b2 = parseInt(tmax, 10);
+        if (a2 >= 120) q.set('tmin', String(a2));
+        if (b2 >= 120 && b2 <= 230) q.set('tmax', String(b2));
         if (etu) q.set('etu', etu);
         if (enf) q.set('enf', enf);
         if (rel) q.set('rel', rel);
@@ -394,6 +476,12 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
             <option disabled>──────────</option>
             {liste.reste.map((c) => <option key={c.code} value={c.code}>{c.nom}</option>)}
           </select>
+          {pays && (
+            <label className="check" style={{ marginTop: 10 }}>
+              <input type="checkbox" checked={dia} onChange={(e) => setDia(e.target.checked)} />
+              <span>{t('flt.roots')}</span>
+            </label>
+          )}
           <label className="small" style={{ fontWeight: 800, display: 'block', margin: '12px 0 6px' }} htmlFor="f-ville">{t('flt.city')}</label>
           <div className="champ-num"><input id="f-ville" value={ville} onChange={(e) => setVille(e.target.value)} placeholder="Abidjan, Paris, Dakar…" /></div>
         </div>
@@ -403,6 +491,10 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
             <button className={`pastille${intention === '' ? ' on' : ''}`} onClick={() => setIntention('')}>{t('flt.any')}</button>
             {['relation_serieuse', 'mariage', 'amitie', 'decouverte'].map((k) => <button key={k} className={`pastille${intention === k ? ' on' : ''}`} onClick={() => setIntention(k)}>{t.v(k)}</button>)}
           </div>
+          <label className="check" style={{ marginTop: 12 }}>
+            <input type="checkbox" checked={ha} onChange={(e) => setHa(e.target.checked)} />
+            <span>{t('flt.highAff')}</span>
+          </label>
         </div>
         <div className="flt-adv">
           <div className="row"><b className="small" style={{ fontWeight: 800 }}>{t('flt.adv')}</b><span className="sp" />{!premium && <Link className="flt-lock" href="/abonnement?plan=essentiel#choix">{t('flt.advUnlock')}</Link>}</div>
@@ -444,7 +536,6 @@ export function EcranMatch({ c, moi, matchId, onClose }: { c: Carte; moi: { pren
     </div>
   );
 }
-
 
 /** Feuille affichée quand un membre gratuit a utilisé ses likes du jour. */
 function FeuilleLimite({ onClose }: { onClose: () => void }) {

@@ -1170,4 +1170,105 @@ D['vip.verified2'] = ['Profil vérifié', 'Verified profile'];
 D['vip.noFilter'] = ['Aucun profil VIP ne correspond à ce filtre.', 'No VIP profile matches this filter.'];
 D['vip.seeAll'] = ['Voir toute la sélection', 'See all VIP profiles'];
 
+// ── Innovations Signature : Affinité & Coup de cœur du jour ──
+D['aff.title'] = ['Affinité & Projet de vie', 'Affinity & Life plan'];
+D['aff.badge'] = ['{n} % d’affinité', '{n}% affinity'];
+D['aff.r.intention'] = ['Même projet amoureux', 'Same relationship goal'];
+D['aff.r.memeVille'] = ['Même ville', 'Same city'];
+D['aff.r.sejourProche'] = ['Bientôt en séjour près de toi', 'Visiting your country soon'];
+D['aff.r.racinesCommunes'] = ['Racines communes', 'Shared roots'];
+D['aff.r.visionFamille'] = ['Même vision famille', 'Same family vision'];
+D['aff.r.interets.1'] = ['1 passion commune', '1 shared passion'];
+D['aff.r.interets.n'] = ['{n} passions communes', '{n} shared passions'];
+D['aff.r.langues.1'] = ['1 langue en commun', '1 shared language'];
+D['aff.r.langues.n'] = ['{n} langues en commun', '{n} shared languages'];
+D['aff.r.styleVie'] = ['Même rythme de vie', 'Same lifestyle'];
+D['aff.r.verifie'] = ['Identité contrôlée', 'Verified member'];
+D['dec.cdc'] = ['Coup de cœur du jour', 'Daily Pick'];
+D['dec.cdcSub'] = ['Sélectionné selon vos valeurs & affinités', 'Picked for your shared values & goals'];
+D['flt.highAff'] = ['Haute affinité uniquement (80 %+)', 'High affinity only (80%+)'];
+
+// ── La Voix du Profil (15 s) ──
+D['voc.title'] = ['Sa voix · 15 s', 'Voice intro · 15s'];
+D['voc.editTitle'] = ['La Voix du Profil (15 s)', 'Profile Voice Intro (15s)'];
+D['voc.editSub'] = ['Rien ne crée plus vite la confiance qu’une vraie voix chaleureuse. Choisis une question et enregistre jusqu’à 15 secondes.', 'Nothing builds trust faster than a warm, real voice. Pick a prompt and record up to 15 seconds.'];
+D['voc.q.sourire'] = ['Ce qui me fait sourire à tous les coups…', 'What makes me smile every single time…'];
+D['voc.q.dimanche'] = ['Mon dimanche idéal ressemble à…', 'My ideal Sunday looks like…'];
+D['voc.q.recherche'] = ['Ce que je souhaite construire à deux…', 'What I want to build together…'];
+D['voc.q.voix'] = ['Un petit mot avec ma vraie voix…', 'A quick hello in my real voice…'];
+D['voc.rec'] = ['Enregistrer ma voix (15 s max)', 'Record my voice (15s max)'];
+D['voc.stop'] = ['Terminer et publier', 'Finish & publish'];
+D['voc.saving'] = ['Publication de ta voix…', 'Publishing your voice…'];
+D['voc.saved'] = ['Voix publiée sur ton profil !', 'Voice intro published on your profile!'];
+D['voc.delete'] = ['Supprimer ma voix', 'Remove voice intro'];
+D['voc.deleted'] = ['Présentation vocale retirée.', 'Voice intro removed.'];
+D['voc.micErr'] = ['Autorise l’accès au micro pour enregistrer ta voix.', 'Allow microphone access to record your voice.'];
+D['voc.listen'] = ['Écouter sa voix', 'Listen to voice intro'];
+D['voc.pause'] = ['Mettre en pause', 'Pause'];
+
+// ── Diaspora, Origines & Prochain séjour ──
+D['dia.title'] = ['Racines & Prochain séjour', 'Roots & Upcoming trip'];
+D['dia.sub'] = ['Idéal pour la diaspora ou si tu voyages bientôt : indique tes origines et ta prochaine destination.', 'Great for diaspora members or upcoming travel: share your roots and next destination.'];
+D['dia.origin'] = ['Pays d’origine / racines (optionnel)', 'Country of origin / roots (optional)'];
+D['dia.none'] = ['Non précisé', 'Not specified'];
+D['dia.tripCountry'] = ['Prochain séjour dans un pays', 'Upcoming stay in a country'];
+D['dia.tripCity'] = ['Ville du séjour', 'Destination city'];
+D['dia.tripCityPh'] = ['Ex. Abidjan, Dakar, Paris…', 'E.g. Abidjan, Dakar, Paris…'];
+D['dia.tripUntil'] = ['Jusqu’au', 'Until'];
+D['dia.rootsBadge'] = ['Racines : {country}', 'Roots: {country}'];
+D['dia.tripBadge'] = ['En séjour à {place} jusqu’au {date}', 'Visiting {place} until {date}'];
+D['dia.tripBadgeNoDate'] = ['Bientôt de passage à {place}', 'Visiting {place} soon'];
+D['flt.roots'] = ['Inclure origines & séjours dans ce pays', 'Include roots & upcoming stays in this country'];
+
+// ── Réactions contextuelles (Fiche & Stories) ──
+D['react.btn'] = ['Réagir', 'React'];
+D['react.voice'] = ['Réagir à sa voix', 'React to voice'];
+D['react.quoteBio'] = ['À propos de ta bio : « {txt} » — ', 'About your bio: “{txt}” — '];
+D['react.quotePrompt'] = ['Sur « {txt} » : ', 'About “{txt}”: '];
+D['react.quoteVoice'] = ['J’ai adoré écouter ta présentation vocale ! ', 'Loved listening to your voice intro! '];
+D['st.reactSent'] = ['Réaction envoyée à {name} !', 'Reaction sent to {name}!'];
+D['st.reactNote'] = ['A réagi {emoji} à ta story', 'Reacted {emoji} to your story'];
+
+// ── Jeu Brise-Glace à 2 (Chat) ──
+D['jeu.btn'] = ['Jeu Brise-glace à 2', '2-Player Icebreaker'];
+D['jeu.sheetTitle'] = ['Brise-glace à 2', '2-Player Icebreaker'];
+D['jeu.sheetSub'] = ['Choisis une question et écris ta réponse : {name} devra répondre à son tour pour découvrir la tienne !', 'Pick a question and write your answer: {name} must answer too before seeing yours!'];
+D['jeu.pickQ'] = ['Choisis une question', 'Choose a question'];
+D['jeu.yourAns'] = ['Ta réponse sincère', 'Your honest answer'];
+D['jeu.ansPh'] = ['Écris ta réponse ici…', 'Write your answer here…'];
+D['jeu.launch'] = ['Lancer le jeu avec {name}', 'Start game with {name}'];
+D['jeu.cardTag'] = ['Brise-glace à 2', '2-Player Icebreaker'];
+D['jeu.hidden'] = ['Réponse masquée — réponds pour débloquer celle de {name} !', 'Hidden answer — reply to unlock {name}’s answer!'];
+D['jeu.wait'] = ['En attente de la réponse de {name}…', 'Waiting for {name}’s answer…'];
+D['jeu.unlocked'] = ['Réponses dévoilées', 'Answers revealed'];
+D['jeu.replyBtn'] = ['Répondre et dévoiler', 'Answer & reveal'];
+D['jeu.sendReply'] = ['Envoyer ma réponse', 'Send my answer'];
+D['jeu.me'] = ['Toi', 'You'];
+D['jeu.preview'] = ['🎲 Brise-glace à 2', '🎲 2-Player Icebreaker'];
+D['jeu.q.rdv'] = ['Ton premier rendez-vous idéal en 5 mots ?', 'Your ideal first date in 5 words?'];
+D['jeu.q.plat'] = ['Le plat dont tu ne te lasseras jamais ?', 'The dish you could eat forever?'];
+D['jeu.q. voyage'] = ['La destination qui te fait le plus rêver ?', 'Your dream travel destination?'];
+D['jeu.q.voyage'] = ['La destination qui te fait le plus rêver ?', 'Your dream travel destination?'];
+D['jeu.q.qualite'] = ['La qualité qui te touche le plus chez quelqu’un ?', 'The quality that moves you most in someone?'];
+D['jeu.q.dimanche'] = ['Plutôt grasse matinée cocooning ou escapade improvisée ?', 'Cozy slow morning or spontaneous weekend trip?'];
+
+// ── Espace /moi en 2 onglets & Cercle de Confiance (Parrainage) ──
+D['moi.tabProfile'] = ['Mon profil', 'My profile'];
+D['moi.tabTrust'] = ['Offre & Confiance', 'Plan & Trust'];
+D['par.title'] = ['Cercle de Confiance · +7 jours offerts', 'Circle of Trust · +7 free days'];
+D['par.sub'] = ['Invite un(e) ami(e) célibataire sérieux(se) : dès que son selfie est vérifié, vous recevez chacun 7 jours d’Essentiel offerts.', 'Invite a serious single friend: as soon as their selfie is verified, you both get 7 free days of Essential.'];
+D['par.codeLabel'] = ['Ton code personnel', 'Your personal code'];
+D['par.copy'] = ['Copier le lien', 'Copy link'];
+D['par.copied'] = ['Lien copié !', 'Link copied!'];
+D['par.share'] = ['Inviter un proche', 'Invite a friend'];
+D['par.shareTxt'] = ['Rejoins-moi sur Love Infinity (rencontres sérieuses & profils vérifiés). Avec mon code {code}, on reçoit chacun 7 jours d’Essentiel offerts dès ton profil vérifié :', 'Join me on Love Infinity (serious dating & verified profiles). With my code {code}, we both get 7 free days of Essential once verified:'];
+D['par.stats'] = ['{invited} invité(s) · {rewarded} récompense(s) débloquée(s)', '{invited} invited · {rewarded} reward(s) unlocked'];
+D['signup.refTag'] = ['Invitation Cercle de Confiance activée ({code}) · +7 j Essentiel dès ton profil vérifié', 'Circle of Trust invite active ({code}) · +7d Essential once verified'];
+
+// ── Relance intelligente match silencieux ──
+D['cron.silentSubj'] = ['{name} attend peut-être ton premier mot sur Love Infinity', '{name} might be waiting for your first hello on Love Infinity'];
+D['cron.silentBody'] = ['Vous avez matché récemment avec {name}, mais la conversation n’a pas encore commencé. Lance un Brise-glace à 2 en un geste !', 'You matched with {name} recently, and the chat hasn’t started yet. Launch a 2-Player Icebreaker in one tap!'];
+D['cron.silentCta'] = ['Écrire à {name}', 'Message {name}'];
+
+
 

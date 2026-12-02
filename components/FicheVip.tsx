@@ -14,6 +14,7 @@ export function FicheVip({ c, moi, peutEcrire }: { c: Carte; moi: { prenom: stri
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string>();
   const [ecrire, setEcrire] = useState(false);
+  const [initialNote, setInitialNote] = useState<string>();
   const [match, setMatch] = useState<{ id: string | null }>();
   const retour = () => { router.push('/vip'); router.refresh(); };
   const enLigne = c.presence_visible !== false && (presences.has(c.id) || Boolean(c.en_ligne));
@@ -33,9 +34,21 @@ export function FicheVip({ c, moi, peutEcrire }: { c: Carte; moi: { prenom: stri
 
   return (
     <>
-      <FicheProfil voyeurPremium c={c} enLigne={enLigne} commun={{ interets: moi.interets, langues: moi.langues }} occupe={envoi} onClose={() => router.push('/vip')} onPass={() => agir('pass')} onLike={() => agir('like')} onMessage={() => setEcrire(true)} onSignale={retour} />
+      <FicheProfil
+        voyeurPremium
+        c={c}
+        enLigne={enLigne}
+        commun={{ interets: moi.interets, langues: moi.langues }}
+        occupe={envoi}
+        onClose={() => router.push('/vip')}
+        onPass={() => agir('pass')}
+        onLike={() => agir('like')}
+        onMessage={() => { setInitialNote(undefined); setEcrire(true); }}
+        onReagirElement={(prefill) => { setInitialNote(prefill); setEcrire(true); }}
+        onSignale={retour}
+      />
       {erreur && !ecrire && <div className="erreur" role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 'calc(108px + env(safe-area-inset-bottom))', maxWidth: 448, margin: '0 auto', zIndex: 80 }}>{erreur}</div>}
-      {ecrire && <FeuilleMessage c={c} peutEcrire={peutEcrire} envoi={envoi} erreur={erreur} onClose={() => setEcrire(false)} onEnvoyer={(n) => agir('like', n)} />}
+      {ecrire && <FeuilleMessage c={c} peutEcrire={peutEcrire} envoi={envoi} erreur={erreur} initialTexte={initialNote} onClose={() => { setEcrire(false); setInitialNote(undefined); }} onEnvoyer={(n) => agir('like', n)} />}
       {match && <EcranMatch c={c} moi={moi} matchId={match.id} onClose={retour} />}
     </>
   );
