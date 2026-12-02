@@ -52,7 +52,7 @@ export function SiteFooter({ lang, path, credits }: { lang: Lang; path: string; 
           <Link href={href(lang, '/comment-ca-marche')}>{t('Comment ça marche', 'How it works')}</Link>
           <Link href={href(lang, '/securite')}>{t('Sécurité et vérification', 'Safety and verification')}</Link>
           <Link href={href(lang, '/tarifs')}>{t('Tarifs', 'Pricing')}</Link>
-          <Link href="/ambassadeurs">{t('Programme Ambassadeur', 'Ambassador Program')}</Link>
+          <Link href={href(lang, '/ambassadeurs')}>{t('Programme Ambassadeur', 'Ambassador Program')}</Link>
           <Link href={href(lang, '/faq')}>{t('Questions fréquentes', 'FAQ')}</Link>
         </div>
         <div>
