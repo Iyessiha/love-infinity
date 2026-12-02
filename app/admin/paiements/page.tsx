@@ -15,8 +15,14 @@ export default async function Paiements() {
   return (
     <>
       <header>
-        <h1>Paiements et abonnements</h1>
-        <p className="lede">Les 100 derniers paiements. Seul le prénom du membre est affiché, jamais son email ni son numéro.</p>
+        <div className="adm-row" style={{ gap: 12, flexWrap: 'wrap' }}>
+          <div>
+            <h1>Paiements et abonnements</h1>
+            <p className="lede">Les 100 derniers paiements. Seul le prénom du membre est affiché, jamais son email ni son numéro.</p>
+          </div>
+          <div className="adm-sp" />
+          <a href="/admin/paiements/export" className="adm-btn ghost">Exporter CSV</a>
+        </div>
       </header>
 
       <div className="adm-tiles">
