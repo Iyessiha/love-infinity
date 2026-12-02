@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { SiteNav, SiteFooter } from '@/components/SiteChrome';
+import { Logo } from '@/components/Logo';
+import '@/app/membre.css';
+import '@/app/ambassadeurs.css';
 
 export const metadata = {
   title: 'Programme Ambassadeur · Love Infinity',
@@ -8,72 +11,88 @@ export const metadata = {
 
 export default function AmbassadeursPublic() {
   return (
-    <div className="site">
+    <>
       <SiteNav lang="fr" path="/ambassadeurs" />
-
-      <main>
-        <section className="band" style={{ paddingTop: 48, paddingBottom: 48 }}>
-          <div className="wrap" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 32, alignItems: 'center' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <span className="pill" style={{ alignSelf: 'flex-start' }}>💼 Programme Ambassadeur · International</span>
-              <h1 style={{ fontSize: 'clamp(28px, 4vw, 42px)', lineHeight: 1.12, margin: 0, color: '#4A0E2E' }}>
-                Gagne en faisant connaître Love Infinity
-              </h1>
-              <p className="lede" style={{ margin: 0 }}>
-                Tu crées du contenu sur TikTok, Instagram, YouTube ou tu animes une communauté ? Rejoins le programme officiel des Ambassadeurs et sois rémunéré(e) pour chaque vrai membre vérifié.
-              </p>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
-                <Link href="/moi/ambassadeur" className="cta">Postuler maintenant</Link>
-                <a href="/docs/programme-ambassadeur-love-infinity.pdf" download className="cta ghost">
-                  📄 Télécharger le guide PDF
-                </a>
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: 28, background: 'linear-gradient(145deg, #fffaf5 0%, #fff 60%, #fdf2e9 100%)', border: '1px solid rgba(232,135,58,.3)', borderRadius: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <b style={{ fontSize: 18, color: '#4A0E2E' }}>Barème transparent</b>
-                <span className="pill">Seuil : 2 500 FCFA</span>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div style={{ padding: 14, borderRadius: 16, background: 'rgba(74,14,46,.05)' }}>
-                  <div style={{ fontSize: 24, fontWeight: 900, color: '#4A0E2E' }}>50 FCFA</div>
-                  <div className="small">par inscription vérifiée (Selfie)</div>
-                </div>
-                <div style={{ padding: 14, borderRadius: 16, background: 'rgba(232,135,58,.12)' }}>
-                  <div style={{ fontSize: 24, fontWeight: 900, color: '#8a3d0a' }}>5 %</div>
-                  <div className="small">sur le 1er abonnement payé</div>
-                </div>
-              </div>
-              <p className="small" style={{ margin: 0 }}>
-                Paiements par <b>Mobile Money</b> (Wave, Orange, MTN, Moov) en zone CEDEAO, et en <b>USDT (TRC20 / BEP20)</b> pour le reste du monde.
-              </p>
-            </div>
+      <main className="mb" style={{ paddingTop: 0, paddingBottom: 48 }}>
+        <section className="amb-hero">
+          <div className="amb-hero-top">
+            <Logo width={36} blanc />
+            <div><b>LOVE INFINITY</b><span>MonWe Infinity LLC</span></div>
+          </div>
+          <span className="amb-kicker">💘 Programme Ambassadeur rémunéré</span>
+          <h1>Gagne de l’argent en <em>partageant l’amour</em> 💰</h1>
+          <p>Tu crées du contenu sur TikTok, Instagram, YouTube ou tu animes une communauté ? Rejoins le programme officiel des Ambassadeurs Love Infinity.</p>
+          <div className="amb-hero-emojis">✨ 💵 🤝 🌍 🔥</div>
+          <div className="amb-hero-cta">
+            <Link href="/moi/ambassadeur" className="cta or" style={{ height: 48, paddingInline: 22 }}>Postuler maintenant</Link>
+            <a href="/docs/programme-ambassadeur-love-infinity.pdf" download className="cta ghost" style={{ height: 48, paddingInline: 22, background: 'rgba(255,255,255,.14)', color: '#FBF6EE', border: '1px solid rgba(255,255,255,.4)' }}>
+              📄 Télécharger le guide PDF
+            </a>
           </div>
         </section>
 
-        <section className="band alt" style={{ paddingTop: 48, paddingBottom: 48 }}>
-          <div className="wrap">
-            <h2 style={{ fontSize: 26, marginBottom: 24, color: '#4A0E2E' }}>Comment ça fonctionne ?</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 20 }}>
-              <article className="card" style={{ padding: 22 }}>
-                <b style={{ fontSize: 17, color: '#4A0E2E' }}>1. Profil vérifié niveau 3</b>
-                <p className="small" style={{ marginTop: 8 }}>Complète tes photos, ton selfie vidéo et ta pièce d’identité pour garantir la confiance.</p>
-              </article>
-              <article className="card" style={{ padding: 22 }}>
-                <b style={{ fontSize: 17, color: '#4A0E2E' }}>2. Partage ton lien unique</b>
-                <p className="small" style={{ marginTop: 8 }}>Une fois validé(e), diffuse ton lien <code>?ref=TONCODE</code> sur tes réseaux avec mention partenaire.</p>
-              </article>
-              <article className="card" style={{ padding: 22 }}>
-                <b style={{ fontSize: 17, color: '#4A0E2E' }}>3. Encaisse tes gains</b>
-                <p className="small" style={{ marginTop: 8 }}>Suis tes inscrits en temps réel dans ton espace et demande un retrait dès 2 500 FCFA.</p>
-              </article>
+        <div className="amb-stats">
+          <div className="amb-stat"><b>50 FCFA</b><span>📩 par inscription</span></div>
+          <div className="amb-stat"><b>5 %</b><span>💳 sur le 1ᵉʳ abonnement</span></div>
+          <div className="amb-stat"><b>2 500 FCFA</b><span>🏦 seuil retrait</span></div>
+        </div>
+
+        <div style={{ padding: '0 16px' }}>
+          <section className="amb-section">
+            <div className="amb-section-head"><div className="amb-num">1</div><h2>💰 Rémunération</h2></div>
+            <div className="amb-card">
+              <ul className="amb-points">
+                <li><span className="tick">✓</span><span><b>50 FCFA</b> par inscription vérifiée (selfie valide, niveau 2+).</span></li>
+                <li><span className="tick">✓</span><span><b>5 % de commission</b> sur le 1ᵉʳ abonnement payé par chaque filleul·e.</span></li>
+              </ul>
+              <div className="amb-example">
+                <span>🧮 <b>250 FCFA</b> sur l’offre Essentiel (5 000 FCFA)</span>
+                <span>🧮 <b>450 FCFA</b> sur l’offre Premium (9 000 FCFA)</span>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+
+          <section className="amb-section">
+            <div className="amb-section-head"><div className="amb-num">2</div><h2>✅ Conditions d’éligibilité</h2></div>
+            <div className="amb-card alt">
+              <ul className="amb-points">
+                <li><span className="tick">✓</span><span>Être <b>membre vérifié niveau 3</b> (photos, selfie et pièce d’identité).</span></li>
+                <li><span className="tick">✓</span><span>Mentionner le <b>caractère partenaire / sponsorisé</b> dans vos publications.</span></li>
+                <li><span className="tick">✓</span><span>Programme à <b>un seul niveau</b> — aucun système pyramidal. 🚫</span></li>
+              </ul>
+            </div>
+          </section>
+
+          <section className="amb-section">
+            <div className="amb-section-head"><div className="amb-num">3</div><h2>💳 Paiements &amp; retraits</h2></div>
+            <div className="amb-card amb-pay">
+              <div className="amb-rule">⚠️ Seuil minimum de retrait : 2 500 FCFA</div>
+              <div className="amb-zones">
+                <div className="amb-zone"><b>🌍 Zone CEDEAO</b><span>Wave · Orange Money · MTN MoMo · Moov Money</span></div>
+                <div className="amb-zone"><b>✈️ Hors CEDEAO (Diaspora)</b><span>USDT — réseau TRC20 ou BEP20</span></div>
+              </div>
+              <ul className="amb-points">
+                <li><span className="tick">✓</span><span>Retraits <b>validés manuellement</b> depuis votre Espace Ambassadeur (<code style={{ background: 'var(--creme)', padding: '1px 6px', borderRadius: 5, color: 'var(--prune)', fontFamily: "'Courier New',monospace", fontSize: 12 }}>/moi</code>).</span></li>
+              </ul>
+            </div>
+          </section>
+
+          <section className="amb-section">
+            <div className="amb-section-head"><div className="amb-num">4</div><h2>🚀 Comment démarrer ?</h2></div>
+            <div className="amb-card start">
+              <div className="amb-steps">
+                <div className="amb-step"><span className="amb-sn">1</span><p>Complète ta <b>vérification niveau 3</b> sur Love Infinity. 🪪</p></div>
+                <div className="amb-step"><span className="amb-sn">2</span><p>Rends-toi sur <code>/ambassadeurs</code> ou <code>/moi/ambassadeur</code> pour postuler. 📝</p></div>
+                <div className="amb-step"><span className="amb-sn">3</span><p>Partage ton lien unique <code>?ref=TONCODE</code> et suis tes gains en temps réel. 📊💸</p></div>
+              </div>
+              <div className="amb-cta">
+                <Link href="/moi/ambassadeur" className="cta or" style={{ height: 48 }}>Postuler maintenant</Link>
+              </div>
+            </div>
+          </section>
+        </div>
       </main>
-
       <SiteFooter lang="fr" path="/ambassadeurs" />
-    </div>
+    </>
   );
 }
