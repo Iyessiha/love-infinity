@@ -228,6 +228,18 @@ export const D: Record<string, [string, string]> = {
 
   // Mon profil
   'me.title': ['Mon profil', 'My profile'],
+  'moi.tabsAria': ['Sections du profil', 'Profile sections'],
+  'moi.tabProfil': ['Mon profil', 'My profile'],
+  'moi.tabConfiance': ['Offre & Confiance', 'Plan & Trust'],
+  'ref.badge': ['Cercle de Confiance', 'Trusted Circle'],
+  'ref.title': ['Invite tes amis, gagne 7 jours Essentiel', 'Invite friends, earn 7 days Essential'],
+  'ref.sub': ['Pour chaque ami(e) qui valide son Selfie, vous recevez tous les deux 7 jours Essentiel offerts.', 'For every friend who verifies their Selfie, you both get 7 free days of Essential.'],
+  'ref.copy': ['Copier le lien', 'Copy link'],
+  'ref.copied': ['Lien copié ✓', 'Link copied ✓'],
+  'ref.share': ['Partager', 'Share'],
+  'ref.shareText': ['Rejoins-moi sur Love Infinity avec mon code {code} !', 'Join me on Love Infinity with my code {code}!'],
+  'ref.validated': ['validé(s)', 'validated'],
+  'ref.pending': ['en attente', 'pending'],
   'me.mainPhoto': ['Ma photo principale', 'My main photo'],
   'me.addPhoto': ['Ajouter ma photo', 'Add my photo'],
   'me.matches': ['Matchs', 'Matches'],
