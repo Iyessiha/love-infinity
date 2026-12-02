@@ -1309,12 +1309,20 @@ body:has(.nav) main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 }
 .fiche-dia-pill.sejour { background: rgba(232,135,58,.14); color: #8a3d0a; }
 .fiche-affinite {
-  background: linear-gradient(180deg, rgba(255,248,242,.95), rgba(255,255,255,.95));
-  border: 1px solid rgba(232,135,58,.24);
+  background: linear-gradient(145deg, #fffaf5 0%, #fff 60%, #fdf2e9 100%);
+  border: 1px solid rgba(232,135,58,.3);
+  box-shadow: 0 6px 20px rgba(74,14,46,.06);
+  border-radius: 18px;
+  padding: 16px;
 }
 .fiche-aff-haut { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.fiche-aff-score { font-size: 18px; font-weight: 900; color: var(--prune, #4a0e2e); }
-.fiche-aff-jauge { height: 7px; border-radius: 999px; background: rgba(74,14,46,.1); overflow: hidden; margin: 8px 0 10px; }
+.fiche-aff-score {
+  font-size: 15px; font-weight: 900; color: #fff;
+  background: linear-gradient(135deg, #4a0e2e, #8a2352);
+  padding: 4px 12px; border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(74,14,46,.18);
+}
+.fiche-aff-jauge { height: 8px; border-radius: 999px; background: rgba(74,14,46,.1); overflow: hidden; margin: 10px 0 12px; }
 .fiche-aff-jauge > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #e8873a, #7b1e4c); }
 .fiche-bio-wrap { display: flex; flex-direction: column; gap: 8px; }
 .qa-bloc-haut { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
@@ -1330,9 +1338,9 @@ body:has(.nav) main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 
 /* Deck pills */
 .dk-cdc {
-  position: absolute; top: 26px; left: 14px; z-index: 6;
+  position: absolute; top: 26px; right: 14px; left: auto; z-index: 6;
   padding: 5px 11px; border-radius: 999px;
-  background: rgba(255,246,236,.94); color: #8a3d0a;
+  background: rgba(255,246,236,.95); color: #8a3d0a;
   font-size: 11px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,.15);
 }
 .dk-aff {
