@@ -73,6 +73,8 @@ export const D: Record<string, [string, string]> = {
   'v.Doctorat': ['Doctorat', 'Doctorate'],
   'v.Étudiant(e)': ['Étudiant(e)', 'Student'],
   'v.Sans emploi': ['Sans emploi', 'Unemployed'],
+  'v.Salarié(e)': ['Salarié(e)', 'Employed'],
+  'v.Indépendant(e) / Freelance': ['Indépendant(e) / Freelance', 'Self-employed / Freelance'],
   'v.Entrepreneur(e)': ['Entrepreneur(e)', 'Entrepreneur'],
   'v.Commerçant(e)': ['Commerçant(e)', 'Shopkeeper'],
   'v.Fonctionnaire': ['Fonctionnaire', 'Civil servant'],
@@ -180,6 +182,7 @@ export const D: Record<string, [string, string]> = {
   'fiche.city': ['Ville', 'City'],
   'fiche.job': ['Profession', 'Job'],
   'fiche.studies': ['Études', 'Education'],
+  'fiche.workStatus': ['Situation pro', 'Work status'],
   'fiche.height': ['Taille', 'Height'],
   'fiche.langs': ['Langues', 'Languages'],
   'fiche.looking': ['Je cherche', 'Looking for'],
@@ -322,6 +325,7 @@ export const D: Record<string, [string, string]> = {
   'ed.job': ['Profession', 'Job'],
   'ed.height': ['Taille (cm)', 'Height (cm)'],
   'ed.studies': ['Études', 'Education'],
+  'ed.workStatus': ['Situation professionnelle', 'Work status'],
   'ed.unset': ['Non précisé', 'Not specified'],
   'ed.langs': ['Langues parlées', 'Languages spoken'],
   'ed.looking': ['Je cherche', 'Looking for'],
@@ -849,6 +853,7 @@ D['flt.advLock'] = ['Réservés aux abonnés', 'Subscribers only'];
 D['flt.advUnlock'] = ['Débloquer avec Essentiel', 'Unlock with Essential'];
 D['flt.height'] = ['Taille (cm)', 'Height (cm)'];
 D['flt.studies'] = ['Études', 'Studies'];
+D['flt.workStatus'] = ['Situation pro', 'Work status'];
 D['flt.kids'] = ['Enfants', 'Children'];
 D['flt.religion'] = ['Religion', 'Religion'];
 D['flt.verified'] = ['Profils vérifiés (selfie ou plus)', 'Verified profiles (selfie or higher)'];
@@ -936,6 +941,7 @@ D['me.missing'] = ['Pour atteindre 100 % :', 'To reach 100%:'];
 D['me.m.photos'] = ['Ajoute {n} photo(s) de plus', 'Add {n} more photo(s)'];
 D['me.m.bio'] = ['Écris ta présentation', 'Write your bio'];
 D['me.m.job'] = ['Indique ton métier', 'Add your job'];
+D['me.m.workStatus'] = ['Indique ta situation professionnelle', 'Add your work status'];
 D['me.m.height'] = ['Indique ta taille', 'Add your height'];
 D['me.m.studies'] = ['Indique tes études', 'Add your studies'];
 D['me.m.langs'] = ['Ajoute tes langues', 'Add your languages'];

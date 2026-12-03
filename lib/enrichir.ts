@@ -10,6 +10,8 @@ export type EnrichiProfil = {
   astro?: SigneAstro;
   /** Jour J de l'anniversaire (heure d'Abidjan) : badge « 🎂 » sur la carte et la fiche. */
   anniversaire?: boolean;
+  /** Situation professionnelle actuelle (salarié, indépendant, étudiant…), distincte du métier. */
+  situation_pro?: string | null;
   en_ligne?: boolean;
   presence_visible?: boolean;
   booste?: boolean;
@@ -97,6 +99,7 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
     type Row = {
       id: string;
       birth_date?: string | null;
+      situation_pro?: string | null;
       enfants?: string | null;
       religion?: string | null;
       updated_at?: string | null;
@@ -121,7 +124,7 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
 
     const [{ data: full50, error: err50 }, { data: boosts }, { data: abos }, { data: swipesRecents }] = await Promise.all([
       db.from('profiles')
-        .select('id,birth_date,enfants,religion,updated_at,presence_visible,style_vie,premier_rdv,musique,lieux_favoris,origine_pays,sejour_pays,sejour_ville,sejour_fin,vocal_path,vocal_question,vocal_ms,verification_level')
+        .select('id,birth_date,situation_pro,enfants,religion,updated_at,presence_visible,style_vie,premier_rdv,musique,lieux_favoris,origine_pays,sejour_pays,sejour_ville,sejour_fin,vocal_path,vocal_question,vocal_ms,verification_level')
         .in('id', uniques),
       db.from('boosts')
         .select('user_id')
@@ -228,6 +231,7 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
       out.set(r.id, {
         astro: signeAstro(r.birth_date),
         anniversaire: estAnniversaire(r.birth_date),
+        situation_pro: r.situation_pro ?? null,
         presence_visible: visible,
         en_ligne: visible && (majRecente || actifsSet.has(r.id)),
         booste: boostSet.has(r.id),

@@ -36,6 +36,7 @@ export default async function Modifier() {
         <EditerProfil userId={user.id} init={{
           pays: p?.pays ?? 'CI', ville: p?.ville ?? '',
           bio: p?.bio ?? '', profession: p?.profession ?? '', taille: p?.taille_cm ? String(p.taille_cm) : '', etudes: p?.etudes ?? '',
+          situation_pro: extra?.situation_pro ?? '',
           langues: p?.langues ?? [], intention: p?.intention ?? '', enfants: p?.enfants ?? '', tabac: p?.tabac ?? 'Non', alcool: p?.alcool ?? 'Non',
           religion: p?.religion ?? 'Je préfère ne pas dire', interets: p?.interets ?? [],
           style_vie: extra?.style_vie ?? '', premier_rdv: extra?.premier_rdv ?? '', musique: extra?.musique ?? '',

@@ -39,6 +39,7 @@ export default async function Apercu() {
     verification_level: p?.verification_level ?? 0,
     taille_cm: p?.taille_cm ?? null,
     etudes: p?.etudes ?? null,
+    situation_pro: extra?.situation_pro ?? null,
     enfants: p?.enfants ?? extra?.enfants ?? null,
     religion: p?.religion ?? extra?.religion ?? null,
     membre_depuis: p?.created_at ?? new Date().toISOString(),

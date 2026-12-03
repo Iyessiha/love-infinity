@@ -267,6 +267,7 @@ export function FicheProfil({
   const brefPrincipaux: ({ icone: React.ReactNode; label: string; val: string } | null)[] = [
     c.intention ? { icone: <TargetIcon size={14} />, label: t('fiche.looking'), val: traduireVal(t, c.intention) } : null,
     c.etudes ? { icone: <CapIcon size={14} />, label: t('fiche.studies'), val: traduireVal(t, c.etudes) } : null,
+    c.situation_pro && c.situation_pro !== 'Je préfère ne pas dire' ? { icone: <BriefcaseIcon size={14} />, label: t('fiche.workStatus'), val: traduireVal(t, c.situation_pro) } : null,
     c.taille_cm ? { icone: <RulerIcon size={14} />, label: t('fiche.height'), val: `${c.taille_cm} cm` } : null,
     c.style_vie ? { icone: <UserIcon size={14} />, label: t('fiche.lifestyle'), val: traduireVal(t, c.style_vie) } : null,
     c.premier_rdv ? { icone: <HeartIcon size={13} filled={false} />, label: t('fiche.firstDate'), val: traduireVal(t, c.premier_rdv) } : null,

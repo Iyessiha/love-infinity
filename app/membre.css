@@ -36,6 +36,8 @@
 .dk-ligne{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;opacity:.95}
 .dk-chips{display:flex;gap:6px;flex-wrap:wrap}
 .dk-chips span{background:rgba(251,246,238,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(251,246,238,.3);border-radius:14px;padding:4px 11px;font-size:13px;font-weight:700}
+/* Pastilles « études » / « situation pro » : icône + libellé sur une ligne. */
+.dk-chips .dk-chip-ico{display:inline-flex;align-items:center;gap:5px}
 .dk-more{position:absolute;right:14px;bottom:18px;z-index:4;width:40px;height:40px;border-radius:20px;border:1.5px solid rgba(251,246,238,.7);background:rgba(251,246,238,.15);color:#FBF6EE;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .dk-zone{position:absolute;top:0;bottom:36%;width:34%;z-index:2;background:none;border:0;cursor:pointer}
 .dk-zone.g{left:0}.dk-zone.d{right:0}
