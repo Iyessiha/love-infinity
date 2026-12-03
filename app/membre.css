@@ -105,6 +105,10 @@
 /* Palier « Certifié » (pièce d'identité validée, niveau 3) : prune & or, distinct du badge vert « Vérifié » (niveau 2) */
 .fiche-badge-verif.certif{background:linear-gradient(135deg,#4A0E2E,#6B1744);color:#F7B042;box-shadow:0 4px 14px rgba(74,14,46,.35)}
 .dk-verif.certif{background:linear-gradient(135deg,rgba(74,14,46,.95),rgba(107,23,68,.95));color:#F7B042}
+/* Anniversaire du jour : pastille or/orange, sous le badge de vérification (jamais par-dessus) */
+.dk-anniv{position:absolute;top:60px;left:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#F7B042,#E8873A);color:#33081F;border-radius:14px;padding:5px 11px;font:800 12px Nunito,sans-serif;box-shadow:0 6px 14px rgba(232,135,58,.35)}
+.dk-card[data-theme] .dk-anniv{top:72px;left:24px}
+.fiche-anniv{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,#F7B042,#E8873A);color:#33081F;font:800 12.5px/1.15 Nunito,sans-serif;box-shadow:0 4px 12px rgba(232,135,58,.35);max-width:100%}
 .moi-certif{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:linear-gradient(160deg,#FFF6EC,#FFFFFF);border:1px solid rgba(232,135,58,.35)}
 .moi-certif p{margin:0}
 .moi-certif .cta{align-self:flex-start;width:auto;padding:0 18px}

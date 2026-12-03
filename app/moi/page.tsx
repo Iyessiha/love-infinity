@@ -1,6 +1,7 @@
 import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { BoostCarte } from '@/components/BoostCarte';
+import { CadeauAnniversaire, type EtatCadeau } from '@/components/CadeauAnniversaire';
 import { UpsellCarte } from '@/components/UpsellCarte';
 import { MoiOnglets } from '@/components/MoiOnglets';
 import { CarteParrainage } from '@/components/CarteParrainage';
@@ -23,7 +24,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
   const { paiement } = await searchParams;
   const { supabase, user } = await requireComplet();
   const t = await getT();
-  const [{ data: p }, { data: photos }, { data: abo }, { data: restants }, { data: likes }, { data: matchs }, { data: boost }] = await Promise.all([
+  const [{ data: p }, { data: photos }, { data: abo }, { data: restants }, { data: likes }, { data: matchs }, { data: boost }, { data: cadeauAnniv }] = await Promise.all([
     supabase.from('profiles').select('prenom,birth_date,ville,pays,bio,intention,profession,verification_level,account_status,taille_cm,etudes,langues,interets,theme').eq('id', user.id).single(),
     supabase.from('profile_photos').select('path').eq('user_id', user.id).order('position'),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
@@ -31,7 +32,13 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
     supabase.rpc('likes_recus'),
     supabase.rpc('mes_matchs'),
     supabase.rpc('etat_boost'),
+    supabase.rpc('etat_cadeau_anniversaire'),
   ]);
+  // Cadeau d'anniversaire (jour J ou J+1) : absent tant que la migration 0054 n'est pas appliquée.
+  const ligneCadeau = (cadeauAnniv ?? [])[0] as { jour_anniversaire: boolean; disponible: boolean; actif_jusqua: string | null } | undefined;
+  const etatCadeau: EtatCadeau = ligneCadeau
+    ? { jour: Boolean(ligneCadeau.jour_anniversaire), disponible: Boolean(ligneCadeau.disponible), actifJusqua: ligneCadeau.actif_jusqua ?? null }
+    : { jour: false, disponible: false, actifJusqua: null };
   const { plans } = await lireTarifs();
   let parrainValides = 0;
   let parrainAttente = 0;
@@ -123,6 +130,8 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           <p className="small" style={{ margin: 0 }}>{actif ? t('me.subActive', { plan: abo?.plan === 'premium' ? t('me.premium') : t('me.essential'), date: t.date(abo!.expires_at, { day: 'numeric', month: 'long', year: 'numeric' }) }) : t('me.subFree')}</p>
           <Link className="cta or" style={{ height: 50, fontSize: 16 }} href="/abonnement">{actif ? t('me.subRenew') : t('me.subGo')}</Link>
         </section>
+
+        <CadeauAnniversaire prenom={p?.prenom} etat={etatCadeau} />
 
         <BoostCarte premium={actif && abo?.plan === 'premium'}actifJusqua={etatBoost?.actif_jusqua ?? null} prochain={etatBoost?.prochain ?? null} />
 

@@ -12,7 +12,9 @@ export type InnovationsStats = {
 
 const COULEURS = { prune: '#4A0E2E', pruneClair: '#8A2470', or: '#F7B042', orange: '#E8873A', vert: '#2E9A66', rouge: '#C0392B', gris: '#B9A4AE' };
 
-export default function AdminOverview({ s, innovations, email, lien }: { s: Stats; innovations?: InnovationsStats; email?: string | null; lien?: string }) {
+export default function AdminOverview({ s, innovations, anniversaires, email, lien }: {
+  s: Stats; innovations?: InnovationsStats; anniversaires?: { id: string; prenom: string | null; age: number | null }[]; email?: string | null; lien?: string;
+}) {
   const k = s.kpis;
   const aTraiter = k.verifs + k.signalements;
 
@@ -120,6 +122,23 @@ export default function AdminOverview({ s, innovations, email, lien }: { s: Stat
           <div className="adm-card-head"><h2 id="h-niv">Vérification des profils</h2><div className="adm-sp" /><span className="muted">% des comptes</span></div>
           <Classement lignes={entonnoir} total={Math.max(k.profils, 1)} />
           <p className="note">Chaque niveau inclut les précédents : le niveau 3 (identité) est requis pour devenir ambassadeur.</p>
+        </section>
+        <section className="adm-card" aria-labelledby="h-anniv">
+          <div className="adm-card-head"><h2 id="h-anniv">Anniversaires aujourd’hui</h2><div className="adm-sp" /><span className="muted">🎂 {fmtNombre((anniversaires ?? []).length)}</span></div>
+          {!(anniversaires ?? []).length ? <p className="adm-empty">Aucun anniversaire aujourd’hui.</p> : (
+            <>
+              <ul className="adm-classement">
+                {(anniversaires ?? []).slice(0, 8).map((m) => (
+                  <li key={m.id}>
+                    <span className="adm-cl-l"><Link href={`/admin/membres/${m.id}`}>{m.prenom ?? '—'}</Link></span>
+                    <span className="adm-cl-bar" aria-hidden="true"><i style={{ width: '100%', background: 'linear-gradient(90deg,#F7B042,#E8873A)' }} /></span>
+                    <span className="adm-cl-v"><b>{m.age ?? '—'}{m.age === 1 ? ' an' : ' ans'}</b></span>
+                  </li>
+                ))}
+              </ul>
+              <p className="note">Vœux + Boost de 2 h envoyés à 9 h ; leurs matchs prévenus à 10 h. Pastille « 🎂 » affichée sur leurs profils jusqu’à minuit.</p>
+            </>
+          )}
         </section>
         <section className="adm-card" aria-labelledby="h-sig">
           <div className="adm-card-head"><h2 id="h-sig">Signalements ouverts</h2><div className="adm-sp" /><span className="muted">{fmtNombre(k.signalements)}</span></div>

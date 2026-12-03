@@ -1318,5 +1318,11 @@ D['cron.silentSubj'] = ['{name} attend peut-être ton premier mot sur Love Infin
 D['cron.silentBody'] = ['Vous avez matché récemment avec {name}, mais la conversation n’a pas encore commencé. Lance un Brise-glace à 2 en un geste !', 'You matched with {name} recently, and the chat hasn’t started yet. Launch a 2-Player Icebreaker in one tap!'];
 D['cron.silentCta'] = ['Écrire à {name}', 'Message {name}'];
 
-
-
+// Anniversaires (badge public, carte cadeau /moi, pushes)
+D['anniv.badge'] = ['Anniversaire aujourd’hui', 'Birthday today'];
+D['anniv.t'] = ['Joyeux anniversaire{name} !', 'Happy birthday{name}!'];
+D['anniv.p'] = ['Pour fêter ça, un Boost de 2 h t’est offert : ton profil remonte en tête de Découvrir, et ta pastille 🎂 est affichée aujourd’hui.', 'To celebrate, a 2-hour Boost is offered: your profile goes to the top of Discover, and your 🎂 badge is shown today.'];
+D['anniv.go'] = ['Activer mon Boost d’anniversaire', 'Activate my birthday Boost'];
+D['anniv.actif'] = ['Boost activé jusqu’à {time}. Profite-en !', 'Boost active until {time}. Enjoy!'];
+D['anniv.deja'] = ['Ton Boost d’anniversaire a déjà été utilisé. À l’année prochaine !', 'Your birthday Boost has already been used. See you next year!'];
+D['anniv.err'] = ['Impossible d’activer le Boost. Réessaie dans un instant.', 'Could not activate the Boost. Try again in a moment.'];
