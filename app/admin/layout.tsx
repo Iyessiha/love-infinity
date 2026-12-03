@@ -40,6 +40,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: '/admin/ambassadeurs', label: 'Ambassadeurs', icon: 'membres' },
         { href: '/admin/offres', label: 'Offres et promos', icon: 'offres' },
         { href: '/admin/annonces', label: 'Annonces', icon: 'annonces' },
+        { href: '/admin/emails', label: 'Emails (aperçus)', icon: 'email' },
         { href: '/admin/pixels', label: 'Pixels & suivi', icon: 'pixels' },
       ],
     },

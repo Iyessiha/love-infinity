@@ -16,6 +16,7 @@ const ICONES: Record<string, string> = {
   stories: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
   attente: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',
   annonces: 'M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1Zm15-2a4 4 0 0 1 0 6',
+  email: 'M3 6h18v12H3V6Zm0 1 9 7 9-7',
   paiements: 'M3 7h18v10H3V7Zm0 3.5h18M7 14.5h3',
   offres: 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8ZM7.5 7.5v.01',
   menu: 'M4 7h16M4 12h16M4 17h16',
