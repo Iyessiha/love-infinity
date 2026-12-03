@@ -9,7 +9,7 @@ import { BarreMembre } from '@/components/BarreMembre';
 export const dynamic = 'force-dynamic';
 
 type V = { kind: string; status: string; reason: string | null; created_at: string };
-type Dossier = { demandes: { kind: string; depuis: string }[]; position: number | null; total: number; delai_h: number | null };
+type Dossier = { demandes: { kind: string; depuis: string }[]; sans_fichier?: string[]; position: number | null; total: number; delai_h: number | null };
 
 const NIVEAUX = [
   { kind: 'photos', n: 1, href: '/verification/photos' },
@@ -39,6 +39,9 @@ export default async function Verification() {
   const actif = profil?.account_status === 'active';
   const d = (dossier ?? null) as Dossier | null;
   const enCours = (d?.demandes ?? []).length > 0;
+  // Demandes en cours sans fichier reçu (vidéo / pièce) : le membre doit recommencer, ce n'est pas « en cours de vérification ».
+  const sansFichier = d?.sans_fichier ?? [];
+  const recues = (d?.demandes ?? []).filter((x) => !sansFichier.includes(x.kind));
   const photosEnvoyees = liste.some((x) => x.kind === 'photos');
 
   // Complétude du profil : un profil riche rassure et donne plus de matchs.
@@ -86,7 +89,7 @@ export default async function Verification() {
           <h2 id="h-dossier" style={{ margin: 0 }}>{t('vf.reviewT')}</h2>
           <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
             {[
-              [t('vf.r1'), t('vf.r1p', { x: d.demandes.map((x) => t(`vf.n.${x.kind}`)).join(', ') }), 'fait'],
+              [t('vf.r1'), recues.length ? t('vf.r1p', { x: recues.map((x) => t(`vf.n.${x.kind}`)).join(', ') }) : t('vf.r1None'), recues.length ? 'fait' : 'cours'],
               [t('vf.r2'), d.position && d.position > 1 ? t('vf.r2q', { n: d.position, total: d.total }) : t('vf.r2n'), 'cours'],
               [t('vf.r3'), t('vf.r3p'), 'attente'],
             ].map(([t, s, etat]) => (
@@ -134,7 +137,12 @@ export default async function Verification() {
                 <div className={`n${valide ? ' g' : ''}`}>{valide ? <Check /> : n.n}</div>
                 <div><b>{t(`vf.lvl${n.n}`)}</b><span>{t(`vf.lvl${n.n}t`)}</span></div>
               </div>
-              {attente && <p className="small">{t('vf.pending')}</p>}
+              {attente && sansFichier.includes(n.kind) ? (
+                <div className="col" style={{ gap: 8 }}>
+                  <p className="small" style={{ color: '#8a3d0a', fontWeight: 700 }}>{t('vf.notReceived')}</p>
+                  <Link className="btn ghost" style={{ height: 46 }} href={n.href}>{t('vf.retry')}</Link>
+                </div>
+              ) : attente && <p className="small">{t('vf.pending')}</p>}
               {refuse && <p className="small" style={{ color: '#B3261E' }}>{t('vf.rejected', { r: dem?.reason ? t.v(dem.reason) : t('vf.noReason') })}</p>}
               {valide && <p className="small" style={{ color: '#1F6B41' }}>{t('vf.approved')}</p>}
               {!attente && !valide && <Link className="btn ghost" style={{ height: 46 }} href={n.href}>{refuse ? t('vf.retry') : t('vf.start')}</Link>}
