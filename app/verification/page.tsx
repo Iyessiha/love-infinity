@@ -65,6 +65,22 @@ export default async function Verification() {
         </div>
       )}
 
+      {actif && niveau === 2 && !enCours && (
+        <div className="card col" style={{ gap: 10, background: 'linear-gradient(160deg,#FFF6EC,#FFFFFF)', borderColor: 'rgba(232,135,58,.4)' }} role="status">
+          <b style={{ fontSize: 18, color: '#4A0E2E' }}>🛡️ {t('vf.upT')}</b>
+          <p className="small">{t('vf.upP')}</p>
+          <Link className="btn" href="/verification/document">{t('vf.upCta')}</Link>
+        </div>
+      )}
+
+      {!actif && niveau >= 2 && !enCours && (
+        <div className="card col" style={{ gap: 10, background: '#FFF4E5', borderColor: '#E8A87A' }} role="status">
+          <b style={{ fontSize: 16, color: '#8a3d0a' }}>⚠️ {t('me.idRequired')}</b>
+          <p className="small">{t('vf.upP')}</p>
+          <Link className="btn gold" href="/verification/document">{t('vf.upCta')}</Link>
+        </div>
+      )}
+
       {enCours && d && (
         <section className="card col" style={{ gap: 14 }} aria-labelledby="h-dossier" aria-live="polite">
           <h2 id="h-dossier" style={{ margin: 0 }}>{t('vf.reviewT')}</h2>
