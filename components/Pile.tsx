@@ -2,14 +2,14 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ENFANTS, ETUDES, RELIGIONS, type LieuFavori } from '@/lib/profile';
+import { ENFANTS, ETUDES, RELIGIONS, SITUATIONS_PRO, type LieuFavori } from '@/lib/profile';
 import type { SigneAstro } from '@/lib/astro';
 import { calculerAffinite, sejourEstActif, type MonProfilAffinite } from '@/lib/affinite';
 import { FicheProfil } from '@/components/FicheProfil';
 import { useDefilement } from '@/components/useDefilement';
 import { aMotif, themeEffectif } from '@/lib/themes';
 import { lieu, listePays, nomPays } from '@/lib/pays';
-import { LockIcon, CrownIcon, HeartIcon, InfoIcon, MicIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, SparklesIcon, XIcon, SendIcon, UndoIcon, BoltIcon } from '@/components/Icons';
+import { LockIcon, CrownIcon, HeartIcon, InfoIcon, MicIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, SparklesIcon, XIcon, SendIcon, UndoIcon, BoltIcon, BriefcaseIcon, CapIcon } from '@/components/Icons';
 import { SwitchFil } from '@/components/SwitchFil';
 import { useT } from '@/components/I18n';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
@@ -20,6 +20,8 @@ export type Carte = {
   id: string; prenom: string; age: number; ville: string; bio: string | null; intention: string | null;
   profession: string | null; pays?: string; interets: string[]; langues: string[]; verification_level: number;
   taille_cm: number | null; etudes: string | null; membre_depuis: string; photos: string[];
+  /** Situation professionnelle actuelle (salarié, indépendant, étudiant…), distincte du métier. */
+  situation_pro?: string | null;
   theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean; birth_date?: string | null; presence_visible?: boolean;
   astro?: SigneAstro; en_ligne?: boolean; booste?: boolean; anniversaire?: boolean;
   style_vie?: string | null; premier_rdv?: string | null; musique?: string | null;
@@ -31,6 +33,7 @@ export type Carte = {
 export type Filtres = {
   age_min: number; age_max: number; ville: string; pays?: string; intention: string;
   tmin?: number; tmax?: number; etu?: string; enf?: string; rel?: string; vf?: boolean;
+  sit?: string;
   ha?: boolean; dia?: boolean;
 };
 
@@ -104,6 +107,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
     (filtres.etu ? 1 : 0) +
     (filtres.enf ? 1 : 0) +
     (filtres.rel ? 1 : 0) +
+    (filtres.sit ? 1 : 0) +
     (filtres.vf ? 1 : 0);
 
   const agir = useCallback(async (action: Action, note?: string): Promise<boolean> => {
@@ -272,6 +276,10 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const affinite = calculerAffinite(moi, c);
   const sejourActif = Boolean(c.sejour_pays && (!c.sejour_fin || sejourEstActif(c.sejour_fin)));
   const destSejour = sejourActif ? (c.sejour_ville?.trim() || nomPays(c.sejour_pays, t.lang)) : '';
+  // Pastilles de la carte : voix, séjour, intention, études, situation pro ; les centres d'intérêt comblent le reste (sans dépasser ~4 pastilles).
+  const situationPro = c.situation_pro && c.situation_pro !== 'Je préfère ne pas dire' ? t.v(c.situation_pro) : '';
+  const nbFixes = [Boolean(c.vocal_url), Boolean(destSejour), Boolean(c.intention), Boolean(c.etudes), Boolean(situationPro)].filter(Boolean).length;
+  const nbInterets = nbFixes >= 3 ? 0 : nbFixes === 2 ? 1 : c.vocal_url || destSejour ? 1 : 2;
 
   return (
     <div className="dk">
@@ -315,7 +323,9 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
               {c.vocal_url && <span className="dk-chip-voc"><MicIcon size={12} /> {t('voc.title')}</span>}
               {destSejour && <span className="dk-chip-dia">✈ {destSejour}</span>}
               {c.intention && <span>{t.v(c.intention)}</span>}
-              {c.interets.slice(0, c.vocal_url || destSejour ? 1 : 2).map((x) => <span key={x}>{t.v(x)}</span>)}
+              {c.etudes && <span className="dk-chip-ico"><CapIcon size={12} /> {t.v(c.etudes)}</span>}
+              {situationPro && <span className="dk-chip-ico"><BriefcaseIcon size={12} /> {situationPro}</span>}
+              {c.interets.slice(0, nbInterets).map((x) => <span key={x}>{t.v(x)}</span>)}
             </div>
           </div>
           <button className="dk-more" onClick={(e) => { e.stopPropagation(); setFiche(true); }} aria-label={t('pile.seeAll', { name: c.prenom })}><InfoIcon size={22} /></button>
@@ -416,6 +426,7 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
   const [tmin, setTmin] = useState(f.tmin ? String(f.tmin) : '');
   const [tmax, setTmax] = useState(f.tmax ? String(f.tmax) : '');
   const [etu, setEtu] = useState(f.etu ?? '');
+  const [sit, setSit] = useState(f.sit ?? '');
   const [enf, setEnf] = useState(f.enf ?? '');
   const [rel, setRel] = useState(f.rel ?? '');
   const [vf, setVf] = useState(Boolean(f.vf));
@@ -427,7 +438,7 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
     intention !== '',
     ha,
     Boolean(pays && dia),
-    ...(premium ? [Boolean(parseInt(tmin, 10) || parseInt(tmax, 10)), etu !== '', enf !== '', rel !== '', vf] : []),
+    ...(premium ? [Boolean(parseInt(tmin, 10) || parseInt(tmax, 10)), etu !== '', sit !== '', enf !== '', rel !== '', vf] : []),
   ].filter(Boolean).length;
 
   function appliquer(reset = false) {
@@ -447,6 +458,7 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
         if (a2 >= 120) q.set('tmin', String(a2));
         if (b2 >= 120 && b2 <= 230) q.set('tmax', String(b2));
         if (etu) q.set('etu', etu);
+        if (sit) q.set('sit', sit);
         if (enf) q.set('enf', enf);
         if (rel) q.set('rel', rel);
         if (vf) q.set('vf', '1');
@@ -504,6 +516,8 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
             <div className="champ-num"><input inputMode="numeric" value={tmin} onChange={(e) => setTmin(e.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="150" aria-label={t('flt.min')} /><span>{t('flt.to')}</span><input inputMode="numeric" value={tmax} onChange={(e) => setTmax(e.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="200" aria-label={t('flt.max')} /></div>
             <span className="small" style={{ fontWeight: 800 }}>{t('flt.studies')}</span>
             <div className="pastilles"><button type="button" className={`pastille${etu === '' ? ' on' : ''}`} onClick={() => setEtu('')}>{t('flt.any')}</button>{ETUDES.map((k) => <button type="button" key={k} className={`pastille${etu === k ? ' on' : ''}`} onClick={() => setEtu(k)}>{t.v(k)}</button>)}</div>
+            <span className="small" style={{ fontWeight: 800 }}>{t('flt.workStatus')}</span>
+            <div className="pastilles"><button type="button" className={`pastille${sit === '' ? ' on' : ''}`} onClick={() => setSit('')}>{t('flt.any')}</button>{SITUATIONS_PRO.filter((k) => k !== 'Je préfère ne pas dire').map((k) => <button type="button" key={k} className={`pastille${sit === k ? ' on' : ''}`} onClick={() => setSit(k)}>{t.v(k)}</button>)}</div>
             <span className="small" style={{ fontWeight: 800 }}>{t('flt.kids')}</span>
             <div className="pastilles"><button type="button" className={`pastille${enf === '' ? ' on' : ''}`} onClick={() => setEnf('')}>{t('flt.any')}</button>{ENFANTS.map(([k, l]) => <button type="button" key={k} className={`pastille${enf === k ? ' on' : ''}`} onClick={() => setEnf(k)}>{t.v(l)}</button>)}</div>
             <span className="small" style={{ fontWeight: 800 }}>{t('flt.religion')}</span>

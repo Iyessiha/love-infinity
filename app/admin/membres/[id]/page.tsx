@@ -49,7 +49,7 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
   await requireAdmin();
   const db = supabaseAdmin();
   const [{ data: p }, { data: photos }, { data: abo }, { data: paiements }, { data: recus }, { count: nbFaits }, { data: verifs }, { count: matchs }, { count: nbMsgs }] = await Promise.all([
-    db.from('profiles').select('prenom,nom,birth_date,genre,recherche,ville,bio,profession,taille_cm,etudes,langues,intention,interets,phone_country,verification_level,account_status,created_at,theme,en_pause').eq('id', id).maybeSingle(),
+    db.from('profiles').select('prenom,nom,birth_date,genre,recherche,ville,bio,profession,taille_cm,etudes,situation_pro,langues,intention,interets,phone_country,verification_level,account_status,created_at,theme,en_pause').eq('id', id).maybeSingle(),
     db.from('profile_photos').select('path').eq('user_id', id).order('position'),
     db.from('subscriptions').select('plan,expires_at').eq('user_id', id).maybeSingle(),
     db.from('paiements').select('plan,montant_xof,statut,cree_le,mois').eq('user_id', id).order('cree_le', { ascending: false }).limit(10),
@@ -145,6 +145,7 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
           <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 14px' }}>
             <dt className="muted">Vérification</dt><dd style={{ margin: 0 }}>Niveau {p.verification_level} · {NIVEAU_LABEL[p.verification_level]}{extraMembre?.certifie_le ? ` · certifié le ${dateCourte(extraMembre.certifie_le)}` : ''}{extraMembre?.id_requis ? ' · pièce d’identité exigée' : ''}</dd>
             <dt className="muted">Profession</dt><dd style={{ margin: 0 }}>{p.profession ?? '—'}</dd>
+            <dt className="muted">Situation pro</dt><dd style={{ margin: 0 }}>{p.situation_pro ?? '—'}</dd>
             <dt className="muted">Intention</dt><dd style={{ margin: 0 }}>{p.intention ?? '—'}</dd>
             <dt className="muted">Centres d’intérêt</dt><dd style={{ margin: 0 }}>{(p.interets ?? []).join(', ') || '—'}</dd>
             <dt className="muted">Thème</dt><dd style={{ margin: 0 }}>{p.theme ?? 'classique'}{p.en_pause ? ' · en pause' : ''}</dd>

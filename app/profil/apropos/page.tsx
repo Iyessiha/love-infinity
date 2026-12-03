@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Chips } from '@/components/Chips';
 import { ChampMetier } from '@/components/ChampMetier';
 import { ProfilShell } from '@/components/ProfilShell';
-import { ETUDES, LANGUES } from '@/lib/profile';
+import { ETUDES, LANGUES, SITUATIONS_PRO } from '@/lib/profile';
 import { sauverEtape } from '@/lib/save';
 import { useT } from '@/components/I18n';
 import { BriefcaseIcon, CapIcon } from '@/components/Icons';
@@ -16,6 +16,7 @@ export default function APropos() {
   const [profession, setProfession] = useState('');
   const [taille, setTaille] = useState('');
   const [etudes, setEtudes] = useState('');
+  const [situationPro, setSituationPro] = useState('');
   const [langues, setLangues] = useState<string[]>(['Français']);
   const [erreur, setErreur] = useState<string>();
   const [envoi, setEnvoi] = useState(false);
@@ -26,7 +27,7 @@ export default function APropos() {
     setErreur(undefined);
     const err = await sauverEtape(
       2,
-      { bio, profession, taille_cm: taille ? Number(taille) : undefined, etudes: etudes || undefined, langues },
+      { bio, profession, taille_cm: taille ? Number(taille) : undefined, etudes: etudes || null, situation_pro: situationPro || null, langues },
       router.push,
     );
     setEnvoi(false);
@@ -43,6 +44,13 @@ export default function APropos() {
           <span className="hint" style={{ textAlign: 'right' }}>{bio.length} / 300</span>
         </div>
         <div className="field"><label className="lbl lbl-ico" htmlFor="metier"><span className="ico"><BriefcaseIcon size={15} /></span>{t('ed.job')}</label><ChampMetier id="metier" value={profession} onChange={setProfession} /></div>
+        <div className="field">
+          <label className="lbl" htmlFor="situation_pro">{t('ed.workStatus')} <span className="small">· {t('c.optional')}</span></label>
+          <select id="situation_pro" className="in" value={situationPro} onChange={(e) => setSituationPro(e.target.value)}>
+            <option value="">{t('pf.choose')}</option>
+            {SITUATIONS_PRO.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}
+          </select>
+        </div>
         <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
           <div className="field" style={{ flex: 1 }}><label className="lbl" htmlFor="taille">{t('ed.height')}</label><input id="taille" className="in" type="number" inputMode="numeric" min={120} max={230} value={taille} onChange={(e) => setTaille(e.target.value)} placeholder="168" /></div>
           <div className="field" style={{ flex: 1 }}>

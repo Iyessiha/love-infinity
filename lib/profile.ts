@@ -20,6 +20,11 @@ export const Etape1 = z.object({
 
 export const LANGUES = ['Français', 'Anglais', 'Dioula', 'Baoulé', 'Bété', 'Mooré', 'Autre'] as const;
 export const ETUDES = ['Bac', 'Licence', 'Master', 'Doctorat', 'Autre'] as const;
+/** Situation professionnelle actuelle (distincte du métier) : salarié, indépendant, étudiant… */
+export const SITUATIONS_PRO = [
+  'Salarié(e)', 'Fonctionnaire', 'Indépendant(e) / Freelance', 'Entrepreneur(e)',
+  'Étudiant(e)', 'Sans emploi', 'Retraité(e)', 'Je préfère ne pas dire',
+] as const;
 export const PROFESSIONS = [
   'Étudiant(e)', 'Sans emploi', 'Entrepreneur(e)', 'Commerçant(e)', 'Fonctionnaire',
   'Enseignant(e)', 'Ingénieur(e)', 'Médecin', 'Infirmier(e)', 'Pharmacien(ne)', 'Avocat(e)',
@@ -35,7 +40,9 @@ export const Etape2 = z.object({
   bio: z.string().trim().max(300).optional().default(''),
   profession: z.string().trim().max(80).optional().default(''),
   taille_cm: z.number().int().min(120).max(230).optional(),
-  etudes: z.enum(ETUDES).optional(),
+  // null = le membre retire la valeur ; absent (undefined) = on ne touche pas à la colonne.
+  etudes: z.enum(ETUDES).nullable().optional(),
+  situation_pro: z.enum(SITUATIONS_PRO).nullable().optional(),
   langues: z.array(z.enum(LANGUES)).max(7),
 });
 

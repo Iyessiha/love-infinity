@@ -25,7 +25,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
   const { supabase, user } = await requireComplet();
   const t = await getT();
   const [{ data: p }, { data: photos }, { data: abo }, { data: restants }, { data: likes }, { data: matchs }, { data: boost }, { data: cadeauAnniv }] = await Promise.all([
-    supabase.from('profiles').select('prenom,birth_date,ville,pays,bio,intention,profession,verification_level,account_status,taille_cm,etudes,langues,interets,theme').eq('id', user.id).single(),
+    supabase.from('profiles').select('prenom,birth_date,ville,pays,bio,intention,profession,verification_level,account_status,taille_cm,etudes,situation_pro,langues,interets,theme').eq('id', user.id).single(),
     supabase.from('profile_photos').select('path').eq('user_id', user.id).order('position'),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
     supabase.rpc('likes_restants'),
@@ -80,16 +80,18 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
   const actif = Boolean(abo && new Date(abo.expires_at) > new Date());
   const niveau = p?.verification_level ?? 0;
   const nbPhotos = (photos ?? []).length;
-  const points = Math.min(3, nbPhotos) * 8 + (p?.bio ? 15 : 0) + (p?.profession ? 8 : 0) + (p?.taille_cm ? 4 : 0) + (p?.etudes ? 5 : 0) + ((p?.langues ?? []).length ? 5 : 0) + ((p?.interets ?? []).length >= 3 ? 12 : 0) + niveau * 9;
+  // Total toujours 100 : photos 24 + bio 12 + centres d'intérêt 12 + vérification 27 + métier 8 + études 5 + langues 5 + taille 4 + situation pro 3.
+  const points = Math.min(3, nbPhotos) * 8 + (p?.bio ? 12 : 0) + (p?.profession ? 8 : 0) + (p?.taille_cm ? 4 : 0) + (p?.etudes ? 5 : 0) + (p?.situation_pro ? 3 : 0) + ((p?.langues ?? []).length ? 5 : 0) + ((p?.interets ?? []).length >= 3 ? 12 : 0) + niveau * 9;
   const force = Math.min(100, points);
   type Manque = { cle: string; n?: number; pts: number; href: string };
   const manques: Manque[] = [
     nbPhotos < 3 ? { cle: 'photos', n: 3 - nbPhotos, pts: (3 - nbPhotos) * 8, href: '/moi/modifier' } : null,
-    !p?.bio ? { cle: 'bio', pts: 15, href: '/moi/modifier' } : null,
+    !p?.bio ? { cle: 'bio', pts: 12, href: '/moi/modifier' } : null,
     (p?.interets ?? []).length < 3 ? { cle: 'interests', pts: 12, href: '/moi/modifier' } : null,
     niveau < 3 ? { cle: 'verify', pts: (3 - niveau) * 9, href: niveau === 2 ? '/verification/document' : '/verification' } : null,
     !p?.profession ? { cle: 'job', pts: 8, href: '/moi/modifier' } : null,
     !p?.etudes ? { cle: 'studies', pts: 5, href: '/moi/modifier' } : null,
+    !p?.situation_pro ? { cle: 'workStatus', pts: 3, href: '/moi/modifier' } : null,
     !(p?.langues ?? []).length ? { cle: 'langs', pts: 5, href: '/moi/modifier' } : null,
     !p?.taille_cm ? { cle: 'height', pts: 4, href: '/moi/modifier' } : null,
   ].filter((x): x is Manque => x !== null).sort((a, b) => b.pts - a.pts).slice(0, 3);
