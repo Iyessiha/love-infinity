@@ -6,6 +6,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { urlsPhotos } from '@/lib/photos';
 import { age, dateCourte, dateHeure, fcfa, MOTIFS_SIGNALEMENT, pays, requireAdmin, STATUT_COMPTE, STATUT_PAIEMENT } from '@/lib/admin';
 import { GENRE_LABEL, NIVEAU_LABEL } from '@/lib/verification';
+import { STATUT_AMBASSADEUR } from '@/lib/ambassadeur';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,6 +31,8 @@ async function exigerId(formData: FormData) {
   revalidatePath('/admin', 'layout');
   redirect(`/admin/membres/${id}?m=${error ? 'erreur' : exiger ? 'id_exigee' : 'id_retiree'}`);
 }
+
+type FicheAmbassadeur = { statut: string; reseau_social: string; telephone_momo: string; created_at: string };
 
 const MESSAGES: Record<string, string> = {
   active: 'Compte réactivé.', suspended: 'Compte suspendu.', banned: 'Compte banni.',
@@ -69,6 +72,17 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
     parrainTotal = (pars ?? []).length;
     parrainValides = (pars ?? []).filter((x) => Boolean(x.recompense_le)).length;
   } catch { /* 0050 non encore appliquée */ }
+  // Programme ambassadeur : fiche éventuelle + total des gains (pour décider d'un ajout manuel).
+  let ambassadeur: FicheAmbassadeur | null = null;
+  let gainsAmbassadeur = 0;
+  try {
+    const [{ data: amb }, { data: gains }] = await Promise.all([
+      db.from('ambassadeurs').select('statut,reseau_social,telephone_momo,created_at').eq('user_id', id).maybeSingle(),
+      db.from('ambassadeur_gains').select('montant_xof').eq('ambassadeur_id', id),
+    ]);
+    ambassadeur = amb ?? null;
+    gainsAmbassadeur = (gains ?? []).reduce((s, g) => s + Number(g.montant_xof), 0);
+  } catch { /* 0051 non encore appliquée */ }
   const urls = await urlsPhotos(db, (photos ?? []).map((x) => x.path));
   const premium = abo && abo.plan === 'premium' && new Date(abo.expires_at) > new Date();
   const abonne = abo && new Date(abo.expires_at) > new Date();
@@ -136,6 +150,26 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
           <h2>Vérifications</h2>
           {(verifs ?? []).length === 0 ? <p className="adm-empty">Aucune demande.</p> : (
             <ul style={{ margin: 0, paddingLeft: 18 }}>{(verifs ?? []).map((v, i) => <li key={i}>{dateHeure(v.created_at)} · {v.kind} · {v.status}</li>)}</ul>
+          )}
+        </section>
+
+        <section className="adm-card" aria-label="Ambassadeur">
+          <h2>Programme ambassadeur</h2>
+          {ambassadeur ? (
+            <>
+              <p><span className={`adm-pill ${ambassadeur.statut === 'actif' ? 'good' : ambassadeur.statut === 'en_attente' ? 'warn' : 'bad'}`}>{STATUT_AMBASSADEUR[ambassadeur.statut] ?? ambassadeur.statut}</span> depuis le {dateCourte(ambassadeur.created_at)} · Gains : <b>{fcfa(gainsAmbassadeur)}</b></p>
+              <p className="muted">Canal : {ambassadeur.reseau_social || '—'} · Paiement : {ambassadeur.telephone_momo || '—'}</p>
+              <Link className="adm-btn ghost sm" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }} href={`/admin/ambassadeurs/ajouter?id=${id}`}>Modifier sa fiche</Link>
+              {' '}
+              <Link className="adm-btn ghost sm" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }} href="/admin/ambassadeurs">Activer / suspendre</Link>
+            </>
+          ) : admin ? (
+            <p className="adm-empty">Compte administrateur.</p>
+          ) : (
+            <>
+              <p className="muted">Ce membre n’est pas ambassadeur. Tu peux l’inscrire directement (partenariat convenu hors application) : 50 FCFA par inscription vérifiée + 5 % sur le 1er abonnement de ses filleuls.</p>
+              <Link className="adm-btn sm" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }} href={`/admin/ambassadeurs/ajouter?id=${id}`}>+ Ajouter comme ambassadeur</Link>
+            </>
           )}
         </section>
       </div>
