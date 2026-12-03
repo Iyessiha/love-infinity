@@ -46,7 +46,7 @@ const PILLE: Record<string, string> = { actif: 'good', refuse: 'bad', suspendu: 
 type Ambassadeur = { user_id: string; statut: string; pays: string; reseau_social: string; telephone_momo: string; created_at: string; valide_le: string | null };
 type Profil = { id: string; prenom: string | null; nom: string | null; ville: string | null; phone_country: string | null; verification_level: number; account_status: string };
 
-export default async function AdminAmbassadeurs({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
+export default async function AdminAmbassadeurs({ searchParams }: { searchParams: Promise<{ m?: string; d?: string }> }) {
   const sp = await searchParams;
   await requireAdmin();
   const db = supabaseAdmin();
@@ -54,6 +54,7 @@ export default async function AdminAmbassadeurs({ searchParams }: { searchParams
   let retraits: { id: string; ambassadeur_id: string; montant_xof: number; telephone_momo: string; statut: string; created_at: string }[] = [];
   let profils = new Map<string, Profil>();
   let gains = new Map<string, number>();
+  let tableAbsente = false;
   try {
     const [{ data: a }, { data: r }] = await Promise.all([
       db.from('ambassadeurs').select('user_id,statut,pays,reseau_social,telephone_momo,created_at,valide_le').order('created_at', { ascending: false }).limit(200),
@@ -70,7 +71,10 @@ export default async function AdminAmbassadeurs({ searchParams }: { searchParams
       profils = new Map(((ps ?? []) as Profil[]).map((p) => [p.id, p]));
       for (const g of gs ?? []) gains.set(g.ambassadeur_id, (gains.get(g.ambassadeur_id) ?? 0) + Number(g.montant_xof));
     }
-  } catch { /* 0051 non encore appliquée */ }
+  } catch (e) {
+    // Table absente : la migration 0051 n'a pas été appliquée sur ce projet.
+    tableAbsente = (e as { code?: string })?.code === '42P01';
+  }
 
   const nomDe = (id: string) => {
     const p = profils.get(id);
@@ -90,7 +94,17 @@ export default async function AdminAmbassadeurs({ searchParams }: { searchParams
         <Link className="adm-btn" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }} href="/admin/ambassadeurs/ajouter">+ Ajouter un membre</Link>
       </header>
 
-      {sp.m && MESSAGES[sp.m] && <div className={sp.m === 'erreur' ? 'adm-alert' : 'adm-ok'} role="status">{MESSAGES[sp.m]}</div>}
+      {tableAbsente && (
+        <div className="adm-alert" role="alert">
+          La table <code>ambassadeurs</code> n’existe pas sur ce projet Supabase : applique la migration <code>0051_ambassadeurs.sql</code> (Supabase → SQL Editor, ou <code>supabase db push</code>) avant d’ajouter un ambassadeur.
+        </div>
+      )}
+      {sp.m && MESSAGES[sp.m] && (
+        <div className={sp.m === 'erreur' ? 'adm-alert' : 'adm-ok'} role="status">
+          {MESSAGES[sp.m]}
+          {sp.m === 'erreur' && sp.d && <div style={{ marginTop: 6, fontSize: 13 }}><b>Détail base :</b> <code>{sp.d}</code></div>}
+        </div>
+      )}
 
       <div className="adm-tiles">
         <div className="adm-tile good"><b>{actifs}</b><span>Ambassadeurs actifs</span></div>

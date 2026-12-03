@@ -47,7 +47,12 @@ async function ajouter(formData: FormData) {
     valide_le: statut === 'actif' ? new Date().toISOString() : null,
   }, { onConflict: 'user_id' });
   revalidatePath('/admin', 'layout');
-  redirect(`/admin/ambassadeurs?m=${error ? 'erreur' : statut === 'actif' ? 'ajoute_actif' : 'ajoute_attente'}`);
+  if (error) {
+    // Le motif exact (code Postgres / PostgREST) est montré à l'admin : table absente, contrainte, clé de service…
+    const detail = `${error.code ?? ''} ${error.message ?? ''}`.trim().slice(0, 220);
+    redirect(`/admin/ambassadeurs?m=erreur&d=${encodeURIComponent(detail)}`);
+  }
+  redirect(`/admin/ambassadeurs?m=${statut === 'actif' ? 'ajoute_actif' : 'ajoute_attente'}`);
 }
 
 const champ = (label: string, enfant: ReactNode, indice?: string) => (

@@ -80,7 +80,7 @@ create trigger ambassadeur_inscription_trg
   after update of verification_level on public.profiles
   for each row execute function public.crediter_ambassadeur_inscription();
 
--- Trigger 2 : +5 % sur le 1er abonnement payé par le filleul
+-- Trigger 2 : +5 % sur le 1er abonnement payé par le filleul (statut « paid » de la table paiements)
 create or replace function public.crediter_ambassadeur_abonnement()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare
@@ -88,7 +88,7 @@ declare
   amb public.ambassadeurs;
   gain integer;
 begin
-  if new.statut = 'paye' and coalesce(old.statut, '') <> 'paye' then
+  if new.statut = 'paid' and coalesce(old.statut, '') <> 'paid' then
     select * into pr from public.parrainages where filleul_id = new.user_id;
     if pr.id is not null then
       select * into amb from public.ambassadeurs where user_id = pr.parrain_id and statut = 'actif';
