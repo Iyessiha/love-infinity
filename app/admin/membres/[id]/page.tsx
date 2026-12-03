@@ -20,7 +20,23 @@ async function changer(formData: FormData) {
   redirect(`/admin/membres/${id}?m=${error ? 'erreur' : statut}`);
 }
 
-const MESSAGES: Record<string, string> = { active: 'Compte réactivé.', suspended: 'Compte suspendu.', banned: 'Compte banni.', erreur: 'Action impossible (compte administrateur ou sans numéro).' };
+async function exigerId(formData: FormData) {
+  'use server';
+  await requireAdmin();
+  const id = String(formData.get('id'));
+  const exiger = String(formData.get('exiger')) === '1';
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc('exiger_id', { p_id: id, p_exiger: exiger });
+  revalidatePath('/admin', 'layout');
+  redirect(`/admin/membres/${id}?m=${error ? 'erreur' : exiger ? 'id_exigee' : 'id_retiree'}`);
+}
+
+const MESSAGES: Record<string, string> = {
+  active: 'Compte réactivé.', suspended: 'Compte suspendu.', banned: 'Compte banni.',
+  id_exigee: 'Pièce d’identité exigée : le compte repasse en attente tant qu’elle n’est pas validée.',
+  id_retiree: 'Exigence retirée : le compte est réactivé si les conditions sont réunies.',
+  erreur: 'Action impossible (compte administrateur ou sans numéro).',
+};
 
 export default async function FicheMembre({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ m?: string }> }) {
   const { id } = await params;
@@ -41,12 +57,12 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
   ]);
   if (!p) notFound();
   const { data: admin } = await db.from('admins').select('user_id').eq('user_id', id).maybeSingle();
-  let extraMembre: { origine_pays?: string | null; sejour_pays?: string | null; sejour_ville?: string | null; sejour_fin?: string | null; vocal_path?: string | null; vocal_ms?: number | null } | null = null;
+  let extraMembre: { origine_pays?: string | null; sejour_pays?: string | null; sejour_ville?: string | null; sejour_fin?: string | null; vocal_path?: string | null; vocal_ms?: number | null; id_requis?: boolean; certifie_le?: string | null } | null = null;
   let parrainValides = 0;
   let parrainTotal = 0;
   try {
     const [{ data: ex }, { data: pars }] = await Promise.all([
-      db.from('profiles').select('origine_pays,sejour_pays,sejour_ville,sejour_fin,vocal_path,vocal_ms').eq('id', id).maybeSingle(),
+      db.from('profiles').select('origine_pays,sejour_pays,sejour_ville,sejour_fin,vocal_path,vocal_ms,id_requis,certifie_le').eq('id', id).maybeSingle(),
       db.from('parrainages').select('recompense_le').eq('parrain_id', id),
     ]);
     extraMembre = ex;
@@ -80,7 +96,7 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
         <section className="adm-card" aria-label="Profil">
           <h2>Profil</h2>
           <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 14px' }}>
-            <dt className="muted">Vérification</dt><dd style={{ margin: 0 }}>Niveau {p.verification_level} · {NIVEAU_LABEL[p.verification_level]}</dd>
+            <dt className="muted">Vérification</dt><dd style={{ margin: 0 }}>Niveau {p.verification_level} · {NIVEAU_LABEL[p.verification_level]}{extraMembre?.certifie_le ? ` · certifié le ${dateCourte(extraMembre.certifie_le)}` : ''}{extraMembre?.id_requis ? ' · pièce d’identité exigée' : ''}</dd>
             <dt className="muted">Profession</dt><dd style={{ margin: 0 }}>{p.profession ?? '—'}</dd>
             <dt className="muted">Intention</dt><dd style={{ margin: 0 }}>{p.intention ?? '—'}</dd>
             <dt className="muted">Centres d’intérêt</dt><dd style={{ margin: 0 }}>{(p.interets ?? []).join(', ') || '—'}</dd>
@@ -125,12 +141,23 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
       </div>
 
       {admin ? <p className="muted">Compte administrateur : aucune action possible ici.</p> : (
-        <form action={changer} className="adm-row">
-          <input type="hidden" name="id" value={id} />
-          {p.account_status === 'active' || p.account_status === 'pending'
-            ? <><button className="adm-btn ghost" name="statut" value="suspended">Suspendre</button><button className="adm-btn danger" name="statut" value="banned">Bannir</button></>
-            : <button className="adm-btn" name="statut" value="active">Réactiver</button>}
-        </form>
+        <>
+          <form action={changer} className="adm-row">
+            <input type="hidden" name="id" value={id} />
+            {p.account_status === 'active' || p.account_status === 'pending'
+              ? <><button className="adm-btn ghost" name="statut" value="suspended">Suspendre</button><button className="adm-btn danger" name="statut" value="banned">Bannir</button></>
+              : <button className="adm-btn" name="statut" value="active">Réactiver</button>}
+          </form>
+          {p.verification_level < 3 && (
+            <form action={exigerId} className="adm-row">
+              <input type="hidden" name="id" value={id} />
+              {extraMembre?.id_requis
+                ? <button className="adm-btn ghost" name="exiger" value="0">Ne plus exiger la pièce d’identité</button>
+                : <button className="adm-btn ghost" name="exiger" value="1">Exiger la pièce d’identité (compte restreint)</button>}
+              <span className="muted">Profil douteux : le membre passe « en attente » (invisible, sans découverte ni messages) jusqu’à validation de sa pièce.</span>
+            </form>
+          )}
+        </>
       )}
     </>
   );

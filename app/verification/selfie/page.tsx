@@ -137,6 +137,7 @@ export default function Selfie() {
     <main className="ph">
       <div className="bar"><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i></div>
       <h1>{t('vf.sf.t')}</h1>
+      <p className="small" style={{ margin: 0, fontWeight: 700, color: '#1F6B41' }}>{t('vf.sf.unlock')}</p>
       <div className="cam" style={{ minHeight: 360 }}>
         {etat !== 'relecture' && <video ref={video} muted playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }} />}
         {etat === 'relecture' && essai && <video ref={apercu} src={essai.url} controls playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }} />}

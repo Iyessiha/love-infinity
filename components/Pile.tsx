@@ -304,7 +304,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
           ) : (
             <span className="dk-aff">{affinite.score} %</span>
           )}
-          {c.verification_level > 0 && <span className="dk-verif"><ShieldIcon size={14} />{t(c.verification_level === 2 ? 'badge.verif2' : `lvl.${Math.min(3, c.verification_level)}`)}</span>}
+          {c.verification_level > 0 && <span className={`dk-verif${c.verification_level >= 3 ? ' certif' : ''}`}><ShieldIcon size={14} />{t(c.verification_level >= 3 ? 'badge.verif3' : c.verification_level === 2 ? 'badge.verif2' : 'lvl.1')}</span>}
           <span className="dk-stamp l" style={{ opacity: dx > 0 ? p : 0 }}>{t('pile.like')}</span>
           <span className="dk-stamp p" style={{ opacity: dx < 0 ? p : 0 }}>{t('pile.pass')}</span>
           <div className="dk-info">

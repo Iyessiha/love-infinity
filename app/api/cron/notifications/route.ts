@@ -183,6 +183,21 @@ export async function GET(req: Request) {
           `ref_nudge:${semaine}`,
         );
       }
+
+      // Certification (niveau 3) : 1x/semaine max pour les membres actifs encore au niveau 2
+      if ((u.verification_level ?? 0) === 2) {
+        stats.marketing += await pousser(
+          u.id,
+          'compte',
+          (l) => ({
+            titre: l === 'en' ? 'Certify your profile 🛡️' : 'Certifie ton profil 🛡️',
+            corps: l === 'en' ? 'Certified badge, priority visibility and 7 free days of Essential.' : 'Badge Certifié, visibilité prioritaire et 7 jours d’Essentiel offerts.',
+            url: '/verification/document',
+            tag: 'certif-nudge',
+          }),
+          `certif:${semaine}`,
+        );
+      }
     }
   } catch { /* marketing non critique */ }
 

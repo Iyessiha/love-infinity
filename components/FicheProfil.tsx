@@ -229,7 +229,7 @@ export function FicheProfil({
   }
 
   const niveauVerif = Math.min(3, Math.max(0, c.verification_level ?? 0));
-  const labelVerif = niveauVerif === 2 ? t('badge.verif2') : t(`lvl.${niveauVerif}`);
+  const labelVerif = niveauVerif >= 3 ? t('badge.verif3') : niveauVerif === 2 ? t('badge.verif2') : t('lvl.1');
   const estEnLigne = apercu || enLigne || (c.presence_visible !== false && Boolean(c.en_ligne));
 
   const cleAstro = c.astro ?? signeAstro(c.birth_date);
@@ -363,7 +363,7 @@ export function FicheProfil({
               {(niveauVerif > 0 || c.premium) && (
                 <div className="fiche-ph-badges">
                   {niveauVerif > 0 && (
-                    <span className="fiche-badge-verif">
+                    <span className={`fiche-badge-verif${niveauVerif >= 3 ? ' certif' : ''}`}>
                       <ShieldIcon size={14} />
                       <span>{labelVerif}</span>
                     </span>
