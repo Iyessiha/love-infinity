@@ -22,10 +22,13 @@ export const LANGUES = ['Français', 'Anglais', 'Dioula', 'Baoulé', 'Bété', '
 export const ETUDES = ['Bac', 'Licence', 'Master', 'Doctorat', 'Autre'] as const;
 export const PROFESSIONS = [
   'Étudiant(e)', 'Sans emploi', 'Entrepreneur(e)', 'Commerçant(e)', 'Fonctionnaire',
-  'Enseignant(e)', 'Ingénieur(e)', 'Médecin', 'Infirmier(e)', 'Avocat(e)',
-  'Comptable', 'Informaticien(ne)', 'Commercial(e) / Marketing', 'Artiste',
+  'Enseignant(e)', 'Ingénieur(e)', 'Médecin', 'Infirmier(e)', 'Pharmacien(ne)', 'Avocat(e)',
+  'Comptable', 'Informaticien(ne)', 'Commercial(e) / Marketing', 'Communication / Événementiel',
+  'Créateur(rice) de contenu / Influenceur(e)', 'Banque / Finance', 'Ressources humaines / Administration',
+  'Agent immobilier(ère)', 'Artiste', 'Mannequin', 'Photographe / Vidéaste', 'Graphiste / Designer',
+  'Journaliste', 'Maquilleur(e)', 'Coiffeur(e)', 'Esthéticien(ne)',
   'Chauffeur(e)', 'Agriculteur(rice)', 'Artisan(e)', 'Militaire / Police',
-  'Ouvrier(ère)', 'Retraité(e)', 'Autre',
+  'Ouvrier(ère)', 'Hôtellerie / Restauration', 'Transport / Logistique', 'Retraité(e)', 'Autre',
 ] as const;
 
 export const Etape2 = z.object({
