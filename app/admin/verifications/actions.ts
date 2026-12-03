@@ -103,10 +103,23 @@ export async function toutValider(formData: FormData) {
   await suite(supabase, userId, filtre, 'approved');
 }
 
-/** Envoie au membre le mail « vidéo non reçue » (déclenchable depuis son dossier). */
+/** Envoie au membre le mail « vidéo non reçue » et annule sa demande vide (selfie sans fichier) : il peut recommencer tout de suite. */
 export async function mailSelfieNonRecu(formData: FormData) {
   const userId = String(formData.get('userId'));
   await requireAdmin();
   const ok = await emailSelfieNonRecu(userId);
+  await supabaseAdmin().rpc('annuler_demandes_vides', { p_user: userId, p_kind: 'selfie' });
+  revalidatePath('/admin', 'layout');
   redirect(`/admin/verifications/${userId}?m=${ok ? 'mail' : 'mailerr'}`);
+}
+
+/** Annule les demandes vides (aucun fichier reçu) d'un membre : il peut recommencer immédiatement. */
+export async function annulerDemandesVides(formData: FormData) {
+  const userId = String(formData.get('userId'));
+  const kindRaw = String(formData.get('kind') || 'selfie');
+  const kind = kindRaw === 'document' ? 'document' : 'selfie';
+  await requireAdmin();
+  const { error } = await supabaseAdmin().rpc('annuler_demandes_vides', { p_user: userId, p_kind: kind });
+  revalidatePath('/admin', 'layout');
+  redirect(`/admin/verifications/${userId}?m=${error ? 'erreur' : 'annulee'}`);
 }

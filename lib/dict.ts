@@ -372,6 +372,10 @@ export const D: Record<string, [string, string]> = {
   'ce.t2': ['. Ouvre-le pour continuer.', '. Open it to continue.'],
   'ce.addr': ['ton adresse', 'your address'],
   'ce.spam': ['Pense à regarder tes courriers indésirables.', 'Check your spam folder too.'],
+  'ce.resend': ['Renvoyer l’email', 'Resend the email'],
+  'ce.resendOk': ['Nouvel email envoyé. Vérifie aussi le dossier « Indésirables ».', 'Email sent again. Also check the Junk folder.'],
+  'ce.resendErr': ['Envoi impossible pour le moment. Réessaie dans une minute.', 'Could not send right now. Try again in a minute.'],
+  'ce.icloud': ['Sur iCloud / iPhone : ouvre Mail → boîte « Indésirables » (Junk), sélectionne l’email de Love Infinity puis « Non indésirable », et ajoute noreply@loveinfinity.app à tes contacts.', 'On iCloud / iPhone: open Mail → “Junk” mailbox, select the Love Infinity email then “Not Junk”, and add noreply@loveinfinity.app to your contacts.'],
 
   // Téléphone
   'ph.soonT': ['Bientôt chez toi', 'Coming to you soon'],
@@ -707,6 +711,8 @@ D['vf.tooMany'] = ['Trop d’essais aujourd’hui. Réessaie demain.', 'Too many
 D['vf.sf.t'] = ['Selfie vidéo', 'Video selfie'];
 D['vf.sf.perm'] = ['Autorise la caméra et le micro pour continuer.', 'Allow the camera and microphone to continue.'];
 D['vf.sf.busy'] = ['Une vérification est déjà en cours ou impossible pour le moment.', 'A check is already in progress or isn’t possible right now.'];
+D['vf.notReceived'] = ['Nous n’avons pas reçu ta vidéo : recommence l’enregistrement.', 'We did not receive your video: record it again.'];
+D['vf.r1None'] = ['Aucun élément reçu pour l’instant : recommence l’envoi.', 'Nothing received yet: send it again.'];
 D['vf.sf.big'] = ['Vidéo trop lourde. Réessaie.', 'Video too large. Try again.'];
 D['vf.sf.rec'] = ['Enregistrement… 4 secondes', 'Recording… 4 seconds'];
 D['vf.sf.send'] = ['Envoyer', 'Send'];
