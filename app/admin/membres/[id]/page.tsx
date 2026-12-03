@@ -7,6 +7,7 @@ import { urlsPhotos } from '@/lib/photos';
 import { age, dateCourte, dateHeure, fcfa, MOTIFS_SIGNALEMENT, pays, requireAdmin, STATUT_COMPTE, STATUT_PAIEMENT } from '@/lib/admin';
 import { GENRE_LABEL, NIVEAU_LABEL } from '@/lib/verification';
 import { STATUT_AMBASSADEUR } from '@/lib/ambassadeur';
+import { Avatar, NiveauPoints, fmtNombre } from '@/components/admin/Charts';
 
 export const dynamic = 'force-dynamic';
 
@@ -91,13 +92,45 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
   return (
     <>
       <Link href="/admin/membres" className="muted">← Membres</Link>
-      <header>
-        <h1>{p.prenom ?? '—'} {p.nom} <span className={`adm-pill ${classe}`}>{STATUT_COMPTE[p.account_status] ?? p.account_status}</span></h1>
-        <p className="lede">{age(p.birth_date) ?? '—'} ans · {GENRE_LABEL[p.genre ?? ''] ?? '—'} · {p.ville ?? '—'} · {pays(p.phone_country)} · inscrit le {dateCourte(p.created_at)}. Ni l’email ni le téléphone ne sont affichés.</p>
+      <header className="adm-hero">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
+          <Avatar prenom={p.prenom} nom={p.nom} />
+          <div style={{ minWidth: 0 }}>
+            <p className="adm-sur">Fiche membre</p>
+            <h1 style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              {p.prenom ?? '—'} {p.nom}
+              <span className={`adm-pill ${classe}`}>{STATUT_COMPTE[p.account_status] ?? p.account_status}</span>
+              <NiveauPoints niveau={p.verification_level} label={`Niveau ${p.verification_level} : ${NIVEAU_LABEL[p.verification_level]}`} />
+            </h1>
+            <p className="lede">{age(p.birth_date) ?? '—'} ans · {GENRE_LABEL[p.genre ?? ''] ?? '—'} · {p.ville ?? '—'} · {pays(p.phone_country)} · inscrit le {dateCourte(p.created_at)} · <b>Niveau {p.verification_level}</b> ({NIVEAU_LABEL[p.verification_level]}). Ni l’email ni le téléphone ne sont affichés.</p>
+          </div>
+        </div>
+        {!admin && (
+          <div className="adm-hero-actions">
+            <form action={changer} className="adm-row" style={{ gap: 6 }}>
+              <input type="hidden" name="id" value={id} />
+              {p.account_status === 'active' || p.account_status === 'pending'
+                ? <><button className="adm-btn ghost" name="statut" value="suspended">Suspendre</button><button className="adm-btn danger" name="statut" value="banned">Bannir</button></>
+                : <button className="adm-btn" name="statut" value="active">Réactiver</button>}
+            </form>
+          </div>
+        )}
+        <nav className="adm-ancres" aria-label="Sections de la fiche">
+          {[['photos', 'Photos'], ['profil', 'Profil'], ['abonnement', 'Abonnement'], ['activite', 'Activité'], ['verifications', 'Vérifications'], ['ambassadeur', 'Ambassadeur']].map(([h, l]) => <a key={h} href={`#${h}`}>{l}</a>)}
+        </nav>
       </header>
       {m && MESSAGES[m] && <div className={m === 'erreur' ? 'adm-alert' : 'adm-ok'} role="status">{MESSAGES[m]}</div>}
 
-      <section className="adm-card" aria-label="Photos">
+      <section className="adm-minis" id="activite" aria-label="Activité en chiffres">
+        <div><small>Photos</small><b>{fmtNombre((photos ?? []).length)}</b><span>publiées</span></div>
+        <div><small>Matchs</small><b>{fmtNombre(matchs ?? 0)}</b><span>conversations possibles</span></div>
+        <div><small>Messages</small><b>{fmtNombre(nbMsgs ?? 0)}</b><span>envoyés</span></div>
+        <div><small>Signalements reçus</small><b>{fmtNombre((recus ?? []).length)}</b><span>{nbFaits ?? 0} fait(s) par lui</span></div>
+        <div><small>Parrainages</small><b>{fmtNombre(parrainValides)}</b><span>validé(s) sur {fmtNombre(parrainTotal)}</span></div>
+        <div><small>Paiements</small><b>{fmtNombre((paiements ?? []).length)}</b><span>{abonne ? <>abonné jusqu’au {dateCourte(abo!.expires_at)}</> : 'sans abonnement actif'}</span></div>
+      </section>
+
+      <section className="adm-card" id="photos" aria-label="Photos">
         <h2>Photos ({(photos ?? []).length})</h2>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {(photos ?? []).length === 0 && <p className="adm-empty">Aucune photo.</p>}
@@ -107,7 +140,7 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
       </section>
 
       <div className="adm-grid">
-        <section className="adm-card" aria-label="Profil">
+        <section className="adm-card" id="profil" aria-label="Profil">
           <h2>Profil</h2>
           <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 14px' }}>
             <dt className="muted">Vérification</dt><dd style={{ margin: 0 }}>Niveau {p.verification_level} · {NIVEAU_LABEL[p.verification_level]}{extraMembre?.certifie_le ? ` · certifié le ${dateCourte(extraMembre.certifie_le)}` : ''}{extraMembre?.id_requis ? ' · pièce d’identité exigée' : ''}</dd>
@@ -124,7 +157,7 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
           {p.bio && <blockquote style={{ margin: '10px 0 0', padding: '10px 14px', background: '#FBF6EE', borderLeft: '3px solid #E8873A', borderRadius: 8 }}>{p.bio}</blockquote>}
         </section>
 
-        <section className="adm-card" aria-label="Abonnement">
+        <section className="adm-card" id="abonnement" aria-label="Abonnement">
           <h2>Abonnement</h2>
           <p>{abonne ? <><span className="adm-pill good">{premium ? 'Premium' : 'Essentiel'}</span> jusqu’au {dateCourte(abo!.expires_at)}</> : 'Aucun abonnement actif.'}</p>
           <h3>Paiements</h3>
@@ -146,14 +179,14 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
           )}
           <p className="muted">Signalements faits par ce membre : {nbFaits ?? 0}</p>
         </section>
-        <section className="adm-card" aria-label="Vérifications">
+        <section className="adm-card" id="verifications" aria-label="Vérifications">
           <h2>Vérifications</h2>
           {(verifs ?? []).length === 0 ? <p className="adm-empty">Aucune demande.</p> : (
             <ul style={{ margin: 0, paddingLeft: 18 }}>{(verifs ?? []).map((v, i) => <li key={i}>{dateHeure(v.created_at)} · {v.kind} · {v.status}</li>)}</ul>
           )}
         </section>
 
-        <section className="adm-card" aria-label="Ambassadeur">
+        <section className="adm-card" id="ambassadeur" aria-label="Ambassadeur">
           <h2>Programme ambassadeur</h2>
           {ambassadeur ? (
             <>
@@ -176,12 +209,6 @@ export default async function FicheMembre({ params, searchParams }: { params: Pr
 
       {admin ? <p className="muted">Compte administrateur : aucune action possible ici.</p> : (
         <>
-          <form action={changer} className="adm-row">
-            <input type="hidden" name="id" value={id} />
-            {p.account_status === 'active' || p.account_status === 'pending'
-              ? <><button className="adm-btn ghost" name="statut" value="suspended">Suspendre</button><button className="adm-btn danger" name="statut" value="banned">Bannir</button></>
-              : <button className="adm-btn" name="statut" value="active">Réactiver</button>}
-          </form>
           {p.verification_level < 3 && (
             <form action={exigerId} className="adm-row">
               <input type="hidden" name="id" value={id} />
