@@ -88,11 +88,12 @@ export function calculerAffinite(moi: MonProfilAffinite | undefined, c: CibleAff
     }
   }
 
-  // 2. Proximité géographique ou séjour prévu
+  // 2. Proximité géographique ou séjour prévu (le séjour n'est affiché que par un profil certifié, niveau 3)
   const memePays = Boolean(moi.pays && c.pays && moi.pays.toUpperCase() === c.pays.toUpperCase());
   const memeVille = Boolean(memePays && norm(moi.ville) && norm(moi.ville) === norm(c.ville));
+  const certifie = (c.verification_level ?? 0) >= 3;
   const enSejourChezMoi = Boolean(
-    moi.pays && c.sejour_pays && sejourEstActif(c.sejour_fin) && moi.pays.toUpperCase() === c.sejour_pays.toUpperCase(),
+    certifie && moi.pays && c.sejour_pays && sejourEstActif(c.sejour_fin) && moi.pays.toUpperCase() === c.sejour_pays.toUpperCase(),
   );
 
   if (memeVille) {
@@ -105,9 +106,9 @@ export function calculerAffinite(moi: MonProfilAffinite | undefined, c: CibleAff
     pts += 5;
   }
 
-  // 3. Racines / Diaspora en commun
+  // 3. Racines / Diaspora en commun (profil certifié uniquement)
   const mesPays = new Set([moi.pays, moi.origine_pays].filter(Boolean).map((x) => x!.toUpperCase()));
-  if (c.origine_pays && mesPays.has(c.origine_pays.toUpperCase()) && !memePays) {
+  if (certifie && c.origine_pays && mesPays.has(c.origine_pays.toUpperCase()) && !memePays) {
     pts += 6;
     raisons.push({ cle: 'racinesCommunes' });
   }
@@ -143,14 +144,14 @@ export function calculerAffinite(moi: MonProfilAffinite | undefined, c: CibleAff
     raisons.push({ cle: 'langues', n: nbLang });
   }
 
-  // 7. Style de vie & harmonie astro & niveau de vérification
+  // 7. Style de vie & harmonie astro & niveau de vérification (les profils certifiés niveau 3 pèsent davantage)
   if (moi.style_vie && c.style_vie && moi.style_vie === c.style_vie) {
     pts += 4;
     raisons.push({ cle: 'styleVie' });
   }
   pts += harmonieAstro(moi.astro, c.astro);
   if ((c.verification_level ?? 0) >= 2) {
-    pts += (c.verification_level ?? 0) >= 3 ? 4 : 2;
+    pts += (c.verification_level ?? 0) >= 3 ? 7 : 3;
     if (raisons.length < 3) raisons.push({ cle: 'verifie' });
   }
 
@@ -158,11 +159,14 @@ export function calculerAffinite(moi: MonProfilAffinite | undefined, c: CibleAff
   return { score, raisons: raisons.slice(0, 4) };
 }
 
-/** Trie les cartes en gardant les profils boostés en tête, puis par affinité décroissante. */
+/** Trie les cartes en gardant les profils boostés en tête, puis les profils certifiés (niveau 3) avant les autres à affinité proche, enfin par affinité décroissante. */
 export function trierParAffinite<T extends CibleAffinite>(moi: MonProfilAffinite | undefined, cartes: T[]): T[] {
   if (!moi || cartes.length <= 1) return cartes;
   const scores = new Map<string, number>();
-  for (const c of cartes) scores.set(c.id, calculerAffinite(moi, c).score);
+  for (const c of cartes) {
+    const certifie = (c.verification_level ?? 0) >= 3 ? 6 : 0;
+    scores.set(c.id, calculerAffinite(moi, c).score + certifie);
+  }
   return [...cartes].sort((a, b) => {
     const ba = a.booste ? 1 : 0;
     const bb = b.booste ? 1 : 0;

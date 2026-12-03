@@ -102,6 +102,18 @@
 .fiche-badge-verif{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:5px 12px;border-radius:999px;background:rgba(31,107,65,.96);color:#FFFFFF;font:800 12.5px/1.15 Nunito,sans-serif;letter-spacing:.01em;box-shadow:0 4px 12px rgba(18,6,14,.28);max-width:100%}
 .fiche-badge-prem{margin-left:auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,#F7B042,#E8873A);color:#33081F;font:800 12.5px/1.15 Nunito,sans-serif;letter-spacing:.01em;box-shadow:0 4px 12px rgba(18,6,14,.28);max-width:100%}
 .fiche-badge-verif svg,.fiche-badge-prem svg{flex:none}
+/* Palier « Certifié » (pièce d'identité validée, niveau 3) : prune & or, distinct du badge vert « Vérifié vidéo » */
+.fiche-badge-verif.certif{background:linear-gradient(135deg,#4A0E2E,#6B1744);color:#F7B042;box-shadow:0 4px 14px rgba(74,14,46,.35)}
+.dk-verif.certif{background:linear-gradient(135deg,rgba(74,14,46,.95),rgba(107,23,68,.95));color:#F7B042}
+.moi-certif{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:linear-gradient(160deg,#FFF6EC,#FFFFFF);border:1px solid rgba(232,135,58,.35)}
+.moi-certif p{margin:0}
+.moi-certif .cta{align-self:flex-start;width:auto;padding:0 18px}
+.chat-alerte-id{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#FFF4E5;border:1px solid rgba(232,135,58,.4);color:#5A3A1A;font:600 13px/1.4 Nunito,sans-serif}
+.chat-alerte-id svg{flex:none;margin-top:1px;color:#B26A12}
+.chat-profil-txt .chat-certif{display:inline-flex;align-items:center;min-height:18px;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#4A0E2E,#6B1744);color:#F7B042;font:800 10.5px/1 Nunito,sans-serif;font-style:normal;letter-spacing:.02em;flex:none}
+.dia-lock{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:#FBF6EE;border:1px dashed rgba(74,14,46,.3)}
+.dia-lock p{margin:0}
+.dia-lock .cta{align-self:flex-start;width:auto;padding:0 16px;height:40px;font-size:14px}
 .fiche-dots{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:14px}
 .fiche-dots button{appearance:none;-webkit-appearance:none;display:block;flex:none;min-height:0;line-height:0;width:6px;height:6px;border-radius:3px;border:0;padding:0;background:#CBB6AC;cursor:pointer;transition:width .22s ease,background-color .22s ease}
 .fiche-dots button.on{width:20px;background:#E8873A}

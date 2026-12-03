@@ -25,11 +25,23 @@ export async function POST(req: Request) {
     return rep(400, { ok: false, message: t('err.fields'), champs: parsed.error.flatten().fieldErrors });
   }
 
-  const { error } = await supabase.from('profiles').update(parsed.data).eq('id', user.id);
+  // Racines & prochain séjour : réservés aux profils certifiés (pièce d'identité validée, niveau 3).
+  const donnees: Record<string, unknown> = { ...parsed.data };
+  if (step === 4 && (donnees.origine_pays || donnees.sejour_pays)) {
+    const { data: pr } = await supabase.from('profiles').select('verification_level').eq('id', user.id).maybeSingle();
+    if ((pr?.verification_level ?? 0) < 3) {
+      donnees.origine_pays = null;
+      donnees.sejour_pays = null;
+      donnees.sejour_ville = null;
+      donnees.sejour_fin = null;
+    }
+  }
+
+  const { error } = await supabase.from('profiles').update(donnees).eq('id', user.id);
   if (error) {
     if (step === 4 && estColonneManquante(error.code)) {
       // Repli transparent si la migration 0050 n'est pas encore appliquée : conserve origines & séjour dans lieux_favoris (0049)
-      const d4 = parsed.data as z.infer<typeof Etape4>;
+      const d4 = donnees as unknown as z.infer<typeof Etape4>;
       const aDiaspora = Boolean(d4.origine_pays || d4.sejour_pays || d4.sejour_ville || d4.sejour_fin);
       const lieuxAvecMeta = aDiaspora
         ? [

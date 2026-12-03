@@ -11,6 +11,7 @@ import { GestionPhotos, type PhotoItem } from '@/components/GestionPhotos';
 import { useT } from '@/components/I18n';
 import { StyleProfil, type Prompt, type StyleHandle } from '@/components/StyleProfil';
 import { ModifierLieu } from '@/components/ModifierLieu';
+import { LockIcon } from '@/components/Icons';
 import { EditeurVocalProfil } from '@/components/VocalProfil';
 import { supabaseBrowser } from '@/lib/supabase/client';
 
@@ -22,7 +23,9 @@ type Init = {
   vocal_url?: string | null; vocal_ms?: number | null; vocal_question?: string | null;
 };
 
-export function EditerProfil({ userId, init, photos, theme, prompts, premium }: { userId: string; init: Init; photos: PhotoItem[]; theme: string; prompts: Prompt[]; premium: boolean }) {
+export function EditerProfil({ userId, init, photos, theme, prompts, premium, niveau = 0 }: { userId: string; init: Init; photos: PhotoItem[]; theme: string; prompts: Prompt[]; premium: boolean; niveau?: number }) {
+  // Racines & prochain séjour : réservés aux profils certifiés (pièce d'identité validée, niveau 3).
+  const certifie = niveau >= 3;
   const router = useRouter();
   const t = useT();
   const lang = t.lang;
@@ -71,10 +74,10 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium }: 
       premier_rdv: f.premier_rdv,
       musique: f.musique,
       lieux_favoris: lieuxPropres,
-      origine_pays: f.origine_pays || undefined,
-      sejour_pays: f.sejour_pays || undefined,
-      sejour_ville: f.sejour_pays ? (f.sejour_ville || undefined) : undefined,
-      sejour_fin: f.sejour_pays ? (f.sejour_fin || undefined) : undefined,
+      origine_pays: certifie ? (f.origine_pays || undefined) : undefined,
+      sejour_pays: certifie ? (f.sejour_pays || undefined) : undefined,
+      sejour_ville: certifie && f.sejour_pays ? (f.sejour_ville || undefined) : undefined,
+      sejour_fin: certifie && f.sejour_pays ? (f.sejour_fin || undefined) : undefined,
     }, router.push);
     let lieuOk = true;
     if (!e4 && lieuChange) {
@@ -123,6 +126,7 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium }: 
 
         <ModifierLieu pays={pays} ville={ville} onPays={(v) => { setOk(false); setPays(v); }} onVille={(v) => { setOk(false); setVille(v); }} />
 
+        {certifie ? (
         <details className="ed-acc"><summary className="ed-sum"><span className="ed-sum-t">{t('dia.title')}</span><span className="ed-sum-v">{resumeDiaspora || t('ed.unset')}</span></summary>
           <p className="small">{t('dia.sub')}</p>
           <div>
@@ -168,6 +172,13 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium }: 
             </div>
           )}
         </details>
+        ) : (
+          <div className="dia-lock" role="note">
+            <b style={{ display: 'flex', alignItems: 'center', gap: 6 }}><LockIcon size={16} /> {t('dia.title')}</b>
+            <p className="small">{t('dia.locked')}</p>
+            <Link className="cta" href="/verification/document">{t('dia.lockedCta')}</Link>
+          </div>
+        )}
 
         <details className="ed-acc"><summary className="ed-sum"><span className="ed-sum-t">{t('ed.secLooking')}</span><span className="ed-sum-v">{f.intention ? t.v(f.intention) : t('ed.unset')}</span></summary>
           <div><span className="lib">{t('ed.looking')}</span><div className="ed-chips"><Chips options={INTENTIONS} value={f.intention || undefined} onChange={set('intention')} /></div></div>

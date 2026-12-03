@@ -50,6 +50,7 @@ export default function Document() {
     <main className="ph" style={{ gap: 12 }}>
       <div className="bar"><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i></div>
       <h1>{t('vf.dc.t')}</h1>
+      <p className="small" style={{ margin: 0, fontWeight: 700, color: '#4A0E2E' }}>{t('vf.dc.gift')}</p>
       <div className="field">
         <label className="lbl" htmlFor="type">{t('vf.dc.type')}</label>
         <select id="type" className="in" value={type} onChange={(e) => { setType(e.target.value as DocType); setVerso(null); }}>

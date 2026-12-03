@@ -25,7 +25,8 @@ export const D: Record<string, [string, string]> = {
   'lvl.1': ['Photos vérifiées', 'Photos verified'],
   'lvl.2': ['Selfie vérifié', 'Selfie verified'],
   'lvl.3': ['Identité vérifiée', 'Identity verified'],
-  'badge.verif2': ['Vérifié', 'Verified'],
+  'badge.verif2': ['Vérifié vidéo', 'Video verified'],
+  'badge.verif3': ['Certifié', 'Certified'],
   'fiche.modeClair': ['Passer en mode clair', 'Switch to light mode'],
   'fiche.modeSombre': ['Passer en mode sombre', 'Switch to dark mode'],
   'fiche.swipeClose': ['Glisser vers le bas pour fermer', 'Swipe down to close'],
@@ -252,6 +253,10 @@ export const D: Record<string, [string, string]> = {
   'me.st.banned': ['Compte banni', 'Account banned'],
   'me.todo': ['à faire', 'to do'],
   'me.complete': ['Compléter ma vérification', 'Complete my verification'],
+  'me.certifT': ['Certifie ton profil', 'Certify your profile'],
+  'me.certifP': ['Badge « Certifié », visibilité prioritaire et 7 jours d’Essentiel offerts.', '« Certified » badge, priority visibility and 7 free days of Essential.'],
+  'me.certifCta': ['Vérifier ma pièce d’identité', 'Verify my ID document'],
+  'me.idRequired': ['Pièce d’identité exigée par l’équipe', 'ID document required by the team'],
   'me.aboutMe': ['À propos de moi', 'About me'],
   'me.looking': ['Je cherche : {x}', 'Looking for: {x}'],
   'me.edit': ['Modifier mon profil', 'Edit my profile'],
@@ -640,9 +645,9 @@ D['st.see'] = ['Voir', 'See'];
 D['vf.lvl1'] = ['Photos', 'Photos'];
 D['vf.lvl1t'] = ['Nos équipes vérifient que tes photos sont réelles et nettes.', 'Our team checks that your photos are real and clear.'];
 D['vf.lvl2'] = ['Selfie vidéo', 'Video selfie'];
-D['vf.lvl2t'] = ['Une courte vidéo avec un geste au hasard prouve que c’est bien toi.', 'A short video with a random gesture proves it’s really you.'];
+D['vf.lvl2t'] = ['Une courte vidéo avec un geste au hasard prouve que c’est bien toi. Validée, elle débloque toute l’application : découverte, matchs et messages.', 'A short video with a random gesture proves it’s really you. Once approved, it unlocks the whole app: discovery, matches and messages.'];
 D['vf.lvl3'] = ['Pièce d’identité', 'ID document'];
-D['vf.lvl3t'] = ['Recto et verso de ta pièce. Supprimée dès la décision.', 'Front and back of your ID. Deleted as soon as we decide.'];
+D['vf.lvl3t'] = ['Recto et verso de ta pièce, supprimée dès la décision. Tu obtiens le badge « Certifié », une visibilité prioritaire et 7 jours d’Essentiel offerts.', 'Front and back of your ID, deleted as soon as we decide. You get the « Certified » badge, priority visibility and 7 free days of Essential.'];
 D['vf.n.photos'] = ['tes photos', 'your photos'];
 D['vf.n.selfie'] = ['ton selfie vidéo', 'your video selfie'];
 D['vf.n.document'] = ['ta pièce d’identité', 'your ID document'];
@@ -673,14 +678,20 @@ D['vf.waitT'] = ['Profite de l’attente', 'Make the most of the wait'];
 D['vf.waitP'] = ['Un profil complet reçoit plus de likes. Termine-le pendant que nous vérifions.', 'A complete profile gets more likes. Finish it while we check.'];
 D['vf.levels'] = ['Tes niveaux de vérification', 'Your verification levels'];
 D['vf.verify'] = ['Vérifie ton profil', 'Verify your profile'];
-D['vf.sub'] = ['Chaque niveau rassure les autres membres. Tu peux t’arrêter au niveau 1 pour commencer.', 'Each level reassures other members. You can stop at level 1 to get started.'];
+D['vf.sub'] = ['La vidéo selfie (niveau 2) débloque toute l’application : découverte, matchs et messages. La pièce d’identité (niveau 3) donne le badge « Certifié », une visibilité prioritaire et 7 jours d’Essentiel offerts.', 'The video selfie (level 2) unlocks the whole app: discovery, matches and messages. The ID document (level 3) gives the « Certified » badge, priority visibility and 7 free days of Essential.'];
 D['vf.pending'] = ['En cours de vérification.', 'Being checked.'];
 D['vf.rejected'] = ['Refusé : {r}. Tu peux réessayer.', 'Declined: {r}. You can try again.'];
 D['vf.noReason'] = ['raison non précisée', 'no reason given'];
 D['vf.approved'] = ['Validé', 'Approved'];
 D['vf.retry'] = ['Réessayer', 'Try again'];
 D['vf.start'] = ['Commencer', 'Start'];
-D['vf.footer'] = ['Ton compte sera activé dès que tes photos seront validées.', 'Your account will be activated as soon as your photos are approved.'];
+D['vf.footer'] = ['Ton compte sera activé dès que ta vidéo selfie sera validée (avec au moins une photo).', 'Your account will be activated as soon as your video selfie is approved (with at least one photo).'];
+// Palier Certifié (niveau 3) proposé aux membres actifs niveau 2
+D['vf.upT'] = ['Passe au niveau 3 : profil Certifié', 'Go to level 3: Certified profile'];
+D['vf.upP'] = ['Badge « Certifié », visibilité prioritaire dans Découvrir, label Diaspora / séjour et 7 jours d’Essentiel offerts.', '« Certified » badge, priority visibility in Discover, Diaspora / trip label and 7 free days of Essential.'];
+D['vf.upCta'] = ['Vérifier ma pièce d’identité', 'Verify my ID document'];
+D['vf.dc.gift'] = ['🎁 7 jours d’Essentiel offerts à la validation de ta pièce.', '🎁 7 free days of Essential once your ID is approved.'];
+D['vf.sf.unlock'] = ['Dès validation, tu accèdes à toute l’application : découverte, matchs et messages.', 'Once approved, you get the whole app: discovery, matches and messages.'];
 // photos
 D['vf.ph.t'] = ['Tes photos', 'Your photos'];
 D['vf.ph.sub'] = ['2 minimum, 6 maximum. Visage visible, sans lunettes de soleil. Elles seront comparées à ta vidéo.', '2 minimum, 6 maximum. Face visible, no sunglasses. They’ll be compared with your video.'];
@@ -1230,6 +1241,10 @@ D['dia.tripUntil'] = ['Jusqu’au', 'Until'];
 D['dia.rootsBadge'] = ['Racines : {country}', 'Roots: {country}'];
 D['dia.tripBadge'] = ['En séjour à {place} jusqu’au {date}', 'Visiting {place} until {date}'];
 D['dia.tripBadgeNoDate'] = ['Bientôt de passage à {place}', 'Visiting {place} soon'];
+D['dia.locked'] = ['Réservé aux profils certifiés (pièce d’identité validée) : tes racines et ton prochain séjour n’apparaissent que sur un profil Certifié.', 'Reserved for certified profiles (ID document approved): your roots and next trip only show on a Certified profile.'];
+D['dia.lockedCta'] = ['Certifier mon profil', 'Certify my profile'];
+// Alerte dans une conversation avec un membre non certifié
+D['chat.noId'] = ['{name} n’a pas vérifié sa pièce d’identité. N’envoie jamais d’argent et reste prudent(e).', '{name} has not verified an ID document. Never send money and stay careful.'];
 D['flt.roots'] = ['Inclure origines & séjours dans ce pays', 'Include roots & upcoming stays in this country'];
 
 // ── Réactions contextuelles (Fiche & Stories) ──
