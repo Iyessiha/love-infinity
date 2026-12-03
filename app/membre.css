@@ -102,7 +102,7 @@
 .fiche-badge-verif{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:5px 12px;border-radius:999px;background:rgba(31,107,65,.96);color:#FFFFFF;font:800 12.5px/1.15 Nunito,sans-serif;letter-spacing:.01em;box-shadow:0 4px 12px rgba(18,6,14,.28);max-width:100%}
 .fiche-badge-prem{margin-left:auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,#F7B042,#E8873A);color:#33081F;font:800 12.5px/1.15 Nunito,sans-serif;letter-spacing:.01em;box-shadow:0 4px 12px rgba(18,6,14,.28);max-width:100%}
 .fiche-badge-verif svg,.fiche-badge-prem svg{flex:none}
-/* Palier « Certifié » (pièce d'identité validée, niveau 3) : prune & or, distinct du badge vert « Vérifié vidéo » */
+/* Palier « Certifié » (pièce d'identité validée, niveau 3) : prune & or, distinct du badge vert « Vérifié » (niveau 2) */
 .fiche-badge-verif.certif{background:linear-gradient(135deg,#4A0E2E,#6B1744);color:#F7B042;box-shadow:0 4px 14px rgba(74,14,46,.35)}
 .dk-verif.certif{background:linear-gradient(135deg,rgba(74,14,46,.95),rgba(107,23,68,.95));color:#F7B042}
 .moi-certif{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:linear-gradient(160deg,#FFF6EC,#FFFFFF);border:1px solid rgba(232,135,58,.35)}

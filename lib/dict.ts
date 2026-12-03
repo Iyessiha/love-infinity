@@ -25,7 +25,7 @@ export const D: Record<string, [string, string]> = {
   'lvl.1': ['Photos vérifiées', 'Photos verified'],
   'lvl.2': ['Selfie vérifié', 'Selfie verified'],
   'lvl.3': ['Identité vérifiée', 'Identity verified'],
-  'badge.verif2': ['Vérifié vidéo', 'Video verified'],
+  'badge.verif2': ['Vérifié', 'Verified'],
   'badge.verif3': ['Certifié', 'Certified'],
   'fiche.modeClair': ['Passer en mode clair', 'Switch to light mode'],
   'fiche.modeSombre': ['Passer en mode sombre', 'Switch to dark mode'],

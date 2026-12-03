@@ -117,7 +117,7 @@ export function mailBienvenue(a: Dest): Mail {
     etapes: [
       choix(a, 'Vérifie ton numéro de téléphone (l’étape suivante).', 'Verify your phone number (the next step).'),
       choix(a, 'Complète ton profil : une photo claire, ta bio, tes centres d’intérêt.', 'Complete your profile: a clear photo, your bio, your interests.'),
-      choix(a, 'Fais ta vidéo selfie : validée, elle débloque toute l’application et donne le badge « Vérifié vidéo ».', 'Record your video selfie: once approved, it unlocks the whole app and gives the “Video verified” badge.'),
+      choix(a, 'Fais ta vidéo selfie : validée, elle débloque toute l’application et donne le badge « Vérifié ».', 'Record your video selfie: once approved, it unlocks the whole app and gives the “Verified” badge.'),
       choix(a, 'Facultatif : ta pièce d’identité donne le badge « Certifié », une visibilité prioritaire et 7 jours d’Essentiel offerts.', 'Optional: your ID document gives the “Certified” badge, priority visibility and 7 free days of Essential.'),
       choix(a, 'Découvre des profils près de toi et fais tes premiers matchs.', 'Discover profiles near you and make your first matches.'),
     ],
