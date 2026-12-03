@@ -80,7 +80,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
     nbPhotos < 3 ? { cle: 'photos', n: 3 - nbPhotos, pts: (3 - nbPhotos) * 8, href: '/moi/modifier' } : null,
     !p?.bio ? { cle: 'bio', pts: 15, href: '/moi/modifier' } : null,
     (p?.interets ?? []).length < 3 ? { cle: 'interests', pts: 12, href: '/moi/modifier' } : null,
-    niveau < 3 ? { cle: 'verify', pts: (3 - niveau) * 9, href: '/verification' } : null,
+    niveau < 3 ? { cle: 'verify', pts: (3 - niveau) * 9, href: niveau === 2 ? '/verification/document' : '/verification' } : null,
     !p?.profession ? { cle: 'job', pts: 8, href: '/moi/modifier' } : null,
     !p?.etudes ? { cle: 'studies', pts: 5, href: '/moi/modifier' } : null,
     !(p?.langues ?? []).length ? { cle: 'langs', pts: 5, href: '/moi/modifier' } : null,
@@ -102,7 +102,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           <Link className="moi-edit" href="/moi/modifier" aria-label={t('me.edit')}><EditIcon size={20} /></Link>
           {(niveau > 0 || (actif && abo?.plan === 'premium')) && (
             <div className="moi-badges">
-              {niveau > 0 && <span className="fiche-badge-verif"><ShieldIcon size={13} />{t(niveau === 2 ? 'badge.verif2' : `lvl.${Math.min(3, niveau)}`)}</span>}
+              {niveau > 0 && <span className={`fiche-badge-verif${niveau >= 3 ? ' certif' : ''}`}><ShieldIcon size={13} />{t(niveau >= 3 ? 'badge.verif3' : niveau === 2 ? 'badge.verif2' : 'lvl.1')}</span>}
               {actif && abo?.plan === 'premium' && <em className="badge-prem"><CrownIcon size={13} />{t('badge.premium')}</em>}
             </div>
           )}
@@ -170,7 +170,17 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
                     <div key={n} className={`nv-ligne${niveau >= n ? ' ok' : ''}`}><span className="pt"><ShieldIcon size={14} /></span>{t(`lvl.${n}`)}{niveau >= n ? '' : <span className="small" style={{ marginLeft: 'auto' }}>{t('me.todo')}</span>}</div>
                   ))}
                 </div>
-                {niveau < 3 && <Link className="cta ghost" style={{ height: 46, fontSize: 15 }} href="/verification">{t('me.complete')}</Link>}
+                {niveau < 2 && <Link className="cta ghost" style={{ height: 46, fontSize: 15 }} href="/verification">{t('me.complete')}</Link>}
+                {niveau === 2 && (
+                  <div className="moi-certif" role="status">
+                    <b>🛡️ {t('me.certifT')}</b>
+                    <p className="small">{t('me.certifP')}</p>
+                    <Link className="cta" style={{ height: 44, fontSize: 15 }} href="/verification/document">{t('me.certifCta')}</Link>
+                  </div>
+                )}
+                {niveau >= 2 && p?.account_status === 'pending' && (
+                  <p className="small" style={{ margin: 0, color: '#8a3d0a', fontWeight: 700 }}>⚠️ {t('me.idRequired')}</p>
+                )}
               </section>
 
               {p?.bio && <section className="card"><h2 style={{ fontSize: 18, marginBottom: 6 }}>{t('me.aboutMe')}</h2><p>{p.bio}</p>{p.intention && <p className="small" style={{ marginTop: 8 }}>{t('me.looking', { x: t.v(p.intention) })}</p>}</section>}

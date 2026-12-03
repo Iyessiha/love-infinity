@@ -13,6 +13,7 @@ export const SITE = {
     facebook: 'https://www.facebook.com/loveinfinityapp',
     tiktok: 'https://www.tiktok.com/@loveinfinityapp',
     instagram: 'https://www.instagram.com/loveinfinity.app/',
+    snapchat: 'https://www.snapchat.com/@loveinfinityapp',
     linkedin: 'https://www.linkedin.com/company/loveinfinity',
   },
 };
@@ -21,7 +22,7 @@ type QR = { q: string; r: string };
 export const FAQ: Record<Lang, { groupe: string; items: QR[] }[]> = {
   fr: [
     { groupe: 'Vérification', items: [
-      { q: 'Pourquoi me demander mon identité ?', r: 'Pour que chaque personne que tu croises soit réelle. Le niveau 1 (photos) suffit pour entrer, le selfie vidéo débloque les messages, la pièce d’identité te donne le badge le plus fort.' },
+      { q: 'Pourquoi me demander mon identité ?', r: 'Pour que chaque personne que tu croises soit réelle. Tes photos et ton selfie vidéo (niveau 2) débloquent toute l’application ; la pièce d’identité (niveau 3) te donne le badge Certifié, une visibilité prioritaire et 7 jours d’Essentiel offerts.' },
       { q: 'Que deviennent ma vidéo et ma pièce d’identité ?', r: 'Elles sont lues par notre équipe, puis supprimées dès la décision. Seules tes photos de profil sont conservées.' },
       { q: 'Je n’ai pas de carte d’identité.', r: 'Le passeport et le permis de conduire sont acceptés. Pour une carte ou un permis, nous demandons le recto et le verso.' },
       { q: 'Ma vérification a été refusée. Que faire ?', r: 'Tu vois la raison du refus et tu peux refaire une demande, jusqu’à 3 par jour pour chaque type de vérification.' },

@@ -435,7 +435,10 @@ export function Chat({
             <div className="chat-profil-txt">
               <b className="chat-nom">
                 <span>{prenom}</span>
-                {profilAutre.verification_level >= 2 && <ShieldIcon size={14} />}
+                {profilAutre.verification_level >= 2 && (
+                  <ShieldIcon size={14} />
+                )}
+                {profilAutre.verification_level >= 3 && <em className="chat-certif">{t('badge.verif3')}</em>}
               </b>
               <span className={`small${enLigne || ecrit ? ' chat-etat' : ''}`}>
                 {ecrit ? t('chat.typing', { name: prenom }) : enLigne ? t('chat.online') : t('chat.matchOn', { date: depuis })}
@@ -475,6 +478,13 @@ export function Chat({
           <FlagIcon size={18} />
         </button>
       </header>
+
+      {profilAutre && profilAutre.verification_level < 3 && (
+        <div className="chat-alerte-id" role="note">
+          <ShieldIcon size={16} />
+          <span>{t('chat.noId', { name: prenom })}</span>
+        </div>
+      )}
 
       {sorties.length > 0 && (
         <div className="so-liste">
