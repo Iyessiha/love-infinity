@@ -21,7 +21,7 @@ export type Carte = {
   profession: string | null; pays?: string; interets: string[]; langues: string[]; verification_level: number;
   taille_cm: number | null; etudes: string | null; membre_depuis: string; photos: string[];
   theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean; birth_date?: string | null; presence_visible?: boolean;
-  astro?: SigneAstro; en_ligne?: boolean; booste?: boolean;
+  astro?: SigneAstro; en_ligne?: boolean; booste?: boolean; anniversaire?: boolean;
   style_vie?: string | null; premier_rdv?: string | null; musique?: string | null;
   enfants?: string | null; religion?: string | null; lieux_favoris?: LieuFavori[];
   origine_pays?: string | null; sejour_pays?: string | null; sejour_ville?: string | null; sejour_fin?: string | null;
@@ -305,6 +305,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
             <span className="dk-aff">{affinite.score} %</span>
           )}
           {c.verification_level > 0 && <span className={`dk-verif${c.verification_level >= 3 ? ' certif' : ''}`}><ShieldIcon size={14} />{t(c.verification_level >= 3 ? 'badge.verif3' : c.verification_level === 2 ? 'badge.verif2' : 'lvl.1')}</span>}
+          {c.anniversaire && <span className="dk-anniv">🎂 {t('anniv.badge')}</span>}
           <span className="dk-stamp l" style={{ opacity: dx > 0 ? p : 0 }}>{t('pile.like')}</span>
           <span className="dk-stamp p" style={{ opacity: dx < 0 ? p : 0 }}>{t('pile.pass')}</span>
           <div className="dk-info">

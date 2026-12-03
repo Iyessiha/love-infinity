@@ -1,18 +1,19 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { pousser } from '@/lib/push';
+import { estAnniversaire } from '@/lib/anniversaire';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 const H = 3600 * 1000;
 
-/** Tâche horaire : rappels de sorties, vérification de sécurité après la sortie, abonnement bientôt expiré, vues de stories. */
+/** Tâche horaire : rappels de sorties, sécurité après la sortie, abonnement bientôt expiré, vues de stories, anniversaires. */
 export async function GET(req: Request) {
   if (!process.env.CRON_SECRET || req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) return NextResponse.json({ ok: false }, { status: 401 });
   const db = supabaseAdmin();
   const now = Date.now();
   const iso = (ms: number) => new Date(ms).toISOString();
-  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0 };
+  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0, anniversaires: 0, annivMatchs: 0 };
 
   // 1) Sorties acceptées : rappel 24 h avant et 2 h avant ; vérification de sécurité 2 à 14 h après le début.
   const { data: sorties } = await db.from('sorties').select('id,match_id,lieu,quand').eq('statut', 'accepte').gte('quand', iso(now - 14 * H)).lte('quand', iso(now + 25 * H));
@@ -200,6 +201,46 @@ export async function GET(req: Request) {
       }
     }
   } catch { /* marketing non critique */ }
+
+  // 5b) Anniversaires (heure d'Abidjan = UTC) : 9 h → vœux + Boost de 2 h à activer sur /moi ; 10 h → ses matchs (30 j) sont prévenus.
+  try {
+    const heureUtc = new Date(now).getUTCHours();
+    if (heureUtc === 9 || heureUtc === 10) {
+      const annee = new Date(now).getUTCFullYear();
+      const { data: anniv } = await db
+        .from('profiles')
+        .select('id,prenom,lang,birth_date')
+        .eq('account_status', 'active')
+        .eq('en_pause', false)
+        .not('birth_date', 'is', null)
+        .limit(5000);
+      const fetes = (anniv ?? []).filter((m) => estAnniversaire(m.birth_date));
+      for (const m of fetes) {
+        if (heureUtc === 9) {
+          stats.anniversaires += await pousser(m.id, 'compte', (l) => ({
+            titre: 'Love Infinity',
+            corps: l === 'en'
+              ? `Happy birthday ${m.prenom ?? ''}! 🎉 A 2-hour Boost is waiting for you: open the app to activate it.`
+              : `Joyeux anniversaire ${m.prenom ?? ''} ! 🎉 Un Boost de 2 h t’attend : ouvre l’app pour l’activer.`,
+            url: '/moi', tag: 'anniversaire',
+          }), `anniv:${annee}`);
+        } else {
+          const { data: ms } = await db.from('matches').select('id,user_a,user_b').is('unmatched_at', null)
+            .or(`user_a.eq.${m.id},user_b.eq.${m.id}`).gte('created_at', iso(now - 30 * 24 * H));
+          for (const x of ms ?? []) {
+            const autre = x.user_a === m.id ? x.user_b : x.user_a;
+            stats.annivMatchs += await pousser(autre, 'compte', (l) => ({
+              titre: 'Love Infinity',
+              corps: l === 'en'
+                ? `It’s ${m.prenom ?? 'your match'}’s birthday today 🎂 A little message?`
+                : `C’est l’anniversaire de ${m.prenom ?? 'ton match'} aujourd’hui 🎂 Un petit message ?`,
+              url: `/matchs/${x.id}`, tag: 'anniversaire-match',
+            }), `anniv-match:${annee}:${x.id}`);
+          }
+        }
+      }
+    }
+  } catch { /* anniversaires non critiques */ }
 
   // 6) Ménage des clés de dédoublonnage de plus de 10 jours.
   await db.from('notif_envoyees').delete().lt('created_at', iso(now - 10 * 24 * H));

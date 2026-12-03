@@ -360,8 +360,9 @@ export function FicheProfil({
                 </span>
               )}
 
-              {(niveauVerif > 0 || c.premium) && (
+              {(niveauVerif > 0 || c.premium || c.anniversaire) && (
                 <div className="fiche-ph-badges">
+                  {c.anniversaire && <span className="fiche-anniv">🎂 {t('anniv.badge')}</span>}
                   {niveauVerif > 0 && (
                     <span className={`fiche-badge-verif${niveauVerif >= 3 ? ' certif' : ''}`}>
                       <ShieldIcon size={14} />

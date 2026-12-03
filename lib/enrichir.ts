@@ -4,9 +4,12 @@ import { signeAstro, type SigneAstro } from '@/lib/astro';
 import { urlsPhotos } from '@/lib/photos';
 import type { LieuFavori } from '@/lib/profile';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { estAnniversaire } from '@/lib/anniversaire';
 
 export type EnrichiProfil = {
   astro?: SigneAstro;
+  /** Jour J de l'anniversaire (heure d'Abidjan) : badge « 🎂 » sur la carte et la fiche. */
+  anniversaire?: boolean;
   en_ligne?: boolean;
   presence_visible?: boolean;
   booste?: boolean;
@@ -224,6 +227,7 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
 
       out.set(r.id, {
         astro: signeAstro(r.birth_date),
+        anniversaire: estAnniversaire(r.birth_date),
         presence_visible: visible,
         en_ligne: visible && (majRecente || actifsSet.has(r.id)),
         booste: boostSet.has(r.id),
