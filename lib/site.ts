@@ -13,6 +13,7 @@ export const SITE = {
     facebook: 'https://www.facebook.com/loveinfinityapp',
     tiktok: 'https://www.tiktok.com/@loveinfinityapp',
     instagram: 'https://www.instagram.com/loveinfinity.app/',
+    snapchat: 'https://www.snapchat.com/@loveinfinityapp',
     linkedin: 'https://www.linkedin.com/company/loveinfinity',
   },
 };
