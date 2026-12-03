@@ -367,6 +367,10 @@ export const D: Record<string, [string, string]> = {
   'ce.t2': ['. Ouvre-le pour continuer.', '. Open it to continue.'],
   'ce.addr': ['ton adresse', 'your address'],
   'ce.spam': ['Pense à regarder tes courriers indésirables.', 'Check your spam folder too.'],
+  'ce.resend': ['Renvoyer l’email', 'Resend the email'],
+  'ce.resendOk': ['Nouvel email envoyé. Vérifie aussi le dossier « Indésirables ».', 'Email sent again. Also check the Junk folder.'],
+  'ce.resendErr': ['Envoi impossible pour le moment. Réessaie dans une minute.', 'Could not send right now. Try again in a minute.'],
+  'ce.icloud': ['Sur iCloud / iPhone : ouvre Mail → boîte « Indésirables » (Junk), sélectionne l’email de Love Infinity puis « Non indésirable », et ajoute noreply@loveinfinity.app à tes contacts.', 'On iCloud / iPhone: open Mail → “Junk” mailbox, select the Love Infinity email then “Not Junk”, and add noreply@loveinfinity.app to your contacts.'],
 
   // Téléphone
   'ph.soonT': ['Bientôt chez toi', 'Coming to you soon'],
