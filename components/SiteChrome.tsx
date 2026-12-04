@@ -14,6 +14,7 @@ export function SiteNav({ lang, path, sombre = false }: { lang: Lang; path: stri
     { href: href(lang, '/securite'), label: t('Sécurité', 'Safety') },
     { href: href(lang, '/tarifs'), label: t('Tarifs', 'Pricing') },
     { href: href(lang, '/faq'), label: t('Questions', 'FAQ') },
+    { href: '/blog', label: t('Blog', 'Blog') },
   ];
   return (
     <div className={`lp-nav${sombre ? ' sombre' : ''}`}>
@@ -55,6 +56,7 @@ export function SiteFooter({ lang, path, credits }: { lang: Lang; path: string; 
           <Link href={href(lang, '/tarifs')}>{t('Tarifs', 'Pricing')}</Link>
           <Link href={href(lang, '/ambassadeurs')}>{t('Programme Ambassadeur', 'Ambassador Program')}</Link>
           <Link href={href(lang, '/faq')}>{t('Questions fréquentes', 'FAQ')}</Link>
+          <Link href="/blog">{t('Blog', 'Blog')}</Link>
         </div>
         <div>
           <b className="lp-pied-titre">{t('Informations légales', 'Legal')}</b>
