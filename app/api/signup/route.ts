@@ -67,7 +67,9 @@ export async function POST(req: Request) {
 
   // 4. Création du compte. Le CAPTCHA est vérifié par Supabase (réglage Authentication > Attack Protection).
   const supabase = await supabaseServer();
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  // Lien de confirmation : l'URL du site si elle est configurée, sinon l'origine de la requête (jamais localhost
+  // en production : une URL hors liste autorisée serait ignorée par Supabase, qui renverrait vers la page d'accueil).
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin).replace(/\/$/, '');
   const { error } = await supabase.auth.signUp({
     email,
     password,
