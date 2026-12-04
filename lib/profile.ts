@@ -8,6 +8,14 @@ const ageMin = (d: string) => {
   return !Number.isNaN(n.getTime()) && n <= limite && n.getFullYear() > 1930;
 };
 
+export const INTENTIONS = [
+  ['relation_serieuse', 'Relation sérieuse'],
+  ['mariage', 'Mariage'],
+  ['amitie', 'Amitié'],
+  ['decouverte', 'Découverte'],
+] as const;
+const CLE_INTENTIONS = INTENTIONS.map((i) => i[0]) as [string, ...string[]];
+
 export const Etape1 = z.object({
   prenom: z.string().trim().min(2).max(40),
   nom: z.string().trim().min(2).max(60),
@@ -16,6 +24,8 @@ export const Etape1 = z.object({
   pays: z.string().toUpperCase().refine((c) => estPays(c), 'Pays invalide'),
   genre: z.enum(['homme', 'femme']),
   recherche: z.enum(['homme', 'femme']),
+  // Parcours raccourci : « ce que je cherche » est demandé dès l'étape identité (facultatif côté schéma, requis dans le formulaire).
+  intention: z.enum(CLE_INTENTIONS).optional(),
 });
 
 export const LANGUES = ['Français', 'Anglais', 'Dioula', 'Baoulé', 'Bété', 'Mooré', 'Autre'] as const;
@@ -46,12 +56,6 @@ export const Etape2 = z.object({
   langues: z.array(z.enum(LANGUES)).max(7),
 });
 
-export const INTENTIONS = [
-  ['relation_serieuse', 'Relation sérieuse'],
-  ['mariage', 'Mariage'],
-  ['amitie', 'Amitié'],
-  ['decouverte', 'Découverte'],
-] as const;
 export const ENFANTS = [
   ['aucun', 'Aucun'],
   ['jai', 'J’en ai'],
@@ -63,7 +67,7 @@ export const RELIGIONS = ['Chrétienne', 'Musulmane', 'Autre', 'Je préfère ne 
 export const FREQ = ['Non', 'Parfois', 'Souvent'] as const;
 
 export const Etape3 = z.object({
-  intention: z.enum(INTENTIONS.map((i) => i[0]) as [string, ...string[]]),
+  intention: z.enum(CLE_INTENTIONS),
   enfants: z.enum(ENFANTS.map((i) => i[0]) as [string, ...string[]]),
   tabac: z.enum(FREQ),
   alcool: z.enum(FREQ),

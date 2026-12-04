@@ -32,11 +32,12 @@ export default function APropos() {
     );
     setEnvoi(false);
     if (err) return setErreur(err);
-    router.push('/profil/style');
+    // Page de complétion facultative : on revient au dossier de vérification plutôt qu'à l'étape suivante d'un parcours.
+    router.push('/verification');
   }
 
   return (
-    <ProfilShell step={2} back="/profil">
+    <ProfilShell step={2} back="/verification">
       <form onSubmit={suite} className="col" style={{ gap: 12 }}>
         <div className="field">
           <label className="lbl" htmlFor="bio">{t('pf.word')}</label>
