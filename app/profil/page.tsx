@@ -8,12 +8,13 @@ import { GlobeIcon, PinIcon } from '@/components/Icons';
 import { Chips } from '@/components/Chips';
 import { ProfilShell } from '@/components/ProfilShell';
 import { sauverEtape } from '@/lib/save';
+import { INTENTIONS } from '@/lib/profile';
 import { useT } from '@/components/I18n';
 
 export default function Bases() {
   const router = useRouter();
   const t = useT();
-  const [f, setF] = useState({ prenom: '', nom: '', birth_date: '', ville: '', pays: 'CI', genre: '' as '' | 'homme' | 'femme', recherche: '' as '' | 'homme' | 'femme' });
+  const [f, setF] = useState({ prenom: '', nom: '', birth_date: '', ville: '', pays: 'CI', genre: '' as '' | 'homme' | 'femme', recherche: '' as '' | 'homme' | 'femme', intention: '' });
   const [erreur, setErreur] = useState<string>();
   const [envoi, setEnvoi] = useState(false);
   const liste = listePays(t.lang);
@@ -26,17 +27,18 @@ export default function Bases() {
     }).catch(() => {});
   }, []);
   const set = (k: keyof typeof f) => (v: string) => setF((s) => ({ ...s, [k]: v }));
-  const pret = f.prenom.length > 1 && f.nom.length > 1 && f.birth_date && f.ville && f.genre && f.recherche;
+  const pret = f.prenom.length > 1 && f.nom.length > 1 && f.birth_date && f.ville && f.genre && f.recherche && f.intention !== '';
 
   async function suite(e: React.FormEvent) {
     e.preventDefault();
     if (!pret || envoi) return;
     setEnvoi(true);
     setErreur(undefined);
+    // Dernière étape obligatoire avant les photos : l'identité et « ce que je cherche » partent ensemble.
     const err = await sauverEtape(1, f, router.push);
     setEnvoi(false);
     if (err) return setErreur(err);
-    router.push('/profil/apropos');
+    router.push('/verification');
   }
 
   return (
@@ -66,6 +68,7 @@ export default function Bases() {
         <span className="hint" style={{ marginTop: -6 }}>{t('pf.ageHint')}</span>
         <div className="field"><span className="lbl">{t('pf.iam')}</span><Chips options={[['homme', 'Un homme'], ['femme', 'Une femme']] as const} value={f.genre || undefined} onChange={set('genre')} /></div>
         <div className="field"><span className="lbl">{t('pf.meet')}</span><Chips options={[['homme', 'Un homme'], ['femme', 'Une femme']] as const} value={f.recherche || undefined} onChange={set('recherche')} /></div>
+        <div className="field"><span className="lbl">{t('ed.looking')}</span><Chips options={INTENTIONS} value={f.intention || undefined} onChange={set('intention')} /><span className="hint">{t('pf.intentHint')}</span></div>
         <span className="hint">{t('pf.photosHint')}</span>
         {erreur && <div className="alert" role="alert">{erreur}</div>}
         <button className="btn" style={{ flex: 'none' }} type="submit" disabled={!pret || envoi}>{envoi ? t('c.saving') : t('c.continue')}</button>
