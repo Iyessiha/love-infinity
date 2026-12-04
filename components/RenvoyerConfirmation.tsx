@@ -21,7 +21,12 @@ export function RenvoyerConfirmation({ email, labels }: {
   async function renvoyer() {
     if (etat === 'envoi' || delai > 0) return;
     setEtat('envoi');
-    const { error } = await supabaseBrowser().auth.resend({ type: 'signup', email });
+    // Même destination que l'email initial : sans elle, Supabase renvoie vers la page d'accueil au lieu de la suite de l'inscription.
+    const { error } = await supabaseBrowser().auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
     setEtat(error ? 'err' : 'ok');
     setDelai(60);
   }
