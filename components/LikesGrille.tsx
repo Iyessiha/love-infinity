@@ -5,9 +5,13 @@ import { useState } from 'react';
 import { FicheProfil } from '@/components/FicheProfil';
 import { EcranMatch, type Carte } from '@/components/Pile';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
-import { HeartIcon, LockIcon, MsgIcon, PinIcon, ShieldIcon, XIcon } from '@/components/Icons';
+import { FlowerIcon, GiftIcon, HeartIcon, LockIcon, MsgIcon, PinIcon, ShieldIcon, XIcon } from '@/components/Icons';
 import { useT } from '@/components/I18n';
 import { lieu } from '@/lib/pays';
+import { estMisEnAvant, formatXof, iconeCadeau, imageCadeau } from '@/lib/cadeaux';
+
+/** Cadeau d'attention joint à un like : mis en avant dans la file, révélé même sans Premium. */
+export type CadeauRecu = { id: string; nom: string; icone: string; prix: number; net: number; creeLe: string; remercie: boolean };
 
 export type LikeRecu = {
   id: string;
@@ -20,6 +24,7 @@ export type LikeRecu = {
   note: string | null;
   recent?: boolean;
   carte?: Carte;
+  cadeau?: CadeauRecu | null;
 };
 
 type FiltreLike = 'tous' | 'msg' | 'online';
@@ -38,6 +43,7 @@ export function LikesGrille({
   const presences = usePresenceEnLigne();
   const [filtre, setFiltre] = useState<FiltreLike>('tous');
   const [faits, setFaits] = useState<Record<string, 'match' | 'pass'>>({});
+  const [mercis, setMercis] = useState<Record<string, boolean>>({});
   const [matchIds, setMatchIds] = useState<Record<string, string | null>>({});
   const [occupe, setOccupe] = useState<string>();
   const [erreur, setErreur] = useState<string>();
@@ -107,6 +113,24 @@ export function LikesGrille({
     }
   }
 
+  /** « Merci 🌸 » : accusé de réception sans like en retour (donc sans match). Silencieux en cas d'échec réseau. */
+  async function remercier(l: LikeRecu) {
+    if (!l.cadeau || occupe) return;
+    setOccupe(l.id);
+    setErreur(undefined);
+    try {
+      const r = await fetch('/api/cadeau/merci', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: l.cadeau.id }) });
+      if (r.status === 401) { router.push('/connexion'); return; }
+      const j = await r.json().catch(() => null);
+      if (!j?.ok) { setErreur(j?.message ?? t('c.actionErr')); return; }
+      setMercis((m) => ({ ...m, [l.id]: true }));
+    } catch {
+      setErreur(t('c.netErr'));
+    } finally {
+      setOccupe(undefined);
+    }
+  }
+
   const ficheCourante = ficheId ? likes.find((x) => x.id === ficheId) : undefined;
 
   return (
@@ -145,7 +169,8 @@ export function LikesGrille({
             const enLigne = estEnLigne(l);
             const loc = l.ville ? lieu(l.ville, l.pays ?? undefined, t.lang) : '';
 
-            if (!premium) {
+            // Sans Premium, seuls les likes avec cadeau sont révélés ; les autres restent des cartes mystère.
+            if (!premium && !l.cadeau) {
               return (
                 <Link
                   key={l.id}
@@ -167,8 +192,11 @@ export function LikesGrille({
               );
             }
 
+            const cadeau = l.cadeau;
+            const enAvant = Boolean(cadeau && estMisEnAvant(cadeau.prix, cadeau.creeLe));
+            const remercie = Boolean(cadeau && (cadeau.remercie || mercis[l.id]));
             return (
-              <article key={l.id} className={`lk${etat === 'pass' ? ' lk-passe' : ''}${etat === 'match' ? ' lk-matche' : ''}`}>
+              <article key={l.id} className={`lk${enAvant ? ' lk-cadeau' : ''}${etat === 'pass' ? ' lk-passe' : ''}${etat === 'match' ? ' lk-matche' : ''}`}>
                 <button
                   type="button"
                   className="lk-media-btn"
@@ -184,7 +212,16 @@ export function LikesGrille({
                 </button>
 
                 <div className="lk-badges-top">
-                  {l.recent && <span className="lk-pill-new">{t('likes.newTag')}</span>}
+                  {l.recent && !cadeau && <span className="lk-pill-new">{t('likes.newTag')}</span>}
+                  {cadeau && (
+                    <span className="lk-pill-cadeau" title={t('likes.giftAria', { name: cadeau.nom, x: `${formatXof(cadeau.prix)} FCFA` })}>
+                      {imageCadeau(cadeau.icone, 192)
+                        // eslint-disable-next-line @next/next/no-img-element
+                        ? <img src={imageCadeau(cadeau.icone, 192)} alt="" width={20} height={20} />
+                        : <i aria-hidden="true">{iconeCadeau(cadeau.icone)}</i>}
+                      {cadeau.nom} · {formatXof(cadeau.prix)}
+                    </span>
+                  )}
                   {(l.niveau ?? 0) >= 2 && (
                     <span className="lk-pill-verif" title={t((l.niveau ?? 0) >= 3 ? 'vip.idOk' : 'vip.verified2')}>
                       <ShieldIcon size={12} />
@@ -204,6 +241,7 @@ export function LikesGrille({
                   </button>
 
                   {l.note && <span className="lk-note">« {l.note} »</span>}
+                  {cadeau && <span className="lk-cadeau-net"><GiftIcon size={12} /> {t('likes.giftNet', { x: `${formatXof(cadeau.net)} FCFA` })}</span>}
 
                   {!etat && (
                     <div className="lk-act">
@@ -223,9 +261,19 @@ export function LikesGrille({
                         onClick={() => void agir(l, 'like')}
                         aria-label={t('likes.likeBackAria', { name: l.prenom ?? '' })}
                       >
-                        <HeartIcon size={15} /> {t('likes.likeBack')}
+                        <HeartIcon size={15} /> {t(cadeau ? 'likes.respond' : 'likes.likeBack')}
                       </button>
                     </div>
+                  )}
+
+                  {cadeau && !etat && (
+                    remercie
+                      ? <span className="lk-merci fait"><FlowerIcon size={14} filled /> {t('likes.merciFait')}</span>
+                      : (
+                        <button type="button" className="lk-merci" disabled={occupe === l.id} onClick={() => void remercier(l)} aria-label={t('likes.merciAria', { name: l.prenom ?? '' })}>
+                          <FlowerIcon size={14} filled /> {t('likes.merci')}
+                        </button>
+                      )
                   )}
 
                   {etat === 'match' && (
@@ -247,7 +295,7 @@ export function LikesGrille({
 
       {ficheCourante?.carte && (
         <FicheProfil
-          voyeurPremium
+          voyeurPremium={premium}
           masquerMessage
           c={ficheCourante.carte}
           commun={{ interets: moi?.interets, langues: moi?.langues }}

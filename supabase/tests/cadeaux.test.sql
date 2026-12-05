@@ -30,7 +30,10 @@ do $$
 declare
   a uuid := '00000000-0000-4000-8000-0000000000a1';
   b uuid := '00000000-0000-4000-8000-0000000000b2';
-  rose uuid; parfum uuid; etoile uuid; ourson uuid; rec uuid; post uuid; post_a uuid; r jsonb; v_part int; v_net int; n int; solde_a int; solde_b int; att_b int; txt text; v_plafond int; v_limite int;
+  c uuid := '00000000-0000-4000-8000-0000000000c3';
+  d uuid := '00000000-0000-4000-8000-0000000000d4';
+  rose uuid; parfum uuid; etoile uuid; ourson uuid; rec uuid; post uuid; post_a uuid; r jsonb; r2 jsonb; r3 jsonb; v_part int; v_net int; n int; solde_a int; solde_b int; att_b int; txt text; v_plafond int; v_limite int;
+  l1 record; l2 record; l3 record; v_vu boolean; v_rem timestamptz;
 
 begin
   -- 1) Part plateforme : FCFA entiers, part + net = prix, arrondi à l'unité la plus proche.
@@ -176,6 +179,76 @@ begin
   select solde_xof into solde_b from public.portefeuilles where user_id = b; perform pg_temp.ok(solde_b = 2640, 'solde B = 2640 (2400 + 40 + 200)');
   perform pg_temp.echoue('prix_invalide', 'select public.admin_cadeau_sauver(null, ''test'', ''Test'', 75, ''rose'', false, 99)');
   perform pg_temp.ok(public.admin_cadeau_sauver(null, 'test', 'Test', 150, 'rose', false, 99) is not null, 'prix 150 accepté par la RPC admin');
+
+  -- 8) Cadeau d'attention (0061) : like + cadeau depuis Découvrir, priorité d'affichage, vue garantie, atomicité, merci.
+  --     A a déjà 5 cadeaux aujourd'hui : la limite du jour est relevée le temps de cette section.
+  perform pg_temp.en_tant_que(a);
+  update public.parametres set valeur = 20 where cle = 'cadeau_limite_jour';
+  perform pg_temp.echoue('like_requis', format('select public.envoyer_cadeau(%L, %L, %L, %L)', rose, b, 'profil', b));
+  insert into public.swipes (from_user, to_user, action) values (a, b, 'like');
+  r := public.envoyer_cadeau(rose, b, 'profil', b, 'Pour toi');
+  perform pg_temp.ok((r->>'prix_xof')::int = 500 and (r->>'net_destinataire_xof')::int = 400, 'cadeau d’attention : 500, net 400');
+  perform pg_temp.ok((r->>'restant_aujourd_hui')::int = 14, 'limite du jour décomptée (20 − 5 − 1)');
+  select count(*) into n from public.portefeuille_mouvements where cadeau_id = (r->>'id')::uuid and cible_type = 'profil'; perform pg_temp.ok(n = 3, 'trois écritures de gravité « profil »');
+  select solde_xof into solde_a from public.portefeuilles where user_id = a; perform pg_temp.ok(solde_a = 4200, 'solde A = 4200 (4700 − 500)');
+  select solde_xof into solde_b from public.portefeuilles where user_id = b; perform pg_temp.ok(solde_b = 3040, 'solde B = 3040 (2640 + 400)');
+  -- 8b) Un seul cadeau d'attention par profil et par 7 jours glissants ; la cible est le profil lui-même.
+  perform pg_temp.echoue('cadeau_deja_envoye', format('select public.envoyer_cadeau(%L, %L, %L, %L)', etoile, b, 'profil', b));
+  perform pg_temp.echoue('cible_invalide', format('select public.envoyer_cadeau(%L, %L, %L, %L)', etoile, b, 'profil', a));
+  -- 8c) File du destinataire : like avec cadeau en tête (même plus ancien), puis like avec mot, puis like simple.
+  insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data) values
+    (c, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'test-c@invalid', 'x', now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}'),
+    (d, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'test-d@invalid', 'x', now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}');
+  update public.profiles set account_status = 'active', verification_level = 3, prenom = 'Test C', genre = 'femme', recherche = 'homme', birth_date = '1996-01-01', ville = 'Abidjan' where id = c;
+  update public.profiles set account_status = 'active', verification_level = 3, prenom = 'Test D', genre = 'femme', recherche = 'homme', birth_date = '1997-01-01', ville = 'Abidjan' where id = d;
+  update public.swipes set created_at = now() - interval '3 hours' where from_user = a and to_user = b;
+  update public.cadeaux set cree_le = now() - interval '3 hours' where id = (r->>'id')::uuid;
+  insert into public.swipes (from_user, to_user, action, note, created_at) values (c, b, 'like', 'Coucou', now() - interval '2 hours');
+  insert into public.swipes (from_user, to_user, action, created_at) values (d, b, 'like', now() - interval '1 hour');
+  perform pg_temp.en_tant_que(b);
+  select * into l1 from public.likes_recus() limit 1;
+  select * into l2 from public.likes_recus() offset 1 limit 1;
+  select * into l3 from public.likes_recus() offset 2 limit 1;
+  perform pg_temp.ok(l1.id = a and l1.cadeau_prix_xof = 500 and l1.cadeau_net_xof = 400 and l1.cadeau_nom is not null and not l1.cadeau_remercie, 'like avec cadeau en tête, champs du cadeau présents');
+  perform pg_temp.ok(l2.id = c and l2.note = 'Coucou' and l2.cadeau_id is null, 'like avec mot ensuite');
+  perform pg_temp.ok(l3.id = d and l3.note is null and l3.cadeau_id is null, 'like simple ensuite');
+  -- 8d) Ouvrir sa file = cadeaux vus (une seule fois, seulement pour le destinataire) ; « Merci » sans match.
+  perform pg_temp.ok(public.marquer_cadeaux_profil_vus() = 1, 'première ouverture : 1 cadeau vu');
+  perform pg_temp.ok(public.marquer_cadeaux_profil_vus() = 0, 'seconde ouverture : rien de nouveau');
+  select vu_le is not null into v_vu from public.cadeaux where id = (r->>'id')::uuid; perform pg_temp.ok(v_vu, 'vu_le renseigné');
+  perform pg_temp.ok(public.remercier_cadeau((r->>'id')::uuid), 'merci enregistré');
+  perform pg_temp.ok(not public.remercier_cadeau((r->>'id')::uuid), 'merci idempotent (false la seconde fois)');
+  select count(*) into n from public.matches where user_a = least(a, b) and user_b = greatest(a, b); perform pg_temp.ok(n = 0, 'merci ne crée pas de match');
+  perform pg_temp.en_tant_que(a);
+  perform pg_temp.ok(not public.remercier_cadeau((r->>'id')::uuid), 'l’expéditeur ne peut pas remercier à la place du destinataire');
+  -- 8e) Vue garantie : cadeau non vu depuis plus de 72 h → remboursement intégral ; cadeau vu → jamais remboursé.
+  perform pg_temp.en_tant_que(c);
+  insert into public.recharges (user_id, montant_xof) values (c, 1000) returning id into rec;
+  perform public.crediter_recharge(rec, 1000);
+  r2 := public.envoyer_cadeau(rose, b, 'profil', b);
+  update public.cadeaux set cree_le = now() - interval '4 days' where id in ((r->>'id')::uuid, (r2->>'id')::uuid);
+  perform pg_temp.ok(public.rembourser_cadeaux_profil_non_vus() = 1, 'un seul cadeau remboursé (celui de C, non vu)');
+  select rembourse_le into v_rem from public.cadeaux where id = (r->>'id')::uuid; perform pg_temp.ok(v_rem is null, 'cadeau vu par B : non remboursé');
+  select solde_xof into solde_a from public.portefeuilles where user_id = c; perform pg_temp.ok(solde_a = 1000, 'solde C recrédité à 1000');
+  select solde_xof into solde_b from public.portefeuilles where user_id = b; perform pg_temp.ok(solde_b = 3040, 'solde B = 3040 (400 repris)');
+  select count(*) into n from public.portefeuille_mouvements where cadeau_id = (r2->>'id')::uuid; perform pg_temp.ok(n = 6, 'trois écritures de remboursement (6 au total avec l’envoi)');
+  perform pg_temp.ok(public.rembourser_cadeaux_profil_non_vus() = 0, 'rien à rembourser au second passage');
+  perform pg_temp.en_tant_que(b);
+  select * into l2 from public.likes_recus() offset 1 limit 1;
+  perform pg_temp.ok(l2.id = c and l2.cadeau_id is null, 'le like de C n’affiche plus de cadeau après remboursement');
+  -- 8f) Like + cadeau atomiques : refus du cadeau => aucun like enregistré ; succès => match si réciproque.
+  perform pg_temp.en_tant_que(c);
+  perform pg_temp.echoue('deja_swipe', format('select public.aimer_avec_cadeau(%L, %L)', b, rose));
+  perform pg_temp.en_tant_que(b);
+  perform pg_temp.echoue('solde_insuffisant', format('select public.aimer_avec_cadeau(%L, %L, %L)', c, parfum, 'Bonjour'));
+  select count(*) into n from public.swipes where from_user = b and to_user = c; perform pg_temp.ok(n = 0, 'aucun like B → C après refus du cadeau');
+  select solde_xof into solde_b from public.portefeuilles where user_id = b; perform pg_temp.ok(solde_b = 3040, 'solde B inchangé après refus');
+  r3 := public.aimer_avec_cadeau(a, rose, 'Bonjour A');
+  perform pg_temp.ok((r3->>'match')::boolean and (r3->>'matchId') is not null and (r3->>'id') is not null, 'B like A avec cadeau : match');
+  select count(*) into n from public.swipes where from_user = b and to_user = a and action = 'like' and note = 'Bonjour A'; perform pg_temp.ok(n = 1, 'like B → A enregistré avec le mot');
+  select message into txt from public.cadeaux where id = (r3->>'id')::uuid and cible_type = 'profil'; perform pg_temp.ok(txt = 'Bonjour A', 'message du cadeau enregistré');
+  select solde_xof into solde_b from public.portefeuilles where user_id = b; perform pg_temp.ok(solde_b = 2540, 'solde B = 2540 (3040 − 500)');
+  update public.parametres set valeur = v_limite where cle = 'cadeau_limite_jour';
 
   raise notice 'tests OK';
 end $$;

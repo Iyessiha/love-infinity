@@ -31,6 +31,17 @@ export const DUREE_EFFET: Record<Palier, number> = { petit: 1200, moyen: 1600, g
 /** Les tuiles de ces paliers sont animées dans le sélecteur (flottement + halo doré). */
 export const PALIERS_ANIMES: readonly Palier[] = ['grand', 'xl'];
 
+/** Ligne du catalogue telle que lue par les clients (Fil, Découvrir) : `select('id,code,nom,icone,prix_xof')`. */
+export type CadeauCatalogue = { id: string; code: string; nom: string; icone: string; prix_xof: number };
+
+/**
+ * Durée (ms) pendant laquelle un cadeau d'attention reste mis en avant (anneau doré) dans la file du destinataire :
+ * petit 24 h, moyen 72 h, grand et exceptionnel 7 jours. Au-delà, le like reste en tête mais sans mise en avant.
+ */
+export const DUREE_MISE_EN_AVANT: Record<Palier, number> = { petit: 24 * 3600e3, moyen: 72 * 3600e3, grand: 7 * 24 * 3600e3, xl: 7 * 24 * 3600e3 };
+export const estMisEnAvant = (prix: number, creeLe: string | null | undefined, maintenant = Date.now()): boolean =>
+  Boolean(creeLe) && maintenant - new Date(creeLe as string).getTime() < DUREE_MISE_EN_AVANT[palierCadeau(prix)];
+
 /** Méthodes de retrait proposées selon la zone (CEDEAO → Mobile Money, sinon USDT). */
 export const PAYS_CEDEAO = new Set(['CI', 'SN', 'ML', 'BF', 'BJ', 'TG', 'NE', 'GN', 'GW', 'CV', 'GM', 'GH', 'LR', 'NG', 'SL']);
 
