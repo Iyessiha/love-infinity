@@ -1471,3 +1471,17 @@ D['likes.merciFait'] = ['Merci envoyé 🌸', 'Thanks sent 🌸'];
 D['likes.merciAria'] = ['Remercier {name} sans liker en retour', 'Thank {name} without liking back'];
 D['pw.t.cadeau_rembourse'] = ['Cadeau remboursé (like non ouvert)', 'Gift refunded (like unopened)'];
 D['pw.t.cadeau_repris'] = ['Cadeau repris (like non ouvert)', 'Gift clawed back (like unopened)'];
+// Cloche de notifications (centre de notifications in-app, en-tête de Messages)
+D['notif.bell'] = ['Notifications', 'Notifications'];
+D['notif.bellN'] = ['Notifications, {n} non lues', 'Notifications, {n} unread'];
+D['notif.title'] = ['Notifications', 'Notifications'];
+D['notif.loading'] = ['Chargement…', 'Loading…'];
+D['notif.emptyT'] = ['Rien de nouveau pour l’instant', 'Nothing new for now'];
+D['notif.emptyP'] = ['Tes matchs qui se connectent, tes messages, tes cadeaux et tes sorties arriveront ici.', 'Your matches coming online, your messages, gifts and outings will show up here.'];
+D['notif.now'] = ['à l’instant', 'just now'];
+D['notif.minAgo'] = ['il y a {n} min', '{n} min ago'];
+// Cadeau offert dans une conversation
+D['chat.gift'] = ['Offrir un cadeau', 'Send a gift'];
+D['chat.giftExplain'] = ['Choisis un sticker : il apparaît dans votre conversation, avec ton mot si tu en écris un. {name} reçoit 80 % du montant, à retirer par Mobile Money. Un cadeau ne t’achète rien : la réponse reste libre.', 'Pick a sticker: it shows up in your conversation, with your note if you write one. {name} receives 80 % of the amount, withdrawable via Mobile Money. A gift buys you nothing: the reply stays free.'];
+D['chat.giftPh2'] = ['Pour te faire sourire 😊', 'To make you smile 😊'];
+D['chat.giftPh3'] = ['Une petite attention pour toi 🌸', 'A little something for you 🌸'];

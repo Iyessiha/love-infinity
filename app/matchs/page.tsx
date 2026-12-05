@@ -8,6 +8,7 @@ import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
 import type { T } from '@/lib/dict';
 import { ListeConvs } from '@/components/ListeConvs';
+import { ClocheNotifs } from '@/components/ClocheNotifs';
 import '@/app/membre.css';
 
 export const dynamic = 'force-dynamic';
@@ -61,6 +62,8 @@ export default async function Matchs() {
         <header className="mb-top">
           <Logo width={34} />
           <h1>{t('msgs.title')}</h1>
+          <span className="sp" />
+          <ClocheNotifs />
           {nbNonLus > 0 ? (
             <span className="sec-compteur alerte">{nbNonLus}</span>
           ) : liste.length > 0 ? (

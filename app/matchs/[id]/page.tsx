@@ -8,7 +8,7 @@ import { I18nProvider } from '@/components/I18n';
 
 export const dynamic = 'force-dynamic';
 
-const MSG_COLS = 'id,sender_id,body,created_at,read_at,reply_to,deleted_at,edited_at,media_path,media_type,media_ms';
+const MSG_COLS = 'id,sender_id,body,created_at,read_at,reply_to,deleted_at,edited_at,media_path,media_type,media_ms,cadeau_id';
 
 export default async function Conversation({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

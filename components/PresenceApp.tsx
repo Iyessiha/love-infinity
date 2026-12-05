@@ -5,6 +5,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 
 const MEMBRE = /^\/(decouvrir|fil|likes|matchs|moi|vip|abonnement|profil)(\/|$)/;
 export const EVT_PRESENCE = 'li-presence';
+const CLE_ANNONCE = 'li-en-ligne';
 
 let enLigneGlobal = new Set<string>();
 const ecouteurs = new Set<(ids: Set<string>) => void>();
@@ -51,6 +52,10 @@ export function PresenceApp() {
     (async () => {
       const { data: { user } } = await sb.auth.getUser();
       if (!user || annule) return;
+      // Une fois par onglet : prévient mes matchs que je suis en ligne (la base limite à une annonce par 24 h).
+      let dejaAnnonce = false;
+      try { dejaAnnonce = sessionStorage.getItem(CLE_ANNONCE) === '1'; sessionStorage.setItem(CLE_ANNONCE, '1'); } catch { /* stockage bloqué : on annonce quand même */ }
+      if (!dejaAnnonce) void fetch('/api/presence/en-ligne', { method: 'POST' }).catch(() => undefined);
       const { data: p } = await sb.from('profiles').select('presence_visible').eq('id', user.id).maybeSingle();
       if (annule) return;
       const visible = p?.presence_visible !== false;

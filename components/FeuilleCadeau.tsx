@@ -8,17 +8,23 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { formatXof, type CadeauCatalogue } from '@/lib/cadeaux';
 
 /**
- * Feuille « cadeau d'attention » de Découvrir : le membre choisit un sticker (et un mot facultatif) qui accompagne son like.
- * Le like et le cadeau partent ensemble (`onEnvoyer`) : si le cadeau est refusé, rien n'est envoyé et la feuille reste ouverte.
+ * Feuille « cadeau » partagée : le membre choisit un sticker (et un mot facultatif), puis `onEnvoyer` part.
+ * `contexte` : 'like' = cadeau d'attention de Découvrir (accompagne le like, mise en avant, vue garantie 72 h) ;
+ * 'chat' = cadeau offert dans une conversation (message-cadeau, pas de mise en avant ni de remboursement).
+ * Si l'envoi est refusé, rien n'est envoyé et la feuille reste ouverte (l'erreur s'affiche).
  */
-export function FeuilleCadeau({ prenom, envoi, erreur, onClose, onEnvoyer }: {
+export function FeuilleCadeau({ prenom, envoi, erreur, onClose, onEnvoyer, contexte = 'like' }: {
   prenom: string;
   envoi: boolean;
   erreur?: string;
   onClose: () => void;
   onEnvoyer: (cadeau: string, message: string) => Promise<void>;
+  contexte?: 'like' | 'chat';
 }) {
   const t = useT();
+  const cleTitre = contexte === 'chat' ? 'fil.giftTitle' : 'pile.giftTitle'; // « Offrir un cadeau à {name} »
+  const cleExplain = contexte === 'chat' ? 'chat.giftExplain' : 'pile.giftExplain';
+  const pastilles = contexte === 'chat' ? ['chat.giftPh2', 'chat.giftPh3'] : ['fil.giftPh2', 'fil.giftPh3'];
   const [catalogue, setCatalogue] = useState<CadeauCatalogue[] | null>(null);
   const [choisi, setChoisi] = useState<string | null>(null);
   const [message, setMessage] = useState('');
@@ -41,13 +47,13 @@ export function FeuilleCadeau({ prenom, envoi, erreur, onClose, onEnvoyer }: {
   const probleme = erreur ?? chargement;
 
   return (
-    <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t('pile.giftTitle', { name: prenom })} onClick={onClose}>
+    <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t(cleTitre, { name: prenom })} onClick={onClose}>
       <div className="fil-feuille-in" onClick={(ev) => ev.stopPropagation()}>
         <div className="fil-comp-tete">
-          <h2>{t('pile.giftTitle', { name: prenom })}</h2>
+          <h2>{t(cleTitre, { name: prenom })}</h2>
           <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={onClose}><XIcon size={18} /></button>
         </div>
-        <p>{t('pile.giftExplain', { name: prenom })}</p>
+        <p>{t(cleExplain, { name: prenom })}</p>
         <SelecteurCadeau catalogue={catalogue} choisi={choisi} onChoisir={setChoisi} />
         <div className="fil-champ-wrap">
           <textarea
@@ -61,8 +67,9 @@ export function FeuilleCadeau({ prenom, envoi, erreur, onClose, onEnvoyer }: {
           <small>{message.length}/120</small>
         </div>
         <div className="pastilles" aria-label={t('msg.ideas')}>
-          <button type="button" className="pastille" onClick={() => setMessage(t('fil.giftPh2'))}>{t('fil.giftPh2')}</button>
-          <button type="button" className="pastille" onClick={() => setMessage(t('fil.giftPh3'))}>{t('fil.giftPh3')}</button>
+          {pastilles.map((k) => (
+            <button key={k} type="button" className="pastille" onClick={() => setMessage(t(k))}>{t(k)}</button>
+          ))}
         </div>
         {probleme && (
           <div className="alert" role="alert">
@@ -76,7 +83,7 @@ export function FeuilleCadeau({ prenom, envoi, erreur, onClose, onEnvoyer }: {
             {' '}· <Link href="/moi/portefeuille">{t('fil.giftOk')}</Link>
           </p>
         )}
-        <p>{t('pile.giftNote', { name: prenom })}</p>
+        {contexte === 'like' && <p>{t('pile.giftNote', { name: prenom })}</p>}
         <div className="fil-comp-actions">
           <button type="button" className="annule" onClick={onClose}>{t('fil.cancel')}</button>
           <button
@@ -85,7 +92,7 @@ export function FeuilleCadeau({ prenom, envoi, erreur, onClose, onEnvoyer }: {
             disabled={!choisi || envoi || Boolean(chargement)}
             onClick={() => void onEnvoyer(choisi as string, message.trim())}
           >
-            <GiftIcon size={17} /> {choisi ? t('pile.giftSend', { x: `${formatXof(prix)} FCFA` }) : t('pile.giftCta')}
+            <GiftIcon size={17} /> {choisi ? t(contexte === 'chat' ? 'fil.giftSend' : 'pile.giftSend', { x: `${formatXof(prix)} FCFA` }) : t('pile.giftCta')}
           </button>
         </div>
       </div>

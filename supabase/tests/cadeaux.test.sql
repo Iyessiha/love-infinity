@@ -1,4 +1,4 @@
--- Tests unitaires des RPC portefeuille / cadeaux / retraits (migrations 0057–0060).
+-- Tests unitaires des RPC portefeuille / cadeaux / retraits / cloche (migrations 0057–0062).
 -- Tout s'exécute dans UNE transaction puis est annulé (rollback) : aucun effet sur les données réelles.
 -- Exécution : éditeur SQL Supabase, MCP, ou psql — le script entier en une seule fois.
 --   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/cadeaux.test.sql
@@ -34,6 +34,7 @@ declare
   d uuid := '00000000-0000-4000-8000-0000000000d4';
   rose uuid; parfum uuid; etoile uuid; ourson uuid; rec uuid; post uuid; post_a uuid; r jsonb; r2 jsonb; r3 jsonb; v_part int; v_net int; n int; solde_a int; solde_b int; att_b int; txt text; v_plafond int; v_limite int;
   l1 record; l2 record; l3 record; v_vu boolean; v_rem timestamptz;
+  r4 jsonb; v_match uuid; v_notif uuid; solde_av_a int; solde_av_b int;
 
 begin
   -- 1) Part plateforme : FCFA entiers, part + net = prix, arrondi à l'unité la plus proche.
@@ -249,6 +250,70 @@ begin
   select message into txt from public.cadeaux where id = (r3->>'id')::uuid and cible_type = 'profil'; perform pg_temp.ok(txt = 'Bonjour A', 'message du cadeau enregistré');
   select solde_xof into solde_b from public.portefeuilles where user_id = b; perform pg_temp.ok(solde_b = 2540, 'solde B = 2540 (3040 − 500)');
   update public.parametres set valeur = v_limite where cle = 'cadeau_limite_jour';
+
+  -- 9) Cloche + cadeau en conversation + « ton match est en ligne » (0062).
+  -- 9a) Cadeau dans le match A ↔ B : débit + message-cadeau dans la conversation, en une seule écriture atomique.
+  select id into v_match from public.matches where user_a = least(a, b) and user_b = greatest(a, b);
+  update public.parametres set valeur = 20 where cle = 'cadeau_limite_jour';
+  perform pg_temp.en_tant_que(b);
+  select solde_xof into solde_av_b from public.portefeuilles where user_id = b;
+  select solde_xof into solde_av_a from public.portefeuilles where user_id = a;
+  r4 := public.envoyer_cadeau(rose, a, 'match', v_match, 'Pour toi 🌹');
+  perform pg_temp.ok((r4->>'message_id') is not null, 'cadeau en conversation : message créé');
+  select body into txt from public.messages where id = (r4->>'message_id')::uuid and cadeau_id = (r4->>'id')::uuid; perform pg_temp.ok(txt = 'Pour toi 🌹', 'message lié au cadeau, texte conservé');
+  select solde_xof into solde_b from public.portefeuilles where user_id = b; perform pg_temp.ok(solde_b = solde_av_b - 500, 'solde B débité de 500');
+  select solde_xof into solde_a from public.portefeuilles where user_id = a; perform pg_temp.ok(solde_a = solde_av_a + 400, 'solde A crédité du net (400)');
+  -- Tout se joue dans la même transaction (même now()) et le match vient avec un message d'intro daté now() + 1 s : on ordonne explicitement.
+  update public.messages set created_at = now() + interval '2 seconds' where id = (r4->>'message_id')::uuid;
+  r4 := public.envoyer_cadeau(etoile, a, 'match', v_match);
+  update public.messages set created_at = now() + interval '3 seconds' where id = (r4->>'message_id')::uuid;
+  select body into txt from public.messages where id = (r4->>'message_id')::uuid; perform pg_temp.ok(txt = '🎁', 'cadeau sans mot : corps 🎁');
+  select count(*) into n from public.messages where match_id = v_match and cadeau_id is not null; perform pg_temp.ok(n = 2, 'deux messages-cadeaux dans la conversation');
+  select count(*) into n from public.portefeuille_mouvements where cible_type = 'match'; perform pg_temp.ok(n = 6, '6 mouvements (envoyé / reçu / part plateforme par cadeau)');
+  perform pg_temp.en_tant_que(c);
+  perform pg_temp.echoue('cible_invalide', format('select public.envoyer_cadeau(%L, %L, %L, %L)', rose, b, 'match', v_match));
+  perform pg_temp.en_tant_que(b);
+  perform pg_temp.echoue('cible_invalide', format('select public.envoyer_cadeau(%L, %L, %L, %L)', rose, c, 'match', v_match));
+  perform pg_temp.echoue('solde_insuffisant', format('select public.envoyer_cadeau(%L, %L, %L, %L)', parfum, a, 'match', v_match));
+  perform pg_temp.echoue('plafond_atteint', format('select public.envoyer_cadeau(%L, %L, %L, %L)', (select id from public.cadeaux_catalogue where code = 'licorne'), a, 'match', v_match));
+  select count(*) into n from public.messages where match_id = v_match and cadeau_id is not null; perform pg_temp.ok(n = 2, 'échecs : aucun message parasite');
+  select solde_xof into solde_b from public.portefeuilles where user_id = b; perform pg_temp.ok(solde_b = solde_av_b - 550, 'échecs : solde B inchangé');
+  update public.parametres set valeur = v_limite where cle = 'cadeau_limite_jour';
+  -- 9b) mes_matchs : le cadeau est le dernier message de la conversation, et il est non lu pour A.
+  perform pg_temp.en_tant_que(a);
+  select dernier_message, non_lus into txt, n from public.mes_matchs() limit 1;
+  perform pg_temp.ok(txt = '🎁' and n >= 2, 'mes_matchs (A) : dernier message = 🎁, non lus ≥ 2');
+  -- 9c) Cloche : journal consultable par son propriétaire seulement, compteur, lecture, purge.
+  insert into public.notifications (user_id, cat, titre, corps, url, cree_le) values
+    (a, 'messages', 'Awa', 'Nouveau message', '/matchs', now() - interval '2 hours'),
+    (a, 'likes', 'Love Infinity', 'C’est un match !', '/likes', now()),
+    (a, 'compte', 'Ancien', 'À purger', null, now() - interval '40 days'),
+    (c, 'compte', 'Pour C', 'Invisible pour A', null, now());
+  perform pg_temp.ok(public.notifications_non_lues() = 3, 'A : 3 notifications non lues');
+  select count(*) into n from public.notifications_liste(); perform pg_temp.ok(n = 3, 'liste de A : 3 lignes');
+  select corps into txt from public.notifications_liste() limit 1; perform pg_temp.ok(txt = 'C’est un match !', 'la plus récente d’abord');
+  select id into v_notif from public.notifications where user_id = a and corps = 'Nouveau message';
+  perform pg_temp.ok(public.notifications_marquer_lues(v_notif) = 1, 'une notification marquée lue');
+  perform pg_temp.ok(public.notifications_non_lues() = 2, 'A : 2 non lues');
+  perform pg_temp.ok(public.notifications_marquer_lues(null) = 2, 'toutes les autres marquées lues');
+  perform pg_temp.ok(public.notifications_non_lues() = 0, 'A : plus aucune non lue');
+  perform pg_temp.en_tant_que(c);
+  select count(*) into n from public.notifications_liste(); perform pg_temp.ok(n = 1, 'C ne voit que sa notification');
+  perform pg_temp.ok(public.notifications_marquer_lues(v_notif) = 0, 'C ne peut pas marquer la notification de A');
+  perform pg_temp.ok(public.purger_notifications() = 1, 'purge : 1 notification de plus de 30 jours');
+  -- 9d) Annonce « en ligne » : une fois par 24 h, seulement aux matchs qui n’ont pas écrit depuis 24 h, jamais si présence masquée.
+  perform pg_temp.en_tant_que(b);
+  update public.profiles set presence_visible = true, annonce_en_ligne_le = null where id = b;
+  select count(*) into n from public.matchs_a_prevenir_en_ligne(); perform pg_temp.ok(n = 1, 'B en ligne : A est prévenu (1 match)');
+  select count(*) into n from public.matchs_a_prevenir_en_ligne(); perform pg_temp.ok(n = 0, 'second appel sous 24 h : personne');
+  update public.profiles set annonce_en_ligne_le = null where id = b;
+  perform pg_temp.en_tant_que(a);
+  insert into public.messages (match_id, sender_id, body) values (v_match, a, 'Coucou B');
+  perform pg_temp.en_tant_que(b);
+  select count(*) into n from public.matchs_a_prevenir_en_ligne(); perform pg_temp.ok(n = 0, 'A a écrit il y a moins de 24 h : pas de relance');
+  update public.profiles set annonce_en_ligne_le = null, presence_visible = false where id = b;
+  select count(*) into n from public.matchs_a_prevenir_en_ligne(); perform pg_temp.ok(n = 0, 'présence masquée : pas d’annonce');
+  update public.profiles set presence_visible = true where id = b;
 
   raise notice 'tests OK';
 end $$;
