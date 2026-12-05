@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
+import { useMontant } from '@/components/Devise';
 import { Check, GiftIcon, WalletIcon } from '@/components/Icons';
 import { AIDE_METHODE, MONTANTS_RECHARGE, formatXof, iconeCadeau, imageCadeau, methodesPour, nomMethode, type MethodeRetrait } from '@/lib/cadeaux';
 
@@ -19,7 +20,8 @@ export function Portefeuille({
 }) {
   const t = useT();
   const router = useRouter();
-  const xof = (n: number) => `${formatXof(n)} FCFA`;
+  // Montants affichés dans la devise des réglages ; les montants payés (recharge, retrait) restent en FCFA.
+  const xof = useMontant();
   const [choix, setChoix] = useState<number>(MONTANTS_RECHARGE[0]);
   const [rechargeEnvoi, setRechargeEnvoi] = useState(false);
   const [errRecharge, setErrRecharge] = useState<string>();
@@ -91,24 +93,24 @@ export function Portefeuille({
         <div className="pw-montants" role="radiogroup" aria-label={t('pw.amount')}>
           {MONTANTS_RECHARGE.map((m) => (
             <button key={m} type="button" role="radio" aria-checked={choix === m} className={`pw-montant${choix === m ? ' on' : ''}`} onClick={() => setChoix(m)}>
-              {formatXof(m)}
+              {formatXof(m)} FCFA
             </button>
           ))}
         </div>
         {errRecharge && <div className="alert" role="alert">{errRecharge}</div>}
         <button type="button" className="cta" disabled={rechargeEnvoi} onClick={() => void recharger()}>
-          {rechargeEnvoi ? t('msg.sending') : t('pw.topupGo', { x: xof(choix) })}
+          {rechargeEnvoi ? t('msg.sending') : t('pw.topupGo', { x: `${formatXof(choix)} FCFA` })}
         </button>
         <p className="small pw-how">{t('pw.how')}</p>
       </section>
 
       <section className="card col pw-bloc">
         <h2>{t('pw.withdraw')}</h2>
-        <p className="small">{t('pw.withdrawRules', { min: formatXof(params.retrait_min_xof), d: params.retrait_delai_jours })}</p>
+        <p className="small">{t('pw.withdrawRules', { min: xof(params.retrait_min_xof), d: params.retrait_delai_jours })}</p>
 
         {enCours ? (
           <div className="pw-en-cours" role="status">
-            {t('pw.pendingOne', { x: formatXof(enCours.montant_xof), m: nomMethode(enCours.methode), date: date(enCours.echeance_le) })}
+            {t('pw.pendingOne', { x: xof(enCours.montant_xof), m: nomMethode(enCours.methode), date: date(enCours.echeance_le) })}
           </div>
         ) : !certifie ? (
           <>
@@ -118,7 +120,7 @@ export function Portefeuille({
         ) : (
           <form className="col" onSubmit={(e) => { e.preventDefault(); void retirer(); }}>
             <label className="pw-champ">
-              <span>{t('pw.amount')}</span>
+              <span>{t('pw.amount')} · FCFA</span>
               <input type="number" inputMode="numeric" min={params.retrait_min_xof} max={solde} step={1} value={montant} onChange={(e) => setMontant(e.target.value)} placeholder={String(params.retrait_min_xof)} required />
             </label>
             <label className="pw-champ">

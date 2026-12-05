@@ -15,6 +15,7 @@ import type { Carte } from '@/components/Pile';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { PhotoChat, Vocal, formatAudio, reduirePhoto } from '@/components/MediaChat';
 import { FeuilleCadeau } from '@/components/FeuilleCadeau';
+import { catalogueEnMemoire, chargerCatalogue, fixerSolde } from '@/lib/portefeuilleClient';
 import { iconeCadeau, imageCadeau } from '@/lib/cadeaux';
 
 export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; edited_at?: string | null; media_path?: string | null; media_type?: 'audio' | 'image' | null; media_ms?: number | null; cadeau_id?: string | null; etat?: 'envoi' | 'echec' };
@@ -84,6 +85,7 @@ export function Chat({
   const [feuilleCadeau, setFeuilleCadeau] = useState(false);
   const [cadeauEnvoi, setCadeauEnvoi] = useState(false);
   const [cadeauErr, setCadeauErr] = useState<string>();
+  const [cadeauCode, setCadeauCode] = useState<string>();
 
   type Trad = { etat: 'charge' | 'ok' | 'meme' | 'erreur'; texte?: string; montre: boolean };
   const [trads, setTrads] = useState<Record<string, Trad>>({});
@@ -240,13 +242,30 @@ export function Chat({
     const el = zone.current; if (el) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 120)}px`; }
   }
 
-  /** Offrir un cadeau dans la conversation : `envoyer_cadeau` débite et écrit le message-cadeau en une seule transaction. */
+  const offrirEnCours = useRef(false);
+  // Catalogue et solde préchargés dès l'ouverture de la conversation : la feuille cadeau s'ouvre pleine.
+  useEffect(() => { void chargerCatalogue().then(() => undefined, () => undefined); }, []);
+  /**
+   * Offrir un cadeau dans la conversation, instantanément : la feuille se referme et la bulle-cadeau apparaît tout de suite
+   * (« en envoi ») ; `envoyer_cadeau` débite et écrit le message-cadeau en une seule transaction, puis la bulle réelle
+   * remplace la bulle provisoire (dédoublonnée par id). Si la base refuse, rien n'a été débité : la bulle disparaît
+   * et la feuille se rouvre avec l'explication (recharge proposée si le solde manque).
+   */
   async function offrirCadeau(cadeau: string, message: string) {
-    if (cadeauEnvoi) return;
+    if (cadeauEnvoi || offrirEnCours.current) return;
+    offrirEnCours.current = true;
+    setCadeauErr(undefined); setCadeauCode(undefined);
+    setFeuilleCadeau(false);
+    const tmp = `tmp-${Date.now()}`;
+    const info = catalogueEnMemoire()?.find((c) => c.id === cadeau);
+    setMsgs((l) => [...l, { id: tmp, sender_id: moi, body: message || '', created_at: new Date().toISOString(), read_at: null, cadeau_id: cadeau, etat: 'envoi' }]);
+    if (info) setCadeauxMsg((d) => ({ ...d, [tmp]: { code: info.code, nom: info.nom } }));
+    procheBas.current = true;
     setCadeauEnvoi(true);
-    setCadeauErr(undefined);
     const { data, error } = await sb.rpc('envoyer_cadeau', { p_cadeau: cadeau, p_pour: autreId, p_cible_type: 'match', p_cible_id: matchId, p_message: message || null });
     setCadeauEnvoi(false);
+    offrirEnCours.current = false;
+    const retirer = () => { setMsgs((l) => l.filter((x) => x.id !== tmp)); setCadeauxMsg((d) => { const n = { ...d }; delete n[tmp]; return n; }); };
     if (error) {
       // La base lève des erreurs nommées (SQLSTATE P0001) : le code est dans `message`.
       const code = error.message ?? '';
@@ -260,22 +279,22 @@ export function Chat({
         compte_inactif: t('e.inactive'),
         verification_requise: t('e.verif'),
       };
-      setCadeauErr(traduit[code] ?? t('fil.giftErr'));
+      retirer();
+      setCadeauErr(traduit[code] ?? t('fil.giftErr')); setCadeauCode(code);
+      setFeuilleCadeau(true);
       return;
     }
-    setFeuilleCadeau(false);
-    const r = data as { id?: string; message_id?: string | null };
+    const r = data as { id?: string; message_id?: string | null; solde_xof?: number };
+    if (typeof r?.solde_xof === 'number') fixerSolde(r.solde_xof);
     // Push + cloche au destinataire (une alerte par cadeau, jamais le mot d'accompagnement) ; silencieux en cas d'échec.
     if (r?.id) void fetch('/api/notif/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ matchId, kind: 'cadeau', cadeauId: r.id }) }).catch(() => undefined);
-    // Le message arrive aussi par Realtime ; on l'ajoute tout de suite pour un affichage instantané (dédoublonné par id).
-    if (r?.message_id) {
-      const { data: ligne } = await sb.from('messages').select(COLS).eq('id', r.message_id).maybeSingle();
-      if (ligne) {
-        const m = ligne as Msg;
-        setMsgs((l) => (l.some((x) => x.id === m.id) ? l : [...l, m]));
-        void resoudreCadeaux([m]);
-      }
-    }
+    // La bulle réelle remplace la provisoire ; elle arrive aussi par Realtime (dédoublonnée par id).
+    const { data: ligne } = r?.message_id ? await sb.from('messages').select(COLS).eq('id', r.message_id).maybeSingle() : { data: null };
+    if (!ligne) { retirer(); return; }
+    const m = ligne as Msg;
+    setMsgs((l) => { const sans = l.filter((x) => x.id !== tmp); return sans.some((x) => x.id === m.id) ? sans : [...sans, m]; });
+    setCadeauxMsg((d) => { const n = { ...d }; delete n[tmp]; return n; });
+    void resoudreCadeaux([m]);
   }
 
   async function poster(body: string, cite: string | null, tmp: string) {
@@ -811,6 +830,7 @@ export function Chat({
           contexte="chat"
           envoi={cadeauEnvoi}
           erreur={cadeauErr}
+          sansBalance={cadeauCode === 'solde_insuffisant'}
           onClose={() => { setFeuilleCadeau(false); setCadeauErr(undefined); }}
           onEnvoyer={offrirCadeau}
         />

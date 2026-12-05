@@ -8,7 +8,7 @@ import { MoiOnglets } from '@/components/MoiOnglets';
 import { CarteParrainage } from '@/components/CarteParrainage';
 import { CarteAmbassadeur, type AmbassadeurInfo } from '@/components/CarteAmbassadeur';
 import { codeParrainDe } from '@/lib/parrainage';
-import { formatXof } from '@/lib/cadeaux';
+import { Montant } from '@/components/Devise';
 import { lireTarifs } from '@/lib/tarifs';
 import { MemberNav } from '@/components/MemberNav';
 import { PaiementBandeau } from '@/components/PaiementBandeau';
@@ -136,7 +136,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           <span className="moi-pw-ico" aria-hidden="true"><WalletIcon size={22} /></span>
           <span className="moi-pw-txt">
             <small>{t('me.wallet')}</small>
-            <b>{formatXof(portefeuille?.solde_xof ?? 0)} FCFA</b>
+            <b><Montant xof={portefeuille?.solde_xof ?? 0} loc={t.lang} /></b>
           </span>
           <span className="moi-pw-cta">{t('pw.topup')}</span>
         </Link>

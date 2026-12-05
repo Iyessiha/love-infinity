@@ -349,6 +349,25 @@
 .cd-grille b{font-size:18px;color:var(--prune)}
 .cd-grille small{font-size:15px;line-height:1.5;color:var(--doux);font-weight:600}
 .cd-transparence{margin:28px 0 0;padding:16px 20px;border-left:4px solid var(--or);background:rgba(255,255,255,.75);border-radius:0 16px 16px 0;font-size:14.5px;line-height:1.55;color:var(--doux);max-width:84ch}
+/* Aperçu du catalogue : pastille, bandeau de stickers qui défile (doublé pour boucler), cartes relevées au survol */
+.cd-pastille{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid var(--trait);color:var(--prune);font-size:13px;font-weight:800}
+.cd-pastille svg{color:var(--or)}
+.cd-vitrine{margin:32px 0 0}
+.cd-vitrine-masque{overflow:hidden;padding:10px 0 16px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.cd-rail{list-style:none;margin:0;padding:0 14px 0 0;display:flex;gap:14px;width:max-content;animation:cd-defile 56s linear infinite}
+.cd-rail:hover,.cd-rail:focus-within{animation-play-state:paused}
+@keyframes cd-defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.cd-sticker{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;width:138px;padding:14px 10px 12px;background:#fff;border:1px solid var(--trait);border-radius:22px;box-shadow:0 18px 34px -26px rgba(74,14,46,.5);transition:transform .2s,box-shadow .2s}
+.cd-sticker:hover{transform:translateY(-5px);box-shadow:0 26px 40px -26px rgba(232,135,58,.55)}
+.cd-sticker img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(74,14,46,.28))}
+.cd-sticker b{font-size:14.5px;line-height:1.2;color:var(--prune);text-align:center;min-height:2.4em;display:flex;align-items:center}
+.cd-sticker small{font-size:13.5px;font-weight:800;color:var(--or)}
+.cd-vitrine-note{margin:0;font-size:14px;line-height:1.5;color:var(--doux);font-weight:600}
+.cd-grille li{transition:transform .2s,box-shadow .2s,border-color .2s}
+.cd-grille li:hover{transform:translateY(-3px);border-color:#F0C9A6;box-shadow:0 28px 44px -30px rgba(74,14,46,.45)}
+.cd-grille li:nth-child(2){border-color:#E8873A;background:linear-gradient(160deg,#FFF6EC,#fff)}
+@media (prefers-reduced-motion:reduce){.cd-rail{animation:none}.cd-vitrine-masque{overflow-x:auto;-webkit-mask-image:none;mask-image:none}}
+@media (max-width:600px){.cd-sticker{width:118px;padding:12px 8px 10px}.cd-sticker img{width:64px;height:64px}.cd-sticker b{font-size:13px}}
 @media (max-width:1100px){.lp2-bento .b.g{flex-direction:column;align-items:stretch}.lp2-cadeau-visuel{width:100%;flex-direction:row;justify-content:center;align-items:flex-start;gap:20px}}
 @media (max-width:900px){.lp2-bento .b.g{grid-column:auto}.cd-section{padding-block:64px}.cd-grille{grid-template-columns:1fr}}
 @media (max-width:560px){.lp2-cadeau-faits{grid-template-columns:1fr}.lp2-cadeau-visuel{flex-direction:column;align-items:center}}

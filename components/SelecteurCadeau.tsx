@@ -1,7 +1,8 @@
 'use client';
 import { Fragment } from 'react';
 import { useT } from '@/components/I18n';
-import { formatXof, iconeCadeau, imageCadeau, PALIERS_ANIMES, palierCadeau, type CadeauCatalogue } from '@/lib/cadeaux';
+import { iconeCadeau, imageCadeau, PALIERS_ANIMES, palierCadeau, type CadeauCatalogue } from '@/lib/cadeaux';
+import { useMontant } from '@/components/Devise';
 
 /**
  * Grille des stickers du catalogue, triés par prix et regroupés par palier (petites attentions → exceptionnels).
@@ -13,6 +14,7 @@ export function SelecteurCadeau({ catalogue, choisi, onChoisir }: {
   onChoisir: (id: string) => void;
 }) {
   const t = useT();
+  const montant = useMontant();
   const trie = [...(catalogue ?? [])].sort((a, b) => a.prix_xof - b.prix_xof);
   return (
     <div className="fil-cadeaux-grille">
@@ -34,7 +36,7 @@ export function SelecteurCadeau({ catalogue, choisi, onChoisir }: {
                 ? <img src={illustation} alt="" width={76} height={76} loading="lazy" style={{ animationDelay: `${(i % 3) * -0.85}s` }} />
                 : <i aria-hidden="true">{iconeCadeau(c.icone)}</i>}
               <b>{c.nom}</b>
-              <small>{formatXof(c.prix_xof)} FCFA</small>
+              <small>{montant(c.prix_xof)}</small>
             </button>
           </Fragment>
         );

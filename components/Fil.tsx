@@ -7,6 +7,9 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { SwitchFil } from '@/components/SwitchFil';
 import { SelecteurCadeau } from '@/components/SelecteurCadeau';
+import { FeuilleRecharge } from '@/components/FeuilleRecharge';
+import { useMontant } from '@/components/Devise';
+import { catalogueEnMemoire, chargerCatalogue, fixerSolde, soldeEnMemoire, useSolde } from '@/lib/portefeuilleClient';
 import { PublierFil } from '@/components/PublierFil';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import {
@@ -79,6 +82,7 @@ export function Fil({
   solde?: number | null;
 }) {
   const t = useT();
+  const montant = useMontant();
   const enLigne = usePresenceEnLigne();
   const entrees: Entree[] = [];
   items.forEach((it, i) => {
@@ -112,17 +116,20 @@ export function Fil({
   const [cadeauMsg, setCadeauMsg] = useState('');
   const [cadeauEnvoi, setCadeauEnvoi] = useState(false);
   const [cadeauErr, setCadeauErr] = useState<string>();
+  const [recharge, setRecharge] = useState(false);
   const [cadeauPop, setCadeauPop] = useState<CadeauPop | null>(null);
   const popTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Solde affiché dans le sélecteur de cadeaux : valeur serveur, décrémentée localement après un envoi.
-  const [soldeLocal, setSoldeLocal] = useState<number | null>(solde);
-  useEffect(() => setSoldeLocal(solde), [solde]);
+  // Solde affiché dans le sélecteur de cadeaux : valeur serveur d'emblée, puis partagé avec les autres écrans
+  // (lib/portefeuilleClient) — décrémenté dès qu'un cadeau part, ici ou ailleurs.
+  const soldeLocal = useSolde();
+  useEffect(() => { if (solde !== null && soldeEnMemoire() === null) fixerSolde(solde); }, [solde]);
   // Vues de mes publications (compteur pour tous, prénoms pour les abonnés — même règle que les stories).
   const [vues, setVues] = useState<Record<string, { nb: number; noms: { id: string; prenom: string }[] }>>({});
   const [vuesPour, setVuesPour] = useState<ItemFil | null>(null);
   // Compteurs affichés : valeur serveur (props) jusqu'au premier retour RPC (état local).
   const cpt = (it: ItemFil) => compteurs[it.id] ?? { likes: it.likes ?? 0, commentaires: it.commentaires ?? 0, jai_like: it.jai_like ?? false };
   const cadeauxDe = (it: ItemFil) => cadeauxPost[it.id] ?? it.cadeaux ?? [];
+  const prixChoisi = cadeauCatalogue?.find((c) => c.id === cadeauChoisi)?.prix_xof ?? 0;
   /** Traduit un code d'erreur RPC en message ; sinon message par défaut. */
   const codeEnMessage = (code: string, fallback: string) => {
     const m: Record<string, string> = {
@@ -327,43 +334,59 @@ export function Fil({
     });
   }
 
-  async function ouvrirCadeau(it: ItemFil) {
+  function ouvrirCadeau(it: ItemFil) {
     setCadeauCible(it);
     setCadeauChoisi(null);
     setCadeauMsg('');
     setCadeauErr(undefined);
-    if (cadeauCatalogue) return;
-    const { data, error } = await supabaseBrowser().from('cadeaux_catalogue').select('id,code,nom,icone,prix_xof').eq('actif', true).order('ordre');
-    if (error) { setCadeauCible(null); return setInfo({ msg: t('fil.giftErr') }); }
-    setCadeauCatalogue((data ?? []) as CadeauCatalogue[]);
+    // Catalogue déjà en mémoire : la feuille s'affiche pleine ; sinon un seul chargement (partagé avec Découvrir et les conversations).
+    const deja = catalogueEnMemoire();
+    if (deja) { setCadeauCatalogue(deja); return; }
+    chargerCatalogue()
+      .then(setCadeauCatalogue)
+      .catch(() => { setCadeauCible(null); setInfo({ msg: t('fil.giftErr') }); });
   }
 
+  /**
+   * Envoi instantané : la feuille se referme, le sticker s'affiche sous la publication et l'effet joue tout de suite ;
+   * `envoyer_cadeau` (débit + enregistrement, une seule transaction) tourne en parallèle. Si la base refuse,
+   * le sticker disparaît, la feuille se rouvre avec l'explication (et la recharge proposée si le solde manque).
+   */
   async function envoyerCadeau() {
     const it = cadeauCible;
     const c = cadeauCatalogue?.find((x) => x.id === cadeauChoisi);
+    const mot = cadeauMsg.trim();
     if (!it || !c || cadeauEnvoi) return;
     setCadeauEnvoi(true);
     setCadeauErr(undefined);
-    const { data, error } = await supabaseBrowser().rpc('envoyer_cadeau', { p_cadeau: c.id, p_pour: it.user_id, p_cible_type: 'post', p_cible_id: it.id, p_message: cadeauMsg.trim() || null });
-    setCadeauEnvoi(false);
-    if (error) {
-      // La base lève des erreurs nommées (SQLSTATE P0001) : le code est dans `message`.
-      const code = error.message ?? '';
-      if (code === 'solde_insuffisant') return setCadeauErr(t('fil.giftNoBalance'));
-      if (code === 'limite_cadeaux' || code === 'plafond_atteint') return setCadeauErr(t('fil.giftLimit'));
-      return setCadeauErr(codeEnMessage(code, t('fil.giftErr')));
-    }
     setCadeauCible(null);
-    setSoldeLocal((s) => (s === null ? null : Math.max(0, s - c.prix_xof)));
+    const tmp = `tmp-${Date.now()}`;
+    setCadeauxPost((m) => ({ ...m, [it.id]: [...cadeauxDe(it), { id: tmp, de_prenom: t('fil.moi'), icone: c.icone, nom: c.nom, est_moi: true }] }));
+    fixerSolde(soldeLocal === null ? null : Math.max(0, soldeLocal - c.prix_xof));
     // Effet « façon TikTok » : l'illustration monte en grand avec halo et étincelles ; plus le cadeau est cher,
     // plus l'effet est ample (plein écran dès 5 000 FCFA, rayons tournants dès 20 000).
     const palier = palierCadeau(c.prix_xof);
     setCadeauPop({ img: imageCadeau(c.icone, 640), emoji: iconeCadeau(c.icone), nom: c.nom, palier });
     if (popTimer.current) clearTimeout(popTimer.current);
     popTimer.current = setTimeout(() => setCadeauPop(null), DUREE_EFFET[palier]);
+    const { data, error } = await supabaseBrowser().rpc('envoyer_cadeau', { p_cadeau: c.id, p_pour: it.user_id, p_cible_type: 'post', p_cible_id: it.id, p_message: mot || null });
+    setCadeauEnvoi(false);
+    if (error) {
+      // La base lève des erreurs nommées (SQLSTATE P0001) : le code est dans `message`. Rien n'a été débité.
+      setCadeauxPost((m) => ({ ...m, [it.id]: (m[it.id] ?? []).filter((x) => x.id !== tmp) }));
+      fixerSolde(soldeLocal);
+      setCadeauCible(it); setCadeauChoisi(c.id); setCadeauMsg(mot);
+      const code = error.message ?? '';
+      if (code === 'solde_insuffisant') return setCadeauErr(t('fil.giftNoBalance'));
+      if (code === 'limite_cadeaux' || code === 'plafond_atteint') return setCadeauErr(t('fil.giftLimit'));
+      return setCadeauErr(codeEnMessage(code, t('fil.giftErr')));
+    }
+    const res = data as { id: string; solde_xof?: number };
+    // L'identifiant réel remplace l'identifiant provisoire (le push a besoin du vrai) ; le solde exact vient de la base.
+    setCadeauxPost((m) => ({ ...m, [it.id]: (m[it.id] ?? []).map((x) => (x.id === tmp ? { ...x, id: res.id } : x)) }));
+    if (typeof res.solde_xof === 'number') fixerSolde(res.solde_xof);
     // Push « compte » au destinataire (dédupliqué par `cadeau:<id>`) ; silencieux en cas d'échec.
-    void fetch('/api/cadeau/notifier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: (data as { id: string }).id }) }).catch(() => undefined);
-    setCadeauxPost((m) => ({ ...m, [it.id]: [...cadeauxDe(it), { id: (data as { id: string }).id, de_prenom: t('fil.moi'), icone: c.icone, nom: c.nom, est_moi: true }] }));
+    void fetch('/api/cadeau/notifier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: res.id }) }).catch(() => undefined);
     setInfo({ msg: t('fil.giftSent', { name: it.prenom }) });
   }
 
@@ -794,31 +817,37 @@ export function Fil({
                 {cadeauErr && (
                   <div className="alert" role="alert">
                     {cadeauErr}{' '}
-                    {cadeauErr === t('fil.giftNoBalance') && <Link href="/moi/portefeuille">{t('fil.giftOk')}</Link>}
+                    {cadeauErr === t('fil.giftNoBalance') && <button type="button" className="lien-bouton" onClick={() => setRecharge(true)}>{t('fil.giftOk')}</button>}
                   </div>
                 )}
-                {/* Solde connu : rappelé ici, en rouge si le cadeau choisi le dépasse. */}
+                {/* Solde connu : rappelé ici, en rouge si le cadeau choisi le dépasse — et la recharge proposée sur place. */}
                 {soldeLocal !== null && (
-                  <p className={`fil-solde${(cadeauCatalogue?.find((c) => c.id === cadeauChoisi)?.prix_xof ?? 0) > soldeLocal ? ' court' : ''}`}>
-                    <WalletIcon size={15} /> {t('fil.balance', { x: `${formatXof(soldeLocal)} FCFA` })}
-                    {' '}· <Link href="/moi/portefeuille">{t('fil.giftOk')}</Link>
+                  <p className={`fil-solde${prixChoisi > soldeLocal ? ' court' : ''}`}>
+                    <WalletIcon size={15} /> {t('fil.balance', { x: montant(soldeLocal) })}
+                    {' '}· {prixChoisi > soldeLocal ? <button type="button" className="lien-bouton" onClick={() => setRecharge(true)}>{t('rc.short', { x: montant(prixChoisi - soldeLocal) })}</button> : <Link href="/moi/portefeuille">{t('fil.giftOk')}</Link>}
                   </p>
                 )}
                 <p>{t('fil.giftNote', { name: cadeauCible.prenom })}</p>
                 <div className="fil-comp-actions">
                   <button type="button" className="annule" onClick={() => setCadeauCible(null)}>{t('fil.cancel')}</button>
-                  <button
-                    type="button"
-                    className="fil-publier"
-                    disabled={!cadeauChoisi || cadeauEnvoi}
-                    onClick={() => void envoyerCadeau()}
-                  >
-                    <GiftIcon size={17} /> {cadeauChoisi ? t('fil.giftSend', { x: `${formatXof(cadeauCatalogue?.find((c) => c.id === cadeauChoisi)?.prix_xof ?? 0)} FCFA` }) : t('fil.gift')}
-                  </button>
+                  {prixChoisi > (soldeLocal ?? 0) && soldeLocal !== null
+                    ? <button type="button" className="fil-publier" onClick={() => setRecharge(true)}><WalletIcon size={17} /> {t('fil.giftOk')}</button>
+                    : (
+                      <button
+                        type="button"
+                        className="fil-publier"
+                        disabled={!cadeauChoisi || cadeauEnvoi}
+                        onClick={() => void envoyerCadeau()}
+                      >
+                        <GiftIcon size={17} /> {cadeauChoisi ? t('fil.giftSend', { x: montant(prixChoisi) }) : t('fil.gift')}
+                      </button>
+                    )}
                 </div>
               </div>
             </div>
           )}
+
+          {recharge && <FeuilleRecharge manque={prixChoisi > (soldeLocal ?? 0) ? prixChoisi - (soldeLocal ?? 0) : undefined} onClose={() => setRecharge(false)} />}
 
           {signal && (
             <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t('fil.report')} onClick={() => setSignal(null)}>

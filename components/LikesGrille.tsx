@@ -8,7 +8,8 @@ import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { FlowerIcon, GiftIcon, HeartIcon, LockIcon, MsgIcon, PinIcon, ShieldIcon, XIcon } from '@/components/Icons';
 import { useT } from '@/components/I18n';
 import { lieu } from '@/lib/pays';
-import { estMisEnAvant, formatXof, iconeCadeau, imageCadeau } from '@/lib/cadeaux';
+import { estMisEnAvant, iconeCadeau, imageCadeau } from '@/lib/cadeaux';
+import { useMontant } from '@/components/Devise';
 
 /** Cadeau d'attention joint à un like : mis en avant dans la file, révélé même sans Premium. */
 export type CadeauRecu = { id: string; nom: string; icone: string; prix: number; net: number; creeLe: string; remercie: boolean };
@@ -40,6 +41,7 @@ export function LikesGrille({
 }) {
   const router = useRouter();
   const t = useT();
+  const montant = useMontant();
   const presences = usePresenceEnLigne();
   const [filtre, setFiltre] = useState<FiltreLike>('tous');
   const [faits, setFaits] = useState<Record<string, 'match' | 'pass'>>({});
@@ -214,12 +216,12 @@ export function LikesGrille({
                 <div className="lk-badges-top">
                   {l.recent && !cadeau && <span className="lk-pill-new">{t('likes.newTag')}</span>}
                   {cadeau && (
-                    <span className="lk-pill-cadeau" title={t('likes.giftAria', { name: cadeau.nom, x: `${formatXof(cadeau.prix)} FCFA` })}>
+                    <span className="lk-pill-cadeau" title={t('likes.giftAria', { name: cadeau.nom, x: montant(cadeau.prix) })}>
                       {imageCadeau(cadeau.icone, 192)
                         // eslint-disable-next-line @next/next/no-img-element
                         ? <img src={imageCadeau(cadeau.icone, 192)} alt="" width={20} height={20} />
                         : <i aria-hidden="true">{iconeCadeau(cadeau.icone)}</i>}
-                      {cadeau.nom} · {formatXof(cadeau.prix)}
+                      {cadeau.nom} · {montant(cadeau.prix)}
                     </span>
                   )}
                   {(l.niveau ?? 0) >= 2 && (
@@ -241,7 +243,7 @@ export function LikesGrille({
                   </button>
 
                   {l.note && <span className="lk-note">« {l.note} »</span>}
-                  {cadeau && <span className="lk-cadeau-net"><GiftIcon size={12} /> {t('likes.giftNet', { x: `${formatXof(cadeau.net)} FCFA` })}</span>}
+                  {cadeau && <span className="lk-cadeau-net"><GiftIcon size={12} /> {t('likes.giftNet', { x: montant(cadeau.net) })}</span>}
 
                   {!etat && (
                     <div className="lk-act">

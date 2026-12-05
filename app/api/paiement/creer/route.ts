@@ -12,6 +12,8 @@ const Body = z.object({
   mois: z.union([z.literal(1), z.literal(3), z.literal(6), z.literal(12)]).default(1),
   code: z.string().max(24).optional(),
   montant: z.number().int().optional(),
+  // Page membre d'où part la recharge (feuille « Recharger » de Découvrir, du Fil, d'une conversation) : on y revient après paiement.
+  retour: z.string().regex(/^\/(decouvrir|fil|likes|matchs|vip)(\/[A-Za-z0-9-]+)?$/).optional(),
 }).superRefine((v, c) => {
   if (v.type === 'abonnement' && !v.plan) c.addIssue({ code: 'custom', path: ['plan'], message: 'plan requis' });
   if (v.type === 'recharge' && v.montant === undefined) c.addIssue({ code: 'custom', path: ['montant'], message: 'montant requis' });
@@ -42,9 +44,10 @@ export async function POST(req: Request) {
       .select('id').single();
     if (error || !ligne) return rep(500, { ok: false, message: t('err.pay') });
     try {
+      const retour = p.data.retour ?? '/moi/portefeuille';
       const g = await creerPaiement({
         amount: montant, description: 'Love Infinity – Recharge portefeuille', email: user.email, pays: profil.pays,
-        successUrl: `${site}/moi/portefeuille?paiement=ok`, errorUrl: `${site}/moi/portefeuille?paiement=echec`,
+        successUrl: `${site}${retour}?paiement=ok`, errorUrl: `${site}${retour}?paiement=echec`,
         metadata: { type: 'recharge', recharge_id: ligne.id, user_id: user.id },
       });
       await admin.from('recharges').update({ genius_id: String(g.id), genius_reference: g.reference }).eq('id', ligne.id);

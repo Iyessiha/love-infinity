@@ -339,6 +339,10 @@ export const D: Record<string, [string, string]> = {
   // Paramètres
   'set.title': ['Paramètres', 'Settings'],
   'set.language': ['Langue', 'Language'],
+  'set.deviseT': ['Devise d’affichage', 'Display currency'],
+  'set.deviseP': ['Les montants de l’application s’affichent dans cette devise. Le prix de référence et le paiement restent en FCFA.', 'Amounts across the app are shown in this currency. The reference price and the payment remain in FCFA.'],
+  'set.deviseNote': ['Montants indicatifs, convertis du prix en FCFA.', 'Indicative amounts, converted from the price in FCFA.'],
+  'set.deviseErr': ['Impossible d’enregistrer la devise. Réessaie.', 'Could not save the currency. Try again.'],
   'set.languageP': ['La langue de toute l’application.', 'The language used across the whole app.'],
   'set.account': ['Compte', 'Account'],
   'set.email': ['Adresse email', 'Email address'],
@@ -1403,6 +1407,15 @@ D['fil.giftsN.n'] = ['{n} cadeaux', '{n} gifts'];
 D['fil.giftNoBalance'] = ['Solde insuffisant. Recharge ton portefeuille pour offrir un cadeau.', 'Not enough balance. Top up your wallet to send a gift.'];
 D['fil.giftNoBalance2'] = ['Solde insuffisant pour ce cadeau.', 'Not enough balance for this gift.'];
 D['fil.giftOk'] = ['Recharger', 'Top up'];
+// Feuille « Recharger » sur place (solde insuffisant) et retour de paiement
+D['rc.title'] = ['Recharger mon portefeuille', 'Top up my wallet'];
+D['rc.sub'] = ['Choisis un montant : tu passes par GeniusPay (Orange Money, Wave, MTN MoMo, Moov, carte). Ton solde est crédité dès la confirmation, et tu reviens ici pour offrir ton cadeau.', 'Pick an amount: you pay through GeniusPay (Orange Money, Wave, MTN MoMo, Moov, card). Your balance is credited on confirmation, and you come back here to send your gift.'];
+D['rc.missing'] = ['Il te manque {x} pour ce cadeau. Recharge par Mobile Money ou par carte : tu reviens ici aussitôt après.', 'You are {x} short for this gift. Top up via Mobile Money or card: you come right back here after.'];
+D['rc.short'] = ['Il te manque {x} · Recharger', '{x} short · Top up'];
+D['rc.later'] = ['Plus tard', 'Later'];
+D['rc.wallet'] = ['Voir mon portefeuille', 'Open my wallet'];
+D['pay.backOk'] = ['Paiement confirmé : ton solde est à jour.', 'Payment confirmed: your balance is up to date.'];
+D['pay.backKo'] = ['Paiement non abouti : aucun montant n’a été débité.', 'Payment not completed: nothing was charged.'];
 D['fil.balance'] = ['Solde : {x}', 'Balance: {x}'];
 D['fil.moi'] = ['Moi', 'Me'];
 // Like social d'une publication : une fleur (le cœur rouge reste le like dating).
@@ -1428,7 +1441,7 @@ D['pub.flowers'] = ['Fleurs', 'Flowers'];
 D['pub.comments'] = ['Commentaires', 'Comments'];
 D['pub.gifts'] = ['Cadeaux', 'Gifts'];
 D['pub.received'] = ['FCFA reçus', 'FCFA received'];
-D['pub.receivedN'] = ['{x} FCFA reçus sur cette publication', '{x} FCFA received on this post'];
+D['pub.receivedN'] = ['{x} reçus sur cette publication', '{x} received on this post'];
 D['pub.all'] = ['Tout', 'All'];
 D['pub.story'] = ['Stories', 'Stories'];
 D['pub.fil'] = ['Fil', 'Feed'];
@@ -1460,7 +1473,7 @@ D['pw.topup'] = ['Recharger', 'Top up'];
 D['pw.topupText'] = ['Choisis un montant : tu passes par GeniusPay (Orange Money, Wave, MTN MoMo, Moov, carte). Ton solde est crédité dès la confirmation du paiement.', 'Pick an amount: you pay through GeniusPay (Orange Money, Wave, MTN MoMo, Moov, card). Your balance is credited once the payment is confirmed.'];
 D['pw.topupGo'] = ['Payer {x}', 'Pay {x}'];
 D['pw.withdraw'] = ['Retirer mes gains', 'Withdraw my earnings'];
-D['pw.withdrawRules'] = ['Minimum {min} FCFA · versement sous {d} jours après validation · identité certifiée (niveau 3) requise.', 'Minimum {min} FCFA · paid within {d} days after approval · certified identity (level 3) required.'];
+D['pw.withdrawRules'] = ['Minimum {min} · versement sous {d} jours après validation · identité certifiée (niveau 3) requise.', 'Minimum {min} · paid within {d} days after approval · certified identity (level 3) required.'];
 D['pw.withdrawVerify'] = ['Certifier mon identité', 'Certify my identity'];
 D['pw.withdrawVerifyText'] = ['Pour retirer, ton identité doit être certifiée (niveau 3 : pièce d’identité acceptée par l’équipe).', 'To withdraw, your identity must be certified (level 3: ID document accepted by the team).'];
 D['pw.amount'] = ['Montant (FCFA)', 'Amount (FCFA)'];
@@ -1470,7 +1483,7 @@ D['pw.coordsPh'] = ['Ex. +225 07 00 00 00 00', 'E.g. +225 07 00 00 00 00'];
 D['pw.ask'] = ['Demander le retrait', 'Request withdrawal'];
 D['pw.asking'] = ['Envoi…', 'Sending…'];
 D['pw.asked'] = ['Retrait demandé. Il sera examiné par l’équipe, puis versé sous {d} jours.', 'Withdrawal requested. The team reviews it, then pays within {d} days.'];
-D['pw.pendingOne'] = ['Un retrait est en cours : {x} FCFA par {m}, échéance le {date}. Tu ne peux pas en demander un autre avant sa validation.', 'A withdrawal is in progress: {x} FCFA via {m}, due on {date}. You can’t request another one before it is processed.'];
+D['pw.pendingOne'] = ['Un retrait est en cours : {x} par {m}, échéance le {date}. Tu ne peux pas en demander un autre avant sa validation.', 'A withdrawal is in progress: {x} via {m}, due on {date}. You can’t request another one before it is processed.'];
 D['pw.history'] = ['Historique', 'History'];
 D['pw.empty'] = ['Aucun mouvement pour l’instant.', 'No activity yet.'];
 D['pw.how'] = ['Comment ça marche : recharge ton portefeuille, offre des cadeaux 🌹 sur le Fil — le destinataire reçoit 80 % du montant — et retire tes gains une fois ton identité certifiée.', 'How it works: top up your wallet, send gifts 🌹 on the feed — the recipient gets 80% of the price — and withdraw your earnings once your identity is certified.'];

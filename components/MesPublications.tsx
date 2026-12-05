@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { Check, EyeIcon, FlowerIcon, GiftIcon, MsgIcon, TrashIcon } from '@/components/Icons';
-import { formatXof, iconeCadeau, imageCadeau } from '@/lib/cadeaux';
+import { iconeCadeau, imageCadeau } from '@/lib/cadeaux';
+import { useMontant } from '@/components/Devise';
 
 export type Publication = {
   id: string;
@@ -37,6 +38,7 @@ function expiration(p: Publication, t: ReturnType<typeof useT>) {
 /** Mes publications actives (stories 24 h et posts du Fil 7 j) : vues, fleurs, commentaires, cadeaux reçus, suppression. */
 export function MesPublications({ items }: { items: Publication[] }) {
   const t = useT();
+  const montant = useMontant();
   const router = useRouter();
   const [liste, setListe] = useState(items);
   useEffect(() => setListe(items), [items]);
@@ -68,7 +70,7 @@ export function MesPublications({ items }: { items: Publication[] }) {
         <div><b>{totaux.vues}</b><small>{t('pub.views')}</small></div>
         <div><b>{totaux.fleurs}</b><small>{t('pub.flowers')}</small></div>
         <div><b>{totaux.cadeaux}</b><small>{t('pub.gifts')}</small></div>
-        <div><b>{formatXof(totaux.xof)}</b><small>{t('pub.received')}</small></div>
+        <div><b>{montant(totaux.xof)}</b><small>{t('pub.received')}</small></div>
       </div>
 
       {liste.length > 0 && (
@@ -129,7 +131,7 @@ export function MesPublications({ items }: { items: Publication[] }) {
                       ))}
                     </div>
                   )}
-                  {xof > 0 && <p className="pub-xof">{t('pub.receivedN', { x: `${formatXof(xof)} FCFA` })}</p>}
+                  {xof > 0 && <p className="pub-xof">{t('pub.receivedN', { x: montant(xof) })}</p>}
                   {vuesPour === p.id && (
                     <div className="pub-vues" role="region" aria-label={t('st.seenBy')}>
                       <b>{t('st.seenBy')}</b>

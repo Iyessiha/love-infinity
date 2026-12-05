@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { LangSwitch, useT } from '@/components/I18n';
+import { ReglageDevise } from '@/components/Devise';
 import { NotifReglages } from '@/components/NotifReglages';
 import { SonsReglage } from '@/components/SonsReglage';
 import { InstallReglage } from '@/components/InstallReglage';
@@ -56,6 +57,11 @@ export function Parametres({ email, pause: pause0, anon: anon0, presence: presen
         <h2>{t('set.language')}</h2>
         <p>{t('set.languageP')}</p>
         <LangSwitch />
+      </section>
+      <section className="reglage">
+        <h2>{t('set.deviseT')}</h2>
+        <p>{t('set.deviseP')}</p>
+        <ReglageDevise />
       </section>
       <section className="reglage">
         <h2>{t('set.pauseT')} <span className="small">· {pause ? t('set.pauseOn') : t('set.pauseOff')}</span></h2>
