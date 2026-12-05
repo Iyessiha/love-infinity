@@ -12,6 +12,8 @@ import { lieu, listePays, nomPays } from '@/lib/pays';
 import { LockIcon, CrownIcon, GiftIcon, HeartIcon, InfoIcon, MicIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, SparklesIcon, XIcon, SendIcon, UndoIcon, BoltIcon, BriefcaseIcon, CapIcon } from '@/components/Icons';
 import { SwitchFil } from '@/components/SwitchFil';
 import { FeuilleCadeau } from '@/components/FeuilleCadeau';
+import { FeuilleRecharge } from '@/components/FeuilleRecharge';
+import { chargerCatalogue, fixerSolde } from '@/lib/portefeuilleClient';
 import { useT } from '@/components/I18n';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -62,12 +64,13 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const [photo, setPhoto] = useState(0);
   const [reste, setReste] = useState(restants);
   const [match, setMatch] = useState<{ c: Carte; id: string | null } | null>(null);
-  const [erreur, setErreur] = useState<{ message: string; abo?: boolean }>();
+  const [erreur, setErreur] = useState<{ message: string; abo?: boolean; code?: string }>();
   const [upsell, setUpsell] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [fiche, setFiche] = useState(false);
   const [ecrire, setEcrire] = useState(false);
   const [cadeauOuvert, setCadeauOuvert] = useState(false);
+  const [recharge, setRecharge] = useState(false);
   const [brouillon, setBrouillon] = useState('');
   const [filtreOuvert, setFiltreOuvert] = useState(false);
   const [dx, setDx] = useState(0);
@@ -86,6 +89,8 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
     return () => { clearTimeout(minuteurInactif.current); evs.forEach((e) => window.removeEventListener(e, reinitialiser)); };
   }, [i]);
   const [mode, setMode] = useState<'' | 'glisse' | 'vole' | 'retour'>('');
+  // Catalogue préchargé : la première feuille cadeau s'ouvre instantanément.
+  useEffect(() => { void chargerCatalogue().then(() => undefined, () => undefined); }, []);
   const [boostJusqua, setBoostJusqua] = useState(boost?.actif_jusqua ?? null);
   const [boostOccupe, setBoostOccupe] = useState(false);
   const depart = useRef<{ x: number } | null>(null);
@@ -114,40 +119,68 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
     (filtres.sit ? 1 : 0) +
     (filtres.vf ? 1 : 0);
 
-  const agir = useCallback(async (action: Action, note?: string, offrande?: Offrande): Promise<boolean> => {
-    if (!c || envoi) return false;
-    setEnvoi(true);
+  // Index courant lisible hors rendu (retour arrière, annulation) et dernière action en route.
+  const iRef = useRef(0);
+  iRef.current = i;
+  const enCours = useRef<{ carte: string; promesse: Promise<boolean> } | null>(null);
+
+  /**
+   * Enregistre le choix sur la carte courante. `immediat` : la pile avance tout de suite et le serveur répond ensuite
+   * (like, passe, cadeau) ; s'il refuse, la carte revient tant qu'on n'a pas déjà agi sur la suivante.
+   * Avec un cadeau, un seul appel atomique (like + débit) : si le cadeau est refusé, le like ne part pas.
+   */
+  const agir = useCallback(async (action: Action, note?: string, offrande?: Offrande, immediat = false): Promise<boolean> => {
+    if (!c || envoi || enCours.current?.carte === c.id) return false;
     setErreur(undefined);
-    try {
-      // Avec un cadeau, un seul appel atomique (like + débit) : si le cadeau est refusé, le like ne part pas.
-      const r = await fetch(offrande ? '/api/cadeau/aimer' : '/api/swipe', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(offrande ? { to: c.id, cadeau: offrande.cadeau, message: offrande.message } : { to: c.id, action, note }),
-      });
-      if (r.status === 401) { router.push('/connexion'); return false; }
-      const j = await r.json();
-      if (!j.ok) { setErreur({ message: j.message, abo: j.code === 'limite' }); if (j.code === 'limite') setUpsell(true); return false; }
-      if (j.restants !== undefined) setReste(j.restants);
-      if (j.match) setMatch({ c, id: j.matchId ?? null });
-      setI((n) => n + 1);
-      setPhoto(0);
-      return true;
-    } catch {
-      setErreur({ message: t('c.netErr') });
-      return false;
-    } finally {
-      setEnvoi(false);
+    const carte = c; const index = i;
+    if (immediat) { setI((n) => n + 1); setPhoto(0); } else setEnvoi(true);
+    const promesse = (async () => {
+      try {
+        const r = await fetch(offrande ? '/api/cadeau/aimer' : '/api/swipe', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(offrande ? { to: carte.id, cadeau: offrande.cadeau, message: offrande.message } : { to: carte.id, action, note }),
+        });
+        if (r.status === 401) { router.push('/connexion'); return false; }
+        const j = await r.json();
+        if (!j.ok) {
+          setErreur({ message: j.message, abo: j.code === 'limite', code: j.code });
+          if (j.code === 'limite') setUpsell(true);
+          if (j.code === 'solde_insuffisant') setRecharge(true);
+          return false;
+        }
+        if (j.restants !== undefined) setReste(j.restants);
+        if (typeof j.cadeau?.solde_xof === 'number') fixerSolde(j.cadeau.solde_xof);
+        if (j.match) setMatch({ c: carte, id: j.matchId ?? null });
+        return true;
+      } catch {
+        setErreur({ message: t('c.netErr') });
+        return false;
+      }
+    })();
+    enCours.current = { carte: carte.id, promesse };
+    const ok = await promesse;
+    if (enCours.current?.promesse === promesse) enCours.current = null;
+    if (!immediat) setEnvoi(false);
+    else if (!ok && iRef.current === index + 1) {
+      // Refusé : la carte revient (elle n'a pas été likée ni débitée).
+      setI(index); setPhoto(0); setMode('retour'); setDx(0);
+      setTimeout(() => setMode(''), 260);
     }
-  }, [c, envoi, router, t]);
+    return ok;
+  }, [c, envoi, router, t, i]);
 
   async function annuler() {
     if (i === 0 || envoi) return;
     if (!abonne) { router.push('/abonnement?plan=essentiel#choix'); return; }
+    // Le swipe précédent est peut-être encore en route : on attend qu'il soit enregistré avant de l'annuler.
+    if (enCours.current) await enCours.current.promesse;
+    const idx = iRef.current;
+    if (idx === 0 || !cartes[idx - 1]) return;
     setEnvoi(true); setErreur(undefined);
-    const { error } = await supabaseBrowser().rpc('annuler_swipe', { p_to: cartes[i - 1].id });
+    const { error } = await supabaseBrowser().rpc('annuler_swipe', { p_to: cartes[idx - 1].id });
     setEnvoi(false);
     if (error) return setErreur({ message: error.message.includes('match_existe') ? t('pile.undoMatch') : t('pile.undoErr') });
-    setI((n) => n - 1); setPhoto(0); setMatch(null);
+    setI(idx - 1); setPhoto(0); setMatch(null);
   }
 
   async function lancerBoost() {
@@ -163,28 +196,36 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const boostAttente = Boolean(boost?.prochain && new Date(boost.prochain) > new Date());
 
   /** Fait sortir la carte puis enregistre le choix ; si la base refuse, la carte revient. */
+  /** Fait sortir la carte, puis la pile avance sans attendre le serveur ; si la base refuse, la carte revient. */
   const envoler = useCallback(async (action: Action) => {
-    if (!c || envoi) return;
+    if (!c || envoi || mode === 'vole') return;
     setFiche(false);
     setCadeauOuvert(false);
     setMode('vole');
     setDx(action === 'like' ? 700 : -700);
+    setEnvoi(true);
     await new Promise((r) => setTimeout(r, 260));
-    const ok = await agir(action);
-    setMode(ok ? '' : 'retour');
+    setEnvoi(false);
+    setMode('');
     setDx(0);
-    if (!ok) setTimeout(() => setMode(''), 260);
-  }, [c, envoi, agir]);
+    await agir(action, undefined, undefined, true);
+  }, [c, envoi, mode, agir]);
 
+  const offrandeEnCours = useRef(false);
+  /** Cadeau d'attention : la feuille se referme et la carte s'envole tout de suite ; le débit et le like suivent. */
   async function offrir(cadeau: string, message: string) {
-    if (!c || envoi) return;
+    if (!c || envoi || offrandeEnCours.current || mode === 'vole') return;
+    offrandeEnCours.current = true;
+    setCadeauOuvert(false);
     setMode('vole');
     setDx(700);
+    setEnvoi(true);
     await new Promise((r) => setTimeout(r, 260));
-    const ok = await agir('like', undefined, { cadeau, message });
-    if (ok) { setCadeauOuvert(false); setMode(''); }
-    else { setMode('retour'); setTimeout(() => setMode(''), 260); }
+    setEnvoi(false);
+    setMode('');
     setDx(0);
+    await agir('like', undefined, { cadeau, message }, true);
+    offrandeEnCours.current = false;
   }
 
   async function envoyerMessage(note: string) {
@@ -256,6 +297,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
     <>
       {filtreOuvert && <FeuilleFiltres f={filtres} premium={Boolean(abonne)} onClose={() => setFiltreOuvert(false)} />}
       {upsell && <FeuilleLimite onClose={() => setUpsell(false)} />}
+      {recharge && <FeuilleRecharge onClose={() => setRecharge(false)} />}
       {match && <EcranMatch c={match.c} moi={moi} matchId={match.id} onClose={() => setMatch(null)} />}
       {inactif && !fiche && !match && !filtreOuvert && !ecrire && !upsell && !cadeauOuvert && (
         <div className="nudge-inactif" role="note">
@@ -387,6 +429,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
           prenom={c.prenom}
           envoi={envoi}
           erreur={erreur?.message}
+          sansBalance={erreur?.code === 'solde_insuffisant'}
           onClose={() => { setCadeauOuvert(false); setErreur(undefined); }}
           onEnvoyer={offrir}
         />

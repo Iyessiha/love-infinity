@@ -3,6 +3,9 @@ import { InstallApp } from '@/components/InstallApp';
 import { SonsApp } from '@/components/SonsApp';
 import { PresenceApp } from '@/components/PresenceApp';
 import { GuideApp } from '@/components/GuideApp';
+import { LangRacine } from '@/components/I18n';
+import { DeviseApp } from '@/components/Devise';
+import { PaiementRetourApp } from '@/components/PaiementRetourApp';
 import { Pixels } from '@/components/Pixels';
 import { lirePixels } from '@/lib/pixels';
 import './globals.css';
@@ -35,7 +38,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
         />
       </head>
-      <body>{children}<InstallApp /><SonsApp /><PresenceApp /><GuideApp /><Pixels config={pixels} /></body>
+      <body>
+        {children}
+        {/* Composants montés hors des pages : langue (cookie), devise des réglages, retour de paiement, présence, guide. */}
+        <LangRacine><DeviseApp /><PaiementRetourApp /><InstallApp /><SonsApp /><PresenceApp /><GuideApp /><Pixels config={pixels} /></LangRacine>
+      </body>
     </html>
   );
 }
