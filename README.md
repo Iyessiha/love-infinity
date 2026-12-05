@@ -1,4 +1,4 @@
-# Love Infinity
+# loveinfinity
 
 Application de rencontres vérifiées, lancée d'abord à Abidjan. « Ici, tout le monde est vrai. »
 

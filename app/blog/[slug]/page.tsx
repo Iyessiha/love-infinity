@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const a = getArticle(slug);
   if (!a) return {};
   return {
-    title: `${a.titre} — Love Infinity`,
+    title: `${a.titre} — loveinfinity`,
     description: a.description,
     keywords: a.motsCles,
     alternates: alternates('fr', `/blog/${a.slug}`),
@@ -38,7 +38,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     headline: a.titre,
     description: a.description,
     datePublished: a.date,
-    author: { '@type': 'Organization', name: 'Love Infinity' },
+    author: { '@type': 'Organization', name: 'loveinfinity' },
     publisher: { '@type': 'Organization', name: 'MonWe Infinity LLC' },
     keywords: a.motsCles.join(', '),
   };

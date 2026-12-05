@@ -63,14 +63,14 @@ export default function AdminNav({ groupes, email }: { groupes: Groupe[]; email?
         </button>
         <strong>{courant?.label ?? 'Administration'}</strong>
         <span className="adm-sp" />
-        <Link href="/admin" className="adm-brand-mini">Love Infinity</Link>
+        <Link href="/admin" className="adm-brand-mini">loveinfinity</Link>
       </div>
 
       {ouvert ? <button type="button" className="adm-veil" aria-label="Fermer le menu" onClick={() => setOuvert(false)} /> : null}
 
       <aside id="adm-side" className={`adm-side${ouvert ? ' open' : ''}`}>
         <div className="adm-side-head">
-          <Link href="/admin" className="adm-brand">Love Infinity<small>ADMIN</small></Link>
+          <Link href="/admin" className="adm-brand">loveinfinity<small>ADMIN</small></Link>
           <button type="button" className="adm-close" onClick={() => setOuvert(false)}>
             <Icone nom="fermer" />
             <span className="sr">Fermer le menu</span>

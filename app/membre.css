@@ -1,4 +1,4 @@
-/* Love Infinity — espace membre (découverte, likes, matchs, moi) */
+/* loveinfinity — espace membre (découverte, likes, matchs, moi) */
 .mb{--prune:#4A0E2E;--prune2:#33081F;--or:#E8873A;--creme:#FBF6EE;--txt:#2B1B22;--mute:#5E4A53;--ligne:#E6D6CC;
   width:100%;max-width:480px;min-height:100dvh;margin:0 auto;box-sizing:border-box;background:var(--creme);color:var(--txt);
   font-family:Nunito,system-ui,sans-serif;display:flex;flex-direction:column;padding:14px 16px calc(84px + env(safe-area-inset-bottom));gap:12px;position:relative}
@@ -824,7 +824,7 @@
 
 .moi-addph{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);z-index:2;background:var(--creme);color:var(--prune);font-weight:800;font-size:15px;padding:12px 22px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.18);text-decoration:none;white-space:nowrap}
 
-/* Le thème Premium ne change que le motif de fond de la conversation : couleurs et typographie de l'interface restent celles de Love Infinity. */
+/* Le thème Premium ne change que le motif de fond de la conversation : couleurs et typographie de l'interface restent celles de loveinfinity. */
 .mb.chat-themed{--prune:#4A0E2E;--prune2:#33081F;--or:#E8873A;--creme:#FBF6EE;--txt:#2B1B22;--mute:#5E4A53;--ligne:#E6D6CC;--carte:#fff}
 .mb.chat-themed::before{background:linear-gradient(rgba(251,246,238,.38),rgba(251,246,238,.38)),var(--img,none) center/cover no-repeat,var(--creme)}
 

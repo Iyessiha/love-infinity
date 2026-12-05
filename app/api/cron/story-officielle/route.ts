@@ -15,7 +15,7 @@ function jourDeLAnnee(d: Date) {
 
 /**
  * Appelé une fois par jour par Vercel Cron : publie une story (24h) et, si besoin,
- * un post fil (7 jours) pour le compte officiel Love Infinity, afin de préchauffer
+ * un post fil (7 jours) pour le compte officiel loveinfinity, afin de préchauffer
  * les deux fonctionnalités dès le lancement.
  */
 export async function GET(req: Request) {

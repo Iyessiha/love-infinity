@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Love Infinity",
-  "short_name": "Love Infinity",
+  "name": "loveinfinity",
+  "short_name": "loveinfinity",
   "description": "Ici, tout le monde est vrai. Rencontres vérifiées.",
   "start_url": "/decouvrir?source=pwa",
   "scope": "/",

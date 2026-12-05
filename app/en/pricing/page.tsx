@@ -4,7 +4,7 @@ import { Tarifs } from '@/components/pages/Tarifs';
 import { alternates } from '@/lib/i18n';
 
 export const metadata: Metadata = {
-  title: 'Pricing – Love Infinity',
+  title: 'Pricing – loveinfinity',
   description: 'Free to start, subscriptions with no automatic renewal. Mobile Money or card.',
   alternates: alternates('en', '/tarifs'),
 };

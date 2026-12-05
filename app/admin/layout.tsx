@@ -3,7 +3,7 @@ import { requireAdmin } from '@/lib/admin';
 import './admin.css';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Administration · Love Infinity', robots: { index: false, follow: false } };
+export const metadata = { title: 'Administration · loveinfinity', robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();

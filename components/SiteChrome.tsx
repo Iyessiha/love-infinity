@@ -20,7 +20,7 @@ export function SiteNav({ lang, path, sombre = false }: { lang: Lang; path: stri
     <div className={`lp-nav${sombre ? ' sombre' : ''}`}>
       <LangSetter lang={lang} />
       <Link href={href(lang, '/')} className="lp-marque" aria-label={`${SITE.nom} – ${t('accueil', 'home')}`}>
-        <Logo width={40} blanc /><span>Love Infinity</span>
+        <Logo width={40} blanc /><span>loveinfinity</span>
       </Link>
       <NavMenu liens={liens} lang={lang} hrefFr={href('fr', path)} hrefEn={href('en', path)}
         connexion={t('Me connecter', 'Log in')} cta={t('Créer mon compte', 'Sign up')}

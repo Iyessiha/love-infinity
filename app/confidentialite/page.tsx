@@ -4,7 +4,7 @@ import { Confidentialite } from '@/components/pages/Confidentialite';
 import { alternates } from '@/lib/i18n';
 
 export const metadata: Metadata = {
-  title: 'Politique de confidentialité – Love Infinity',
+  title: 'Politique de confidentialité – loveinfinity',
   description: 'Quelles données nous collectons, pourquoi, combien de temps et comment exercer tes droits.',
   alternates: alternates('fr', '/confidentialite'),
 };

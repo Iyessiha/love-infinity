@@ -286,7 +286,7 @@ begin
   -- 9c) Cloche : journal consultable par son propriétaire seulement, compteur, lecture, purge.
   insert into public.notifications (user_id, cat, titre, corps, url, cree_le) values
     (a, 'messages', 'Awa', 'Nouveau message', '/matchs', now() - interval '2 hours'),
-    (a, 'likes', 'Love Infinity', 'C’est un match !', '/likes', now()),
+    (a, 'likes', 'loveinfinity', 'C’est un match !', '/likes', now()),
     (a, 'compte', 'Ancien', 'À purger', null, now() - interval '40 days'),
     (c, 'compte', 'Pour C', 'Invisible pour A', null, now());
   perform pg_temp.ok(public.notifications_non_lues() = 3, 'A : 3 notifications non lues');

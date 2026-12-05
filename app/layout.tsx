@@ -12,12 +12,12 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://loveinfinity.app'),
-  title: { default: 'Love Infinity', template: '%s' },
-  openGraph: { siteName: 'Love Infinity', type: 'website', locale: 'fr_FR', alternateLocale: ['en_GB'] },
+  title: { default: 'loveinfinity', template: '%s' },
+  openGraph: { siteName: 'loveinfinity', type: 'website', locale: 'fr_FR', alternateLocale: ['en_GB'] },
   twitter: { card: 'summary_large_image' },
   description: 'Ici, tout le monde est vrai. Rencontres vérifiées à Abidjan.',
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, title: 'Love Infinity', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'loveinfinity', statusBarStyle: 'black-translucent' },
   formatDetection: { telephone: false },
 };
 

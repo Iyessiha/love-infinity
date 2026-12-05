@@ -190,7 +190,7 @@ export function FicheProfil({
 
   async function partager() {
     const url = lienPartage();
-    const data = { title: 'Love Infinity', text: t('fiche.shareText'), url };
+    const data = { title: 'loveinfinity', text: t('fiche.shareText'), url };
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share(data);

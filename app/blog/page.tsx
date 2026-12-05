@@ -9,8 +9,8 @@ import '@/app/landing.css';
 import '@/app/blog.css';
 
 export const metadata: Metadata = {
-  title: 'Blog · Conseils et guides rencontre — Love Infinity',
-  description: "Conseils rencontre, sécurité, vérification de profil et vie pratique à Abidjan et en Afrique de l'Ouest : le blog de Love Infinity.",
+  title: 'Blog · Conseils et guides rencontre — loveinfinity',
+  description: "Conseils rencontre, sécurité, vérification de profil et vie pratique à Abidjan et en Afrique de l'Ouest : le blog de loveinfinity.",
   alternates: alternates('fr', '/blog'),
 };
 
@@ -21,7 +21,7 @@ export default function BlogIndex() {
       <header className="lp-doc-tete">
         <div className="lp-wrap">
           <SiteNav lang="fr" path="/blog" sombre />
-          <h1>Le blog Love Infinity</h1>
+          <h1>Le blog loveinfinity</h1>
           <p className="lp-doc-intro">Conseils de rencontre, sécurité en ligne et vie pratique à Abidjan et en Afrique de l'Ouest — pour mieux rencontrer, en toute confiance.</p>
           <div className="blog-intro-cats">
             {categories.map((c) => <span key={c} className="blog-cat">{c}</span>)}

@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     after(() => emailMatch(cible, moi?.prenom ?? 'Quelqu’un', matchId));
   } else {
     // Pas de match : une seule notification « likes », qui nomme le cadeau (dédupliquée par `cadeau-like:<id>`).
-    after(() => pousser(cible, 'likes', (l) => ({ titre: 'Love Infinity', corps: l === 'en' ? `Someone liked your profile with a gift: ${nomCadeau} 🎁` : `Quelqu’un a aimé ton profil avec un cadeau : ${nomCadeau} 🎁`, url: '/likes', tag: 'like', ...(icon ? { icon } : {}) }), `cadeau-like:${cadeauId}`));
+    after(() => pousser(cible, 'likes', (l) => ({ titre: 'loveinfinity', corps: l === 'en' ? `Someone liked your profile with a gift: ${nomCadeau} 🎁` : `Quelqu’un a aimé ton profil avec un cadeau : ${nomCadeau} 🎁`, url: '/likes', tag: 'like', ...(icon ? { icon } : {}) }), `cadeau-like:${cadeauId}`));
   }
   const { data: restants } = await supabase.rpc('likes_restants');
   return rep(200, { ok: true, match: r.match, matchId, restants, cadeau: { id: cadeauId, prix_xof: r.prix_xof, solde_xof: r.solde_xof } });

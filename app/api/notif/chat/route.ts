@@ -27,12 +27,12 @@ export async function POST(req: Request) {
     const { data: bloc } = await supabaseAdmin().from('blocks').select('blocker').or(`and(blocker.eq.${user.id},blocked.eq.${autre}),and(blocker.eq.${autre},blocked.eq.${user.id})`).limit(1);
     if (bloc?.length) return;
     if (p.data.kind === 'message') {
-      await pousser(autre, 'messages', (l) => ({ titre: nom || 'Love Infinity', corps: l === 'en' ? 'Sent you a new message' : 'Tu as reçu un nouveau message', url, tag: `msg-${p.data.matchId}` }), `msg:${p.data.matchId}:${seau}`);
+      await pousser(autre, 'messages', (l) => ({ titre: nom || 'loveinfinity', corps: l === 'en' ? 'Sent you a new message' : 'Tu as reçu un nouveau message', url, tag: `msg-${p.data.matchId}` }), `msg:${p.data.matchId}:${seau}`);
     } else if (p.data.kind === 'cadeau' && p.data.cadeauId) {
       // Cadeau offert dans la conversation : une alerte par cadeau, jamais le contenu du mot d'accompagnement.
-      await pousser(autre, 'messages', (l) => ({ titre: nom || 'Love Infinity', corps: l === 'en' ? 'Sent you a gift in your conversation 🎁' : 'T’a offert un cadeau dans votre conversation 🎁', url, tag: `msg-${p.data.matchId}` }), `cadeaumsg:${p.data.cadeauId}`);
+      await pousser(autre, 'messages', (l) => ({ titre: nom || 'loveinfinity', corps: l === 'en' ? 'Sent you a gift in your conversation 🎁' : 'T’a offert un cadeau dans votre conversation 🎁', url, tag: `msg-${p.data.matchId}` }), `cadeaumsg:${p.data.cadeauId}`);
     } else {
-      await pousser(autre, 'sorties', (l) => ({ titre: nom || 'Love Infinity', corps: l === 'en' ? 'Suggested an outing. Open the chat to answer.' : 'Te propose une sortie. Ouvre la discussion pour répondre.', url, tag: `sortie-${p.data.matchId}` }), `sortie:${p.data.matchId}:${seau}`);
+      await pousser(autre, 'sorties', (l) => ({ titre: nom || 'loveinfinity', corps: l === 'en' ? 'Suggested an outing. Open the chat to answer.' : 'Te propose une sortie. Ouvre la discussion pour répondre.', url, tag: `sortie-${p.data.matchId}` }), `sortie:${p.data.matchId}:${seau}`);
     }
   });
   return NextResponse.json({ ok: true });

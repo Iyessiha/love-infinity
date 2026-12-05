@@ -12,7 +12,7 @@ const SOCIAUX: [string, string][] = [
 type Expediteur = 'noreply' | 'bienvenue';
 const DE = (e: Expediteur) => {
   const d = process.env.EMAIL_DOMAIN;
-  return d ? `Love Infinity <${e}@${d}>` : (process.env.EMAIL_FROM ?? 'Love Infinity <onboarding@resend.dev>');
+  return d ? `loveinfinity <${e}@${d}>` : (process.env.EMAIL_FROM ?? 'loveinfinity <onboarding@resend.dev>');
 };
 const REPONDRE = () => (process.env.EMAIL_DOMAIN ? `contact@${process.env.EMAIL_DOMAIN}` : undefined);
 
@@ -25,7 +25,7 @@ export type Mail = {
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 
-// Palette Crème & Prune (identité Love Infinity)
+// Palette Crème & Prune (identité loveinfinity)
 const COUL = { prune: '#4A0E2E', prune2: '#6B1744', or: '#F7B042', orange: '#E8873A', creme: '#FBF6EE', texte: '#2B1B22', mute: '#8A7780' };
 
 export function html(m: Mail) {
@@ -56,7 +56,7 @@ export function html(m: Mail) {
 <tr><td bgcolor="${COUL.prune}" style="background:linear-gradient(135deg,${COUL.prune} 0%,${COUL.prune2} 60%,#8A2470 100%);padding:26px 36px">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="padding-right:14px"><img src="${URL_SITE()}/brand/mark-blanc.png" width="42" height="42" alt="" style="display:block;width:42px;height:42px;border-radius:10px"></td>
-<td><div style="color:${COUL.or};font:700 22px Georgia,'Times New Roman',serif;line-height:1.2">Love Infinity</div>
+<td><div style="color:${COUL.or};font:700 22px Georgia,'Times New Roman',serif;line-height:1.2">loveinfinity</div>
 <div style="color:rgba(251,246,238,.78);font-size:12.5px;margin-top:2px">${en ? 'Verified dating, wherever we open.' : 'Des rencontres vérifiées, partout où nous ouvrons.'}</div></td>
 </tr></table>
 </td></tr>
@@ -67,7 +67,7 @@ ${etapes}${astuce}${bouton}
 </td></tr>
 <tr><td style="padding:26px 36px 30px;background:${COUL.creme};border-top:1px solid #EFE3DA">
 <div style="color:${COUL.prune};font-weight:bold;font-size:13px">${en ? 'Here, everyone is real.' : 'Ici, tout le monde est vrai.'}</div>
-<div style="margin-top:8px;font-size:12px;line-height:1.6;color:${COUL.mute}">${en ? 'You are receiving this email because you have a Love Infinity account. Manage your email preferences in ' : 'Tu reçois cet email parce que tu as un compte Love Infinity. Gère tes préférences d’emails dans '}<a href="${URL_SITE()}/moi/parametres" style="color:${COUL.mute};text-decoration:underline">${en ? 'Settings' : 'Paramètres'}</a>.</div>
+<div style="margin-top:8px;font-size:12px;line-height:1.6;color:${COUL.mute}">${en ? 'You are receiving this email because you have a loveinfinity account. Manage your email preferences in ' : 'Tu reçois cet email parce que tu as un compte loveinfinity. Gère tes préférences d’emails dans '}<a href="${URL_SITE()}/moi/parametres" style="color:${COUL.mute};text-decoration:underline">${en ? 'Settings' : 'Paramètres'}</a>.</div>
 <div style="margin-top:16px;font-size:12.5px">${liensSociaux}</div>
 <div style="margin-top:16px;font-size:11px;line-height:1.5;color:#A7959D">${esc(SITE.editeur)} · ${esc(SITE.siege.join(', '))}</div>
 </td></tr>
@@ -111,7 +111,7 @@ const choix = <T,>(a: Dest, fr: T, en: T) => (a.lang === 'en' ? en : fr);
 
 export function mailBienvenue(a: Dest): Mail {
   return { de: 'bienvenue', lang: a.lang, to: a.email,
-    sujet: choix(a, 'Bienvenue sur Love Infinity', 'Welcome to Love Infinity'),
+    sujet: choix(a, 'Bienvenue sur loveinfinity', 'Welcome to loveinfinity'),
     titre: choix(a, 'Bienvenue !', 'Welcome!'),
     texte: `${salut(a)}\n${choix(a, 'Ton compte est créé. Ici, tout le monde est vrai : chaque profil passe par une vérification, pour des rencontres sans mauvaises surprises. Il te reste quelques étapes rapides avant de commencer :', 'Your account is created. Here, everyone is real: every profile goes through verification, for dates without bad surprises. A few quick steps remain before you start:')}`,
     etapes: [
@@ -141,8 +141,8 @@ export function mailMatch(a: Dest, avec: string, matchId: string | null): Mail {
       choix(a, 'Reste toi-même : c’est ce qui a plu la première fois.', 'Be yourself: that’s what worked the first time.'),
     ],
     astuce: choix(a,
-      '💡 Pour ta sécurité, garde la conversation sur Love Infinity tant que vous ne vous connaissez pas encore, et ne partage pas d’informations personnelles sensibles trop tôt.',
-      '💡 For your safety, keep the conversation on Love Infinity until you know each other, and avoid sharing sensitive personal details too early.'),
+      '💡 Pour ta sécurité, garde la conversation sur loveinfinity tant que vous ne vous connaissez pas encore, et ne partage pas d’informations personnelles sensibles trop tôt.',
+      '💡 For your safety, keep the conversation on loveinfinity until you know each other, and avoid sharing sensitive personal details too early.'),
     bouton: { label: choix(a, `Écrire à ${avec}`, `Message ${avec}`), href: `${URL_SITE()}/matchs${matchId ? `/${matchId}` : ''}` } };
 }
 export async function emailMatch(userId: string, avec: string, matchId: string | null) {
@@ -200,7 +200,7 @@ export function mailDecisions(a: Dest, decisions: Decision[]): Mail {
     etapes,
     astuce,
     bouton: ko.length === 0
-      ? { label: choix(a, 'Ouvrir Love Infinity', 'Open Love Infinity'), href: `${URL_SITE()}/decouvrir` }
+      ? { label: choix(a, 'Ouvrir loveinfinity', 'Open loveinfinity'), href: `${URL_SITE()}/decouvrir` }
       : { label: choix(a, 'Voir ma vérification', 'View my verification'), href: `${URL_SITE()}/verification` } };
 }
 export async function emailDecisions(userId: string, decisions: Decision[]) {

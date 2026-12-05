@@ -1,4 +1,4 @@
-/* Blog Love Infinity — liste d'articles et fiche article */
+/* Blog loveinfinity — liste d'articles et fiche article */
 .blog-intro-cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .blog-cat{font:700 11.5px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:var(--creme);padding:5px 12px;border-radius:999px}
 

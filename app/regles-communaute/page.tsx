@@ -4,8 +4,8 @@ import { ReglesCommunaute } from '@/components/pages/ReglesCommunaute';
 import { alternates } from '@/lib/i18n';
 
 export const metadata: Metadata = {
-  title: 'Règles de la communauté – Love Infinity',
-  description: 'Les règles qui protègent les membres de Love Infinity.',
+  title: 'Règles de la communauté – loveinfinity',
+  description: 'Les règles qui protègent les membres de loveinfinity.',
   alternates: alternates('fr', '/regles-communaute'),
 };
 

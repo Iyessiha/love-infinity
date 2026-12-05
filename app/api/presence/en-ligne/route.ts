@@ -24,7 +24,7 @@ export async function POST() {
     const jour = new Date().toISOString().slice(0, 10);
     after(async () => {
       await Promise.all(cibles.map(({ match_id, autre_id }) => pousser(autre_id, 'messages', (l) => ({
-        titre: nom || 'Love Infinity',
+        titre: nom || 'loveinfinity',
         corps: l === 'en' ? `${nom || 'Your match'} is online — go say hi 💬` : `${nom || 'Ton match'} est en ligne, va lui écrire 💬`,
         url: `/matchs/${match_id}`,
         tag: `msg-${match_id}`,

@@ -16,13 +16,13 @@ export function Ambassadeurs({ lang }: { lang: Lang }) {
             <div className="amb-hero-in">
               <div className="amb-hero-top">
                 <Logo width={36} blanc />
-                <div><b>LOVE INFINITY</b><span>MonWe Infinity LLC</span></div>
+                <div><b>loveinfinity</b><span>MonWe Infinity LLC</span></div>
               </div>
               <span className="amb-kicker">{t('💘 Programme Ambassadeur rémunéré', '💘 Paid Ambassador Program')}</span>
               <h1>{t('Gagne de l’argent en ', 'Earn money by ')}<em>{t('partageant l’amour', 'sharing the love')}</em> 💰</h1>
               <p>{t(
-                'Tu crées du contenu sur TikTok, Instagram, YouTube ou tu animes une communauté ? Rejoins le programme officiel des Ambassadeurs Love Infinity.',
-                'Create content on TikTok, Instagram, YouTube, or run a community? Join the official Love Infinity Ambassador program.'
+                'Tu crées du contenu sur TikTok, Instagram, YouTube ou tu animes une communauté ? Rejoins le programme officiel des Ambassadeurs loveinfinity.',
+                'Create content on TikTok, Instagram, YouTube, or run a community? Join the official loveinfinity Ambassador program.'
               )}</p>
               <div className="amb-hero-emojis">✨ 💵 🤝 🌍 🔥</div>
               <div className="amb-hero-cta">
@@ -88,7 +88,7 @@ export function Ambassadeurs({ lang }: { lang: Lang }) {
             <div className="amb-section-head"><div className="amb-num">4</div><h2>🚀 {t('Comment démarrer ?', 'How to get started?')}</h2></div>
             <div className="amb-card start">
               <div className="amb-steps">
-                <div className="amb-step"><span className="amb-sn">1</span><p>{t('Complète ta ', 'Complete your ')}<b>{t('vérification niveau 3', 'level 3 verification')}</b> {t('sur Love Infinity. 🪪', 'on Love Infinity. 🪪')}</p></div>
+                <div className="amb-step"><span className="amb-sn">1</span><p>{t('Complète ta ', 'Complete your ')}<b>{t('vérification niveau 3', 'level 3 verification')}</b> {t('sur loveinfinity. 🪪', 'on loveinfinity. 🪪')}</p></div>
                 <div className="amb-step"><span className="amb-sn">2</span><p>{t('Rends-toi sur ', 'Go to ')}<code>/ambassadeurs</code> {t('ou', 'or')} <code>/moi/ambassadeur</code> {t('pour postuler. 📝', 'to apply. 📝')}</p></div>
                 <div className="amb-step"><span className="amb-sn">3</span><p>{t('Partage ton lien unique ', 'Share your unique link ')}<code>?ref=TONCODE</code> {t('et suis tes gains en temps réel. 📊💸', 'and track your earnings in real time. 📊💸')}</p></div>
               </div>

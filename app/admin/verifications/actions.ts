@@ -28,8 +28,8 @@ async function appliquer(supabase: Client, id: string, decision: 'approved' | 'r
   if (decision === 'rejected' && v?.kind === 'photos' && refusees.length) await supabaseAdmin().storage.from('photos').remove(refusees);
   if (v?.user_id) {
     after(() => pousser(v.user_id, 'compte', (l) => (decision === 'approved'
-      ? { titre: 'Love Infinity', corps: l === 'en' ? 'Your profile is verified. Your badge is now visible.' : 'Ton profil est vérifié. Ton badge est maintenant visible.', url: '/moi', tag: 'verif' }
-      : { titre: 'Love Infinity', corps: l === 'en' ? 'Your verification needs another try. Open the app to see why.' : 'Ta vérification n’a pas pu être validée. Ouvre l’app pour voir pourquoi.', url: '/verification', tag: 'verif' }), `verif:${id}`));
+      ? { titre: 'loveinfinity', corps: l === 'en' ? 'Your profile is verified. Your badge is now visible.' : 'Ton profil est vérifié. Ton badge est maintenant visible.', url: '/moi', tag: 'verif' }
+      : { titre: 'loveinfinity', corps: l === 'en' ? 'Your verification needs another try. Open the app to see why.' : 'Ta vérification n’a pas pu être validée. Ouvre l’app pour voir pourquoi.', url: '/verification', tag: 'verif' }), `verif:${id}`));
   }
   const chemins = (fichiers ?? []).map((f) => f.file_path);
   if (chemins.length) await supabase.storage.from('verifications').remove(chemins);

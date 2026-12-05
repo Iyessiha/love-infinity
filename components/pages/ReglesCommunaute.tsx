@@ -25,7 +25,7 @@ export function ReglesCommunaute({ lang }: { lang: Lang }) {
         <li>{t('N’envoie jamais d’argent, de carte de recharge ou de code, quelle que soit la raison. Quelqu’un qui en demande est probablement un escroc : signale-le.', 'Never send money, top-up cards or codes, whatever the reason. Someone asking for them is probably a scammer: report them.')}</li>
         <li>{t('Ne publie pas de coordonnées (téléphone, réseaux sociaux, liens) dans ton profil, tes stories ou le Fil.', 'Do not post contact details (phone, social media, links) in your profile, stories or the Fil.')}</li>
         <li>{t('Aucune relation avec une personne mineure. Tout signalement de ce type est traité en priorité et peut être transmis aux autorités.', 'No contact with a minor. Any report of this kind is handled as a priority and may be passed to the authorities.')}</li>
-        <li>{t('Pas de prospection, de vente ni de promotion de service. Love Infinity n’est pas un outil commercial.', 'No solicitation, selling or promotion of services. Love Infinity is not a commercial tool.')}</li>
+        <li>{t('Pas de prospection, de vente ni de promotion de service. loveinfinity n’est pas un outil commercial.', 'No solicitation, selling or promotion of services. loveinfinity is not a commercial tool.')}</li>
       </ul>
 
       <h2 className="lp-doc-h2">{t('Signaler et bloquer', 'Report and block')}</h2>

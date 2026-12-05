@@ -49,7 +49,7 @@ export default async function Matchs() {
     <Link href="/faq" className="conv officiel">
       <div className="av"><Logo width={28} blanc /></div>
       <div style={{ minWidth: 0, flex: 1 }}>
-        <b>Love Infinity <span className="coche" aria-label={t('off.verified')}><ShieldIcon size={12} /></span></b>
+        <b>loveinfinity <span className="coche" aria-label={t('off.verified')}><ShieldIcon size={12} /></span></b>
         <p className="dern">{t('off.sub')}</p>
       </div>
       <ChevronRight size={18} />

@@ -28,7 +28,7 @@ export async function envoyerOpportunites(db: ReturnType<typeof supabaseAdmin>, 
   const parType: Record<string, number> = {};
   for (let i = 0; i < liste.length; i += 8) {
     const lot = liste.slice(i, i + 8);
-    const envoyes = await Promise.all(lot.map((c) => pousser(c.user_id, 'compte', (l) => ({ titre: 'Love Infinity', corps: OPPORTUNITES[c.type].corps[l === 'en' ? 1 : 0], url: OPPORTUNITES[c.type].url, tag: 'opportunite' }), `opp:${c.type}:${c.user_id}`)));
+    const envoyes = await Promise.all(lot.map((c) => pousser(c.user_id, 'compte', (l) => ({ titre: 'loveinfinity', corps: OPPORTUNITES[c.type].corps[l === 'en' ? 1 : 0], url: OPPORTUNITES[c.type].url, tag: 'opportunite' }), `opp:${c.type}:${c.user_id}`)));
     envoyes.forEach((n, j) => { parType[lot[j].type] = (parType[lot[j].type] ?? 0) + n; });
   }
   return { total: Object.values(parType).reduce((a, b) => a + b, 0), parType };
