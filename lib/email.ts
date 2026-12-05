@@ -2,7 +2,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { SITE } from '@/lib/site';
 
 /** Envoi d'emails via Resend (API REST, sans SDK). Sans RESEND_API_KEY, rien n'est envoyé et rien ne casse. */
-const URL_SITE = (): string => (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://loveinfinity.app').replace(/\/$/, '');
+export const URL_SITE = (): string => (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://loveinfinity.app').replace(/\/$/, '');
 const RESEAUX = SITE.reseaux;
 const SOCIAUX: [string, string][] = [
   ['YouTube', RESEAUX.youtube], ['Facebook', RESEAUX.facebook], ['Instagram', RESEAUX.instagram],
@@ -257,6 +257,50 @@ export async function emailSelfieNonRecu(userId: string) {
   return envoyer(mailSelfieNonRecu(a));
 }
 
+/**
+ * Relance d'inscription, par étape. `bouton.href` = « Reprendre mon inscription » (vers /espace, qui reprend à la bonne étape).
+ * L'étape 'dossier' (photos envoyées, en attente de validation) n'est jamais relancée : le cron filtre avant.
+ * Pour 'email', `lien` est un lien de confirmation frais (auth.admin.generateLink) : sans lui, pas de bouton.
+ */
+export function mailRelanceInscription(a: Dest, etape: 'email' | 'telephone' | 'identite' | 'photos', lien?: string): Mail {
+  const reprise = { label: choix(a, 'Reprendre mon inscription', 'Resume signing up'), href: `${URL_SITE()}/espace` };
+  if (etape === 'email') {
+    return { de: 'bienvenue', lang: a.lang, to: a.email,
+      sujet: choix(a, 'Il ne te reste qu’un clic pour confirmer ton email', 'One click left to confirm your email'),
+      titre: choix(a, 'Il ne te reste qu’un clic', 'One click left'),
+      texte: `${salut(a)}\n${choix(a, 'Ton compte est presque prêt ! Il te reste juste à confirmer ton adresse email pour continuer ton inscription.', 'Your account is almost ready! Just confirm your email address to continue signing up.')}`,
+      bouton: lien ? { label: choix(a, 'Confirmer mon email', 'Confirm my email'), href: lien } : undefined };
+  }
+  if (etape === 'telephone') {
+    return { lang: a.lang, to: a.email,
+      sujet: choix(a, 'Plus que 2 minutes : ton numéro, ton profil, tes photos', '2 minutes left: your number, your profile, your photos'),
+      titre: choix(a, 'Plus que 2 minutes', '2 minutes left'),
+      texte: `${salut(a)}\n${choix(a, 'Ton inscription est bien lancée. Il te reste ton numéro de téléphone, ton profil et tes photos pour voir tes premiers profils.', 'Your sign-up is underway. Your phone number, your profile and your photos are all that remain before you see your first profiles.')}`,
+      etapes: [
+        choix(a, 'Ton numéro de téléphone, vérifié par code SMS.', 'Your phone number, verified by SMS code.'),
+        choix(a, 'Ton profil : prénom, date de naissance, ce que tu cherches.', 'Your profile: first name, date of birth, what you are looking for.'),
+        choix(a, 'Tes photos, puis ta vidéo selfie de vérification.', 'Your photos, then your selfie verification video.'),
+      ],
+      bouton: reprise };
+  }
+  if (etape === 'identite') {
+    return { lang: a.lang, to: a.email,
+      sujet: choix(a, 'Présente-toi en 1 minute', 'Introduce yourself in 1 minute'),
+      titre: choix(a, 'Présente-toi en 1 minute', 'Introduce yourself'),
+      texte: `${salut(a)}\n${choix(a, 'Ton numéro est vérifié. Il te reste à remplir ton profil pour que les autres membres sachent qui tu es : prénom, date de naissance, ce que tu cherches.', 'Your number is verified. Fill in your profile so other members know who you are: first name, date of birth, what you are looking for.')}`,
+      bouton: reprise };
+  }
+  // 'photos'
+  return { lang: a.lang, to: a.email,
+    sujet: choix(a, 'Il ne te reste plus que tes photos pour voir tes premiers profils', 'Only your photos are left before you see your first profiles'),
+    titre: choix(a, 'Plus que tes photos', 'Only your photos left'),
+    texte: `${salut(a)}\n${choix(a, 'Ton profil est prêt. Ajoute tes photos et fais ta vidéo selfie : une fois validées, tu verras tes premiers profils.', 'Your profile is ready. Add your photos and record your selfie video: once approved, you will see your first profiles.')}`,
+    bouton: reprise };
+}
+export async function emailRelanceInscription(userId: string, etape: 'email' | 'telephone' | 'identite' | 'photos') {
+  const a = await adresse(userId); if (!a) return false;
+  return envoyer(mailRelanceInscription(a, etape));
+}
 export type { Dest };
 
 /** Aperçus (admin) : un exemple de chaque email, pour vérifier la mise en forme réelle. */
@@ -269,4 +313,8 @@ export const APERCUS: { cle: string; nom: string; mail: (a: Dest) => Mail }[] = 
   { cle: 'paiement', nom: 'Paiement Essentiel', mail: (a) => mailPaiement(a, 'essentiel', new Date(Date.now() + 30 * 864e5).toISOString()) },
   { cle: 'paiement-premium', nom: 'Paiement Premium', mail: (a) => mailPaiement(a, 'premium', new Date(Date.now() + 30 * 864e5).toISOString()) },
   { cle: 'selfie-non-recu', nom: 'Vidéo selfie non reçue', mail: (a) => mailSelfieNonRecu(a) },
+  { cle: 'relance-email', nom: 'Relance inscription · email non confirmé (J+1 / J+3)', mail: (a) => mailRelanceInscription(a, 'email', `${URL_SITE()}/auth/callback`) },
+  { cle: 'relance-telephone', nom: 'Relance inscription · numéro (J+1 / J+3)', mail: (a) => mailRelanceInscription(a, 'telephone') },
+  { cle: 'relance-identite', nom: 'Relance inscription · profil (J+1 / J+3)', mail: (a) => mailRelanceInscription(a, 'identite') },
+  { cle: 'relance-photos', nom: 'Relance inscription · photos (J+1 / J+3)', mail: (a) => mailRelanceInscription(a, 'photos') },
 ];

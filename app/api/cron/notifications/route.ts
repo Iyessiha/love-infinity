@@ -2,18 +2,25 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { pousser } from '@/lib/push';
 import { estAnniversaire } from '@/lib/anniversaire';
+import { URL_SITE, emailRelanceInscription, envoyer, mailRelanceInscription, type Dest } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 const H = 3600 * 1000;
+type EtapeInscription = 'email' | 'telephone' | 'identite' | 'photos';
+const RELANCE_PUSH: Record<Exclude<EtapeInscription, 'email'>, { titre: [string, string]; corps: [string, string] }> = {
+  telephone: { titre: ['Plus que 2 minutes : ton numéro, ton profil, tes photos', '2 minutes left: your number, your profile, your photos'], corps: ['Termine ton inscription pour voir tes premiers profils.', 'Finish signing up to see your first profiles.'] },
+  identite: { titre: ['Présente-toi en 1 minute', 'Introduce yourself in 1 minute'], corps: ['Ton numéro est vérifié : il te reste ton profil.', 'Your number is verified: your profile is left.'] },
+  photos: { titre: ['Il ne te reste plus que tes photos', 'Only your photos are left'], corps: ['Ajoute tes photos pour voir tes premiers profils.', 'Add your photos to see your first profiles.'] },
+};
 
-/** Tâche horaire : rappels de sorties, sécurité après la sortie, abonnement bientôt expiré, vues de stories, anniversaires. */
+/** Tâche horaire : rappels de sorties, sécurité après la sortie, abonnement bientôt expiré, vues de stories, anniversaires, relances d'inscription. */
 export async function GET(req: Request) {
   if (!process.env.CRON_SECRET || req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) return NextResponse.json({ ok: false }, { status: 401 });
   const db = supabaseAdmin();
   const now = Date.now();
   const iso = (ms: number) => new Date(ms).toISOString();
-  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0, anniversaires: 0, annivMatchs: 0 };
+  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0, anniversaires: 0, annivMatchs: 0, inscriptions: 0 };
 
   // 1) Sorties acceptées : rappel 24 h avant et 2 h avant ; vérification de sécurité 2 à 14 h après le début.
   const { data: sorties } = await db.from('sorties').select('id,match_id,lieu,quand').eq('statut', 'accepte').gte('quand', iso(now - 14 * H)).lte('quand', iso(now + 25 * H));
@@ -242,7 +249,48 @@ export async function GET(req: Request) {
     }
   } catch { /* anniversaires non critiques */ }
 
-  // 6) Ménage des clés de dédoublonnage de plus de 10 jours.
+  // 6) Relances d'inscription, J+1 puis J+3 (fenêtres de 2 h : le cron horaire passe deux fois, d'où la déduplication).
+  //    • email non confirmé → mail « Il ne te reste qu’un clic » avec un lien de confirmation frais (generateLink, même modèle que l'inscription).
+  //    • profil « pending » → mail selon l'étape (numéro / profil / photos) + push, bouton « Reprendre mon inscription » → /espace.
+  //    • rien pour les dossiers en attente de validation ('dossier'), ni pour les comptes actifs / suspendus.
+  try {
+    const { data: candidats } = await db.rpc('inscriptions_a_relancer');
+    const liste = (candidats ?? []) as { user_id: string; email: string; lang: string; etape: string; cree_le: string }[];
+    const ids = liste.filter((c) => c.etape !== 'email' && c.etape !== 'dossier').map((c) => c.user_id);
+    const { data: profs } = ids.length ? await db.from('profiles').select('id,account_status').in('id', ids) : { data: null };
+    const statut = new Map((profs ?? []).map((p) => [p.id, p.account_status as string]));
+    for (const c of liste) {
+      const ageJ = (now - new Date(c.cree_le).getTime()) / (24 * H);
+      const palier = ageJ >= 23 / 24 && ageJ < 25 / 24 ? 'j1' : ageJ >= 71 / 24 && ageJ < 73 / 24 ? 'j3' : null;
+      if (!palier || c.etape === 'dossier') continue;
+      if (c.etape !== 'email' && statut.get(c.user_id) !== 'pending') continue;
+      const cle = `inscription:${c.etape}:${palier}`;
+      const { error: deja } = await db.from('notif_envoyees').insert({ user_id: c.user_id, cle });
+      if (deja) continue; // déjà relancé pour cette étape à ce palier
+      let envoye = false;
+      if (c.etape === 'email') {
+        // Le compte a pu être confirmé entre la requête et l'envoi : on revérifie juste avant.
+        const { data: u } = await db.auth.admin.getUserById(c.user_id);
+        if (!u.user?.email_confirmed_at) {
+          // generateLink 'signup' : pour un compte existant non confirmé, GoTrue rafraîchit juste le jeton de confirmation
+          // (le mot de passe n'est utilisé que si le compte n'existe pas — impossible ici, on vient de le lire).
+          const { data: lien } = await db.auth.admin.generateLink({ type: 'signup', email: c.email, password: crypto.randomUUID(), options: { redirectTo: `${URL_SITE()}/auth/callback` } });
+          if (lien?.properties?.action_link) {
+            const dest: Dest = { email: c.email, prenom: '', lang: c.lang === 'en' ? 'en' : 'fr' };
+            envoye = await envoyer(mailRelanceInscription(dest, 'email', lien.properties.action_link));
+          }
+        }
+      } else {
+        const etape = c.etape as Exclude<EtapeInscription, 'email'>;
+        envoye = await emailRelanceInscription(c.user_id, etape);
+        await pousser(c.user_id, 'compte', (l) => ({ titre: RELANCE_PUSH[etape].titre[l === 'en' ? 1 : 0], corps: RELANCE_PUSH[etape].corps[l === 'en' ? 1 : 0], url: '/espace', tag: 'inscription' }), `inscription:push:${etape}:${palier}`);
+      }
+      if (envoye) stats.inscriptions++;
+      else await db.from('notif_envoyees').delete().eq('user_id', c.user_id).eq('cle', cle); // envoi en échec : le passage suivant réessaie
+    }
+  } catch { /* relances d'inscription non critiques */ }
+
+  // 7) Ménage des clés de dédoublonnage de plus de 10 jours.
   await db.from('notif_envoyees').delete().lt('created_at', iso(now - 10 * 24 * H));
   return NextResponse.json({ ok: true, ...stats });
 }

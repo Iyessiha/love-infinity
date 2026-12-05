@@ -41,4 +41,7 @@ export type Stats = {
   revenus_mois: { mois: string; n: number; xof: number }[];
   pays: { country: string; n: number }[];
   attente_pays: { country: string; n: number }[];
+  /** Entonnoir d'inscription (0056) : comptes créés depuis 7 j / 30 j, chaque étape cumulée. Peut être absent si la migration n'est pas appliquée. */
+  entonnoir?: { j7: CohorteInscriptions; j30: CohorteInscriptions };
 };
+export type CohorteInscriptions = { jours: number; inscrits: number; confirmes: number; telephone: number; identite: number; photos: number; actifs: number };
