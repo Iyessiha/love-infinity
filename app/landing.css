@@ -492,6 +492,15 @@
 .mt-chat .a{background:var(--prune);color:var(--creme);border-bottom-left-radius:6px;align-self:flex-start}
 .mt-chat .b{background:#fff;color:var(--encre);border:1px solid var(--trait);border-bottom-right-radius:6px;align-self:flex-end}
 .mt-chat .s{align-self:center;max-width:100%;background:#F2FAF5;border:1.5px solid #2F7D4F;color:#1F5C3A;font-size:14px;border-radius:14px}
+.mt-chat .n{align-self:stretch;max-width:100%;display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--trait);border-radius:16px;padding:10px 14px;box-shadow:0 14px 28px -18px rgba(74,14,46,.45);text-align:left}
+.mt-chat .n i{flex:none;width:30px;height:30px;border-radius:9px;background:var(--prune);color:var(--or);display:grid;place-items:center}
+.mt-chat .n b{display:block;font-size:12.5px;color:var(--doux)}
+.mt-chat .n small{display:block;font-size:14px;font-weight:700;color:var(--encre);line-height:1.35}
+.mt-chat .g{align-self:flex-end;max-width:100%;display:flex;gap:10px;align-items:center;background:linear-gradient(145deg,#FFF4DF,#FDE7C7);border:1.5px solid #F7B042;color:var(--encre);border-bottom-right-radius:6px}
+.mt-chat .g img{flex:none;width:44px;height:44px;object-fit:contain}
+.mt-chat .g b{display:block;font-size:14px;color:var(--prune)}
+.mt-chat .g small{display:block;font-size:13.5px;font-weight:600}
+.mt-atouts{margin-top:48px}
 @media (max-width:860px){.mt-grille{grid-template-columns:1fr;gap:34px}.mt-bande{padding-block:56px}.mt-duo{max-width:360px;margin-inline:auto}}
 
 /* ===== Section Fil ===== */
