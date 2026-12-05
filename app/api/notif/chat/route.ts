@@ -4,9 +4,12 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { pousser } from '@/lib/push';
 
-const Body = z.object({ matchId: z.string().uuid(), kind: z.enum(['message', 'sortie']) });
+const Body = z.object({ matchId: z.string().uuid(), kind: z.enum(['message', 'sortie', 'cadeau']), cadeauId: z.string().uuid().optional() });
 
-/** Appelée par le navigateur après l'envoi d'un message ou d'une proposition de sortie : prévient l'autre membre (sans jamais envoyer le contenu). */
+/**
+ * Appelée par le navigateur après l'envoi d'un message, d'une proposition de sortie ou d'un cadeau en conversation :
+ * prévient l'autre membre (sans jamais envoyer le contenu du message).
+ */
 export async function POST(req: Request) {
   const supabase = await supabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
@@ -25,6 +28,9 @@ export async function POST(req: Request) {
     if (bloc?.length) return;
     if (p.data.kind === 'message') {
       await pousser(autre, 'messages', (l) => ({ titre: nom || 'Love Infinity', corps: l === 'en' ? 'Sent you a new message' : 'Tu as reçu un nouveau message', url, tag: `msg-${p.data.matchId}` }), `msg:${p.data.matchId}:${seau}`);
+    } else if (p.data.kind === 'cadeau' && p.data.cadeauId) {
+      // Cadeau offert dans la conversation : une alerte par cadeau, jamais le contenu du mot d'accompagnement.
+      await pousser(autre, 'messages', (l) => ({ titre: nom || 'Love Infinity', corps: l === 'en' ? 'Sent you a gift in your conversation 🎁' : 'T’a offert un cadeau dans votre conversation 🎁', url, tag: `msg-${p.data.matchId}` }), `cadeaumsg:${p.data.cadeauId}`);
     } else {
       await pousser(autre, 'sorties', (l) => ({ titre: nom || 'Love Infinity', corps: l === 'en' ? 'Suggested an outing. Open the chat to answer.' : 'Te propose une sortie. Ouvre la discussion pour répondre.', url, tag: `sortie-${p.data.matchId}` }), `sortie:${p.data.matchId}:${seau}`);
     }

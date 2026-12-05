@@ -17,7 +17,9 @@ self.addEventListener('push', (event) => {
   try { d = event.data ? event.data.json() : {}; } catch { d = { titre: 'Love Infinity', corps: event.data ? event.data.text() : '' }; }
   // Pastille sur l'icône de l'application installée : il y a du nouveau sur le compte.
   const pastille = self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge(1).catch(() => {}) : Promise.resolve();
-  event.waitUntil(Promise.all([pastille, self.registration.showNotification(d.titre || 'Love Infinity', {
+  // Les pages ouvertes (app au premier plan) rafraîchissent leur cloche de notifications.
+  const pages = self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'li-notif' }))).catch(() => {});
+  event.waitUntil(Promise.all([pastille, pages, self.registration.showNotification(d.titre || 'Love Infinity', {
     body: d.corps || '',
     icon: d.icon || '/icon-192.png',
     badge: '/icon-192.png',

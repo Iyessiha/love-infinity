@@ -9,8 +9,9 @@ import { FicheProfil } from '@/components/FicheProfil';
 import { useDefilement } from '@/components/useDefilement';
 import { aMotif, themeEffectif } from '@/lib/themes';
 import { lieu, listePays, nomPays } from '@/lib/pays';
-import { LockIcon, CrownIcon, HeartIcon, InfoIcon, MicIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, SparklesIcon, XIcon, SendIcon, UndoIcon, BoltIcon, BriefcaseIcon, CapIcon } from '@/components/Icons';
+import { LockIcon, CrownIcon, GiftIcon, HeartIcon, InfoIcon, MicIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, SparklesIcon, XIcon, SendIcon, UndoIcon, BoltIcon, BriefcaseIcon, CapIcon } from '@/components/Icons';
 import { SwitchFil } from '@/components/SwitchFil';
+import { FeuilleCadeau } from '@/components/FeuilleCadeau';
 import { useT } from '@/components/I18n';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -38,6 +39,8 @@ export type Filtres = {
 };
 
 type Action = 'like' | 'pass';
+/** Cadeau d'attention : le like part avec un sticker du catalogue et un mot facultatif (≤ 120). */
+type Offrande = { cadeau: string; message: string };
 
 const SEUIL = 110;
 
@@ -64,6 +67,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const [envoi, setEnvoi] = useState(false);
   const [fiche, setFiche] = useState(false);
   const [ecrire, setEcrire] = useState(false);
+  const [cadeauOuvert, setCadeauOuvert] = useState(false);
   const [brouillon, setBrouillon] = useState('');
   const [filtreOuvert, setFiltreOuvert] = useState(false);
   const [dx, setDx] = useState(0);
@@ -93,7 +97,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   }, [i, cartes]);
   const suivante = cartes[i + 1];
   const th = c ? themeEffectif(c) : null;
-  useDefilement(c?.photos.length ?? 0, photo, setPhoto, Boolean(c) && !fiche && !ecrire && !filtreOuvert && !match && mode === '' && !envoi);
+  useDefilement(c?.photos.length ?? 0, photo, setPhoto, Boolean(c) && !fiche && !ecrire && !filtreOuvert && !match && !cadeauOuvert && mode === '' && !envoi);
   const nbFiltres =
     (filtres.age_min > 18 ? 1 : 0) +
     (filtres.age_max < 99 ? 1 : 0) +
@@ -110,12 +114,16 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
     (filtres.sit ? 1 : 0) +
     (filtres.vf ? 1 : 0);
 
-  const agir = useCallback(async (action: Action, note?: string): Promise<boolean> => {
+  const agir = useCallback(async (action: Action, note?: string, offrande?: Offrande): Promise<boolean> => {
     if (!c || envoi) return false;
     setEnvoi(true);
     setErreur(undefined);
     try {
-      const r = await fetch('/api/swipe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: c.id, action, note }) });
+      // Avec un cadeau, un seul appel atomique (like + débit) : si le cadeau est refusé, le like ne part pas.
+      const r = await fetch(offrande ? '/api/cadeau/aimer' : '/api/swipe', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(offrande ? { to: c.id, cadeau: offrande.cadeau, message: offrande.message } : { to: c.id, action, note }),
+      });
       if (r.status === 401) { router.push('/connexion'); return false; }
       const j = await r.json();
       if (!j.ok) { setErreur({ message: j.message, abo: j.code === 'limite' }); if (j.code === 'limite') setUpsell(true); return false; }
@@ -158,6 +166,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const envoler = useCallback(async (action: Action) => {
     if (!c || envoi) return;
     setFiche(false);
+    setCadeauOuvert(false);
     setMode('vole');
     setDx(action === 'like' ? 700 : -700);
     await new Promise((r) => setTimeout(r, 260));
@@ -166,6 +175,17 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
     setDx(0);
     if (!ok) setTimeout(() => setMode(''), 260);
   }, [c, envoi, agir]);
+
+  async function offrir(cadeau: string, message: string) {
+    if (!c || envoi) return;
+    setMode('vole');
+    setDx(700);
+    await new Promise((r) => setTimeout(r, 260));
+    const ok = await agir('like', undefined, { cadeau, message });
+    if (ok) { setCadeauOuvert(false); setMode(''); }
+    else { setMode('retour'); setTimeout(() => setMode(''), 260); }
+    setDx(0);
+  }
 
   async function envoyerMessage(note: string) {
     const ok = await agir('like', note);
@@ -178,13 +198,13 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (fiche || ecrire || filtreOuvert || match) return;
+      if (fiche || ecrire || filtreOuvert || match || cadeauOuvert) return;
       if (e.key === 'ArrowRight') envoler('like');
       if (e.key === 'ArrowLeft') envoler('pass');
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [envoler, fiche, ecrire, filtreOuvert, match]);
+  }, [envoler, fiche, ecrire, filtreOuvert, match, cadeauOuvert]);
 
   function bas(e: React.PointerEvent<HTMLDivElement>) {
     if (envoi || mode === 'vole' || (e.target as HTMLElement).closest('button')) return;
@@ -237,7 +257,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
       {filtreOuvert && <FeuilleFiltres f={filtres} premium={Boolean(abonne)} onClose={() => setFiltreOuvert(false)} />}
       {upsell && <FeuilleLimite onClose={() => setUpsell(false)} />}
       {match && <EcranMatch c={match.c} moi={moi} matchId={match.id} onClose={() => setMatch(null)} />}
-      {inactif && !fiche && !match && !filtreOuvert && !ecrire && !upsell && (
+      {inactif && !fiche && !match && !filtreOuvert && !ecrire && !upsell && !cadeauOuvert && (
         <div className="nudge-inactif" role="note">
           <MsgIcon size={18} />
           <div><b>{t('dec.idleT')}</b><p>{t('dec.idleP')}</p></div>
@@ -341,6 +361,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
         <button className="rond undo" disabled={envoi || i === 0} onClick={annuler} aria-label={t(abonne ? 'pile.undo' : 'pile.undoLock')}><UndoIcon size={22} />{!abonne && <span className="undo-lock"><LockIcon size={11} /></span>}</button>
         <button className="rond pass" disabled={envoi} onClick={() => envoler('pass')} aria-label={t('pile.passAria', { name: c.prenom })}><XIcon size={28} /></button>
         <button className="rond msg" disabled={envoi} onClick={() => { setBrouillon(''); setEcrire(true); }} aria-label={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={24} /></button>
+        <button className="rond cadeau" disabled={envoi} onClick={() => { setErreur(undefined); setCadeauOuvert(true); }} aria-label={t('pile.giftAria', { name: c.prenom })}><GiftIcon size={22} /></button>
         <button className="rond like" disabled={envoi} onClick={() => envoler('like')} aria-label={t('pile.likeAria', { name: c.prenom })}><HeartIcon size={34} /></button>
       </div>
       <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}{!abonne && <> · <Link href="/abonnement?plan=essentiel#choix" className="dk-up">{t('up.tip')}</Link></>}</>}</p>
@@ -359,6 +380,15 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
           onMessage={() => { setFiche(false); setBrouillon(''); setEcrire(true); }}
           onReagirElement={(prefill) => { setFiche(false); setBrouillon(prefill); setEcrire(true); }}
           onSignale={() => { setFiche(false); setPhoto(0); setI((n) => n + 1); }}
+        />
+      )}
+      {cadeauOuvert && (
+        <FeuilleCadeau
+          prenom={c.prenom}
+          envoi={envoi}
+          erreur={erreur?.message}
+          onClose={() => { setCadeauOuvert(false); setErreur(undefined); }}
+          onEnvoyer={offrir}
         />
       )}
       {ecrire && (

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { InstallLanding } from '@/components/InstallLanding';
-import { Check, HeartIcon, MsgIcon, ShieldIcon, XIcon, PinIcon } from '@/components/Icons';
+import { Check, GiftIcon, HeartIcon, MsgIcon, ShieldIcon, WalletIcon, XIcon, PinIcon } from '@/components/Icons';
 import { SiteFooter, SiteNav } from '@/components/SiteChrome';
 import { Offres } from '@/components/Offres';
 import { href, tr, type Lang } from '@/lib/i18n';
@@ -140,6 +140,20 @@ export async function Home({ lang }: { lang: Lang }) {
         </div>
       </section>
 
+      <section className="cd-section" aria-labelledby="cd1">
+        <div className="lp-wrap">
+          <h2 id="cd1" className="lp2-h2">{t('Ici, séduire a de la valeur', 'Here, courting has value')}</h2>
+          <p className="lp-intro">{t('Un like peut venir avec un cadeau : de 50 à 50 000 FCFA, payé par Mobile Money, il se transforme en revenu pour la personne qui le reçoit. Visibilité pour l’un, revenu pour l’autre — et jamais une réponse due.', 'A like can come with a gift: 50 to 50,000 FCFA, paid via Mobile Money, it turns into income for the person who receives it. Visibility for one, income for the other — and never a reply owed.')}</p>
+          <ul className="cd-grille">
+            <li><span><GiftIcon size={20} /></span><b>{t('Tu offres', 'You give')}</b><small>{t('Ton like passe en tête de sa file, avec ton cadeau et un mot. Tu es vu avant les autres — sans jamais forcer une réponse.', 'Your like goes to the top of their list, with your gift and a word. You’re seen before the others — without ever forcing a reply.')}</small></li>
+            <li><span><WalletIcon size={20} /></span><b>{t('Tu reçois', 'You receive')}</b><small>{t('80 % de chaque cadeau arrive sur ton portefeuille. Tu le retires par Mobile Money (Wave, Orange Money, MTN MoMo, Moov) dès 10 000 FCFA, sous 7 jours, une fois ton identité certifiée.', '80 % of every gift lands in your wallet. Withdraw via Mobile Money (Wave, Orange Money, MTN MoMo, Moov) from 10,000 FCFA, within 7 days, once your identity is verified.')}</small></li>
+            <li><span><ShieldIcon size={20} /></span><b>{t('Rien n’est dû', 'Nothing owed')}</b><small>{t('Un cadeau achète de la visibilité, pas une réponse. Si ton like n’est pas ouvert sous 72 h, tu es remboursé à 100 %, automatiquement.', 'A gift buys visibility, not a reply. If your like isn’t opened within 72 h, you get 100 % back, automatically.')}</small></li>
+          </ul>
+          <p className="cd-transparence">{t('Clair pour tout le monde : la plateforme conserve 20 % de chaque cadeau pour l’héberger, le sécuriser et verser les retraits. Plafonds : 5 cadeaux et 50 000 FCFA par jour et par membre, un seul cadeau par profil et par semaine. Chaque mouvement figure dans ton portefeuille, au FCFA près.', 'Clear for everyone: the platform keeps 20 % of each gift to host, secure and pay out withdrawals. Caps: 5 gifts and 50,000 FCFA per day per member, one gift per profile per week. Every movement shows in your wallet, to the FCFA.')}</p>
+          <div className="lp-actions"><Link href="/inscription" className="lp-btn or">{t('Je crée mon profil', 'Create my profile')}</Link></div>
+        </div>
+      </section>
+
       <section className="pf-section" aria-labelledby="pf1">
         <div className="lp-wrap">
           <h2 id="pf1" className="lp2-h2">{t('Des profils de partout, qui te ressemblent', 'Profiles from everywhere, people like you')}</h2>
@@ -248,6 +262,29 @@ export async function Home({ lang }: { lang: Lang }) {
                     <figcaption>{n}</figcaption>
                   </figure>
                 ))}
+              </div>
+            </article>
+            <article className="b g">
+              <div className="lp2-cadeau-txt">
+                <h3>{t('Un cadeau qui a de la valeur — pour les deux', 'A gift that carries value — for both')}</h3>
+                <p>{t('Accroche un sticker à ton like, de 50 à 50 000 FCFA : il passe en tête de sa file, et la personne reçoit 80 % du montant, à retirer par Mobile Money. Un cadeau met en avant, il n’achète rien : la réponse reste libre.', 'Attach a sticker to your like, from 50 to 50,000 FCFA: it goes to the top of their list, and they receive 80 % of the amount, withdrawable via Mobile Money. A gift puts you forward; it buys nothing: the reply stays free.')}</p>
+                <ul className="lp2-cadeau-faits">
+                  <li><b>50 → 50 000</b><small>{t('FCFA, payé par Mobile Money', 'FCFA, paid via Mobile Money')}</small></li>
+                  <li><b>80 %</b><small>{t('pour la personne qui reçoit', 'to the person who receives it')}</small></li>
+                  <li><b>72 h</b><small>{t('non ouvert → remboursé à 100 %', 'unopened → 100 % refunded')}</small></li>
+                </ul>
+              </div>
+              <div className="lp2-cadeau-visuel" aria-hidden="true">
+                <figure className="lp2-lk">
+                  <img src={`https://images.unsplash.com/${MEDIA.profils[2].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={180} height={240} loading="lazy" />
+                  <span className="lp2-lk-pill"><img src="/cadeaux/rose-192.webp" alt="" width={20} height={20} /> {t('Rose', 'Rose')} · 500</span>
+                  <figcaption><b>{MEDIA.profils[2].nom}, {MEDIA.profils[2].age}</b><small>{t('« Ton sourire m’a fait craquer 😍 »', '“Your smile got me 😍”')}</small></figcaption>
+                </figure>
+                <div className="lp2-portefeuille">
+                  <span><WalletIcon size={14} /> {t('Ton portefeuille', 'Your wallet')}</span>
+                  <b>+400 FCFA</b>
+                  <small>{t('80 % de la rose · retrait Wave', '80 % of the rose · Wave withdrawal')}</small>
+                </div>
               </div>
             </article>
           </div>

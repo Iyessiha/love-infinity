@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { pousser } from '@/lib/push';
+import { pousser, type Categorie, type ContenuNotif } from '@/lib/push';
 import { estAnniversaire } from '@/lib/anniversaire';
 import { URL_SITE, emailRelanceInscription, envoyer, mailRelanceInscription, type Dest } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 const H = 3600 * 1000;
+/** Push marketing / relances d'inscription : envoyés mais tenus hors de la cloche (réservée à l'essentiel). */
+const pousserHorsCloche = (uid: string, cat: Categorie, contenu: ContenuNotif, cle?: string) => pousser(uid, cat, contenu, cle, { cloche: false });
 type EtapeInscription = 'email' | 'telephone' | 'identite' | 'photos';
 const RELANCE_PUSH: Record<Exclude<EtapeInscription, 'email'>, { titre: [string, string]; corps: [string, string] }> = {
   telephone: { titre: ['Plus que 2 minutes : ton numéro, ton profil, tes photos', '2 minutes left: your number, your profile, your photos'], corps: ['Termine ton inscription pour voir tes premiers profils.', 'Finish signing up to see your first profiles.'] },
@@ -109,7 +111,7 @@ export async function GET(req: Request) {
 
       // Réactivation J+3 et J+7
       if (joursInactif >= 7 && joursInactif < 8) {
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
@@ -121,7 +123,7 @@ export async function GET(req: Request) {
           `inactif7:${jour}`,
         );
       } else if (joursInactif >= 3 && joursInactif < 4) {
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
@@ -134,7 +136,7 @@ export async function GET(req: Request) {
         );
       } else if (heureUtc === 18 && joursInactif >= 0.5) {
         // Coup de Cœur du Jour à 18h UTC pour ceux qui ne se sont pas encore connectés aujourd'hui
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
@@ -149,7 +151,7 @@ export async function GET(req: Request) {
 
       // Nudge Intro Vocale (1x/semaine max si pas encore de vocal)
       if (!u.vocal_path && ageCompteJ >= 1) {
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
@@ -164,7 +166,7 @@ export async function GET(req: Request) {
 
       // Conversion Abonnement (1x/semaine max pour les membres gratuits actifs > 3 jours)
       if (!estAbo.has(u.id) && ageCompteJ >= 3) {
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
@@ -179,7 +181,7 @@ export async function GET(req: Request) {
 
       // Amplification Parrainage (1x/semaine max pour les membres vérifiés >= 2)
       if ((u.verification_level ?? 0) >= 2 && ageCompteJ >= 2) {
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
@@ -194,7 +196,7 @@ export async function GET(req: Request) {
 
       // Certification (niveau 3) : 1x/semaine max pour les membres actifs encore au niveau 2
       if ((u.verification_level ?? 0) === 2) {
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
@@ -283,14 +285,15 @@ export async function GET(req: Request) {
       } else {
         const etape = c.etape as Exclude<EtapeInscription, 'email'>;
         envoye = await emailRelanceInscription(c.user_id, etape);
-        await pousser(c.user_id, 'compte', (l) => ({ titre: RELANCE_PUSH[etape].titre[l === 'en' ? 1 : 0], corps: RELANCE_PUSH[etape].corps[l === 'en' ? 1 : 0], url: '/espace', tag: 'inscription' }), `inscription:push:${etape}:${palier}`);
+        await pousserHorsCloche(c.user_id, 'compte', (l) => ({ titre: RELANCE_PUSH[etape].titre[l === 'en' ? 1 : 0], corps: RELANCE_PUSH[etape].corps[l === 'en' ? 1 : 0], url: '/espace', tag: 'inscription' }), `inscription:push:${etape}:${palier}`);
       }
       if (envoye) stats.inscriptions++;
       else await db.from('notif_envoyees').delete().eq('user_id', c.user_id).eq('cle', cle); // envoi en échec : le passage suivant réessaie
     }
   } catch { /* relances d'inscription non critiques */ }
 
-  // 7) Ménage des clés de dédoublonnage de plus de 10 jours.
+  // 7) Ménage : clés de dédoublonnage de plus de 10 jours, journal de la cloche de plus de 30 jours.
   await db.from('notif_envoyees').delete().lt('created_at', iso(now - 10 * 24 * H));
+  try { await db.rpc('purger_notifications'); } catch { /* purge non critique */ }
   return NextResponse.json({ ok: true, ...stats });
 }

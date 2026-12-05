@@ -1452,3 +1452,36 @@ D['pw.s.en_attente'] = ['En attente de validation', 'Awaiting approval'];
 D['pw.s.valide'] = ['Versé', 'Paid'];
 D['pw.s.refuse'] = ['Refusé', 'Refused'];
 D['pw.refus'] = ['Motif : {m}', 'Reason: {m}'];
+// Cadeau d'attention (like accompagné d'un cadeau, Découvrir + file de likes)
+D['pile.giftAria'] = ['Offrir un cadeau avec ton like à {name}', 'Send a gift with your like to {name}'];
+D['pile.giftTitle'] = ['Un cadeau avec ton like pour {name}', 'A gift with your like for {name}'];
+D['pile.giftExplain'] = ['Choisis un sticker : ton like passera en tête de sa file, avec le cadeau en avant. S’il n’est pas ouvert sous 72 h, tu es remboursé à 100 %.', 'Pick a sticker: your like goes to the top of their list, gift first. If it isn’t opened within 72 h, you get 100 % back.'];
+D['pile.giftNote'] = ['{name} reçoit 80 % du montant, à retirer par Mobile Money. Un cadeau met ton like en avant, il n’achète rien : la réponse reste libre.', '{name} receives 80 % of the amount, withdrawable via Mobile Money. A gift puts your like forward; it buys nothing: the reply stays free.'];
+D['pile.giftCta'] = ['Choisis un cadeau', 'Choose a gift'];
+D['pile.giftSend'] = ['Aimer avec ce cadeau · {x}', 'Like with this gift · {x}'];
+D['pile.giftDeja'] = ['Tu as déjà offert un cadeau à cette personne ces 7 derniers jours.', 'You already sent this person a gift in the last 7 days.'];
+D['pile.giftDejaSwipe'] = ['Tu as déjà réagi à ce profil.', 'You already reacted to this profile.'];
+D['likes.bannerGifts.1'] = ['Dont 1 like avec un cadeau, déjà dévoilé', 'Including 1 like with a gift, already revealed'];
+D['likes.bannerGifts.n'] = ['Dont {n} likes avec un cadeau, déjà dévoilés', 'Including {n} likes with a gift, already revealed'];
+D['likes.giftAria'] = ['Cadeau {name}, {x}', '{name} gift, {x}'];
+D['likes.giftNet'] = ['Tu gardes {x}', 'You keep {x}'];
+D['likes.respond'] = ['Répondre', 'Reply'];
+D['likes.merci'] = ['Merci 🌸', 'Thanks 🌸'];
+D['likes.merciFait'] = ['Merci envoyé 🌸', 'Thanks sent 🌸'];
+D['likes.merciAria'] = ['Remercier {name} sans liker en retour', 'Thank {name} without liking back'];
+D['pw.t.cadeau_rembourse'] = ['Cadeau remboursé (like non ouvert)', 'Gift refunded (like unopened)'];
+D['pw.t.cadeau_repris'] = ['Cadeau repris (like non ouvert)', 'Gift clawed back (like unopened)'];
+// Cloche de notifications (centre de notifications in-app, en-tête de Messages)
+D['notif.bell'] = ['Notifications', 'Notifications'];
+D['notif.bellN'] = ['Notifications, {n} non lues', 'Notifications, {n} unread'];
+D['notif.title'] = ['Notifications', 'Notifications'];
+D['notif.loading'] = ['Chargement…', 'Loading…'];
+D['notif.emptyT'] = ['Rien de nouveau pour l’instant', 'Nothing new for now'];
+D['notif.emptyP'] = ['Tes matchs qui se connectent, tes messages, tes cadeaux et tes sorties arriveront ici.', 'Your matches coming online, your messages, gifts and outings will show up here.'];
+D['notif.now'] = ['à l’instant', 'just now'];
+D['notif.minAgo'] = ['il y a {n} min', '{n} min ago'];
+// Cadeau offert dans une conversation
+D['chat.gift'] = ['Offrir un cadeau', 'Send a gift'];
+D['chat.giftExplain'] = ['Choisis un sticker : il apparaît dans votre conversation, avec ton mot si tu en écris un. {name} reçoit 80 % du montant, à retirer par Mobile Money. Un cadeau ne t’achète rien : la réponse reste libre.', 'Pick a sticker: it shows up in your conversation, with your note if you write one. {name} receives 80 % of the amount, withdrawable via Mobile Money. A gift buys you nothing: the reply stays free.'];
+D['chat.giftPh2'] = ['Pour te faire sourire 😊', 'To make you smile 😊'];
+D['chat.giftPh3'] = ['Une petite attention pour toi 🌸', 'A little something for you 🌸'];

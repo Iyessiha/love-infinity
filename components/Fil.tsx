@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { SwitchFil } from '@/components/SwitchFil';
+import { SelecteurCadeau } from '@/components/SelecteurCadeau';
 import { PublierFil } from '@/components/PublierFil';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import {
@@ -15,7 +16,7 @@ import {
 } from '@/components/Icons';
 import { lieu } from '@/lib/pays';
 import type { StoryItem } from '@/components/Stories';
-import { DUREE_EFFET, PALIERS_ANIMES, formatXof, iconeCadeau, imageCadeau, palierCadeau, type Palier } from '@/lib/cadeaux';
+import { DUREE_EFFET, formatXof, iconeCadeau, imageCadeau, palierCadeau, type CadeauCatalogue, type Palier } from '@/lib/cadeaux';
 
 export type ItemFil = StoryItem & {
   user_id: string;
@@ -40,7 +41,6 @@ type Entree = { type: 'story'; it: ItemFil } | { type: 'pub'; a: Annonce };
 type Commentaire = { id: string; user_id: string; prenom: string; texte: string; created_at: string; est_moi: boolean };
 /** Cible d'un signalement depuis le Fil : la publication ou un commentaire. */
 type Signal = { cible_type: 'post' | 'commentaire'; cible_id: string; user_id: string; prenom: string };
-type Cadeau = { id: string; code: string; nom: string; icone: string; prix_xof: number };
 /** Cadeau vient d'être envoyé : illustration affichée en grand, ampleur selon le palier de prix. */
 type CadeauPop = { img?: string; emoji: string; nom: string; palier: Palier };
 /** Étincelles de l'overlay (positions déterministes) ; le nombre affiché dépend du palier. */
@@ -106,9 +106,8 @@ export function Fil({
   const [commentaireTexte, setCommentaireTexte] = useState('');
   const [commentaireEnvoi, setCommentaireEnvoi] = useState(false);
   const [cadeauCible, setCadeauCible] = useState<ItemFil | null>(null);
-  const [cadeauCatalogue, setCadeauCatalogue] = useState<Cadeau[] | null>(null);
+  const [cadeauCatalogue, setCadeauCatalogue] = useState<CadeauCatalogue[] | null>(null);
   // Classement par valeur : le prix fait foi (et non l'ordre saisi par l'admin).
-  const catalogueTrie = [...(cadeauCatalogue ?? [])].sort((a, b) => a.prix_xof - b.prix_xof);
   const [cadeauChoisi, setCadeauChoisi] = useState<string | null>(null);
   const [cadeauMsg, setCadeauMsg] = useState('');
   const [cadeauEnvoi, setCadeauEnvoi] = useState(false);
@@ -336,7 +335,7 @@ export function Fil({
     if (cadeauCatalogue) return;
     const { data, error } = await supabaseBrowser().from('cadeaux_catalogue').select('id,code,nom,icone,prix_xof').eq('actif', true).order('ordre');
     if (error) { setCadeauCible(null); return setInfo({ msg: t('fil.giftErr') }); }
-    setCadeauCatalogue((data ?? []) as Cadeau[]);
+    setCadeauCatalogue((data ?? []) as CadeauCatalogue[]);
   }
 
   async function envoyerCadeau() {
@@ -776,31 +775,7 @@ export function Fil({
                   <h2>{t('fil.giftTitle', { name: cadeauCible.prenom })}</h2>
                   <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={() => setCadeauCible(null)}><XIcon size={18} /></button>
                 </div>
-                <div className="fil-cadeaux-grille">
-                  {catalogueTrie.map((c, i) => {
-                    const palier = palierCadeau(c.prix_xof);
-                    const nouveauPalier = i === 0 || palierCadeau(catalogueTrie[i - 1].prix_xof) !== palier;
-                    return (
-                    <Fragment key={c.id}>
-                    {nouveauPalier && <h3 className="fil-cadeau-palier">{t(`fil.tier.${palier}`)}</h3>}
-                    <button
-                      type="button"
-                      className={`fil-cadeau-choix${palier === 'grand' || palier === 'xl' ? ' grand' : ''}${palier === 'xl' ? ' xl' : ''}${PALIERS_ANIMES.includes(palier) ? ' anim' : ''}${cadeauChoisi === c.id ? ' on' : ''}`}
-                      aria-pressed={cadeauChoisi === c.id}
-                      onClick={() => setCadeauChoisi(c.id)}
-                    >
-                      {imageCadeau(c.icone, 640)
-                        // eslint-disable-next-line @next/next/no-img-element
-                        ? <img src={imageCadeau(c.icone, 640)} alt="" width={76} height={76} loading="lazy" style={{ animationDelay: `${(i % 3) * -0.85}s` }} />
-                        : <i aria-hidden="true">{iconeCadeau(c.icone)}</i>}
-                      <b>{c.nom}</b>
-                      <small>{formatXof(c.prix_xof)} FCFA</small>
-                    </button>
-                    </Fragment>
-                    );
-                  })}
-                  {cadeauCatalogue && cadeauCatalogue.length === 0 && <p>{t('fil.giftEmpty')}</p>}
-                </div>
+                <SelecteurCadeau catalogue={cadeauCatalogue} choisi={cadeauChoisi} onChoisir={setCadeauChoisi} />
                 <div className="fil-champ-wrap">
                   <textarea
                     value={cadeauMsg}
