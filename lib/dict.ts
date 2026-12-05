@@ -1367,6 +1367,10 @@ D['fil.tooFast'] = ['Doucement, tu commentes trop vite. Réessaie dans un instan
 D['fil.commentNone'] = ['Aucun commentaire pour l’instant. Sois la première personne à réagir.', 'No comments yet. Be the first to react.'];
 D['fil.reportCommentTitle'] = ['Signaler le commentaire de {name}', 'Report {name}’s comment'];
 D['fil.giftLimit'] = ['Limite quotidienne de cadeaux atteinte. Réessaie demain.', 'Daily gift limit reached. Try again tomorrow.'];
+D['fil.tier.petit'] = ['Petites attentions', 'Little touches'];
+D['fil.tier.moyen'] = ['Beaux gestes', 'Lovely gestures'];
+D['fil.tier.grand'] = ['Grands gestes', 'Grand gestures'];
+D['fil.tier.xl'] = ['Exceptionnels', 'Exceptional'];
 
 // Portefeuille (cadeaux, recharges, retraits)
 D['me.wallet'] = ['Mon portefeuille', 'My wallet'];

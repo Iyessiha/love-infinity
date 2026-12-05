@@ -295,7 +295,7 @@ end $$;
 -- Administrateur : créer ou modifier une entrée du catalogue (désactiver plutôt que supprimer : les cadeaux envoyés y font référence).
 create or replace function public.admin_cadeau_sauver(p_id uuid default null, p_code text default null, p_nom text default null, p_prix integer default null, p_icone text default null, p_actif boolean default true, p_ordre integer default 0)
 returns uuid language plpgsql security definer set search_path = '' as $$
-declare code text := lower(btrim(coalesce(p_code, ''))); nom text := btrim(coalesce(p_nom, '')); icone text := lower(btrim(coalesce(p_icone, ''))); id uuid;
+declare code text := lower(btrim(coalesce(p_code, ''))); nom text := btrim(coalesce(p_nom, '')); icone text := lower(btrim(coalesce(p_icone, ''))); v_id uuid;
 begin
   if not public.is_admin() then raise exception 'interdit'; end if;
   if code !~ '^[a-z0-9_]{2,32}$' then raise exception 'code_invalide'; end if;
@@ -303,12 +303,12 @@ begin
   if p_prix is null or p_prix < 100 or p_prix % 100 <> 0 then raise exception 'prix_invalide'; end if;
   if icone !~ '^[a-z0-9_]{2,32}$' then raise exception 'icone_invalide'; end if;
   if p_id is null then
-    insert into public.cadeaux_catalogue (code, nom, prix_xof, icone, actif, ordre) values (code, nom, p_prix, icone, p_actif, p_ordre) returning id into id;
-    return id;
+    insert into public.cadeaux_catalogue (code, nom, prix_xof, icone, actif, ordre) values (code, nom, p_prix, icone, p_actif, p_ordre) returning id into v_id;
+    return v_id;
   end if;
-  update public.cadeaux_catalogue set code = code, nom = nom, prix_xof = p_prix, icone = icone, actif = p_actif, ordre = p_ordre where id = p_id returning id into id;
-  if id is null then raise exception 'inconnu'; end if;
-  return id;
+  update public.cadeaux_catalogue set code = code, nom = nom, prix_xof = p_prix, icone = icone, actif = p_actif, ordre = p_ordre where id = p_id returning id into v_id;
+  if v_id is null then raise exception 'inconnu'; end if;
+  return v_id;
 end $$;
 
 revoke execute on function public.envoyer_cadeau(uuid, uuid, text, uuid, text), public.cadeaux_cible(text, uuid),

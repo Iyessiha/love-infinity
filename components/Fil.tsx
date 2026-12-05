@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
@@ -15,7 +15,7 @@ import {
 } from '@/components/Icons';
 import { lieu } from '@/lib/pays';
 import type { StoryItem } from '@/components/Stories';
-import { SEUIL_GRAND_CADEAU, formatXof, iconeCadeau, imageCadeau } from '@/lib/cadeaux';
+import { DUREE_EFFET, PALIERS_ANIMES, formatXof, iconeCadeau, imageCadeau, palierCadeau, type Palier } from '@/lib/cadeaux';
 
 export type ItemFil = StoryItem & {
   user_id: string;
@@ -41,10 +41,11 @@ type Commentaire = { id: string; user_id: string; prenom: string; texte: string;
 /** Cible d'un signalement depuis le Fil : la publication ou un commentaire. */
 type Signal = { cible_type: 'post' | 'commentaire'; cible_id: string; user_id: string; prenom: string };
 type Cadeau = { id: string; code: string; nom: string; icone: string; prix_xof: number };
-/** Cadeau vient d'être envoyé : illustration affichée en grand pendant ~2 s. */
-type CadeauPop = { img?: string; emoji: string; nom: string; grand: boolean };
-/** Étincelles de l'overlay (positions déterministes). */
-const ETINCELLES = Array.from({ length: 14 }, (_, i) => ({ left: 8 + ((i * 37) % 84), top: 12 + ((i * 53) % 70), delay: (i * 97) % 700, size: 6 + (i % 4) * 3 }));
+/** Cadeau vient d'être envoyé : illustration affichée en grand, ampleur selon le palier de prix. */
+type CadeauPop = { img?: string; emoji: string; nom: string; palier: Palier };
+/** Étincelles de l'overlay (positions déterministes) ; le nombre affiché dépend du palier. */
+const ETINCELLES = Array.from({ length: 22 }, (_, i) => ({ left: 6 + ((i * 37) % 88), top: 8 + ((i * 53) % 76), delay: (i * 83) % 800, size: 6 + (i % 4) * 3 }));
+const NB_ETINCELLES: Record<Palier, number> = { petit: 6, moyen: 10, grand: 14, xl: 22 };
 
 const MOTIFS = ['contenu_inapproprie', 'harcelement', 'faux_profil', 'arnaque', 'mineur'] as const;
 const CLE: Record<string, string> = { contenu_inapproprie: 'fil.r.contenu', harcelement: 'fil.r.harc', faux_profil: 'fil.r.faux', arnaque: 'fil.r.arnaque', mineur: 'fil.r.mineur' };
@@ -100,6 +101,8 @@ export function Fil({
   const [commentaireEnvoi, setCommentaireEnvoi] = useState(false);
   const [cadeauCible, setCadeauCible] = useState<ItemFil | null>(null);
   const [cadeauCatalogue, setCadeauCatalogue] = useState<Cadeau[] | null>(null);
+  // Classement par valeur : le prix fait foi (et non l'ordre saisi par l'admin).
+  const catalogueTrie = [...(cadeauCatalogue ?? [])].sort((a, b) => a.prix_xof - b.prix_xof);
   const [cadeauChoisi, setCadeauChoisi] = useState<string | null>(null);
   const [cadeauMsg, setCadeauMsg] = useState('');
   const [cadeauEnvoi, setCadeauEnvoi] = useState(false);
@@ -323,11 +326,12 @@ export function Fil({
       return setCadeauErr(codeEnMessage(code, t('fil.giftErr')));
     }
     setCadeauCible(null);
-    // Effet « façon TikTok » : l'illustration monte en grand, halo doré et étincelles ; plein écran pour les gros cadeaux.
-    const grand = c.prix_xof >= SEUIL_GRAND_CADEAU;
-    setCadeauPop({ img: imageCadeau(c.icone, 640), emoji: iconeCadeau(c.icone), nom: c.nom, grand });
+    // Effet « façon TikTok » : l'illustration monte en grand avec halo et étincelles ; plus le cadeau est cher,
+    // plus l'effet est ample (plein écran dès 5 000 FCFA, rayons tournants dès 20 000).
+    const palier = palierCadeau(c.prix_xof);
+    setCadeauPop({ img: imageCadeau(c.icone, 640), emoji: iconeCadeau(c.icone), nom: c.nom, palier });
     if (popTimer.current) clearTimeout(popTimer.current);
-    popTimer.current = setTimeout(() => setCadeauPop(null), grand ? 2600 : 1700);
+    popTimer.current = setTimeout(() => setCadeauPop(null), DUREE_EFFET[palier]);
     // Push « compte » au destinataire (dédupliqué par `cadeau:<id>`) ; silencieux en cas d'échec.
     void fetch('/api/cadeau/notifier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: (data as { id: string }).id }) }).catch(() => undefined);
     setCadeauxPost((m) => ({ ...m, [it.id]: [...cadeauxDe(it), { id: (data as { id: string }).id, de_prenom: t('fil.moi'), icone: c.icone, nom: c.nom, est_moi: true }] }));
@@ -570,9 +574,10 @@ export function Fil({
       {typeof document !== 'undefined' && createPortal(
         <>
           {cadeauPop && (
-            <div className={`fil-cadeau-pop${cadeauPop.grand ? ' xl' : ''}`} aria-hidden="true">
-              <span className="fil-cadeau-halo" />
-              {ETINCELLES.map((e, i) => (
+            <div className={`fil-cadeau-pop ${cadeauPop.palier}`} aria-hidden="true">
+              {cadeauPop.palier === 'xl' && <span className="fil-cadeau-rays" />}
+              {cadeauPop.palier === 'petit' ? null : <span className="fil-cadeau-halo" />}
+              {ETINCELLES.slice(0, NB_ETINCELLES[cadeauPop.palier]).map((e, i) => (
                 <i key={i} style={{ left: `${e.left}%`, top: `${e.top}%`, width: e.size, height: e.size, animationDelay: `${e.delay}ms` }} />
               ))}
               <span className="fil-cadeau-img">
@@ -708,22 +713,28 @@ export function Fil({
                   <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={() => setCadeauCible(null)}><XIcon size={18} /></button>
                 </div>
                 <div className="fil-cadeaux-grille">
-                  {(cadeauCatalogue ?? []).map((c) => (
+                  {catalogueTrie.map((c, i) => {
+                    const palier = palierCadeau(c.prix_xof);
+                    const nouveauPalier = i === 0 || palierCadeau(catalogueTrie[i - 1].prix_xof) !== palier;
+                    return (
+                    <Fragment key={c.id}>
+                    {nouveauPalier && <h3 className="fil-cadeau-palier">{t(`fil.tier.${palier}`)}</h3>}
                     <button
-                      key={c.id}
                       type="button"
-                      className={`fil-cadeau-choix${cadeauChoisi === c.id ? ' on' : ''}${c.prix_xof >= SEUIL_GRAND_CADEAU ? ' grand' : ''}`}
+                      className={`fil-cadeau-choix${palier === 'grand' || palier === 'xl' ? ' grand' : ''}${palier === 'xl' ? ' xl' : ''}${PALIERS_ANIMES.includes(palier) ? ' anim' : ''}${cadeauChoisi === c.id ? ' on' : ''}`}
                       aria-pressed={cadeauChoisi === c.id}
                       onClick={() => setCadeauChoisi(c.id)}
                     >
                       {imageCadeau(c.icone, 640)
                         // eslint-disable-next-line @next/next/no-img-element
-                        ? <img src={imageCadeau(c.icone, 640)} alt="" width={76} height={76} loading="lazy" />
+                        ? <img src={imageCadeau(c.icone, 640)} alt="" width={76} height={76} loading="lazy" style={{ animationDelay: `${(i % 3) * -0.85}s` }} />
                         : <i aria-hidden="true">{iconeCadeau(c.icone)}</i>}
                       <b>{c.nom}</b>
                       <small>{formatXof(c.prix_xof)} FCFA</small>
                     </button>
-                  ))}
+                    </Fragment>
+                    );
+                  })}
                   {cadeauCatalogue && cadeauCatalogue.length === 0 && <p>{t('fil.giftEmpty')}</p>}
                 </div>
                 <div className="fil-champ-wrap">

@@ -12,7 +12,7 @@ const MESSAGES: Record<string, string> = {
   ok: 'Catalogue enregistré.',
   inactif: 'Cadeau désactivé : il n’apparaît plus dans le Fil, mais les cadeaux déjà envoyés restent enregistrés.',
   code: 'Code invalide (2 à 32 lettres minuscules, chiffres ou _).',
-  prix: 'Prix invalide : multiple de 100, minimum 100 FCFA.',
+  prix: 'Prix invalide : multiple de 50, minimum 50 FCFA.',
   erreur: 'Enregistrement impossible. Recharge la page.',
 };
 
@@ -24,7 +24,7 @@ async function sauver(formData: FormData) {
   const prix = Number(formData.get('prix'));
   const ordre = Number(formData.get('ordre') ?? 0);
   const actif = formData.get('actif') === 'on';
-  if (!Number.isInteger(prix) || prix < 100 || prix % 100 !== 0) redirect('/admin/cadeaux?m=prix');
+  if (!Number.isInteger(prix) || prix < 50 || prix % 50 !== 0) redirect('/admin/cadeaux?m=prix');
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc('admin_cadeau_sauver', {
     p_id: id || null, p_code: String(formData.get('code') ?? ''), p_nom: String(formData.get('nom') ?? ''), p_prix: prix,
@@ -43,7 +43,7 @@ export default async function CadeauxAdmin({ searchParams }: { searchParams: Pro
   await requireAdmin();
   const db = supabaseAdmin();
   const [{ data: catalogue }, { data: params }, { data: stats }] = await Promise.all([
-    db.from('cadeaux_catalogue').select('*').order('ordre').order('prix_xof'),
+    db.from('cadeaux_catalogue').select('*').order('prix_xof').order('code'),
     db.from('parametres').select('cle,valeur').in('cle', ['cadeau_part_pct', 'cadeau_limite_jour', 'cadeau_plafond_xof_jour']),
     db.rpc('admin_stats'),
   ]);
@@ -64,7 +64,7 @@ export default async function CadeauxAdmin({ searchParams }: { searchParams: Pro
       {m && MESSAGES[m] && <div className={m === 'erreur' || m === 'code' || m === 'prix' ? 'adm-alert' : 'adm-ok'} role="status">{MESSAGES[m]}</div>}
 
       <section className="adm-card">
-        <div className="adm-card-head"><h2 style={{ margin: 0, fontSize: 18 }}>Catalogue ({nombre((catalogue ?? []).length)})</h2><div className="adm-sp" /><span className="muted">Prix en FCFA · net membre = prix − part</span></div>
+        <div className="adm-card-head"><h2 style={{ margin: 0, fontSize: 18 }}>Catalogue ({nombre((catalogue ?? []).length)})</h2><div className="adm-sp" /><span className="muted">Classés par valeur · prix multiple de 50 · net membre = prix − part</span></div>
         <div className="adm-table-wrap"><table>
           <thead><tr><th></th><th>Code</th><th>Nom</th><th className="num">Prix</th><th className="num">Part {pct} %</th><th className="num">Net membre</th><th>Icône</th><th className="num">Ordre</th><th>Actif</th><th></th></tr></thead>
           <tbody>{(catalogue ?? []).map((c: Cadeau) => {
@@ -74,7 +74,7 @@ export default async function CadeauxAdmin({ searchParams }: { searchParams: Pro
                 <td style={{ width: 56 }} aria-hidden="true">{imageCadeau(c.icone) ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={imageCadeau(c.icone)} alt="" width={44} height={44} style={{ objectFit: 'contain', display: 'block' }} /> : <span style={{ fontSize: 22 }}>{iconeCadeau(c.icone)}</span>}<form action={sauver} id={`f-${c.id}`} /></td>
                 <td><input form={`f-${c.id}`} name="code" defaultValue={c.code} required pattern="[a-z0-9_]{2,32}" style={champ} aria-label="Code" /></td>
                 <td><input form={`f-${c.id}`} name="nom" defaultValue={c.nom} required maxLength={40} style={champ} aria-label="Nom" /></td>
-                <td className="num"><input form={`f-${c.id}`} name="prix" type="number" step={100} min={100} defaultValue={c.prix_xof} required style={{ ...champ, width: 110 }} aria-label="Prix" /></td>
+                <td className="num"><input form={`f-${c.id}`} name="prix" type="number" step={50} min={50} defaultValue={c.prix_xof} required style={{ ...champ, width: 110 }} aria-label="Prix" /></td>
                 <td className="num">{fcfa(part)}</td>
                 <td className="num">{fcfa(c.prix_xof - part)}</td>
                 <td><input form={`f-${c.id}`} name="icone" defaultValue={c.icone} required pattern="[a-z0-9_]{2,32}" style={{ ...champ, width: 100 }} aria-label="Icône" list="icones-cadeaux" /></td>
@@ -97,7 +97,7 @@ export default async function CadeauxAdmin({ searchParams }: { searchParams: Pro
         <form action={sauver} className="adm-row" style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '1 1 120px' }}>Code<input name="code" required pattern="[a-z0-9_]{2,32}" placeholder="chocolat" style={champ} /></label>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '1 1 140px' }}>Nom<input name="nom" required maxLength={40} style={champ} /></label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '0 0 120px' }}>Prix (FCFA)<input name="prix" type="number" step={100} min={100} required placeholder="1000" style={champ} /></label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '0 0 120px' }}>Prix (FCFA)<input name="prix" type="number" step={50} min={50} required placeholder="1000" style={champ} /></label>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '0 0 120px' }}>Icône<input name="icone" required pattern="[a-z0-9_]{2,32}" placeholder="rose" list="icones-cadeaux" style={champ} /></label>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '0 0 90px' }}>Ordre<input name="ordre" type="number" defaultValue={(catalogue ?? []).length + 1} style={champ} /></label>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, height: 40 }}><input type="checkbox" name="actif" defaultChecked /> Actif</label>

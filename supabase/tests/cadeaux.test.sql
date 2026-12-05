@@ -1,4 +1,4 @@
--- Tests unitaires des RPC portefeuille / cadeaux / retraits (migrations 0057–0059).
+-- Tests unitaires des RPC portefeuille / cadeaux / retraits (migrations 0057–0060).
 -- Tout s'exécute dans UNE transaction puis est annulé (rollback) : aucun effet sur les données réelles.
 -- Exécution : éditeur SQL Supabase, MCP, ou psql — le script entier en une seule fois.
 --   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/cadeaux.test.sql
@@ -30,7 +30,7 @@ do $$
 declare
   a uuid := '00000000-0000-4000-8000-0000000000a1';
   b uuid := '00000000-0000-4000-8000-0000000000b2';
-  rose uuid; parfum uuid; rec uuid; post uuid; post_a uuid; r jsonb; v_part int; v_net int; n int; solde_a int; solde_b int; att_b int; txt text; v_plafond int; v_limite int;
+  rose uuid; parfum uuid; etoile uuid; ourson uuid; rec uuid; post uuid; post_a uuid; r jsonb; v_part int; v_net int; n int; solde_a int; solde_b int; att_b int; txt text; v_plafond int; v_limite int;
 
 begin
   -- 1) Part plateforme : FCFA entiers, part + net = prix, arrondi à l'unité la plus proche.
@@ -161,6 +161,21 @@ begin
   select statut into txt from public.retraits where id = (r->>'id')::uuid; perform pg_temp.ok(txt = 'valide', 'statut valide');
   select count(*) into n from public.portefeuille_mouvements where user_id = b and type in ('retrait_demande', 'retrait_annule'); perform pg_temp.ok(n = 3, 'mouvements de retrait (2 demandes + 1 annulation)');
   perform pg_temp.ok(public.decider_retrait('00000000-0000-4000-8000-00000000dead', true) = 'inconnu', 'retrait inconnu');
+
+  -- 7) Petits cadeaux (0060) : 50 et 250 FCFA autorisés, part 20 % entière, prix hors pas de 50 refusé par la RPC admin.
+  select part, net into v_part, v_net from public.calculer_part_cadeau(50, 20);   perform pg_temp.ok(v_part = 10 and v_net = 40, 'part 50 à 20 %');
+  select part, net into v_part, v_net from public.calculer_part_cadeau(250, 20);  perform pg_temp.ok(v_part = 50 and v_net = 200, 'part 250 à 20 %');
+  select id into etoile from public.cadeaux_catalogue where code = 'etoile';
+  select id into ourson from public.cadeaux_catalogue where code = 'ourson';
+  perform pg_temp.en_tant_que(a);
+  r := public.envoyer_cadeau(etoile, b, 'post', post);
+  perform pg_temp.ok((r->>'prix_xof')::int = 50 and (r->>'part_plateforme_xof')::int = 10 and (r->>'net_destinataire_xof')::int = 40, 'étoile 50 : part 10, net 40');
+  r := public.envoyer_cadeau(ourson, b, 'post', post);
+  perform pg_temp.ok((r->>'prix_xof')::int = 250 and (r->>'part_plateforme_xof')::int = 50 and (r->>'net_destinataire_xof')::int = 200, 'ourson 250 : part 50, net 200');
+  select solde_xof into solde_a from public.portefeuilles where user_id = a; perform pg_temp.ok(solde_a = 4700, 'solde A = 4700 (5000 − 50 − 250)');
+  select solde_xof into solde_b from public.portefeuilles where user_id = b; perform pg_temp.ok(solde_b = 2640, 'solde B = 2640 (2400 + 40 + 200)');
+  perform pg_temp.echoue('prix_invalide', 'select public.admin_cadeau_sauver(null, ''test'', ''Test'', 75, ''rose'', false, 99)');
+  perform pg_temp.ok(public.admin_cadeau_sauver(null, 'test', 'Test', 150, 'rose', false, 99) is not null, 'prix 150 accepté par la RPC admin');
 
   raise notice 'tests OK';
 end $$;
