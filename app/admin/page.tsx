@@ -2,9 +2,11 @@ import AdminOverview, { type InnovationsStats } from '@/components/AdminOverview
 import { requireAdmin, type Stats } from '@/lib/admin';
 import { ageCeJour, estAnniversaire } from '@/lib/anniversaire';
 
-/** Tableau de bord : chiffres clés, courbe d'inscriptions, adoption des innovations et files à traiter. */
-export default async function Admin() {
+/** Tableau de bord : chiffres clés, courbe d'inscriptions, entonnoir d'inscription, adoption des innovations et files à traiter. */
+export default async function Admin({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
   const { supabase, user } = await requireAdmin();
+  const { periode: periodeBrut } = await searchParams;
+  const periode = periodeBrut === '7' ? 7 : 30;
   const { data, error } = await supabase.rpc('admin_stats');
   if (error || !data) {
     return (
@@ -38,5 +40,5 @@ export default async function Admin() {
     anniversaires = (anniv ?? []).filter((m) => estAnniversaire(m.birth_date)).map((m) => ({ id: m.id, prenom: m.prenom, age: ageCeJour(m.birth_date) }));
   } catch { /* non critique */ }
 
-  return <AdminOverview s={data as Stats} innovations={innovations} anniversaires={anniversaires} email={user.email} lien={process.env.NEXT_PUBLIC_ADMIN_DASHBOARD_URL} />;
+  return <AdminOverview s={data as Stats} innovations={innovations} anniversaires={anniversaires} email={user.email} lien={process.env.NEXT_PUBLIC_ADMIN_DASHBOARD_URL} periode={periode} />;
 }

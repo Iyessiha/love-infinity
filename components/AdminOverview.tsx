@@ -12,8 +12,10 @@ export type InnovationsStats = {
 
 const COULEURS = { prune: '#4A0E2E', pruneClair: '#8A2470', or: '#F7B042', orange: '#E8873A', vert: '#2E9A66', rouge: '#C0392B', gris: '#B9A4AE' };
 
-export default function AdminOverview({ s, innovations, anniversaires, email, lien }: {
+export default function AdminOverview({ s, innovations, anniversaires, email, lien, periode = 30 }: {
   s: Stats; innovations?: InnovationsStats; anniversaires?: { id: string; prenom: string | null; age: number | null }[]; email?: string | null; lien?: string;
+  /** Période de l'entonnoir d'inscription (jours) : 7 ou 30. */
+  periode?: 7 | 30;
 }) {
   const k = s.kpis;
   const aTraiter = k.verifs + k.signalements;
@@ -42,6 +44,21 @@ export default function AdminOverview({ s, innovations, anniversaires, email, li
     { label: 'Selfie vidéo vérifié', sous: 'niveau 2 et plus', n: k.niveau2, couleur: `linear-gradient(90deg,${COULEURS.pruneClair},${COULEURS.prune})` },
     { label: 'Identité vérifiée', sous: 'niveau 3', n: k.niveau3, couleur: `linear-gradient(90deg,${COULEURS.vert},#1F7A4D)` },
   ];
+
+  // Entonnoir d'inscription de la cohorte (7 j / 30 j) : chaque étape est cumulée, « sous » = passage depuis l'étape précédente.
+  const coh = s.entonnoir?.[periode === 7 ? 'j7' : 'j30'];
+  const etapes = coh ? ([
+    ['inscrits', 'Inscrits', `linear-gradient(90deg,${COULEURS.gris},#8A7780)`],
+    ['confirmes', 'Email confirmé', `linear-gradient(90deg,#B9A4AE,${COULEURS.pruneClair})`],
+    ['telephone', 'Numéro vérifié', `linear-gradient(90deg,${COULEURS.pruneClair},${COULEURS.prune})`],
+    ['identite', 'Profil renseigné', `linear-gradient(90deg,${COULEURS.or},${COULEURS.orange})`],
+    ['photos', 'Photos envoyées', `linear-gradient(90deg,${COULEURS.orange},#D96B2B)`],
+    ['actifs', 'Comptes actifs', `linear-gradient(90deg,${COULEURS.vert},#1F7A4D)`],
+  ] as const).map(([cle, label, couleur], i, arr) => {
+    const n = coh[cle];
+    const prec = i > 0 ? coh[arr[i - 1][0]] : 0;
+    return { label, n, couleur, sous: i === 0 ? `créés depuis ${periode} j` : prec ? `${Math.round((n / prec) * 100)} % de l’étape précédente` : '—' };
+  }) : [];
 
   return (
     <>
@@ -111,6 +128,20 @@ export default function AdminOverview({ s, innovations, anniversaires, email, li
           )}
         </section>
       </div>
+
+      {/* Entonnoir d'inscription : mesure l'inscription raccourcie et les relances J+1 / J+3 */}
+      <section className="adm-card adm-card-lg" aria-labelledby="h-ento" style={{ marginTop: 16 }}>
+        <div className="adm-card-head">
+          <h2 id="h-ento">Entonnoir d’inscription</h2>
+          <div className="adm-sp" />
+          <div className="adm-chips" role="group" aria-label="Période de l’entonnoir">
+            <Link href="/admin?periode=7" aria-current={periode === 7}>7 jours</Link>
+            <Link href="/admin?periode=30" aria-current={periode === 30}>30 jours</Link>
+          </div>
+        </div>
+        <Classement lignes={coh && coh.inscrits > 0 ? etapes : []} total={coh?.inscrits} vide={coh ? 'Aucune inscription sur la période.' : 'Statistiques indisponibles (migration 0056).'} />
+        {coh && <p className="note">Comptes créés depuis {periode} jours, étapes cumulées. Les relances automatiques J+1 puis J+3 s’adressent aux inscrits qui n’ont pas encore confirmé leur email, vérifié leur numéro, renseigné leur profil ou envoyé leurs photos ; rien n’est envoyé aux dossiers en attente de validation.</p>}
+      </section>
 
       {/* Répartitions */}
       <div className="adm-grid adm-grid-3">
