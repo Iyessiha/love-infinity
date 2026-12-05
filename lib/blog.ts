@@ -1,4 +1,4 @@
-// Contenu du blog Love Infinity — articles SEO en français.
+// Contenu du blog loveinfinity — articles SEO en français.
 // Chaque article est une suite de blocs simples (titre, paragraphe, liste, FAQ) rendus par BlogArticle.
 
 export type BlocArticle =
@@ -34,7 +34,7 @@ export const ARTICLES: Article[] = [
     blocs: [
       { type: 'p', text: "À Abidjan comme dans les autres villes de Côte d'Ivoire, le marché de la rencontre en ligne est encombré : groupes WhatsApp improvisés, pages Facebook anonymes, applications internationales pensées pour l'Europe ou les États-Unis et mal adaptées à nos réalités (numéro de téléphone local non reconnu, paiement par carte bancaire impossible, aucun profil francophone actif). Avant de créer un compte sur n'importe quelle application de rencontre, il vaut la peine de vérifier quelques points essentiels." },
       { type: 'h2', text: "1. La vérification d'identité, le critère numéro un" },
-      { type: 'p', text: "Le problème le plus cité par les utilisateurs ivoiriens de sites de rencontre, ce sont les faux profils : photos volées, fausses informations, comptes créés pour arnaquer. Une application sérieuse impose une vérification par étapes — photos de profil validées, selfie vidéo, puis pièce d'identité pour le niveau de confiance le plus élevé. Sur Love Infinity, chaque niveau de vérification débloque un badge visible sur le profil, ce qui permet de repérer en un coup d'œil les comptes les plus fiables avant même d'échanger un message." },
+      { type: 'p', text: "Le problème le plus cité par les utilisateurs ivoiriens de sites de rencontre, ce sont les faux profils : photos volées, fausses informations, comptes créés pour arnaquer. Une application sérieuse impose une vérification par étapes — photos de profil validées, selfie vidéo, puis pièce d'identité pour le niveau de confiance le plus élevé. Sur loveinfinity, chaque niveau de vérification débloque un badge visible sur le profil, ce qui permet de repérer en un coup d'œil les comptes les plus fiables avant même d'échanger un message." },
       { type: 'h2', text: "2. Le paiement adapté à l'Afrique de l'Ouest" },
       { type: 'p', text: "Beaucoup d'applications étrangères exigent une carte bancaire internationale (Visa/Mastercard avec 3D-Secure) que peu de personnes possèdent en Côte d'Ivoire. Une bonne application locale doit accepter les moyens de paiement réellement utilisés : Wave, Orange Money, MTN Mobile Money, Moov Money. C'est souvent ce détail, plus que le prix lui-même, qui décide si une personne peut ou non débloquer un abonnement premium." },
       { type: 'h2', text: "3. Des profils actifs et géolocalisés localement" },
@@ -42,7 +42,7 @@ export const ARTICLES: Article[] = [
       { type: 'h2', text: "4. La confidentialité : numéro et nom de famille protégés" },
       { type: 'p', text: "Sur une application de rencontre fiable, le numéro de téléphone ne doit jamais être visible sur le profil, et le nom de famille non plus — seuls le prénom et l'âge sont affichés publiquement. Cela limite le harcèlement et complique la tâche des personnes malintentionnées qui chercheraient à retrouver quelqu'un en dehors de l'application." },
       { type: 'h2', text: "5. Un vrai service, pas seulement une promesse" },
-      { type: 'p', text: "Dernier point, souvent oublié : la modération. Un bouton de signalement visible, un blocage immédiat, et une équipe qui répond réellement aux signalements font la différence entre une application qui protège ses membres et une simple vitrine. C'est sur ces bases que Love Infinity a été construite pour la Côte d'Ivoire et l'Afrique de l'Ouest francophone : vérification en plusieurs niveaux, paiement mobile local, et profils filtrés par pays." },
+      { type: 'p', text: "Dernier point, souvent oublié : la modération. Un bouton de signalement visible, un blocage immédiat, et une équipe qui répond réellement aux signalements font la différence entre une application qui protège ses membres et une simple vitrine. C'est sur ces bases que loveinfinity a été construite pour la Côte d'Ivoire et l'Afrique de l'Ouest francophone : vérification en plusieurs niveaux, paiement mobile local, et profils filtrés par pays." },
       { type: 'faq', items: [
         { q: "Les applications de rencontre gratuites en Côte d'Ivoire sont-elles fiables ?", r: "Une application peut être gratuite pour s'inscrire et découvrir des profils tout en restant fiable, à condition qu'elle impose une vérification d'identité sérieuse. La gratuité du premier niveau ne doit pas être confondue avec l'absence de contrôle." },
         { q: "Faut-il une carte bancaire pour utiliser une application de rencontre à Abidjan ?", r: "Non, les applications adaptées au marché ivoirien acceptent les paiements par Mobile Money (Wave, Orange Money, MTN, Moov), sans carte bancaire internationale." },
@@ -77,7 +77,7 @@ export const ARTICLES: Article[] = [
         "Vérifier le badge de vérification du profil (photos, selfie, pièce d'identité) avant de s'investir.",
         "Signaler et bloquer dès le premier doute — mieux vaut se tromper par excès de prudence que l'inverse.",
       ] },
-      { type: 'p', text: "Sur Love Infinity, les comptes vérifiés au niveau 3 ont présenté une pièce d'identité à l'équipe de modération, ce qui réduit fortement le risque de faux profil. Mais aucune vérification ne remplace la vigilance : l'argent et les documents sensibles doivent toujours rester en dehors de la conversation, quelle que soit l'histoire." },
+      { type: 'p', text: "Sur loveinfinity, les comptes vérifiés au niveau 3 ont présenté une pièce d'identité à l'équipe de modération, ce qui réduit fortement le risque de faux profil. Mais aucune vérification ne remplace la vigilance : l'argent et les documents sensibles doivent toujours rester en dehors de la conversation, quelle que soit l'histoire." },
       { type: 'faq', items: [
         { q: "Comment vérifier qu'une photo de profil n'est pas volée ?", r: "Une recherche d'image inversée (par exemple via un moteur de recherche d'images) permet souvent de retrouver l'origine réelle d'une photo volée sur un autre compte ou un autre site." },
         { q: "Que faire si on a déjà envoyé de l'argent à un arnaqueur ?", r: "Arrêter immédiatement tout nouveau transfert, conserver les preuves de conversation, signaler le profil sur l'application, et contacter son opérateur de Mobile Money ou sa banque pour voir si une annulation est possible." },
@@ -156,7 +156,7 @@ export const ARTICLES: Article[] = [
         "Une vraie dissuasion pour les personnes malveillantes, qui évitent les plateformes où l'identité est contrôlée.",
         "Une meilleure qualité de conversation globale, car les membres vérifiés s'investissent davantage.",
       ] },
-      { type: 'p', text: "Sur Love Infinity, chaque niveau de vérification est volontaire et progressif — on peut utiliser l'application dès le niveau 1, mais chaque niveau supplémentaire débloque de nouvelles fonctionnalités et renforce la confiance que les autres membres peuvent accorder au profil." },
+      { type: 'p', text: "Sur loveinfinity, chaque niveau de vérification est volontaire et progressif — on peut utiliser l'application dès le niveau 1, mais chaque niveau supplémentaire débloque de nouvelles fonctionnalités et renforce la confiance que les autres membres peuvent accorder au profil." },
       { type: 'faq', items: [
         { q: "La vérification d'identité est-elle obligatoire pour utiliser une application de rencontre ?", r: "Généralement non pour commencer, mais elle devient nécessaire pour débloquer certaines fonctionnalités (messagerie, badge de confiance). C'est un choix qui protège autant la personne qui se vérifie que celles qui la contactent." },
         { q: "La pièce d'identité envoyée est-elle visible par les autres membres ?", r: "Non. Elle est lue uniquement par l'équipe de modération pour confirmer l'identité, puis supprimée. Seul le badge de vérification apparaît publiquement sur le profil." },
@@ -249,7 +249,7 @@ export const ARTICLES: Article[] = [
         "Oser la question directement après quelques échanges : « Qu'est-ce que tu recherches en ce moment ? »",
         "Accepter que deux personnes compatibles sur le papier ne cherchent pas forcément la même chose au même moment — ce n'est l'échec de personne.",
       ] },
-      { type: 'p', text: "Les applications de rencontre modernes, comme Love Infinity, permettent justement d'indiquer son intention dès la création du profil (découverte, relation sérieuse, mariage). C'est un filtre simple qui évite bien des conversations qui partent sur un malentendu dès le premier message." },
+      { type: 'p', text: "Les applications de rencontre modernes, comme loveinfinity, permettent justement d'indiquer son intention dès la création du profil (découverte, relation sérieuse, mariage). C'est un filtre simple qui évite bien des conversations qui partent sur un malentendu dès le premier message." },
     ],
   },
   {
@@ -308,7 +308,7 @@ export const ARTICLES: Article[] = [
         { q: "Que faire en cas de comportement inapproprié d'un autre membre ?", r: "Utiliser le bouton de signalement présent sur le profil ou la conversation, et bloquer immédiatement la personne. Une équipe de modération doit traiter chaque signalement." },
         { q: "Les photos envoyées pour la vérification sont-elles conservées ?", r: "Sur une application respectueuse de la vie privée, la pièce d'identité et le selfie vidéo sont supprimés une fois la vérification traitée : seules les photos de profil choisies par l'utilisateur restent visibles." },
       ] },
-      { type: 'p', text: "Cette liste n'est pas exhaustive — chaque application a ses propres règles précises. Pour Love Infinity en particulier, une page FAQ dédiée répond en détail à ces questions, classées par thème (vérification, vie privée, compte, abonnement)." },
+      { type: 'p', text: "Cette liste n'est pas exhaustive — chaque application a ses propres règles précises. Pour loveinfinity en particulier, une page FAQ dédiée répond en détail à ces questions, classées par thème (vérification, vie privée, compte, abonnement)." },
     ],
   },
   {
@@ -334,8 +334,8 @@ export const ARTICLES: Article[] = [
       ] },
       { type: 'h2', text: "Les défis propres à une relation à distance interafricaine" },
       { type: 'p', text: "Au-delà de la rencontre elle-même, une relation entre deux pays implique souvent des questions concrètes : décalage horaire léger ou inexistant selon les pays, coût et fréquence des visites, démarches de visa éventuelles, et attentes différentes sur le rythme de la relation. En discuter ouvertement et tôt évite bien des désillusions." },
-      { type: 'h2', text: "Comment Love Infinity répond à ce besoin" },
-      { type: 'p', text: "Love Infinity permet d'indiquer son pays de résidence actuel, un éventuel pays ou ville de séjour temporaire, et de filtrer les profils découverts par pays dans l'onglet Découvrir. L'objectif est simple : permettre à chaque membre de la grande famille africaine, qu'il soit sur le continent ou dans la diaspora, de rencontrer qui il veut vraiment rencontrer — sans que la distance soit un obstacle dès le départ." },
+      { type: 'h2', text: "Comment loveinfinity répond à ce besoin" },
+      { type: 'p', text: "loveinfinity permet d'indiquer son pays de résidence actuel, un éventuel pays ou ville de séjour temporaire, et de filtrer les profils découverts par pays dans l'onglet Découvrir. L'objectif est simple : permettre à chaque membre de la grande famille africaine, qu'il soit sur le continent ou dans la diaspora, de rencontrer qui il veut vraiment rencontrer — sans que la distance soit un obstacle dès le départ." },
     ],
   },
   {
@@ -368,7 +368,7 @@ export const ARTICLES: Article[] = [
       { type: 'p', text: "Le bon réflexe n'est pas de comparer uniquement les prix affichés, mais de se demander quelles fonctionnalités seront réellement utilisées. Quelqu'un qui reçoit déjà beaucoup de matchs gratuitement n'a pas forcément besoin de likes illimités, alors que quelqu'un qui cherche activement et veut optimiser son temps peut trouver l'abonnement rentable rapidement." },
       { type: 'h2', text: "Le moyen de paiement compte autant que le prix" },
       { type: 'p', text: "En Afrique de l'Ouest, un abonnement au prix correct mais qui exige une carte bancaire internationale reste souvent inaccessible en pratique. À l'inverse, une application qui accepte Wave, Orange Money, MTN Mobile Money ou Moov Money permet de payer en quelques secondes, sans dépendre d'un compte bancaire qu'une large partie des utilisateurs ne possède pas." },
-      { type: 'p', text: "Sur Love Infinity, différentes formules d'abonnement sont proposées, payables directement par Mobile Money, avec un détail clair de ce que chaque formule débloque — sans frais cachés ni renouvellement surprise." },
+      { type: 'p', text: "Sur loveinfinity, différentes formules d'abonnement sont proposées, payables directement par Mobile Money, avec un détail clair de ce que chaque formule débloque — sans frais cachés ni renouvellement surprise." },
     ],
   },
   {
@@ -400,7 +400,7 @@ export const ARTICLES: Article[] = [
         "Signaler le profil à l'équipe de modération, avec si possible une capture d'écran des messages problématiques.",
         "Ne jamais se sentir obligé de répondre ou de se justifier avant de bloquer — la sécurité passe avant la politesse.",
       ] },
-      { type: 'p', text: "Une application de rencontre sérieuse protège structurellement ces informations : sur Love Infinity, le nom de famille n'est jamais affiché publiquement, le numéro de téléphone reste privé et sert uniquement à sécuriser le compte, et chaque profil dispose d'un bouton de signalement et de blocage accessible à tout moment." },
+      { type: 'p', text: "Une application de rencontre sérieuse protège structurellement ces informations : sur loveinfinity, le nom de famille n'est jamais affiché publiquement, le numéro de téléphone reste privé et sert uniquement à sécuriser le compte, et chaque profil dispose d'un bouton de signalement et de blocage accessible à tout moment." },
     ],
   },
 ];

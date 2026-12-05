@@ -30,7 +30,7 @@ export async function POST(req: Request) {
   const prenom = de?.prenom ?? '';
 
   const n = await pousser(c.pour_id, 'compte', (l) => ({
-    titre: 'Love Infinity',
+    titre: 'loveinfinity',
     corps: l === 'en' ? `${prenom || 'Someone'} sent you a gift: ${nomCadeau} 🎁` : `${prenom || 'Quelqu’un'} t’a offert un cadeau : ${nomCadeau} 🎁`,
     url: '/moi/portefeuille',
     ...(icon ? { icon } : {}),

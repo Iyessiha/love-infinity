@@ -45,7 +45,7 @@ export async function GET(req: Request) {
   // 2) Abonnement qui expire dans moins de 3 jours (une seule alerte par échéance).
   const { data: abos } = await db.from('subscriptions').select('user_id,plan,expires_at').gt('expires_at', iso(now)).lte('expires_at', iso(now + 3 * 24 * H));
   for (const a of abos ?? []) {
-    stats.abo += await pousser(a.user_id, 'compte', (l) => ({ titre: 'Love Infinity', corps: l === 'en' ? 'Your subscription ends soon. Renew to keep your benefits.' : 'Ton abonnement se termine bientôt. Renouvelle pour garder tes avantages.', url: '/abonnement', tag: 'abo' }), `abo:${a.expires_at}`);
+    stats.abo += await pousser(a.user_id, 'compte', (l) => ({ titre: 'loveinfinity', corps: l === 'en' ? 'Your subscription ends soon. Renew to keep your benefits.' : 'Ton abonnement se termine bientôt. Renouvelle pour garder tes avantages.', url: '/abonnement', tag: 'abo' }), `abo:${a.expires_at}`);
   }
 
   // 3) Vues de stories : au plus un récapitulatif par jour et par membre.
@@ -57,7 +57,7 @@ export async function GET(req: Request) {
     for (const v of vues) { const u = proprio.get(v.story_id); if (u) nb.set(u, (nb.get(u) ?? 0) + 1); }
     const jour = new Date(now).toISOString().slice(0, 10);
     for (const [uid, n] of nb) {
-      stats.vues += await pousser(uid, 'compte', (l) => ({ titre: 'Love Infinity', corps: l === 'en' ? `${n} ${n > 1 ? 'people' : 'person'} viewed your story.` : `${n} ${n > 1 ? 'personnes ont vu' : 'personne a vu'} ta story.`, url: '/moi', tag: 'vues' }), `vues:${jour}`);
+      stats.vues += await pousser(uid, 'compte', (l) => ({ titre: 'loveinfinity', corps: l === 'en' ? `${n} ${n > 1 ? 'people' : 'person'} viewed your story.` : `${n} ${n > 1 ? 'personnes ont vu' : 'personne a vu'} ta story.`, url: '/moi', tag: 'vues' }), `vues:${jour}`);
     }
   }
 
@@ -129,7 +129,7 @@ export async function GET(req: Request) {
           'compte',
           (l) => ({
             titre: l === 'en' ? `New profiles in ${u.ville || 'your city'}` : `Nouveaux profils à ${u.ville || 'découvrir'}`,
-            corps: l === 'en' ? 'Check out today’s compatible members on Love Infinity.' : 'Découvre les membres compatibles qui viennent de nous rejoindre.',
+            corps: l === 'en' ? 'Check out today’s compatible members on loveinfinity.' : 'Découvre les membres compatibles qui viennent de nous rejoindre.',
             url: '/decouvrir',
             tag: 'reactivation-3j',
           }),
@@ -228,7 +228,7 @@ export async function GET(req: Request) {
       for (const m of fetes) {
         if (heureUtc === 9) {
           stats.anniversaires += await pousser(m.id, 'compte', (l) => ({
-            titre: 'Love Infinity',
+            titre: 'loveinfinity',
             corps: l === 'en'
               ? `Happy birthday ${m.prenom ?? ''}! 🎉 A 2-hour Boost is waiting for you: open the app to activate it.`
               : `Joyeux anniversaire ${m.prenom ?? ''} ! 🎉 Un Boost de 2 h t’attend : ouvre l’app pour l’activer.`,
@@ -240,7 +240,7 @@ export async function GET(req: Request) {
           for (const x of ms ?? []) {
             const autre = x.user_a === m.id ? x.user_b : x.user_a;
             stats.annivMatchs += await pousser(autre, 'compte', (l) => ({
-              titre: 'Love Infinity',
+              titre: 'loveinfinity',
               corps: l === 'en'
                 ? `It’s ${m.prenom ?? 'your match'}’s birthday today 🎂 A little message?`
                 : `C’est l’anniversaire de ${m.prenom ?? 'ton match'} aujourd’hui 🎂 Un petit message ?`,

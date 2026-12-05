@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     const icon = imageCadeau(cat?.icone, 192);
     const pour = user.id;
     after(() => pousser(c.de_id, 'likes', (l) => ({
-      titre: 'Love Infinity',
+      titre: 'loveinfinity',
       corps: l === 'en' ? `${prenom} says thanks for your gift: ${nomCadeau} 🌸` : `${prenom} te dit merci pour ton cadeau : ${nomCadeau} 🌸`,
       url: `/profil/${pour}`,
       tag: 'merci',

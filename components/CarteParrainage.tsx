@@ -18,7 +18,7 @@ export function CarteParrainage({ code, valides, enAttente }: { code: string; va
   async function partager() {
     if (typeof navigator !== 'undefined' && 'share' in navigator) {
       try {
-        await navigator.share({ title: 'Love Infinity', text: t('ref.shareText', { code }), url: lien });
+        await navigator.share({ title: 'loveinfinity', text: t('ref.shareText', { code }), url: lien });
         return;
       } catch { /* fallback copy */ }
     }

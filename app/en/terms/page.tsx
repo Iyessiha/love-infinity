@@ -4,8 +4,8 @@ import { Conditions } from '@/components/pages/Conditions';
 import { alternates } from '@/lib/i18n';
 
 export const metadata: Metadata = {
-  title: 'Terms of use – Love Infinity',
-  description: 'The rules of using Love Infinity: account, behaviour, verification, subscription.',
+  title: 'Terms of use – loveinfinity',
+  description: 'The rules of using loveinfinity: account, behaviour, verification, subscription.',
   alternates: alternates('en', '/conditions'),
 };
 

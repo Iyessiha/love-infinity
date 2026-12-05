@@ -1,4 +1,4 @@
-/* Love Infinity – styles partagés (issus des maquettes) */
+/* loveinfinity – styles partagés (issus des maquettes) */
 html{background:#FBF6EE}
 .alert{background:#F3E3E5;border:1px solid #E8B4B8;border-radius:12px;padding:12px 14px;font-size:14px;color:#2B1B22}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -141,6 +141,12 @@ textarea.in{height:112px;padding:12px 14px;line-height:1.4;resize:none;align-ite
 .etat-actions .ghost{background:transparent;color:#FBF6EE;border:1.5px solid rgba(251,246,238,.5)}
 
 .marque-ph{display:flex;justify-content:center;margin:2px 0 6px}
+/* Logo complet (cœur + « loveinfinity » + signature) composé en CSS : le nom reste celui de la marque, à toute taille. */
+.logo-complet{display:flex;flex-direction:column;align-items:center;gap:5px}
+.logo-complet img{width:var(--logo-mark,84px);height:auto}
+.logo-complet-nom{font:800 40px/1 Nunito,sans-serif;color:#4A0E2E;letter-spacing:-.02em}
+.logo-complet-sig{font:800 11px/1 Nunito,sans-serif;color:#E8873A;letter-spacing:.3em;text-transform:uppercase}
+@media (max-width:480px){.logo-complet-nom{font-size:34px}}
 
 /* ===== Logo animé : ouverture et attentes ===== */
 .li-anim{position:relative;display:inline-grid;place-items:center}

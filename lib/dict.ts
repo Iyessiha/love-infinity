@@ -256,7 +256,7 @@ export const D: Record<string, [string, string]> = {
   'ref.copy': ['Copier le lien', 'Copy link'],
   'ref.copied': ['Lien copié ✓', 'Link copied ✓'],
   'ref.share': ['Partager', 'Share'],
-  'ref.shareText': ['Rejoins-moi sur Love Infinity avec mon code {code} !', 'Join me on Love Infinity with my code {code}!'],
+  'ref.shareText': ['Rejoins-moi sur loveinfinity avec mon code {code} !', 'Join me on loveinfinity with my code {code}!'],
   'ref.validated': ['validé(s)', 'validated'],
   'ref.pending': ['en attente', 'pending'],
   'me.mainPhoto': ['Ma photo principale', 'My main photo'],
@@ -284,7 +284,7 @@ export const D: Record<string, [string, string]> = {
   'me.essential': ['Essentiel', 'Essential'],
   'me.pay': ['Mes paiements', 'My payments'],
   'in.t': ['Installer l’application', 'Install the app'],
-  'in.p': ['Ajoute Love Infinity à ton écran d’accueil : il s’ouvre en plein écran, comme une application.', 'Add Love Infinity to your home screen: it opens full screen, like an app.'],
+  'in.p': ['Ajoute loveinfinity à ton écran d’accueil : il s’ouvre en plein écran, comme une application.', 'Add loveinfinity to your home screen: it opens full screen, like an app.'],
   'in.btn': ['Installer sur cet appareil', 'Install on this device'],
   'in.done': ['L’application est déjà installée sur cet appareil.', 'The app is already installed on this device.'],
   'in.ios': ['Touche le bouton Partager de Safari, puis « Sur l’écran d’accueil », puis « Ajouter ».', 'Tap Safari’s Share button, then “Add to Home Screen”, then “Add”.'],
@@ -401,17 +401,17 @@ export const D: Record<string, [string, string]> = {
   'ce.resend': ['Renvoyer l’email', 'Resend the email'],
   'ce.resendOk': ['Nouvel email envoyé. Vérifie aussi le dossier « Indésirables ».', 'Email sent again. Also check the Junk folder.'],
   'ce.resendErr': ['Envoi impossible pour le moment. Réessaie dans une minute.', 'Could not send right now. Try again in a minute.'],
-  'ce.icloud': ['Sur iCloud / iPhone : ouvre Mail → boîte « Indésirables » (Junk), sélectionne l’email de Love Infinity puis « Non indésirable », et ajoute noreply@loveinfinity.app à tes contacts.', 'On iCloud / iPhone: open Mail → “Junk” mailbox, select the Love Infinity email then “Not Junk”, and add noreply@loveinfinity.app to your contacts.'],
+  'ce.icloud': ['Sur iCloud / iPhone : ouvre Mail → boîte « Indésirables » (Junk), sélectionne l’email de loveinfinity puis « Non indésirable », et ajoute noreply@loveinfinity.app à tes contacts.', 'On iCloud / iPhone: open Mail → “Junk” mailbox, select the loveinfinity email then “Not Junk”, and add noreply@loveinfinity.app to your contacts.'],
 
   // Téléphone
   'ph.soonT': ['Bientôt chez toi', 'Coming to you soon'],
-  'ph.soonP': ['Love Infinity est ouvert à tous les pays.', 'We’re opening country by country. We’ll keep your email and let you know as soon as we open where you live.'],
+  'ph.soonP': ['loveinfinity est ouvert à tous les pays.', 'We’re opening country by country. We’ll keep your email and let you know as soon as we open where you live.'],
   'ph.title': ['Ton numéro de téléphone', 'Your phone number'],
   'ph.intro': ['Un numéro ne peut servir qu’à un seul compte. Il nous permet de te contacter si besoin. Aucun SMS ne t’est envoyé.', 'A number can only be used for one account. It lets us reach you if needed. No SMS is sent to you.'],
   'ph.country': ['Ton pays', 'Your country'],
   'ph.number': ['Numéro de téléphone', 'Phone number'],
   'ph.private': ['Ton numéro reste privé : il n’apparaît jamais sur ton profil.', 'Your number stays private: it never appears on your profile.'],
-  'ph.closed': ['Love Infinity n’est pas encore ouvert dans ce pays. Nous gardons ton email et te prévenons dès l’ouverture chez toi.', 'Love Infinity isn’t open in this country yet. We’ll keep your email and let you know as soon as we open where you live.'],
+  'ph.closed': ['loveinfinity n’est pas encore ouvert dans ce pays. Nous gardons ton email et te prévenons dès l’ouverture chez toi.', 'loveinfinity isn’t open in this country yet. We’ll keep your email and let you know as soon as we open where you live.'],
   'ph.save': ['Enregistrer mon numéro', 'Save my number'],
 
   // Profil (onboarding)
@@ -556,7 +556,7 @@ D['fiche.shareP'] = ['Tous les profils affichés sont vérifiés. Fais-le conna�
 D['fiche.recommend'] = ['Recommander à un ami', 'Recommend to a friend'];
 D['fiche.copyLink'] = ['Copier le lien', 'Copy link'];
 D['fiche.copied'] = ['Lien copié', 'Link copied'];
-D['fiche.shareText'] = ['Découvre Love Infinity, des rencontres avec des profils vérifiés.', 'Discover Love Infinity, dating with verified profiles.'];
+D['fiche.shareText'] = ['Découvre loveinfinity, des rencontres avec des profils vérifiés.', 'Discover loveinfinity, dating with verified profiles.'];
 // Stories
 D['st.title'] = ['Stories', 'Stories'];
 D['st.add'] = ['Ma story', 'Your story'];
@@ -905,7 +905,7 @@ D['pk.renew'] = ['Renouveler · {plan}', 'Renew · {plan}'];
 D['pk.local'] = ['Paiements locaux et internationaux', 'Local and international payments'];
 D['pk.intl'] = ['Paiements internationaux', 'International payments'];
 D['pk.note'] = ['Sans renouvellement automatique.', 'No automatic renewal.'];
-D['pk.payee'] = ['Paiement encaissé par MonWe Infinity LLC, éditeur de Love Infinity.', 'Payment collected by MonWe Infinity LLC, publisher of Love Infinity.'];
+D['pk.payee'] = ['Paiement encaissé par MonWe Infinity LLC, éditeur de loveinfinity.', 'Payment collected by MonWe Infinity LLC, publisher of loveinfinity.'];
 D['ab.trust1'] = ['Sans prélèvement automatique', 'No auto-renewal'];
 D['ab.trust2'] = ['Mobile Money & Carte', 'Mobile Money & Card'];
 D['ab.trust3'] = ['Jours restants cumulés', 'Remaining days kept'];
@@ -969,7 +969,7 @@ D['tu.skip'] = ['Passer', 'Skip'];
 D['tu.next'] = ['Suivant', 'Next'];
 D['tu.start'] = ['Commencer', 'Get started'];
 D['tu.step'] = ['Étape {n} sur {total}', 'Step {n} of {total}'];
-D['tu.1t'] = ['Bienvenue sur Love Infinity', 'Welcome to Love Infinity'];
+D['tu.1t'] = ['Bienvenue sur loveinfinity', 'Welcome to loveinfinity'];
 D['tu.1p'] = ['Ici, tous les profils sont vérifiés. Je te montre les fonctions en une minute : touche Suivant.', 'All profiles here are verified. Let me show you the features in a minute: tap Next.'];
 D['tu.6t'] = ['Ta sécurité', 'Your safety'];
 D['tu.6p'] = ['Quelques règles simples pour rencontrer en confiance.', 'A few simple rules to meet with confidence.'];
@@ -1086,7 +1086,7 @@ D['so.pendingMe'] = ['En attente de {name}', 'Waiting for {name}'];
 D['so.pendingThem'] = ['{name} te propose une sortie', '{name} suggests an outing'];
 D['so.accepted'] = ['Sortie confirmée', 'Outing confirmed'];
 D['so.share'] = ['Prévenir un proche', 'Tell someone close'];
-D['so.shareMsg'] = ['Bonjour, je retrouve {name} (profil vérifié sur Love Infinity) le {date} à {time} : {lieu}. Je te donne des nouvelles après.', 'Hi, I’m meeting {name} (verified profile on Love Infinity) on {date} at {time}: {lieu}. I’ll message you afterwards.'];
+D['so.shareMsg'] = ['Bonjour, je retrouve {name} (profil vérifié sur loveinfinity) le {date} à {time} : {lieu}. Je te donne des nouvelles après.', 'Hi, I’m meeting {name} (verified profile on loveinfinity) on {date} at {time}: {lieu}. I’ll message you afterwards.'];
 D['so.checkT'] = ['Comment s’est passé ton rendez-vous ?', 'How did your date go?'];
 D['so.checkOk'] = ['Tout va bien', 'All good'];
 D['so.checkHelp'] = ['J’ai besoin d’aide', 'I need help'];
@@ -1172,7 +1172,7 @@ D['nt.messages'] = ['Nouveaux messages', 'New messages'];
 D['nt.likes'] = ['Likes et matchs', 'Likes and matches'];
 D['nt.sorties'] = ['Sorties : rappels et vérification de sécurité', 'Outings: reminders and safety check'];
 D['nt.compte'] = ['Compte : vérification, abonnement, vues de story', 'Account: verification, subscription, story views'];
-D['nt.indispo'] = ['Ton navigateur ne permet pas les notifications ici. Sur iPhone, ajoute d’abord Love Infinity à l’écran d’accueil.', 'Your browser does not allow notifications here. On iPhone, first add Love Infinity to your home screen.'];
+D['nt.indispo'] = ['Ton navigateur ne permet pas les notifications ici. Sur iPhone, ajoute d’abord loveinfinity à l’écran d’accueil.', 'Your browser does not allow notifications here. On iPhone, first add loveinfinity to your home screen.'];
 D['nt.refuse'] = ['Les notifications sont bloquées dans ton navigateur. Autorise-les dans les réglages du site, puis reviens ici.', 'Notifications are blocked in your browser. Allow them in the site settings, then come back.'];
 D['nt.err'] = ['Impossible d’activer les notifications. Réessaie.', 'Could not turn on notifications. Try again.'];
 D['ab.done'] = ['Paiement confirmé : ton abonnement {plan} est actif. Merci !', 'Payment confirmed: your {plan} subscription is active. Thank you!'];
@@ -1366,12 +1366,12 @@ D['par.codeLabel'] = ['Ton code personnel', 'Your personal code'];
 D['par.copy'] = ['Copier le lien', 'Copy link'];
 D['par.copied'] = ['Lien copié !', 'Link copied!'];
 D['par.share'] = ['Inviter un proche', 'Invite a friend'];
-D['par.shareTxt'] = ['Rejoins-moi sur Love Infinity (rencontres sérieuses & profils vérifiés). Avec mon code {code}, on reçoit chacun 7 jours d’Essentiel offerts dès ton profil vérifié :', 'Join me on Love Infinity (serious dating & verified profiles). With my code {code}, we both get 7 free days of Essential once verified:'];
+D['par.shareTxt'] = ['Rejoins-moi sur loveinfinity (rencontres sérieuses & profils vérifiés). Avec mon code {code}, on reçoit chacun 7 jours d’Essentiel offerts dès ton profil vérifié :', 'Join me on loveinfinity (serious dating & verified profiles). With my code {code}, we both get 7 free days of Essential once verified:'];
 D['par.stats'] = ['{invited} invité(s) · {rewarded} récompense(s) débloquée(s)', '{invited} invited · {rewarded} reward(s) unlocked'];
 D['signup.refTag'] = ['Invitation Cercle de Confiance activée ({code}) · +7 j Essentiel dès ton profil vérifié', 'Circle of Trust invite active ({code}) · +7d Essential once verified'];
 
 // ── Relance intelligente match silencieux ──
-D['cron.silentSubj'] = ['{name} attend peut-être ton premier mot sur Love Infinity', '{name} might be waiting for your first hello on Love Infinity'];
+D['cron.silentSubj'] = ['{name} attend peut-être ton premier mot sur loveinfinity', '{name} might be waiting for your first hello on loveinfinity'];
 D['cron.silentBody'] = ['Vous avez matché récemment avec {name}, mais la conversation n’a pas encore commencé. Lance un Brise-glace à 2 en un geste !', 'You matched with {name} recently, and the chat hasn’t started yet. Launch a 2-Player Icebreaker in one tap!'];
 D['cron.silentCta'] = ['Écrire à {name}', 'Message {name}'];
 

@@ -52,7 +52,7 @@ export async function Home({ lang }: { lang: Lang }) {
             <div className="lp2-hero-txt">
               <a href="#cadeaux" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('Les cadeaux qu’on t’envoie se retirent en Mobile Money', 'The gifts you receive can be withdrawn via Mobile Money')}</a>
               <h1>{t('Du vrai. Et ça rapporte.', 'Real people. And it pays.')}</h1>
-              <p className="lp2-sous">{t('Tu viens d’abord pour rencontrer quelqu’un de vrai : des profils vérifiés un par un — pas de faux comptes, pas d’arnaques. Et si tu plais, ça peut rapporter : les cadeaux qu’on t’envoie arrivent sur ton portefeuille, 80 % pour toi, retirables en Mobile Money (Wave, Orange Money, MTN MoMo). Un cadeau met en avant, il n’achète rien. Et on te prévient quand un match se connecte.', 'You come first to meet someone real: profiles verified one by one — no fake accounts, no scams. And if they like you, it can pay: gifts sent to you land in your wallet, 80 % yours, withdrawable via Mobile Money (Wave, Orange Money, MTN MoMo). A gift puts you first, it buys nothing. And we tell you when a match comes online.')}</p>
+              <p className="lp2-sous">{t('Des profils vérifiés un par un — pas de faux comptes. Et si tu plais, ça peut rapporter : 80 % des cadeaux que tu reçois vont sur ton portefeuille, retirables en Mobile Money.', 'Profiles verified one by one — no fake accounts. And if they like you, it can pay: 80 % of the gifts you receive land in your wallet, withdrawable via Mobile Money.')}</p>
               <div className="lp-actions">
                 <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
                 <InstallLanding lang={lang} />
@@ -327,7 +327,7 @@ export async function Home({ lang }: { lang: Lang }) {
           <div>
             <h2 id="mt1" className="lp2-h2">{t('C’est un match, et tu sais quand écrire', 'It’s a match, and you know when to write')}</h2>
             <div className="mt-chat">
-              <p className="n"><i aria-hidden="true"><BellIcon size={16} /></i><span><b>Love Infinity · {t('à l’instant', 'now')}</b><small>{t('Awa est en ligne, va lui écrire 💬', 'Awa is online — go say hi 💬')}</small></span></p>
+              <p className="n"><i aria-hidden="true"><BellIcon size={16} /></i><span><b>loveinfinity · {t('à l’instant', 'now')}</b><small>{t('Awa est en ligne, va lui écrire 💬', 'Awa is online — go say hi 💬')}</small></span></p>
               <p className="a">{t('Ton profil m’a fait sourire. Ta semaine ?', 'Your profile made me smile. How’s your week?')}</p>
               <p className="b">{t('Chargée, mais je cherche un café sympa pour samedi ☕', 'Busy, but I’m looking for a nice café for Saturday ☕')}</p>
               <p className="g"><img src="/cadeaux/rose-192.webp" alt="" width={44} height={44} loading="lazy" /><span><b>{t('Rose · 500 FCFA', 'Rose · 500 FCFA')}</b><small>{t('« Pour ton sourire 😊 »', '“For your smile 😊”')}</small></span></p>
@@ -387,7 +387,7 @@ export async function Home({ lang }: { lang: Lang }) {
           <div>
             <h2 id="t5">{t('Une communauté qui s’agrandit', 'A growing community')}</h2>
             <p className="lp-intro">{t('Ouvert à tous les pays : tu choisis ton pays et ta ville, et tu peux rencontrer des profils près de chez toi ou ailleurs dans le monde.', 'Open to every country: you choose your country and city, and you can meet people near you or anywhere in the world.')}</p>
-            <div className="lp-actions" style={{ marginTop: 28 }}><Link href="/inscription" className="lp-btn or">{t('Rejoindre Love Infinity', 'Join Love Infinity')}</Link></div>
+            <div className="lp-actions" style={{ marginTop: 28 }}><Link href="/inscription" className="lp-btn or">{t('Rejoindre loveinfinity', 'Join loveinfinity')}</Link></div>
           </div>
           <div className="lp-pays" aria-label={t('Pays', 'Countries')}>
             {([['ci', 'Côte d’Ivoire', 'Côte d’Ivoire'], ['bf', 'Burkina Faso', 'Burkina Faso'], ['sn', 'Sénégal', 'Senegal'], ['ml', 'Mali', 'Mali'], ['tg', 'Togo', 'Togo'], ['bj', 'Bénin', 'Benin'], ['gh', 'Ghana', 'Ghana'], ['ng', 'Nigeria', 'Nigeria'], ['cm', 'Cameroun', 'Cameroon'], ['fr', 'France', 'France'], ['be', 'Belgique', 'Belgium'], ['ca', 'Canada', 'Canada'], ['us', 'États-Unis', 'United States'], ['gb', 'Royaume-Uni', 'United Kingdom'], ['ma', 'Maroc', 'Morocco'], ['br', 'Brésil', 'Brazil']] as const).map(([c, fr, en]) => (

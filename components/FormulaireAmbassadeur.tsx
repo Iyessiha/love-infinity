@@ -65,7 +65,7 @@ export function FormulaireAmbassadeur({ statutInitial, niveau }: { statutInitial
     return (
       <section className="card col" style={{ gap: 12 }}>
         <span className="ref-badge">{dejaActif ? '💼 Ambassadeur rémunéré actif' : '⏳ Candidature en cours d’examen'}</span>
-        <h2 style={{ fontSize: 19 }}>{dejaActif ? 'Tu es Ambassadeur Love Infinity' : 'Merci pour ta candidature !'}</h2>
+        <h2 style={{ fontSize: 19 }}>{dejaActif ? 'Tu es Ambassadeur loveinfinity' : 'Merci pour ta candidature !'}</h2>
         <p className="small">{dejaActif
           ? 'Suis tes gains et demande tes retraits depuis ton espace (« Mon compte »). Chaque inscription vérifiée par tes filleuls te rapporte 50 FCFA, plus 5 % sur leur 1er abonnement.'
           : 'Notre équipe vérifie ton profil et ton canal. Tu recevras une notification dès que ton Espace Ambassadeur sera activé.'}</p>
@@ -117,7 +117,7 @@ export function FormulaireAmbassadeur({ statutInitial, niveau }: { statutInitial
       </div>
 
       <div>
-        <label className="lib" htmlFor="amb-mot">Comment comptes-tu promouvoir Love Infinity ? (optionnel)</label>
+        <label className="lib" htmlFor="amb-mot">Comment comptes-tu promouvoir loveinfinity ? (optionnel)</label>
         <textarea id="amb-mot" className="zone" rows={3} maxLength={200} value={motivation} onChange={(e) => setMotivation(e.target.value)} placeholder="Ex. Vidéos courtes, stories, recommandation à ma communauté..." />
       </div>
 

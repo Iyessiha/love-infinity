@@ -6,9 +6,9 @@ export function Conditions({ lang }: { lang: Lang }) {
   const t = tr(lang);
   const mail = <a href={`mailto:${SITE.contact}`}>{SITE.contact}</a>;
   return (
-    <InfoPage lang={lang} path="/conditions" titre={t('Conditions d’utilisation', 'Terms of use')} maj={SITE.maj[lang]} cta={false} intro={t('En créant un compte sur Love Infinity, tu acceptes ces conditions. Elles existent pour que la communauté reste sûre et sincère.', 'By creating an account on Love Infinity you accept these terms. They exist to keep the community safe and sincere.')}>
+    <InfoPage lang={lang} path="/conditions" titre={t('Conditions d’utilisation', 'Terms of use')} maj={SITE.maj[lang]} cta={false} intro={t('En créant un compte sur loveinfinity, tu acceptes ces conditions. Elles existent pour que la communauté reste sûre et sincère.', 'By creating an account on loveinfinity you accept these terms. They exist to keep the community safe and sincere.')}>
       <h2 className="lp-doc-h2">{t('1. Le service', '1. The service')}</h2>
-      <p>{t('Love Infinity, édité par ', 'Love Infinity, published by ')}{SITE.editeur}{t(', est un service de rencontres en ligne. Il te permet de créer un profil, de découvrir d’autres membres vérifiés et d’échanger avec ceux qui te correspondent.', ', is an online dating service. It lets you create a profile, discover other verified members and chat with those who match you.')}</p>
+      <p>{t('loveinfinity, édité par ', 'loveinfinity, published by ')}{SITE.editeur}{t(', est un service de rencontres en ligne. Il te permet de créer un profil, de découvrir d’autres membres vérifiés et d’échanger avec ceux qui te correspondent.', ', is an online dating service. It lets you create a profile, discover other verified members and chat with those who match you.')}</p>
 
       <h2 className="lp-doc-h2">{t('2. Conditions pour s’inscrire', '2. Eligibility')}</h2>
       <ul>

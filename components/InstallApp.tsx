@@ -5,13 +5,13 @@ import { estIOS, useInstall } from '@/lib/install';
 
 const TXT = {
   fr: {
-    titre: 'Installe Love Infinity', sous: 'Un seul geste pour l’avoir sur ton écran d’accueil.', installer: 'Installer', plus: 'Plus tard', fermer: 'Fermer',
-    iosT: 'Ajoute Love Infinity à ton écran d’accueil',
+    titre: 'Installe loveinfinity', sous: 'Un seul geste pour l’avoir sur ton écran d’accueil.', installer: 'Installer', plus: 'Plus tard', fermer: 'Fermer',
+    iosT: 'Ajoute loveinfinity à ton écran d’accueil',
     ios1: 'Touche le bouton Partager', ios2: 'Choisis « Sur l’écran d’accueil »', ios3: 'Touche « Ajouter »',
   },
   en: {
-    titre: 'Install Love Infinity', sous: 'One tap to put it on your home screen.', installer: 'Install', plus: 'Not now', fermer: 'Close',
-    iosT: 'Add Love Infinity to your home screen',
+    titre: 'Install loveinfinity', sous: 'One tap to put it on your home screen.', installer: 'Install', plus: 'Not now', fermer: 'Close',
+    iosT: 'Add loveinfinity to your home screen',
     ios1: 'Tap the Share button', ios2: 'Choose “Add to Home Screen”', ios3: 'Tap “Add”',
   },
 };

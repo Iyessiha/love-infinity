@@ -4,8 +4,8 @@ import { Contact } from '@/components/pages/Contact';
 import { alternates } from '@/lib/i18n';
 
 export const metadata: Metadata = {
-  title: 'Nous contacter – Love Infinity',
-  description: 'Écris à l’équipe Love Infinity : question, paiement, signalement, données personnelles.',
+  title: 'Nous contacter – loveinfinity',
+  description: 'Écris à l’équipe loveinfinity : question, paiement, signalement, données personnelles.',
   alternates: alternates('fr', '/contact'),
 };
 

@@ -40,7 +40,7 @@ export default function Connexion() {
   return (
     <main className="ph">
       <Link className="back" href="/"><Chevron /> {t('c.back')}</Link>
-      <div className="marque-ph"><LogoComplet width={170} /></div>
+      <div className="marque-ph"><LogoComplet width={84} /></div>
       <h1>{t('auth.welcome')}</h1>
       {confirme && <div className="alert" role="status" style={{ background: '#E9F3EC', borderColor: '#B9DDC6' }}>{t('auth.confirme')}</div>}
       <form onSubmit={entrer} className="col" style={{ gap: 14 }}>

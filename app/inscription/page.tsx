@@ -68,7 +68,7 @@ export default function Inscription() {
     <main className="ph">
       <Link className="back" href="/"><Chevron /> {t('c.back')}</Link>
       <div className="bar"><i className="on"></i><i></i><i></i><i></i><i></i></div>
-      <div className="marque-ph"><LogoComplet width={170} /></div>
+      <div className="marque-ph"><LogoComplet width={84} /></div>
       <h1>{t('su.title')}</h1>
       {lienInvalide && <div className="alert" role="status">{t('su.lienInvalide')}</div>}
       <form onSubmit={envoyer} className="col" style={{ gap: 14 }} noValidate>

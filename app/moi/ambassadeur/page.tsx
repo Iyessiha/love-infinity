@@ -25,7 +25,7 @@ export default async function PageAmbassadeur() {
 
       <section className="card col" style={{ gap: 8 }}>
         <span className="ref-badge">💼 Partenariat rémunéré · International</span>
-        <h2 style={{ fontSize: 19 }}>Gagne de l’argent en faisant connaître Love Infinity</h2>
+        <h2 style={{ fontSize: 19 }}>Gagne de l’argent en faisant connaître loveinfinity</h2>
         <p className="small">• <b>50 FCFA</b> pour chaque inscription vérifiée (Selfie validé).</p>
         <p className="small">• <b>5 %</b> sur le 1er abonnement payé par chacun de tes filleuls.</p>
         <p className="small">• Retrait dès <b>2 500 FCFA</b> via Mobile Money (CEDEAO) ou <b>USDT</b> (Hors CEDEAO).</p>

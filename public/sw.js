@@ -1,4 +1,4 @@
-/* Service worker Love Infinity : reçoit les notifications push et ouvre la bonne page au clic. */
+/* Service worker loveinfinity : reçoit les notifications push et ouvre la bonne page au clic. */
 const HORS_LIGNE = 'li-hors-ligne-v1';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(HORS_LIGNE).then((c) => c.add('/offline.html')).catch(() => {}));
@@ -14,12 +14,12 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('push', (event) => {
   let d = {};
-  try { d = event.data ? event.data.json() : {}; } catch { d = { titre: 'Love Infinity', corps: event.data ? event.data.text() : '' }; }
+  try { d = event.data ? event.data.json() : {}; } catch { d = { titre: 'loveinfinity', corps: event.data ? event.data.text() : '' }; }
   // Pastille sur l'icône de l'application installée : il y a du nouveau sur le compte.
   const pastille = self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge(1).catch(() => {}) : Promise.resolve();
   // Les pages ouvertes (app au premier plan) rafraîchissent leur cloche de notifications.
   const pages = self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'li-notif' }))).catch(() => {});
-  event.waitUntil(Promise.all([pastille, pages, self.registration.showNotification(d.titre || 'Love Infinity', {
+  event.waitUntil(Promise.all([pastille, pages, self.registration.showNotification(d.titre || 'loveinfinity', {
     body: d.corps || '',
     icon: d.icon || '/icon-192.png',
     badge: '/icon-192.png',
