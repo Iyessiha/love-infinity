@@ -2,6 +2,7 @@ import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { BoostCarte } from '@/components/BoostCarte';
 import { CadeauAnniversaire, type EtatCadeau } from '@/components/CadeauAnniversaire';
+import { CarteParcours } from '@/components/GuideApp';
 import { UpsellCarte } from '@/components/UpsellCarte';
 import { MoiOnglets } from '@/components/MoiOnglets';
 import { CarteParrainage } from '@/components/CarteParrainage';
@@ -139,6 +140,9 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           </span>
           <span className="moi-pw-cta">{t('pw.topup')}</span>
         </Link>
+
+        {/* Ton parcours : les 8 étapes qui débloquent l'app, cochées en direct ; rouvre le guide de découverte. */}
+        <CarteParcours />
 
         <section className="card col" aria-label={t('me.subT')} style={{ gap: 10, border: '2px solid #E8873A', background: 'linear-gradient(160deg,#FFF6EC,#FFFFFF)' }}>
           <div className="row"><h2 style={{ fontSize: 18 }}>{t('me.subT')}</h2><span className="sp" /><span className="badge-prem">{actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free')}</span></div>

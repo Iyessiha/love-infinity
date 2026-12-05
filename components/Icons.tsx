@@ -54,6 +54,8 @@ export const VolumeIcon = ({ size = 22 }: P) => <svg {...s} width={size} height=
 export const VolumeOffIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><path d="M11 5L6 9H3v6h3l5 4V5zM22 9l-6 6M16 9l6 6" /></svg>;
 export const SparklesIcon = ({ size = 26 }: P) => <svg {...s} width={size} height={size}><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15zM5 15l.7 1.8L7.5 17.5l-1.8.7L5 20l-.7-1.8L2.5 17.5l1.8-.7L5 15z" /></svg>;
 export const GiftIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" /></svg>;
+/** Mégaphone : programme ambassadeur. */
+export const MegaphoneIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" /></svg>;
 /** Cloche : centre de notifications de Messages. */
 export const BellIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" /></svg>;
 export const WalletIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4z" /></svg>;

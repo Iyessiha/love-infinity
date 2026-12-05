@@ -41,18 +41,19 @@ export async function Home({ lang }: { lang: Lang }) {
           <SiteNav lang={lang} path="/" />
           <div className="lp2-hero-grille">
             <div className="lp2-hero-txt">
-              <a href="#matchs" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('On te prévient quand ton match est en ligne', 'We tell you when your match is online')}</a>
-              <h1>{t('Ici, tout le monde est vrai.', 'Here, everyone is real.')}</h1>
-              <p className="lp2-sous">{t('Photos contrôlées, selfie vidéo, pièce d’identité : notre équipe vérifie chaque profil. Tu rencontres de vraies personnes, sans faux comptes ni arnaques.', 'Photos checked, video selfie, ID: our team verifies every profile. You meet real people, with no fake accounts or scams.')}</p>
+              <a href="#cadeaux" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('Les cadeaux que tu reçois deviennent un revenu', 'The gifts you receive become income')}</a>
+              <h1>{t('Du vrai. Et ça rapporte.', 'Real people. And it pays.')}</h1>
+              <p className="lp2-sous">{t('Les cadeaux qu’on t’envoie arrivent sur ton portefeuille : 80 %, retirables en Mobile Money (Wave, Orange Money, MTN MoMo). Des profils vérifiés un par un — pas de faux comptes, pas d’arnaques. Et on te prévient quand un match se connecte.', 'Gifts sent to you land in your wallet: 80 %, withdrawable via Mobile Money (Wave, Orange Money, MTN MoMo). Every profile verified by hand — no fake accounts, no scams. And we tell you when a match comes online.')}</p>
               <div className="lp-actions">
                 <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
                 <InstallLanding lang={lang} />
                 <Link href={href(lang, '/comment-ca-marche')} className="lp-lien">{t('Voir comment ça marche', 'See how it works')}</Link>
               </div>
               <ul className="lp2-garanties">
-                <li><Check size={15} /> {t('Gratuit pour commencer', 'Free to start')}</li>
-                <li><Check size={15} /> {t('Nom et numéro privés', 'Name and number private')}</li>
-                <li><Check size={15} /> {t('Mobile Money et carte', 'Mobile Money and card')}</li>
+                <li><Check size={15} /> {t('80 % des cadeaux reçus, pour toi', '80 % of gifts received, yours')}</li>
+                <li><Check size={15} /> {t('Retrait Mobile Money dès 10 000 FCFA', 'Mobile Money withdrawal from 10,000 FCFA')}</li>
+                <li><Check size={15} /> {t('Gratuit, sans carte bancaire', 'Free, no card needed')}</li>
+                <li><Check size={15} /> {t('5 likes par jour offerts', '5 likes a day, on us')}</li>
               </ul>
             </div>
 
@@ -140,7 +141,7 @@ export async function Home({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="cd-section" aria-labelledby="cd1">
+      <section className="cd-section" id="cadeaux" aria-labelledby="cd1">
         <div className="lp-wrap">
           <h2 id="cd1" className="lp2-h2">{t('Ici, séduire a de la valeur', 'Here, courting has value')}</h2>
           <p className="lp-intro">{t('Un like peut venir avec un cadeau : de 50 à 50 000 FCFA, payé par Mobile Money, il se transforme en revenu pour la personne qui le reçoit. Visibilité pour l’un, revenu pour l’autre — et jamais une réponse due.', 'A like can come with a gift: 50 to 50,000 FCFA, paid via Mobile Money, it turns into income for the person who receives it. Visibility for one, income for the other — and never a reply owed.')}</p>
