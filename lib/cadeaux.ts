@@ -1,15 +1,27 @@
 // Cadeaux virtuels : petits helpers partagés (Fil, portefeuille, admin).
 // Les montants sont toujours des entiers FCFA, calculés côté serveur (RPC) — jamais ici.
 
-/** Emoji affiché pour chaque code d'icône du catalogue (`cadeaux_catalogue.icone`). */
+/** Emoji de repli pour chaque code d'icône du catalogue (`cadeaux_catalogue.icone`). */
 export const ICONE_CADEAU: Record<string, string> = {
-  rose: '🌹',
-  coeur: '❤️',
-  bouquet: '💐',
-  parfum: '🌸',
+  rose: '🌹', coeur: '❤️', papillon: '🦋', bouquet: '💐', renard: '🦊', parfum: '🌸',
+  couronne: '👑', baleine: '🐳', dragon: '🐉', phenix: '🔥', licorne: '🦄',
 };
 
 export const iconeCadeau = (code: string | null | undefined) => (code && ICONE_CADEAU[code]) || '🎁';
+
+/**
+ * Cadeaux disposant d'une illustration sticker 3D (WebP dans public/cadeaux/, produite par scripts/cadeaux-images.mjs).
+ * Un cadeau ajouté par l'admin sans illustration retombe sur l'emoji.
+ */
+export const CODES_ILLUSTRES = new Set(['rose', 'coeur', 'papillon', 'bouquet', 'renard', 'parfum', 'couronne', 'baleine', 'dragon', 'phenix', 'licorne']);
+export type TailleImage = 192 | 640;
+
+/** Chemin de l'illustration d'un cadeau, ou `undefined` si le code n'a pas de visuel. */
+export const imageCadeau = (code: string | null | undefined, taille: TailleImage = 192): string | undefined =>
+  code && CODES_ILLUSTRES.has(code) ? `/cadeaux/${code}-${taille}.webp` : undefined;
+
+/** Prix minimum déclenchant l'effet plein écran à l'envoi. */
+export const SEUIL_GRAND_CADEAU = 5000;
 
 /** Méthodes de retrait proposées selon la zone (CEDEAO → Mobile Money, sinon USDT). */
 export const PAYS_CEDEAO = new Set(['CI', 'SN', 'ML', 'BF', 'BJ', 'TG', 'NE', 'GN', 'GW', 'CV', 'GM', 'GH', 'LR', 'NG', 'SL']);
@@ -36,7 +48,7 @@ export const AIDE_METHODE: Record<string, string> = {
 };
 
 /** Montants de recharge acceptés (FCFA entiers). Référence unique, partagée avec /api/paiement/creer qui les impose. */
-export const MONTANTS_RECHARGE = [1000, 2000, 5000, 10000] as const;
+export const MONTANTS_RECHARGE = [1000, 2000, 5000, 10000, 20000, 50000] as const;
 
 /** 12000 → « 12 000 » (espace fine insécable), pour les montants FCFA. */
 export const formatXof = (n: number) => n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, '\u2009');

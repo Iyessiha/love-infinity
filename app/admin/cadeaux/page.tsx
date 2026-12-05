@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { supabaseServer } from '@/lib/supabase/server';
 import { fcfa, nombre, requireAdmin } from '@/lib/admin';
-import { iconeCadeau } from '@/lib/cadeaux';
+import { CODES_ILLUSTRES, iconeCadeau, imageCadeau } from '@/lib/cadeaux';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,7 +71,7 @@ export default async function CadeauxAdmin({ searchParams }: { searchParams: Pro
             const part = Math.round((c.prix_xof * pct) / 100);
             return (
               <tr key={c.id}>
-                <td style={{ fontSize: 22 }} aria-hidden="true">{iconeCadeau(c.icone)}<form action={sauver} id={`f-${c.id}`} /></td>
+                <td style={{ width: 56 }} aria-hidden="true">{imageCadeau(c.icone) ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={imageCadeau(c.icone)} alt="" width={44} height={44} style={{ objectFit: 'contain', display: 'block' }} /> : <span style={{ fontSize: 22 }}>{iconeCadeau(c.icone)}</span>}<form action={sauver} id={`f-${c.id}`} /></td>
                 <td><input form={`f-${c.id}`} name="code" defaultValue={c.code} required pattern="[a-z0-9_]{2,32}" style={champ} aria-label="Code" /></td>
                 <td><input form={`f-${c.id}`} name="nom" defaultValue={c.nom} required maxLength={40} style={champ} aria-label="Nom" /></td>
                 <td className="num"><input form={`f-${c.id}`} name="prix" type="number" step={100} min={100} defaultValue={c.prix_xof} required style={{ ...champ, width: 110 }} aria-label="Prix" /></td>
@@ -88,8 +88,8 @@ export default async function CadeauxAdmin({ searchParams }: { searchParams: Pro
             );
           })}</tbody>
         </table></div>
-        <datalist id="icones-cadeaux">{['rose', 'coeur', 'bouquet', 'parfum'].map((i) => <option key={i} value={i}>{iconeCadeau(i)}</option>)}</datalist>
-        <p className="muted" style={{ margin: '10px 0 0', fontSize: 13 }}>Icône : code parmi <code>rose</code> 🌹, <code>coeur</code> ❤️, <code>bouquet</code> 💐, <code>parfum</code> 🌸 (sinon 🎁). Désactiver plutôt que supprimer : les cadeaux envoyés y font référence.</p>
+        <datalist id="icones-cadeaux">{[...CODES_ILLUSTRES].map((i) => <option key={i} value={i}>{i}</option>)}</datalist>
+        <p className="muted" style={{ margin: '10px 0 0', fontSize: 13 }}>Icône : code d’un visuel sticker 3D de <code>public/cadeaux/&lt;code&gt;-192.webp</code> ({[...CODES_ILLUSTRES].join(', ')}). Un code sans visuel affiche l’emoji de repli. Désactiver plutôt que supprimer : les cadeaux envoyés y font référence.</p>
       </section>
 
       <section className="adm-card" style={{ marginTop: 18 }}>

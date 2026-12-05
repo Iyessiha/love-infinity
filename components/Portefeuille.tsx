@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { Check, GiftIcon, WalletIcon } from '@/components/Icons';
-import { AIDE_METHODE, MONTANTS_RECHARGE, formatXof, methodesPour, nomMethode, type MethodeRetrait } from '@/lib/cadeaux';
+import { AIDE_METHODE, MONTANTS_RECHARGE, formatXof, iconeCadeau, imageCadeau, methodesPour, nomMethode, type MethodeRetrait } from '@/lib/cadeaux';
 
 export type ParamsPortefeuille = { retrait_min_xof: number; retrait_delai_jours: number; retrait_niveau: number };
 export type RetraitRow = { id: string; montant_xof: number; methode: string; coordonnees: string; statut: 'en_attente' | 'valide' | 'refuse'; echeance_le: string; traite_le: string | null; motif_refus: string | null; cree_le: string };
-export type MouvementRow = { type: string; montant_xof: number; solde_apres_xof: number | null; libelle: string | null; cree_le: string };
+export type MouvementRow = { type: string; montant_xof: number; solde_apres_xof: number | null; libelle: string | null; cree_le: string; cadeau_id?: string | null; icone?: string | null };
 
 export function Portefeuille({
   solde, enAttente, totalRecharge, totalRecu, niveau, pays, params, retraits, mouvements, paiement,
@@ -164,9 +164,17 @@ export function Portefeuille({
           <ul className="pw-hist">
             {mouvements.map((m, i) => (
               <li key={`${m.cree_le}-${i}`}>
-                <span>
-                  <b>{t(`pw.t.${m.type}`) === `pw.t.${m.type}` ? (m.libelle ?? m.type) : t(`pw.t.${m.type}`)}</b>
-                  <small>{date(m.cree_le)}{m.solde_apres_xof !== null ? ` · ${t('pw.balance')} ${xof(m.solde_apres_xof)}` : ''}</small>
+                <span className="pw-hist-g">
+                  {m.icone && (
+                    imageCadeau(m.icone)
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <img className="pw-hist-ico" src={imageCadeau(m.icone)} alt="" width={32} height={32} />
+                      : <i className="pw-hist-ico" aria-hidden="true">{iconeCadeau(m.icone)}</i>
+                  )}
+                  <span>
+                    <b>{t(`pw.t.${m.type}`) === `pw.t.${m.type}` ? (m.libelle ?? m.type) : t(`pw.t.${m.type}`)}</b>
+                    <small>{date(m.cree_le)}{m.solde_apres_xof !== null ? ` · ${t('pw.balance')} ${xof(m.solde_apres_xof)}` : ''}</small>
+                  </span>
                 </span>
                 <span className={`pw-montant-l ${m.montant_xof >= 0 ? 'pos' : 'neg'}`}>{m.montant_xof >= 0 ? '+' : '−'}{xof(Math.abs(m.montant_xof))}</span>
               </li>

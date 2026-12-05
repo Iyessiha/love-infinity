@@ -15,7 +15,7 @@ import {
 } from '@/components/Icons';
 import { lieu } from '@/lib/pays';
 import type { StoryItem } from '@/components/Stories';
-import { iconeCadeau, formatXof } from '@/lib/cadeaux';
+import { SEUIL_GRAND_CADEAU, formatXof, iconeCadeau, imageCadeau } from '@/lib/cadeaux';
 
 export type ItemFil = StoryItem & {
   user_id: string;
@@ -40,7 +40,11 @@ type Entree = { type: 'story'; it: ItemFil } | { type: 'pub'; a: Annonce };
 type Commentaire = { id: string; user_id: string; prenom: string; texte: string; created_at: string; est_moi: boolean };
 /** Cible d'un signalement depuis le Fil : la publication ou un commentaire. */
 type Signal = { cible_type: 'post' | 'commentaire'; cible_id: string; user_id: string; prenom: string };
-type Cadeau = { id: string; code: string; nom: string; icone: string; prix_xof: number; description: string | null };
+type Cadeau = { id: string; code: string; nom: string; icone: string; prix_xof: number };
+/** Cadeau vient d'être envoyé : illustration affichée en grand pendant ~2 s. */
+type CadeauPop = { img?: string; emoji: string; nom: string; grand: boolean };
+/** Étincelles de l'overlay (positions déterministes). */
+const ETINCELLES = Array.from({ length: 14 }, (_, i) => ({ left: 8 + ((i * 37) % 84), top: 12 + ((i * 53) % 70), delay: (i * 97) % 700, size: 6 + (i % 4) * 3 }));
 
 const MOTIFS = ['contenu_inapproprie', 'harcelement', 'faux_profil', 'arnaque', 'mineur'] as const;
 const CLE: Record<string, string> = { contenu_inapproprie: 'fil.r.contenu', harcelement: 'fil.r.harc', faux_profil: 'fil.r.faux', arnaque: 'fil.r.arnaque', mineur: 'fil.r.mineur' };
@@ -100,6 +104,8 @@ export function Fil({
   const [cadeauMsg, setCadeauMsg] = useState('');
   const [cadeauEnvoi, setCadeauEnvoi] = useState(false);
   const [cadeauErr, setCadeauErr] = useState<string>();
+  const [cadeauPop, setCadeauPop] = useState<CadeauPop | null>(null);
+  const popTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Compteurs affichés : valeur serveur (props) jusqu'au premier retour RPC (état local).
   const cpt = (it: ItemFil) => compteurs[it.id] ?? { likes: it.likes ?? 0, commentaires: it.commentaires ?? 0, jai_like: it.jai_like ?? false };
   const cadeauxDe = (it: ItemFil) => cadeauxPost[it.id] ?? it.cadeaux ?? [];
@@ -296,7 +302,7 @@ export function Fil({
     setCadeauMsg('');
     setCadeauErr(undefined);
     if (cadeauCatalogue) return;
-    const { data, error } = await supabaseBrowser().from('cadeaux_catalogue').select('id,code,nom,icone,prix_xof,description').eq('actif', true).order('prix_xof');
+    const { data, error } = await supabaseBrowser().from('cadeaux_catalogue').select('id,code,nom,icone,prix_xof').eq('actif', true).order('ordre');
     if (error) { setCadeauCible(null); return setInfo({ msg: t('fil.giftErr') }); }
     setCadeauCatalogue((data ?? []) as Cadeau[]);
   }
@@ -317,6 +323,11 @@ export function Fil({
       return setCadeauErr(codeEnMessage(code, t('fil.giftErr')));
     }
     setCadeauCible(null);
+    // Effet « façon TikTok » : l'illustration monte en grand, halo doré et étincelles ; plein écran pour les gros cadeaux.
+    const grand = c.prix_xof >= SEUIL_GRAND_CADEAU;
+    setCadeauPop({ img: imageCadeau(c.icone, 640), emoji: iconeCadeau(c.icone), nom: c.nom, grand });
+    if (popTimer.current) clearTimeout(popTimer.current);
+    popTimer.current = setTimeout(() => setCadeauPop(null), grand ? 2600 : 1700);
     // Push « compte » au destinataire (dédupliqué par `cadeau:<id>`) ; silencieux en cas d'échec.
     void fetch('/api/cadeau/notifier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: (data as { id: string }).id }) }).catch(() => undefined);
     setCadeauxPost((m) => ({ ...m, [it.id]: [...cadeauxDe(it), { id: (data as { id: string }).id, de_prenom: t('fil.moi'), icone: c.icone, nom: c.nom, est_moi: true }] }));
@@ -440,7 +451,11 @@ export function Fil({
                     <div className="fil-cadeaux" aria-label={t.n('fil.giftsN', cadeauxDe(e.it).length)}>
                       {cadeauxDe(e.it).map((c) => (
                         <span key={c.id} className="fil-cadeau" title={t('fil.giftFrom', { name: c.est_moi ? t('fil.moi') : c.de_prenom })}>
-                          <i aria-hidden="true">{iconeCadeau(c.icone)}</i> {c.nom} · {c.est_moi ? t('fil.moi') : c.de_prenom}
+                          {imageCadeau(c.icone)
+                            // eslint-disable-next-line @next/next/no-img-element
+                            ? <img src={imageCadeau(c.icone)} alt="" width={20} height={20} />
+                            : <i aria-hidden="true">{iconeCadeau(c.icone)}</i>}
+                          {' '}{c.nom} · {c.est_moi ? t('fil.moi') : c.de_prenom}
                         </span>
                       ))}
                     </div>
@@ -554,6 +569,21 @@ export function Fil({
 
       {typeof document !== 'undefined' && createPortal(
         <>
+          {cadeauPop && (
+            <div className={`fil-cadeau-pop${cadeauPop.grand ? ' xl' : ''}`} aria-hidden="true">
+              <span className="fil-cadeau-halo" />
+              {ETINCELLES.map((e, i) => (
+                <i key={i} style={{ left: `${e.left}%`, top: `${e.top}%`, width: e.size, height: e.size, animationDelay: `${e.delay}ms` }} />
+              ))}
+              <span className="fil-cadeau-img">
+                {cadeauPop.img
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={cadeauPop.img} alt="" />
+                  : <i>{cadeauPop.emoji}</i>}
+              </span>
+              <b>{cadeauPop.nom}</b>
+            </div>
+          )}
           {info && (
             <div className="fil-info" role="status">
               {info.msg}
@@ -682,11 +712,14 @@ export function Fil({
                     <button
                       key={c.id}
                       type="button"
-                      className={`fil-cadeau-choix${cadeauChoisi === c.id ? ' on' : ''}`}
+                      className={`fil-cadeau-choix${cadeauChoisi === c.id ? ' on' : ''}${c.prix_xof >= SEUIL_GRAND_CADEAU ? ' grand' : ''}`}
                       aria-pressed={cadeauChoisi === c.id}
                       onClick={() => setCadeauChoisi(c.id)}
                     >
-                      <i aria-hidden="true">{iconeCadeau(c.icone)}</i>
+                      {imageCadeau(c.icone, 640)
+                        // eslint-disable-next-line @next/next/no-img-element
+                        ? <img src={imageCadeau(c.icone, 640)} alt="" width={76} height={76} loading="lazy" />
+                        : <i aria-hidden="true">{iconeCadeau(c.icone)}</i>}
                       <b>{c.nom}</b>
                       <small>{formatXof(c.prix_xof)} FCFA</small>
                     </button>

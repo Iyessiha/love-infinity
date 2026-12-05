@@ -18,9 +18,23 @@ export default async function PagePortefeuille({ searchParams }: { searchParams:
     supabase.from('portefeuilles').select('solde_xof,en_attente_retrait_xof,total_recharge_xof,total_recu_xof').eq('user_id', user.id).maybeSingle(),
     supabase.rpc('parametres_membres'),
     supabase.from('retraits').select('id,montant_xof,methode,coordonnees,statut,echeance_le,traite_le,motif_refus,cree_le').eq('user_id', user.id).order('cree_le', { ascending: false }).limit(10),
-    supabase.from('portefeuille_mouvements').select('type,montant_xof,solde_apres_xof,libelle,cree_le').eq('user_id', user.id).order('cree_le', { ascending: false }).limit(50),
+    supabase.from('portefeuille_mouvements').select('type,montant_xof,solde_apres_xof,libelle,cree_le,cadeau_id').eq('user_id', user.id).order('cree_le', { ascending: false }).limit(50),
   ]);
   const pr = (params ?? { retrait_min_xof: 10000, retrait_delai_jours: 7, retrait_niveau: 3 }) as ParamsPortefeuille;
+
+  // Illustration des cadeaux de l'historique (lecture RLS : uniquement mes cadeaux envoyés/reçus).
+  const lignes = (mouvements ?? []) as MouvementRow[];
+  const idsCadeaux = [...new Set(lignes.map((m) => m.cadeau_id).filter((x): x is string => Boolean(x)))];
+  const { data: cadeaux } = idsCadeaux.length
+    ? await supabase.from('cadeaux').select('id,cadeau_id').in('id', idsCadeaux)
+    : { data: [] as { id: string; cadeau_id: string }[] };
+  const idsCatalogue = [...new Set((cadeaux ?? []).map((c) => c.cadeau_id))];
+  const { data: catalogue } = idsCatalogue.length
+    ? await supabase.from('cadeaux_catalogue').select('id,icone').in('id', idsCatalogue)
+    : { data: [] as { id: string; icone: string }[] };
+  const iconeDuCatalogue = new Map((catalogue ?? []).map((c) => [c.id, c.icone]));
+  const iconeParCadeau = new Map((cadeaux ?? []).map((c) => [c.id, iconeDuCatalogue.get(c.cadeau_id)]));
+  const mouvementsIcones = lignes.map((m) => ({ ...m, icone: m.cadeau_id ? iconeParCadeau.get(m.cadeau_id) : undefined }));
 
   return (
     <>
@@ -39,7 +53,7 @@ export default async function PagePortefeuille({ searchParams }: { searchParams:
           pays={p?.pays ?? null}
           params={pr}
           retraits={(retraits ?? []) as RetraitRow[]}
-          mouvements={(mouvements ?? []) as MouvementRow[]}
+          mouvements={mouvementsIcones}
           paiement={paiement === 'ok' || paiement === 'echec' ? paiement : undefined}
         />
       </main>

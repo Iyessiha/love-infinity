@@ -1,4 +1,4 @@
--- Tests unitaires des RPC portefeuille / cadeaux / retraits (migrations 0057–0058).
+-- Tests unitaires des RPC portefeuille / cadeaux / retraits (migrations 0057–0059).
 -- Tout s'exécute dans UNE transaction puis est annulé (rollback) : aucun effet sur les données réelles.
 -- Exécution : éditeur SQL Supabase, MCP, ou psql — le script entier en une seule fois.
 --   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/cadeaux.test.sql
@@ -30,7 +30,7 @@ do $$
 declare
   a uuid := '00000000-0000-4000-8000-0000000000a1';
   b uuid := '00000000-0000-4000-8000-0000000000b2';
-  rose uuid; parfum uuid; rec uuid; post uuid; post_a uuid; r jsonb; v_part int; v_net int; n int; solde_a int; solde_b int; att_b int; txt text;
+  rose uuid; parfum uuid; rec uuid; post uuid; post_a uuid; r jsonb; v_part int; v_net int; n int; solde_a int; solde_b int; att_b int; txt text; v_plafond int; v_limite int;
 
 begin
   -- 1) Part plateforme : FCFA entiers, part + net = prix, arrondi à l'unité la plus proche.
@@ -52,6 +52,9 @@ begin
   update public.profiles set account_status = 'active', verification_level = 3, prenom = 'Test B', genre = 'homme', recherche = 'femme', birth_date = '1994-01-01', ville = 'Abidjan' where id = b;
   insert into public.admins (user_id) values (a);
 
+  -- Paramètres mémorisés puis restaurés (le rollback les annulerait de toute façon).
+  select valeur into v_plafond from public.parametres where cle = 'cadeau_plafond_xof_jour';
+  select valeur into v_limite from public.parametres where cle = 'cadeau_limite_jour';
   select id into rose from public.cadeaux_catalogue where code = 'rose';
   select id into parfum from public.cadeaux_catalogue where code = 'parfum';
 
@@ -108,13 +111,13 @@ begin
   -- 4c) Anti-fraude : limite de nombre et plafond de montant par 24 h.
   insert into public.recharges (user_id, montant_xof) values (a, 5000) returning id into rec;
   perform public.crediter_recharge(rec, 5000);
-  update public.parametres set valeur = 2 where cle = 'cadeau_limite_jour';
+  update public.parametres set valeur = 2 where cle = 'cadeau_limite_jour';  -- 2 cadeaux déjà envoyés aujourd'hui
   r := public.envoyer_cadeau(rose, b, 'post', post);
   perform pg_temp.echoue('limite_cadeaux', format('select public.envoyer_cadeau(%L, %L, %L, %L)', rose, b, 'post', post));
-  update public.parametres set valeur = 5 where cle = 'cadeau_limite_jour';
+  update public.parametres set valeur = v_limite where cle = 'cadeau_limite_jour';
   update public.parametres set valeur = 1000 where cle = 'cadeau_plafond_xof_jour';
   perform pg_temp.echoue('plafond_atteint', format('select public.envoyer_cadeau(%L, %L, %L, %L)', rose, b, 'post', post));
-  update public.parametres set valeur = 10000 where cle = 'cadeau_plafond_xof_jour';
+  update public.parametres set valeur = v_plafond where cle = 'cadeau_plafond_xof_jour';
   select solde_xof into solde_a from public.portefeuilles where user_id = a; perform pg_temp.ok(solde_a = 5000, 'solde A = 5000 (1000 + 5000 − 2 × 500)');
 
   -- 4d) Lectures : cadeaux_cible ne montre ni montants ni message.
