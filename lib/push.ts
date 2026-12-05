@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 /** Notifications push (navigateur / PWA). Sans clés VAPID, rien n'est envoyé et rien ne casse. */
 export type Categorie = 'messages' | 'likes' | 'sorties' | 'compte';
 export type Lang = 'fr' | 'en';
-export type Notif = { titre: string; corps: string; url?: string; tag?: string };
+export type Notif = { titre: string; corps: string; url?: string; tag?: string; icon?: string };
 type Contenu = Notif | ((l: Lang) => Notif);
 
 let pret: boolean | null = null;

@@ -19,7 +19,7 @@ self.addEventListener('push', (event) => {
   const pastille = self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge(1).catch(() => {}) : Promise.resolve();
   event.waitUntil(Promise.all([pastille, self.registration.showNotification(d.titre || 'Love Infinity', {
     body: d.corps || '',
-    icon: '/icon-192.png',
+    icon: d.icon || '/icon-192.png',
     badge: '/icon-192.png',
     tag: d.tag || undefined,
     renotify: Boolean(d.tag),

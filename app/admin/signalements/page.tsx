@@ -7,6 +7,7 @@ import { dateHeure, MOTIFS_SIGNALEMENT, nombre, requireAdmin, STATUT_COMPTE } fr
 const MESSAGES: Record<string, string> = {
   handled: 'Signalement classé comme traité.',
   suspended: 'Membre signalé suspendu et signalement classé.',
+  masque: 'Contenu masqué et signalements le concernant classés.',
   erreur: 'Action impossible. Recharge la page et réessaie. Un administrateur ne peut pas être suspendu.',
 };
 
@@ -15,8 +16,15 @@ async function traiter(formData: FormData) {
   const id = String(formData.get('id'));
   const suspendre = formData.get('action') === 'suspendre';
   const supabase = await supabaseServer();
-  const { data: r } = await supabase.from('reports').select('reported_id').eq('id', id).eq('status', 'open').maybeSingle();
+  const { data: r } = await supabase.from('reports').select('reported_id,cible_type,cible_id').eq('id', id).eq('status', 'open').maybeSingle();
   if (!r) redirect('/admin/signalements?m=erreur');
+  if (formData.get('action') === 'masquer') {
+    if (!r.cible_type || !r.cible_id) redirect('/admin/signalements?m=erreur');
+    const { error } = await supabase.rpc('admin_masquer_contenu', { p_cible_type: r.cible_type, p_id: r.cible_id, p_masque: true });
+    if (error) redirect('/admin/signalements?m=erreur');
+    revalidatePath('/admin', 'layout');
+    redirect('/admin/signalements?m=masque');
+  }
   if (suspendre) {
     const { error } = await supabase.rpc('changer_statut_membre', { p_id: r.reported_id, p_statut: 'suspended' });
     if (error) redirect('/admin/signalements?m=erreur');
@@ -32,7 +40,7 @@ export default async function Signalements({ searchParams }: { searchParams: Pro
   const { supabase } = await requireAdmin();
   const { data: ouverts } = await supabase
     .from('reports')
-    .select('id, reporter_id, reported_id, reason, details, created_at')
+    .select('id, reporter_id, reported_id, reason, details, created_at, cible_type, cible_id')
     .eq('status', 'open')
     .order('created_at');
   const ids = [...new Set((ouverts ?? []).flatMap((r) => [r.reporter_id, r.reported_id]))];
@@ -73,11 +81,18 @@ export default async function Signalements({ searchParams }: { searchParams: Pro
             </div>
             <div>Membre signalé : <b>{lib(r.reported_id)}</b>{p ? <span className="muted"> · compte {STATUT_COMPTE[p.account_status]?.toLowerCase()}</span> : null}</div>
             <div className="muted">Signalé par {lib(r.reporter_id)}</div>
+            {r.cible_type && r.cible_id && (
+              <div>
+                Cible : <span className="adm-pill">{r.cible_type === 'post' ? 'Publication du Fil' : r.cible_type === 'commentaire' ? 'Commentaire' : 'Story'}</span>
+                {' '}<Link className="muted" href={r.cible_type === 'commentaire' ? `/admin/membres/${r.reported_id}` : `/fil?u=${r.reported_id}`}>voir sur le site</Link>
+              </div>
+            )}
             {r.details ? <blockquote style={{ margin: 0, padding: '10px 14px', background: '#FBF6EE', borderLeft: '3px solid #E8873A', borderRadius: 8 }}>{r.details}</blockquote> : <p className="muted" style={{ margin: 0 }}>Aucun message joint.</p>}
             <form action={traiter} className="adm-row">
               <input type="hidden" name="id" value={r.id} />
               <Link className="adm-btn ghost" href={`/admin/signalements/${r.id}`}>Voir la conversation</Link>
               <Link className="adm-btn ghost" href={`/admin/membres/${r.reported_id}`}>Fiche du membre</Link>
+              {r.cible_type && r.cible_id && <button className="adm-btn" name="action" value="masquer">Masquer le contenu et classer</button>}
               <button className="adm-btn" name="action" value="classer">Classer comme traité</button>
               {!deja && <button className="adm-btn danger" name="action" value="suspendre">Suspendre le membre et classer</button>}
             </form>

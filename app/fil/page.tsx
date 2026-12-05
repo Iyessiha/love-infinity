@@ -70,11 +70,32 @@ export default async function PageFil({ searchParams }: { searchParams: Promise<
     })
     .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
 
+  // Interactions (likes, commentaires, « j'aime ») et cadeaux déjà offerts, en deux appels.
+  const idsPosts = items.map((i) => i.id);
+  type InterRow = { post_id: string; likes: number; commentaires: number; jai_like: boolean };
+  type CadeauRow = { cible_id: string; cadeau_id: string; de_id: string; de_prenom: string; icone: string; nom: string; cree_le: string; est_moi: boolean };
+  const [{ data: inter }, { data: cadeauxData }] = await Promise.all([
+    idsPosts.length ? supabase.rpc('post_interactions', { p_posts: idsPosts }) : Promise.resolve({ data: [] as InterRow[] }),
+    idsPosts.length ? supabase.rpc('cadeaux_publications', { p_posts: idsPosts }) : Promise.resolve({ data: [] as CadeauRow[] }),
+  ]);
+  const interMap = new Map<string, InterRow>();
+  for (const r of (inter ?? []) as InterRow[]) interMap.set(r.post_id, r);
+  const cadeauxMap = new Map<string, NonNullable<ItemFil['cadeaux']>>();
+  for (const c of (cadeauxData ?? []) as CadeauRow[]) {
+    const l = cadeauxMap.get(c.cible_id) ?? [];
+    l.push({ id: c.cadeau_id, de_prenom: c.de_prenom, icone: c.icone, nom: c.nom, est_moi: c.est_moi });
+    cadeauxMap.set(c.cible_id, l);
+  }
+  const itemsComplets: ItemFil[] = items.map((it) => {
+    const r = interMap.get(it.id);
+    return { ...it, likes: r?.likes ?? 0, commentaires: r?.commentaires ?? 0, jai_like: r?.jai_like ?? false, cadeaux: cadeauxMap.get(it.id) ?? [] };
+  });
+
   return (
     <>
       <main className="fil-page mb">
         <Fil
-          items={items}
+          items={itemsComplets}
           annonces={(pubs ?? []) as Annonce[]}
           debut={u && /^[0-9a-f-]{36}$/i.test(u) ? u : undefined}
           peutEcrire={(moi?.verification_level ?? 0) >= 2}

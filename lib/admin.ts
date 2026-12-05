@@ -34,7 +34,8 @@ export const STATUT_PAIEMENT: Record<string, string> = {
 };
 
 export type Stats = {
-  kpis: Record<'profils' | 'actifs' | 'en_attente' | 'suspendus' | 'niveau1' | 'niveau2' | 'niveau3' | 'inscrits_7j' | 'verifs' | 'signalements' | 'matchs' | 'messages' | 'abonnes' | 'revenus' | 'revenus_30j' | 'liste_attente', number>;
+  kpis: Record<'profils' | 'actifs' | 'en_attente' | 'suspendus' | 'niveau1' | 'niveau2' | 'niveau3' | 'inscrits_7j' | 'verifs' | 'signalements' | 'matchs' | 'messages' | 'abonnes' | 'revenus' | 'revenus_30j' | 'liste_attente', number>
+    & Partial<Record<'retraits_en_attente' | 'solde_membres_xof' | 'cadeaux_30j' | 'parts_plateforme_xof', number>>;
   inscriptions: { jour: string; n: number }[];
   verifs: { kind: string; n: number; heures: number }[];
   signalements: { reason: string; n: number }[];
