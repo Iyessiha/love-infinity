@@ -191,7 +191,8 @@ export function Stories({ groupes, peutReagir = true }: { groupes: StoryGroup[];
             <button type="button" className="st-ring" onClick={() => router.push(`/fil?u=${a.user_id}`)} aria-label={a.prenom}>
               <Mini it={a.items[0]} />
             </button>
-            <small>{a.prenom}</small>
+            {/* L'anneau ouvre les stories ; le prénom ouvre le profil. */}
+            <small><Link href={`/profil/${a.user_id}`} aria-label={t('fil.viewProfile', { name: a.prenom })}>{a.prenom}</Link></small>
           </div>
         ))}
       </div>
@@ -225,7 +226,7 @@ export function Stories({ groupes, peutReagir = true }: { groupes: StoryGroup[];
       {it && g && ouvert && (
         <div className="st-view" role="dialog" aria-modal="true" aria-label={g.prenom}>
           <div className="st-bars">{g.items.map((_, k) => <i key={k} className={k < ouvert.i ? 'fait' : k === ouvert.i ? (it.kind === 'video' ? 'cours video' : 'cours') : ''} />)}</div>
-          <div className="st-head"><b>{g.est_moi ? t('st.add') : g.prenom}</b><small>{t('st.hint')}</small>
+          <div className="st-head"><b>{g.est_moi ? t('st.add') : <Link href={`/profil/${g.user_id}`}>{g.prenom}</Link>}</b><small>{t('st.hint')}</small>
             <button type="button" onClick={() => setOuvert(null)} aria-label={t('st.close')}>✕</button></div>
           {it.kind === 'texte'
             ? <div key={it.id} className={`st-texte st-fond f${it.fond ?? 0}`}><p>{it.texte}</p></div>
@@ -242,7 +243,7 @@ export function Stories({ groupes, peutReagir = true }: { groupes: StoryGroup[];
                   <button key={em} type="button" className="st-react" disabled={likes.has(g.user_id)} onClick={() => reagir(g, em)} aria-label={`${em} ${g.prenom}`}>{em}</button>
                 ))}
               </div>
-              <button type="button" className={`st-like${likes.has(g.user_id) ? ' on' : ''}`} disabled={likes.has(g.user_id)} onClick={() => aimer(g)}>♥ {likes.has(g.user_id) ? t('st.liked') : t('st.like', { name: g.prenom })}</button>
+              <button type="button" className={`st-like${likes.has(g.user_id) ? ' on' : ''}`} disabled={likes.has(g.user_id)} onClick={() => aimer(g)}><span className="st-coeur" aria-hidden="true">♥</span> {likes.has(g.user_id) ? t('st.liked') : t('st.like', { name: g.prenom })}</button>
             </div>
           )}
           {info && <div className="st-info" role="status">{info.msg}{info.lien && <> <Link href={info.lien}>{t('st.see')}</Link></>}</div>}

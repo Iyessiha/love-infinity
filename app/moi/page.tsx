@@ -7,6 +7,7 @@ import { MoiOnglets } from '@/components/MoiOnglets';
 import { CarteParrainage } from '@/components/CarteParrainage';
 import { CarteAmbassadeur, type AmbassadeurInfo } from '@/components/CarteAmbassadeur';
 import { codeParrainDe } from '@/lib/parrainage';
+import { formatXof } from '@/lib/cadeaux';
 import { lireTarifs } from '@/lib/tarifs';
 import { MemberNav } from '@/components/MemberNav';
 import { PaiementBandeau } from '@/components/PaiementBandeau';
@@ -24,7 +25,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
   const { paiement } = await searchParams;
   const { supabase, user } = await requireComplet();
   const t = await getT();
-  const [{ data: p }, { data: photos }, { data: abo }, { data: restants }, { data: likes }, { data: matchs }, { data: boost }, { data: cadeauAnniv }] = await Promise.all([
+  const [{ data: p }, { data: photos }, { data: abo }, { data: restants }, { data: likes }, { data: matchs }, { data: boost }, { data: cadeauAnniv }, { data: portefeuille }] = await Promise.all([
     supabase.from('profiles').select('prenom,birth_date,ville,pays,bio,intention,profession,verification_level,account_status,taille_cm,etudes,situation_pro,langues,interets,theme').eq('id', user.id).single(),
     supabase.from('profile_photos').select('path').eq('user_id', user.id).order('position'),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
@@ -33,6 +34,8 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
     supabase.rpc('mes_matchs'),
     supabase.rpc('etat_boost'),
     supabase.rpc('etat_cadeau_anniversaire'),
+    // Solde du portefeuille (RLS propriétaire) : carte visible dès l'ouverture de « Moi ».
+    supabase.from('portefeuilles').select('solde_xof').eq('user_id', user.id).maybeSingle(),
   ]);
   // Cadeau d'anniversaire (jour J ou J+1) : absent tant que la migration 0054 n'est pas appliquée.
   const ligneCadeau = (cadeauAnniv ?? [])[0] as { jour_anniversaire: boolean; disponible: boolean; actif_jusqua: string | null } | undefined;
@@ -126,6 +129,16 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           <div><b>{(likes ?? []).length}</b><span>{t('me.likesIn')}</span></div>
           <div><b>{restants === null ? '∞' : restants}</b><span>{t('me.likesLeft')}</span></div>
         </div>
+
+        {/* Portefeuille : solde et recharge à portée de main (la fiche détaillée reste sur /moi/portefeuille). */}
+        <Link className="moi-pw" href="/moi/portefeuille" aria-label={t('me.wallet')}>
+          <span className="moi-pw-ico" aria-hidden="true"><WalletIcon size={22} /></span>
+          <span className="moi-pw-txt">
+            <small>{t('me.wallet')}</small>
+            <b>{formatXof(portefeuille?.solde_xof ?? 0)} FCFA</b>
+          </span>
+          <span className="moi-pw-cta">{t('pw.topup')}</span>
+        </Link>
 
         <section className="card col" aria-label={t('me.subT')} style={{ gap: 10, border: '2px solid #E8873A', background: 'linear-gradient(160deg,#FFF6EC,#FFFFFF)' }}>
           <div className="row"><h2 style={{ fontSize: 18 }}>{t('me.subT')}</h2><span className="sp" /><span className="badge-prem">{actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free')}</span></div>

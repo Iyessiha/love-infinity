@@ -25,10 +25,12 @@ export default async function PageFil({ searchParams }: { searchParams: Promise<
   const { supabase, user, profil } = await requireComplet();
   if (profil?.account_status !== 'active') redirect('/decouvrir');
   const adm = supabaseAdmin();
-  const [groupes, { data: moi }, premium] = await Promise.all([
+  const [groupes, { data: moi }, premium, { data: portefeuille }] = await Promise.all([
     chargerStories(supabase),
     supabase.from('profiles').select('pays,verification_level').eq('id', user.id).maybeSingle(),
     adm.rpc('est_premium', { p_user: user.id }),
+    // Solde (RLS propriétaire) rappelé dans le sélecteur de cadeaux ; absent tant qu'aucun mouvement.
+    supabase.from('portefeuilles').select('solde_xof').eq('user_id', user.id).maybeSingle(),
   ]);
   const ids = groupes.map((g) => g.user_id);
   type AuteurRow = { id: string; verification_level: number; ville: string | null; pays: string | null; birth_date: string | null };
@@ -99,6 +101,7 @@ export default async function PageFil({ searchParams }: { searchParams: Promise<
           annonces={(pubs ?? []) as Annonce[]}
           debut={u && /^[0-9a-f-]{36}$/i.test(u) ? u : undefined}
           peutEcrire={(moi?.verification_level ?? 0) >= 2}
+          solde={portefeuille?.solde_xof ?? null}
         />
       </main>
       <MemberNav actif="decouvrir" />

@@ -9,9 +9,9 @@ import { SwitchFil } from '@/components/SwitchFil';
 import { PublierFil } from '@/components/PublierFil';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import {
-  Check, CompassIcon, FlagIcon, HeartIcon, MsgIcon, PinIcon,
+  Check, ChevronRight, CompassIcon, FlagIcon, FlowerIcon, HeartIcon, MsgIcon, PinIcon,
   PlayIcon, SendIcon, ShieldIcon, SparklesIcon, TrashIcon,
-  VolumeIcon, VolumeOffIcon, XIcon, GiftIcon,
+  VolumeIcon, VolumeOffIcon, WalletIcon, XIcon, GiftIcon,
 } from '@/components/Icons';
 import { lieu } from '@/lib/pays';
 import type { StoryItem } from '@/components/Stories';
@@ -66,11 +66,14 @@ export function Fil({
   annonces,
   debut,
   peutEcrire = true,
+  solde = null,
 }: {
   items: ItemFil[];
   annonces: Annonce[];
   debut?: string;
   peutEcrire?: boolean;
+  /** Solde du portefeuille (FCFA), affiché dans le sélecteur de cadeaux ; `null` si inconnu. */
+  solde?: number | null;
 }) {
   const t = useT();
   const enLigne = usePresenceEnLigne();
@@ -109,6 +112,9 @@ export function Fil({
   const [cadeauErr, setCadeauErr] = useState<string>();
   const [cadeauPop, setCadeauPop] = useState<CadeauPop | null>(null);
   const popTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Solde affiché dans le sélecteur de cadeaux : valeur serveur, décrémentée localement après un envoi.
+  const [soldeLocal, setSoldeLocal] = useState<number | null>(solde);
+  useEffect(() => setSoldeLocal(solde), [solde]);
   // Compteurs affichés : valeur serveur (props) jusqu'au premier retour RPC (état local).
   const cpt = (it: ItemFil) => compteurs[it.id] ?? { likes: it.likes ?? 0, commentaires: it.commentaires ?? 0, jai_like: it.jai_like ?? false };
   const cadeauxDe = (it: ItemFil) => cadeauxPost[it.id] ?? it.cadeaux ?? [];
@@ -326,6 +332,7 @@ export function Fil({
       return setCadeauErr(codeEnMessage(code, t('fil.giftErr')));
     }
     setCadeauCible(null);
+    setSoldeLocal((s) => (s === null ? null : Math.max(0, s - c.prix_xof)));
     // Effet « façon TikTok » : l'illustration monte en grand avec halo et étincelles ; plus le cadeau est cher,
     // plus l'effet est ample (plein écran dès 5 000 FCFA, rayons tournants dès 20 000).
     const palier = palierCadeau(c.prix_xof);
@@ -423,7 +430,8 @@ export function Fil({
                 )}
 
                 <div className="fil-bas">
-                  <div className="fil-auteur">
+                  {/* Avatar + nom : ouvre le profil de l'auteur (le sien renvoie vers /moi). */}
+                  <Link className="fil-auteur fil-auteur-lien" href={e.it.est_moi ? '/moi' : `/profil/${e.it.user_id}`} aria-label={t('fil.viewProfile', { name: e.it.prenom })}>
                     <span className="fil-av" aria-hidden="true">
                       {e.it.avatar ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -449,7 +457,8 @@ export function Fil({
                         {depuis(e.it.created_at, t)}
                       </small>
                     </div>
-                  </div>
+                    <span className="fil-profil-ico" aria-hidden="true"><ChevronRight size={20} /></span>
+                  </Link>
                   {e.it.legende && <p className="fil-legende">{e.it.legende}</p>}
                   {cadeauxDe(e.it).length > 0 && (
                     <div className="fil-cadeaux" aria-label={t.n('fil.giftsN', cadeauxDe(e.it).length)}>
@@ -468,7 +477,7 @@ export function Fil({
 
                 {e.it.est_moi ? (
                   <div className="fil-rail">
-                    <span className="fil-rail-stat" aria-label={t.n('fil.likesN', cpt(e.it).likes)}><HeartIcon size={24} /><RailN n={cpt(e.it).likes} /></span>
+                    <span className="fil-rail-stat fleur" aria-label={t.n('fil.likesN', cpt(e.it).likes)}><FlowerIcon filled size={24} /><RailN n={cpt(e.it).likes} /></span>
                     <button
                       type="button"
                       className={commentaires?.it.id === e.it.id ? 'on' : ''}
@@ -495,14 +504,15 @@ export function Fil({
                   </div>
                 ) : (
                   <div className="fil-rail">
+                    {/* Like social de la publication = une fleur ; le cœur rouge reste le like dating (double-tap). */}
                     <button
                       type="button"
-                      className={cpt(e.it).jai_like ? 'on' : ''}
-                      aria-label={t('fil.like')}
+                      className={`fleur${cpt(e.it).jai_like ? ' on' : ''}`}
+                      aria-label={t('fil.flower')}
                       aria-pressed={cpt(e.it).jai_like}
                       onClick={() => void likerPost(e.it)}
                     >
-                      <HeartIcon filled={cpt(e.it).jai_like} size={26} />
+                      <FlowerIcon filled={cpt(e.it).jai_like} size={26} />
                       <RailN n={cpt(e.it).likes} />
                     </button>
                     <button
@@ -757,6 +767,13 @@ export function Fil({
                     {cadeauErr}{' '}
                     {cadeauErr === t('fil.giftNoBalance') && <Link href="/moi/portefeuille">{t('fil.giftOk')}</Link>}
                   </div>
+                )}
+                {/* Solde connu : rappelé ici, en rouge si le cadeau choisi le dépasse. */}
+                {soldeLocal !== null && (
+                  <p className={`fil-solde${(cadeauCatalogue?.find((c) => c.id === cadeauChoisi)?.prix_xof ?? 0) > soldeLocal ? ' court' : ''}`}>
+                    <WalletIcon size={15} /> {t('fil.balance', { x: `${formatXof(soldeLocal)} FCFA` })}
+                    {' '}· <Link href="/moi/portefeuille">{t('fil.giftOk')}</Link>
+                  </p>
                 )}
                 <p>{t('fil.giftNote', { name: cadeauCible.prenom })}</p>
                 <div className="fil-comp-actions">
