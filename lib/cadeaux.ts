@@ -1,0 +1,42 @@
+// Cadeaux virtuels : petits helpers partagés (Fil, portefeuille, admin).
+// Les montants sont toujours des entiers FCFA, calculés côté serveur (RPC) — jamais ici.
+
+/** Emoji affiché pour chaque code d'icône du catalogue (`cadeaux_catalogue.icone`). */
+export const ICONE_CADEAU: Record<string, string> = {
+  rose: '🌹',
+  coeur: '❤️',
+  bouquet: '💐',
+  parfum: '🌸',
+};
+
+export const iconeCadeau = (code: string | null | undefined) => (code && ICONE_CADEAU[code]) || '🎁';
+
+/** Méthodes de retrait proposées selon la zone (CEDEAO → Mobile Money, sinon USDT). */
+export const PAYS_CEDEAO = new Set(['CI', 'SN', 'ML', 'BF', 'BJ', 'TG', 'NE', 'GN', 'GW', 'CV', 'GM', 'GH', 'LR', 'NG', 'SL']);
+
+export const METHODES_CEDEAO = ['wave', 'orange_money', 'momo', 'moov'] as const;
+export const METHODES_AUTRE = ['usdt_trc20', 'usdt_bep20'] as const;
+export type MethodeRetrait = (typeof METHODES_CEDEAO)[number] | (typeof METHODES_AUTRE)[number];
+export const TOUTES_METHODES: readonly MethodeRetrait[] = [...METHODES_CEDEAO, ...METHODES_AUTRE];
+
+export const methodesPour = (pays: string | null | undefined): MethodeRetrait[] =>
+  pays && PAYS_CEDEAO.has(pays.toUpperCase()) ? [...METHODES_CEDEAO] : [...METHODES_AUTRE];
+
+/** Libellé affiché d'une méthode (FR), utilisé par le membre et l'admin. */
+export const NOM_METHODE: Record<string, string> = {
+  wave: 'Wave', orange_money: 'Orange Money', momo: 'MTN MoMo', moov: 'Moov Money',
+  usdt_trc20: 'USDT (TRC20)', usdt_bep20: 'USDT (BEP20)', usdt: 'USDT',
+};
+export const nomMethode = (m: string) => NOM_METHODE[m] ?? m;
+
+/** Indice placé devant le numéro/adresse selon la méthode (aide la saisie). */
+export const AIDE_METHODE: Record<string, string> = {
+  wave: '+225 07 00 00 00 00', orange_money: '+225 07 00 00 00 00', momo: '+225 05 00 00 00 00', moov: '+225 01 00 00 00 00',
+  usdt_trc20: 'T… (adresse TRON, 34 caractères)', usdt_bep20: '0x… (adresse BSC, 42 caractères)',
+};
+
+/** Montants de recharge acceptés (FCFA entiers). Référence unique, partagée avec /api/paiement/creer qui les impose. */
+export const MONTANTS_RECHARGE = [1000, 2000, 5000, 10000] as const;
+
+/** 12000 → « 12 000 » (espace fine insécable), pour les montants FCFA. */
+export const formatXof = (n: number) => n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, '\u2009');

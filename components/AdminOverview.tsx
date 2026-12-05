@@ -98,6 +98,8 @@ export default function AdminOverview({ s, innovations, anniversaires, email, li
           <Tuile label="Matchs" valeur={fmtNombre(k.matchs)} sous={k.actifs ? `${(k.matchs / k.actifs).toFixed(1).replace('.', ',')} par compte actif` : '—'} />
           <Tuile label="Messages envoyés" valeur={fmtNombre(k.messages)} sous={k.matchs ? `${(k.messages / k.matchs).toFixed(1).replace('.', ',')} par match` : '—'} />
           <Tuile label="Liste d’attente" valeur={fmtNombre(k.liste_attente)} sous="pays pas encore ouverts" href="/admin/attente" />
+          {(k.retraits_en_attente ?? 0) > 0 && <Tuile ton="warn" label="Retraits à valider" valeur={fmtNombre(k.retraits_en_attente ?? 0)} sous={`dette membres : ${fmtFcfa(k.solde_membres_xof ?? 0)}`} href="/admin/retraits" />}
+          <Tuile label="Cadeaux · 30 j" valeur={fmtNombre(k.cadeaux_30j ?? 0)} sous={`parts plateforme : ${fmtFcfa(k.parts_plateforme_xof ?? 0)}`} href="/admin/cadeaux" />
           <Tuile ton={k.suspendus > 0 ? 'bad' : 'neutre'} label="Suspendus / bannis" valeur={fmtNombre(k.suspendus)} href="/admin/membres?statut=suspended" />
         </div>
       </section>
