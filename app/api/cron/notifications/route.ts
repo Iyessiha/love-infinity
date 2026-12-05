@@ -10,6 +10,18 @@ const H = 3600 * 1000;
 /** Push marketing / relances d'inscription : envoyés mais tenus hors de la cloche (réservée à l'essentiel). */
 const pousserHorsCloche = (uid: string, cat: Categorie, contenu: ContenuNotif, cle?: string) => pousser(uid, cat, contenu, cle, { cloche: false });
 type EtapeInscription = 'email' | 'telephone' | 'identite' | 'photos';
+/** Opportunités proposées aux membres (cron 7) : [FR, EN], par type renvoyé par `opportunites_candidates`. */
+const OPPORTUNITES: Record<string, { url: string; corps: [string, string] }> = {
+  profil: { url: '/moi/modifier', corps: ['Ton profil mérite mieux : ajoute 3 photos et une bio. Les profils complets sont les plus vus — et reçoivent les cadeaux.', 'Your profile deserves better: add 3 photos and a bio. Complete profiles get seen most — and receive the gifts.'] },
+  like: { url: '/decouvrir', corps: ['5 likes offerts chaque jour : like ton premier profil. Si c’est réciproque, la conversation s’ouvre.', '5 free likes every day: like your first profile. If it’s mutual, the conversation opens.'] },
+  story: { url: '/fil', corps: ['Montre ton quotidien : une story de 24 h ou un post sur le Fil, et les membres te découvrent.', 'Show your day: a 24 h story or a post on the feed, and members discover you.'] },
+  recharge: { url: '/moi/portefeuille', corps: ['Offre un cadeau, dès 50 FCFA : recharge ton portefeuille par Mobile Money. Un cadeau met en avant, et 80 % revient à la personne qui le reçoit.', 'Send a gift from 50 FCFA: top up your wallet via Mobile Money. A gift puts you first, and 80 % goes to the person who receives it.'] },
+  cadeau: { url: '/decouvrir', corps: ['Ton solde t’attend : offre ton premier cadeau à un profil, une publication ou dans une conversation.', 'Your balance is waiting: send your first gift to a profile, a post or in a conversation.'] },
+  ambassadeur: { url: '/moi/ambassadeur', corps: ['Deviens ambassadeur : 50 FCFA par inscription vérifiée et 5 % sur le premier abonnement de tes filleuls, retirés par Mobile Money.', 'Become an ambassador: 50 FCFA per verified signup and 5 % on your referrals’ first subscription, withdrawn via Mobile Money.'] },
+  parrainage: { url: '/moi', corps: ['Invite tes amis avec ton code : 7 jours d’Essentiel offerts pour chaque filleul qui fait vérifier son selfie.', 'Invite your friends with your code: 7 days of Essential for every referral who verifies their selfie.'] },
+  certifie: { url: '/verification/document', corps: ['Certifie ton identité : badge « Certifié », visibilité prioritaire et 7 jours d’Essentiel offerts. C’est aussi requis pour retirer tes gains.', 'Certify your identity: « Certified » badge, priority visibility and 7 free days of Essential. It’s also required to withdraw your earnings.'] },
+  abo: { url: '/abonnement', corps: ['Passe Essentiel ou Premium : likes illimités, profil mis en avant et vois qui t’a liké. Sans prélèvement automatique.', 'Go Essential or Premium: unlimited likes, a boosted profile and see who liked you. No automatic withdrawal.'] },
+};
 const RELANCE_PUSH: Record<Exclude<EtapeInscription, 'email'>, { titre: [string, string]; corps: [string, string] }> = {
   telephone: { titre: ['Plus que 2 minutes : ton numéro, ton profil, tes photos', '2 minutes left: your number, your profile, your photos'], corps: ['Termine ton inscription pour voir tes premiers profils.', 'Finish signing up to see your first profiles.'] },
   identite: { titre: ['Présente-toi en 1 minute', 'Introduce yourself in 1 minute'], corps: ['Ton numéro est vérifié : il te reste ton profil.', 'Your number is verified: your profile is left.'] },
@@ -22,7 +34,7 @@ export async function GET(req: Request) {
   const db = supabaseAdmin();
   const now = Date.now();
   const iso = (ms: number) => new Date(ms).toISOString();
-  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0, anniversaires: 0, annivMatchs: 0, inscriptions: 0 };
+  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0, anniversaires: 0, annivMatchs: 0, inscriptions: 0, opportunites: 0 };
 
   // 1) Sorties acceptées : rappel 24 h avant et 2 h avant ; vérification de sécurité 2 à 14 h après le début.
   const { data: sorties } = await db.from('sorties').select('id,match_id,lieu,quand').eq('statut', 'accepte').gte('quand', iso(now - 14 * H)).lte('quand', iso(now + 25 * H));
@@ -292,7 +304,21 @@ export async function GET(req: Request) {
     }
   } catch { /* relances d'inscription non critiques */ }
 
-  // 7) Ménage : clés de dédoublonnage de plus de 10 jours, journal de la cloche de plus de 30 jours.
+  // 7) Opportunités (une fois par jour, 10 h UTC) : à chaque membre actif, la première action qu'il n'a jamais faite
+  //    (profil, premier like, Fil, portefeuille, cadeau, ambassadeur, parrainage, identité, Premium) — poussée sur le
+  //    téléphone ET journalisée dans la cloche. La RPC garantit : jamais deux fois la même, au plus une par 24 h.
+  if (new Date().getUTCHours() === 10) {
+    try {
+      const { data: cands } = await db.rpc('opportunites_candidates', { p_limite: 500 });
+      for (const c of (cands ?? []) as { user_id: string; type: string }[]) {
+        const o = OPPORTUNITES[c.type];
+        if (!o) continue;
+        stats.opportunites += await pousser(c.user_id, 'compte', (l) => ({ titre: 'Love Infinity', corps: o.corps[l === 'en' ? 1 : 0], url: o.url, tag: 'opportunite' }), `opp:${c.type}:${c.user_id}`);
+      }
+    } catch { /* opportunités non critiques */ }
+  }
+
+  // 8) Ménage : clés de dédoublonnage de plus de 10 jours, journal de la cloche de plus de 30 jours.
   await db.from('notif_envoyees').delete().lt('created_at', iso(now - 10 * 24 * H));
   try { await db.rpc('purger_notifications'); } catch { /* purge non critique */ }
   return NextResponse.json({ ok: true, ...stats });

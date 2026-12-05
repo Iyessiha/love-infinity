@@ -915,6 +915,36 @@
 .fil-plus{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:auto;width:42px;height:42px;border-radius:21px;border:0;background:linear-gradient(135deg,#F7B042,#E8873A);color:#1F0B14;font:800 26px/1 Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0 0 2px;box-shadow:0 8px 20px -8px rgba(232,135,58,.85);transition:transform .15s ease}
 .fil-plus:active{transform:translateY(-50%) scale(.93)}
 
+/* Guide « Découvrir l'app » : feuille bienvenue (6 cartes + parcours en 8 étapes) et carte « Ton parcours » de /moi */
+.guide-feuille .guide-sous-titre{font:800 12px/1.2 Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4A0E2E;margin:8px 0 2px}
+.guide-progression{display:flex;align-items:center;gap:10px;margin-top:2px}
+.guide-progression b{font:800 12.5px Nunito,sans-serif;color:#5E4A53;white-space:nowrap}
+.guide-barre{flex:1;height:6px;border-radius:3px;background:#E6D6CC;overflow:hidden}
+.guide-barre i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#E8873A,#F7B042)}
+.guide-cartes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.guide-cartes li a{display:flex;flex-direction:column;gap:6px;border:1.5px solid #E6D6CC;background:#fff;border-radius:14px;padding:11px;color:#2B1B22;text-decoration:none;min-height:100%}
+.guide-cartes li a:active{background:#F4EAE0}
+.guide-ico{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;background:#F7E9E0;color:#4A0E2E}
+.guide-cartes b{display:block;font:800 13.5px/1.2 Nunito,sans-serif}
+.guide-cartes small{display:block;font-size:11.5px;line-height:1.35;color:#5E4A53;margin-top:2px}
+.guide-etapes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.guide-etapes li{display:flex;align-items:center;gap:10px;border:1.5px solid #E6D6CC;background:#fff;border-radius:14px;padding:10px 12px}
+.guide-etapes li.fait{background:#F2FAF5;border-color:#BFE3CD}
+.guide-etapes li>div{flex:1;min-width:0}
+.guide-etapes b{display:block;font:800 13.5px/1.2 Nunito,sans-serif}
+.guide-etapes li.fait b{color:#2F7D4F}
+.guide-etapes small{display:block;font-size:11.5px;line-height:1.35;color:#5E4A53;margin-top:2px}
+.guide-check{width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:#2F7D4F;color:#fff;flex:none}
+.guide-num{width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:#F7E9E0;color:#4A0E2E;font:800 12px Nunito,sans-serif;flex:none}
+.guide-cta{display:inline-flex;align-items:center;gap:2px;background:linear-gradient(135deg,#6B1744,#4A0E2E);color:#FFFDF9;border-radius:16px;padding:0 12px;height:32px;font:800 12.5px Nunito,sans-serif;text-decoration:none;white-space:nowrap;flex:none}
+.guide-lien{display:inline-flex;align-items:center;gap:2px;color:#4A0E2E;border:1.5px solid #E2D1C6;background:#fff;border-radius:16px;padding:0 12px;height:32px;font:800 12.5px Nunito,sans-serif;text-decoration:none;white-space:nowrap;flex:none}
+.guide-carte-moi{display:flex;flex-direction:column;gap:10px;padding:14px;border:1.5px solid #E6D6CC;border-radius:16px;background:#fff}
+.guide-carte-moi .row{display:flex;align-items:center;gap:8px}
+.guide-carte-moi .row b{font:800 15px/1.2 Nunito,sans-serif}
+.guide-carte-moi .sp{flex:1}
+.guide-carte-moi .small{font-size:12px;color:#5E4A53}
+@media (max-width:380px){.guide-cartes{grid-template-columns:1fr}}
+
 /* Feuilles du Fil (publication photo/vidéo/texte, message, signalement) */
 .fil-feuille{font-family:Nunito,sans-serif;position:fixed;inset:0;z-index:90;background:rgba(24,4,15,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;animation:fond .2s}
 .fil-feuille-in{background:#FBF6EE;color:#2B1B22;width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;animation:monte .26s cubic-bezier(.2,.8,.2,1)}
