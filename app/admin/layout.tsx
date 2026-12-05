@@ -31,6 +31,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       items: [
         { href: '/admin/membres', label: 'Membres', icon: 'membres' },
         { href: '/admin/stories', label: 'Stories', icon: 'stories' },
+        { href: '/admin/officiel', label: 'Compte officiel', icon: 'stories' },
         { href: '/admin/attente', label: 'Liste d’attente', icon: 'attente' },
         { href: '/admin/notifications', label: 'Notifications', icon: 'annonces' },
       ],
