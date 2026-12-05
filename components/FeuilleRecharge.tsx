@@ -49,8 +49,9 @@ export function FeuilleRecharge({ manque, onClose }: { manque?: number; onClose:
         {err && <div className="alert" role="alert">{err}</div>}
         <div className="fil-comp-actions">
           <button type="button" className="annule" onClick={onClose}>{t('rc.later')}</button>
-          <button type="button" className="fil-publier" disabled={envoi} onClick={() => void payer()}>
-            <WalletIcon size={17} /> {envoi ? t('msg.sending') : t('pw.topupGo', { x: `${formatXof(choix)} FCFA` })}
+          <button type="button" className="fil-publier pw-cta" disabled={envoi} onClick={() => void payer()}>
+            <span><WalletIcon size={17} /> {envoi ? t('msg.sending') : t('pw.topupGo')}</span>
+            <small>{formatXof(choix)} FCFA · GeniusPay</small>
           </button>
         </div>
         <p className="small">{t('rc.how')} <Link href="/moi/portefeuille">{t('rc.wallet')}</Link></p>

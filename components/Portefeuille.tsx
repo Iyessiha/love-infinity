@@ -1,26 +1,38 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { useMontant } from '@/components/Devise';
-import { Check, GiftIcon, WalletIcon } from '@/components/Icons';
+import { ArrowDownIcon, ArrowUpIcon, Check, ChevronRight, GiftIcon, MegaphoneIcon, PlusIcon, ShieldIcon, WalletIcon } from '@/components/Icons';
 import { AIDE_METHODE, MONTANTS_RECHARGE, formatXof, iconeCadeau, imageCadeau, methodesPour, nomMethode, type MethodeRetrait } from '@/lib/cadeaux';
+import { fixerSolde } from '@/lib/portefeuilleClient';
 
 export type ParamsPortefeuille = { retrait_min_xof: number; retrait_delai_jours: number; retrait_niveau: number };
 export type RetraitRow = { id: string; montant_xof: number; methode: string; coordonnees: string; statut: 'en_attente' | 'valide' | 'refuse'; echeance_le: string; traite_le: string | null; motif_refus: string | null; cree_le: string };
 export type MouvementRow = { type: string; montant_xof: number; solde_apres_xof: number | null; libelle: string | null; cree_le: string; cadeau_id?: string | null; icone?: string | null };
+export type RechargeRow = { id: string; montant_xof: number; statut: 'pending' | 'paid' | 'failed' | 'cancelled' | 'expired'; cree_le: string; paye_le: string | null };
+/** Programme ambassadeur (ledger séparé) : seulement de quoi renvoyer vers sa page. */
+export type AmbassadeurResume = { statut: 'en_attente' | 'actif' | 'refuse' | 'suspendu'; disponibleXof: number } | null;
 
+type Filtre = 'tout' | 'recharge' | 'cadeau' | 'retrait';
+const CATEGORIE: Record<string, Filtre> = { recharge: 'recharge', cadeau_envoye: 'cadeau', cadeau_recu: 'cadeau', cadeau_rembourse: 'cadeau', cadeau_repris: 'cadeau', part_plateforme: 'cadeau', retrait_demande: 'retrait', retrait_annule: 'retrait', retrait_valide: 'retrait' };
+
+/**
+ * Portefeuille, en deux compartiments bien séparés :
+ *  • **Mes recharges** — l'argent que le membre met sur son compte (crédits) pour offrir des cadeaux ; bouton « Recharger mes crédits » (GeniusPay).
+ *  • **Mes gains** — l'argent qu'il a gagné (80 % des cadeaux reçus), retirable par Mobile Money une fois l'identité certifiée ; retraits en cours et passés.
+ * Puis l'historique complet, filtrable. Montants affichés dans la devise des réglages ; les montants payés (recharge, retrait) restent en FCFA.
+ */
 export function Portefeuille({
-  solde, enAttente, totalRecharge, totalRecu, niveau, pays, params, retraits, mouvements, paiement,
+  solde, enAttente, totalRecharge, totalRecu, niveau, pays, params, retraits, mouvements, recharges, ambassadeur, paiement,
 }: {
   solde: number; enAttente: number; totalRecharge: number; totalRecu: number; niveau: number; pays: string | null;
-  params: ParamsPortefeuille; retraits: RetraitRow[]; mouvements: MouvementRow[]; paiement?: string;
+  params: ParamsPortefeuille; retraits: RetraitRow[]; mouvements: MouvementRow[]; recharges: RechargeRow[]; ambassadeur: AmbassadeurResume; paiement?: string;
 }) {
   const t = useT();
   const router = useRouter();
-  // Montants affichés dans la devise des réglages ; les montants payés (recharge, retrait) restent en FCFA.
   const xof = useMontant();
   const [choix, setChoix] = useState<number>(MONTANTS_RECHARGE[0]);
   const [rechargeEnvoi, setRechargeEnvoi] = useState(false);
@@ -31,9 +43,15 @@ export function Portefeuille({
   const [retraitEnvoi, setRetraitEnvoi] = useState(false);
   const [errRetrait, setErrRetrait] = useState<string>();
   const [okRetrait, setOkRetrait] = useState(false);
+  const [retraitOuvert, setRetraitOuvert] = useState(false);
+  const [filtre, setFiltre] = useState<Filtre>('tout');
   const methodes = methodesPour(pays);
   const enCours = retraits.find((r) => r.statut === 'en_attente');
   const certifie = niveau >= params.retrait_niveau;
+  const formulaireRetrait = retraitOuvert || Boolean(errRetrait) || okRetrait;
+
+  // Le solde affiché partout ailleurs (feuilles cadeau, Fil, conversations) suit la page portefeuille.
+  useEffect(() => { fixerSolde(solde); }, [solde]);
 
   // Retour de GeniusPay : on rafraîchit le solde peu après (le webhook crédite avant le retour, en général).
   useEffect(() => {
@@ -71,12 +89,17 @@ export function Portefeuille({
   }
 
   const date = (d: string) => t.date(d, { day: 'numeric', month: 'short', year: 'numeric' });
+  const heure = (d: string) => t.date(d, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const historique = useMemo(() => (filtre === 'tout' ? mouvements : mouvements.filter((m) => CATEGORIE[m.type] === filtre)), [filtre, mouvements]);
+  const nbPar = (f: Filtre) => (f === 'tout' ? mouvements.length : mouvements.filter((m) => CATEGORIE[m.type] === f).length);
+  const libelle = (m: MouvementRow) => { const k = `pw.t.${m.type}`; const trad = t(k); return trad === k ? (m.libelle ?? m.type) : trad; };
 
   return (
     <>
       {paiement === 'ok' && <div className="pw-ok pw-alerte" role="status"><Check size={16} /> {t('pw.payOk')}</div>}
       {paiement === 'echec' && <div className="alert pw-alerte" role="alert">{t('pw.payKo')}</div>}
 
+      {/* Solde : la seule carte colorée de la page — ce que le membre peut dépenser ou retirer. */}
       <section className="pw-solde" aria-label={t('pw.balance')}>
         <span className="pw-solde-l"><WalletIcon size={18} /> {t('pw.balance')}</span>
         <b>{xof(solde)}</b>
@@ -87,84 +110,138 @@ export function Portefeuille({
         </div>
       </section>
 
-      <section className="card col pw-bloc">
-        <h2><GiftIcon size={20} /> {t('pw.topup')}</h2>
-        <p className="small">{t('pw.topupText')}</p>
-        <div className="pw-montants" role="radiogroup" aria-label={t('pw.amount')}>
-          {MONTANTS_RECHARGE.map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={choix === m} className={`pw-montant${choix === m ? ' on' : ''}`} onClick={() => setChoix(m)}>
-              {formatXof(m)} FCFA
-            </button>
-          ))}
-        </div>
-        {errRecharge && <div className="alert" role="alert">{errRecharge}</div>}
-        <button type="button" className="cta" disabled={rechargeEnvoi} onClick={() => void recharger()}>
-          {rechargeEnvoi ? t('msg.sending') : t('pw.topupGo', { x: `${formatXof(choix)} FCFA` })}
-        </button>
-        <p className="small pw-how">{t('pw.how')}</p>
-      </section>
-
-      <section className="card col pw-bloc">
-        <h2>{t('pw.withdraw')}</h2>
-        <p className="small">{t('pw.withdrawRules', { min: xof(params.retrait_min_xof), d: params.retrait_delai_jours })}</p>
-
-        {enCours ? (
-          <div className="pw-en-cours" role="status">
-            {t('pw.pendingOne', { x: xof(enCours.montant_xof), m: nomMethode(enCours.methode), date: date(enCours.echeance_le) })}
-          </div>
-        ) : !certifie ? (
-          <>
-            <p className="small">{t('pw.withdrawVerifyText')}</p>
-            <Link className="cta ghost" href="/verification">{t('pw.withdrawVerify')}</Link>
-          </>
-        ) : (
-          <form className="col" onSubmit={(e) => { e.preventDefault(); void retirer(); }}>
-            <label className="pw-champ">
-              <span>{t('pw.amount')} · FCFA</span>
-              <input type="number" inputMode="numeric" min={params.retrait_min_xof} max={solde} step={1} value={montant} onChange={(e) => setMontant(e.target.value)} placeholder={String(params.retrait_min_xof)} required />
-            </label>
-            <label className="pw-champ">
-              <span>{t('pw.method')}</span>
-              <select value={methode} onChange={(e) => setMethode(e.target.value as MethodeRetrait)}>
-                {methodes.map((m) => <option key={m} value={m}>{nomMethode(m)}</option>)}
-              </select>
-            </label>
-            <label className="pw-champ">
-              <span>{t('pw.coords')}</span>
-              <input type="text" value={coords} maxLength={120} onChange={(e) => setCoords(e.target.value)} placeholder={AIDE_METHODE[methode] ?? t('pw.coordsPh')} autoComplete="off" required />
-            </label>
-            {errRetrait && <div className="alert" role="alert">{errRetrait}</div>}
-            {okRetrait && <div className="pw-ok" role="status">{t('pw.asked', { d: params.retrait_delai_jours })}</div>}
-            <button type="submit" className="cta" disabled={retraitEnvoi || solde < params.retrait_min_xof}>
-              {retraitEnvoi ? t('pw.asking') : t('pw.ask')}
-            </button>
-            {solde < params.retrait_min_xof && <p className="small">{t('pw.err.solde_insuffisant')}</p>}
-          </form>
-        )}
-      </section>
-
-      {retraits.length > 0 && (
-        <section className="card col pw-bloc">
-          <h2>{t('pw.withdraw')} · {retraits.length}</h2>
-          <ul className="pw-retraits">
-            {retraits.map((r) => (
-              <li key={r.id}>
-                <span><b>{xof(r.montant_xof)}</b> · {nomMethode(r.methode)} <small>· {r.coordonnees}</small></span>
-                <span className={`pw-pill ${r.statut}`}>{t(`pw.s.${r.statut}`)}</span>
-                {r.statut === 'refuse' && r.motif_refus && <small>{t('pw.refus', { m: r.motif_refus })}</small>}
-              </li>
+      <div className="pw-deux">
+        {/* ───────── Compartiment 1 : mes recharges (crédits) ───────── */}
+        <section className="pw-compartiment recharge" aria-labelledby="pw-cred">
+          <header className="pw-comp-tete">
+            <span className="pw-comp-ico" aria-hidden="true"><PlusIcon size={20} /></span>
+            <div><h2 id="pw-cred">{t('pw.creditsT')}</h2><p>{t('pw.creditsP')}</p></div>
+          </header>
+          <div className="pw-kpi"><small>{t('pw.recharged')}</small><b>{xof(totalRecharge)}</b></div>
+          <div className="pw-montants" role="radiogroup" aria-label={t('pw.amount')}>
+            {MONTANTS_RECHARGE.map((m) => (
+              <button key={m} type="button" role="radio" aria-checked={choix === m} className={`pw-montant${choix === m ? ' on' : ''}`} onClick={() => setChoix(m)}>
+                {formatXof(m)} FCFA
+              </button>
             ))}
-          </ul>
+          </div>
+          {errRecharge && <div className="alert" role="alert">{errRecharge}</div>}
+          <button type="button" className="cta pw-cta" disabled={rechargeEnvoi} onClick={() => void recharger()}>
+            <span>{rechargeEnvoi ? t('msg.sending') : t('pw.topupGo')}</span>
+            <small>{formatXof(choix)} FCFA · {t('pw.payVia')}</small>
+          </button>
+          <h3 className="pw-sous-titre">{t('pw.lastRecharges')}</h3>
+          {recharges.length === 0
+            ? <p className="small pw-none">{t('pw.none')}</p>
+            : (
+              <ul className="pw-lignes">
+                {recharges.map((r) => (
+                  <li key={r.id}>
+                    <span className="pw-ligne-ico" aria-hidden="true"><ArrowDownIcon size={16} /></span>
+                    <span className="pw-ligne-txt"><b>{formatXof(r.montant_xof)} FCFA</b><small>{r.paye_le ? date(r.paye_le) : date(r.cree_le)}</small></span>
+                    <span className={`pw-pill ${r.statut}`}>{t(`pw.rs.${r.statut}`)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
         </section>
-      )}
 
-      <section className="card col pw-bloc">
-        <h2>{t('pw.history')}</h2>
-        {mouvements.length === 0 ? (
-          <p className="small">{t('pw.empty')}</p>
+        {/* ───────── Compartiment 2 : mes gains ───────── */}
+        <section className="pw-compartiment gains" aria-labelledby="pw-gains">
+          <header className="pw-comp-tete">
+            <span className="pw-comp-ico" aria-hidden="true"><GiftIcon size={20} /></span>
+            <div><h2 id="pw-gains">{t('pw.gainsT')}</h2><p>{t('pw.gainsP')}</p></div>
+          </header>
+          <div className="pw-kpi deux">
+            <div><small>{t('pw.received')}</small><b>{xof(totalRecu)}</b></div>
+            <div><small>{t('pw.withdrawable')}</small><b>{xof(solde)}</b></div>
+          </div>
+
+          {enCours ? (
+            <div className="pw-en-cours" role="status">
+              <ArrowUpIcon size={16} /> <span>{t('pw.pendingOne', { x: xof(enCours.montant_xof), m: nomMethode(enCours.methode), date: date(enCours.echeance_le) })}</span>
+            </div>
+          ) : !certifie ? (
+            <div className="pw-verrou">
+              <ShieldIcon size={18} />
+              <p>{t('pw.withdrawVerifyText')}</p>
+              <Link className="cta ghost" href="/verification">{t('pw.withdrawVerify')}</Link>
+            </div>
+          ) : formulaireRetrait ? (
+            <form className="col pw-form" onSubmit={(e) => { e.preventDefault(); void retirer(); }}>
+              <label className="pw-champ">
+                <span>{t('pw.amount')} · FCFA</span>
+                <input type="number" inputMode="numeric" min={params.retrait_min_xof} max={solde} step={1} value={montant} onChange={(e) => setMontant(e.target.value)} placeholder={String(params.retrait_min_xof)} required />
+              </label>
+              <label className="pw-champ">
+                <span>{t('pw.method')}</span>
+                <select value={methode} onChange={(e) => setMethode(e.target.value as MethodeRetrait)}>
+                  {methodes.map((m) => <option key={m} value={m}>{nomMethode(m)}</option>)}
+                </select>
+              </label>
+              <label className="pw-champ">
+                <span>{t('pw.coords')}</span>
+                <input type="text" value={coords} maxLength={120} onChange={(e) => setCoords(e.target.value)} placeholder={AIDE_METHODE[methode] ?? t('pw.coordsPh')} autoComplete="off" required />
+              </label>
+              {errRetrait && <div className="alert" role="alert">{errRetrait}</div>}
+              {okRetrait && <div className="pw-ok" role="status">{t('pw.asked', { d: params.retrait_delai_jours })}</div>}
+              <button type="submit" className="cta" disabled={retraitEnvoi || solde < params.retrait_min_xof}>
+                <ArrowUpIcon size={18} /> {retraitEnvoi ? t('pw.asking') : t('pw.ask')}
+              </button>
+              {solde < params.retrait_min_xof && <p className="small">{t('pw.err.solde_insuffisant')}</p>}
+            </form>
+          ) : (
+            <>
+              <button type="button" className="cta ghost pw-cta-retirer" onClick={() => setRetraitOuvert(true)} disabled={solde < params.retrait_min_xof}>
+                <ArrowUpIcon size={18} /> {t('pw.withdraw')}
+              </button>
+              <p className="small pw-regles">{t('pw.withdrawRules', { min: xof(params.retrait_min_xof), d: params.retrait_delai_jours })}</p>
+              {solde < params.retrait_min_xof && <p className="small">{t('pw.err.solde_insuffisant')}</p>}
+            </>
+          )}
+
+          {ambassadeur && ambassadeur.statut === 'actif' && (
+            <Link className="pw-amb" href="/moi/ambassadeur">
+              <MegaphoneIcon size={18} />
+              <span><b>{t('pw.ambT')}</b><small>{t('pw.ambDispo', { x: xof(ambassadeur.disponibleXof) })}</small></span>
+              <ChevronRight size={18} />
+            </Link>
+          )}
+
+          <h3 className="pw-sous-titre">{t('pw.lastRetraits')}</h3>
+          {retraits.length === 0
+            ? <p className="small pw-none">{t('pw.none')}</p>
+            : (
+              <ul className="pw-lignes">
+                {retraits.map((r) => (
+                  <li key={r.id}>
+                    <span className="pw-ligne-ico" aria-hidden="true"><ArrowUpIcon size={16} /></span>
+                    <span className="pw-ligne-txt"><b>{xof(r.montant_xof)} · {nomMethode(r.methode)}</b><small>{date(r.cree_le)}{r.statut === 'refuse' && r.motif_refus ? ` · ${t('pw.refus', { m: r.motif_refus })}` : ''}</small></span>
+                    <span className={`pw-pill ${r.statut}`}>{t(`pw.s.${r.statut}`)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+        </section>
+      </div>
+
+      {/* ───────── Historique complet, filtrable ───────── */}
+      <section className="card col pw-bloc" aria-labelledby="pw-hist">
+        <div className="pw-hist-tete">
+          <h2 id="pw-hist">{t('pw.history')}</h2>
+          <div className="pw-filtres" role="tablist" aria-label={t('pw.history')}>
+            {(['tout', 'recharge', 'cadeau', 'retrait'] as Filtre[]).map((f) => (
+              <button key={f} type="button" role="tab" aria-selected={filtre === f} className={filtre === f ? 'on' : ''} onClick={() => setFiltre(f)}>
+                {t(`pw.f.${f}`)} <small>{nbPar(f)}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+        {historique.length === 0 ? (
+          <p className="small">{t(filtre === 'tout' ? 'pw.empty' : 'pw.none')}</p>
         ) : (
           <ul className="pw-hist">
-            {mouvements.map((m, i) => (
+            {historique.map((m, i) => (
               <li key={`${m.cree_le}-${i}`}>
                 <span className="pw-hist-g">
                   {m.icone && (
@@ -174,8 +251,8 @@ export function Portefeuille({
                       : <i className="pw-hist-ico" aria-hidden="true">{iconeCadeau(m.icone)}</i>
                   )}
                   <span>
-                    <b>{t(`pw.t.${m.type}`) === `pw.t.${m.type}` ? (m.libelle ?? m.type) : t(`pw.t.${m.type}`)}</b>
-                    <small>{date(m.cree_le)}{m.solde_apres_xof !== null ? ` · ${t('pw.balance')} ${xof(m.solde_apres_xof)}` : ''}</small>
+                    <b>{libelle(m)}</b>
+                    <small>{heure(m.cree_le)}{m.solde_apres_xof !== null ? ` · ${t('pw.balance')} ${xof(m.solde_apres_xof)}` : ''}</small>
                   </span>
                 </span>
                 <span className={`pw-montant-l ${m.montant_xof >= 0 ? 'pos' : 'neg'}`}>{m.montant_xof >= 0 ? '+' : '−'}{xof(Math.abs(m.montant_xof))}</span>
@@ -183,6 +260,7 @@ export function Portefeuille({
             ))}
           </ul>
         )}
+        <p className="small pw-how">{t('pw.how')}</p>
       </section>
     </>
   );
