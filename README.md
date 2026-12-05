@@ -33,6 +33,7 @@ Les prix sont des multiples de 50 FCFA (50 à 50 000). Le sélecteur classe les 
 ## Fil, stories et profils
 
 Le Fil (`/fil`) et les stories partagent les mêmes publications. Deux « likes » coexistent : le like social d'une publication est une **fleur** (RPC `interagir_post`), le like **dating** — cœur rouge, double-tap sur le Fil, bouton cœur de Découvrir et des stories — passe par `/api/swipe` et peut créer un match. L'avatar et le nom de l'auteur ouvrent sa fiche en lecture seule (`/profil/<id>`, `components/FicheMembre.tsx`) : même visibilité que le Fil (compte vérifié niveau ≥ 2, non suspendu, aucun blocage d'un côté ou de l'autre), signalement possible. Le solde du portefeuille est rappelé dans le sélecteur de cadeaux et sur la page « Moi » ; la recharge se fait sur `/moi/portefeuille`.
+Les stories (24 h, anneau du rail) et les posts du Fil (7 j) sont deux formats de la même table `stories` (`destination`) ; le composeur « + » du Fil propose le choix explicitement (`ajouter_story` ou `ajouter_post_fil`). L'auteur voit ses statistiques dans le Fil (👁 vues, fleurs, commentaires, cadeaux) et sur **Mes publications** (`/moi/publications`) : synthèse, filtre Stories/Fil, expiration, vues (prénoms pour les abonnés), cadeaux reçus et FCFA, suppression, ouverture sur le Fil (`/fil?p=<id>`).
 
 ## Parcours construit
 

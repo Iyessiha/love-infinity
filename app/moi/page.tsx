@@ -11,7 +11,7 @@ import { formatXof } from '@/lib/cadeaux';
 import { lireTarifs } from '@/lib/tarifs';
 import { MemberNav } from '@/components/MemberNav';
 import { PaiementBandeau } from '@/components/PaiementBandeau';
-import { CompassIcon, CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, ChevronRight, CardIcon, EditIcon, WalletIcon } from '@/components/Icons';
+import { CompassIcon, CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, ChevronRight, CardIcon, EditIcon, WalletIcon, ImageIcon } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
@@ -174,6 +174,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
               <div className="liste-lien">
                 <Link href="/moi/modifier"><UserIcon size={20} /> {t('me.edit')}</Link>
                 <Link href="/moi/apercu"><UserIcon size={20} /> {t('me.preview')}</Link>
+                <Link href="/moi/publications"><ImageIcon size={20} /> {t('pub.title')}</Link>
                 <Link href="/decouvrir?tuto=1"><CompassIcon size={20} /> {t('tu.redo')}</Link>
                 <Link href="/moi/parametres"><SettingsIcon size={20} /> {t('me.settings')}</Link>
                 <form action="/auth/signout" method="post"><button type="submit">{t('me.signout')}</button></form>
