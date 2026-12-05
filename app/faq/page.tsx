@@ -4,7 +4,7 @@ import { Faq } from '@/components/pages/Faq';
 import { alternates } from '@/lib/i18n';
 
 export const metadata: Metadata = {
-  title: 'Questions fréquentes – Love Infinity',
+  title: 'Questions fréquentes – loveinfinity',
   description: 'Vérification, vie privée, compte et abonnement : les réponses aux questions courantes.',
   alternates: alternates('fr', '/faq'),
 };

@@ -1,18 +1,29 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { pousser } from '@/lib/push';
+import { pousser, type Categorie, type ContenuNotif } from '@/lib/push';
+import { estAnniversaire } from '@/lib/anniversaire';
+import { envoyerOpportunites } from '@/lib/opportunites';
+import { URL_SITE, emailRelanceInscription, envoyer, mailRelanceInscription, type Dest } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 const H = 3600 * 1000;
+/** Push marketing / relances d'inscription : envoyés mais tenus hors de la cloche (réservée à l'essentiel). */
+const pousserHorsCloche = (uid: string, cat: Categorie, contenu: ContenuNotif, cle?: string) => pousser(uid, cat, contenu, cle, { cloche: false });
+type EtapeInscription = 'email' | 'telephone' | 'identite' | 'photos';
+const RELANCE_PUSH: Record<Exclude<EtapeInscription, 'email'>, { titre: [string, string]; corps: [string, string] }> = {
+  telephone: { titre: ['Plus que 2 minutes : ton numéro, ton profil, tes photos', '2 minutes left: your number, your profile, your photos'], corps: ['Termine ton inscription pour voir tes premiers profils.', 'Finish signing up to see your first profiles.'] },
+  identite: { titre: ['Présente-toi en 1 minute', 'Introduce yourself in 1 minute'], corps: ['Ton numéro est vérifié : il te reste ton profil.', 'Your number is verified: your profile is left.'] },
+  photos: { titre: ['Il ne te reste plus que tes photos', 'Only your photos are left'], corps: ['Ajoute tes photos pour voir tes premiers profils.', 'Add your photos to see your first profiles.'] },
+};
 
-/** Tâche horaire : rappels de sorties, vérification de sécurité après la sortie, abonnement bientôt expiré, vues de stories. */
+/** Tâche horaire : rappels de sorties, sécurité après la sortie, abonnement bientôt expiré, vues de stories, anniversaires, relances d'inscription. */
 export async function GET(req: Request) {
   if (!process.env.CRON_SECRET || req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) return NextResponse.json({ ok: false }, { status: 401 });
   const db = supabaseAdmin();
   const now = Date.now();
   const iso = (ms: number) => new Date(ms).toISOString();
-  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0 };
+  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0, anniversaires: 0, annivMatchs: 0, inscriptions: 0, opportunites: 0 };
 
   // 1) Sorties acceptées : rappel 24 h avant et 2 h avant ; vérification de sécurité 2 à 14 h après le début.
   const { data: sorties } = await db.from('sorties').select('id,match_id,lieu,quand').eq('statut', 'accepte').gte('quand', iso(now - 14 * H)).lte('quand', iso(now + 25 * H));
@@ -34,7 +45,7 @@ export async function GET(req: Request) {
   // 2) Abonnement qui expire dans moins de 3 jours (une seule alerte par échéance).
   const { data: abos } = await db.from('subscriptions').select('user_id,plan,expires_at').gt('expires_at', iso(now)).lte('expires_at', iso(now + 3 * 24 * H));
   for (const a of abos ?? []) {
-    stats.abo += await pousser(a.user_id, 'compte', (l) => ({ titre: 'Love Infinity', corps: l === 'en' ? 'Your subscription ends soon. Renew to keep your benefits.' : 'Ton abonnement se termine bientôt. Renouvelle pour garder tes avantages.', url: '/abonnement', tag: 'abo' }), `abo:${a.expires_at}`);
+    stats.abo += await pousser(a.user_id, 'compte', (l) => ({ titre: 'loveinfinity', corps: l === 'en' ? 'Your subscription ends soon. Renew to keep your benefits.' : 'Ton abonnement se termine bientôt. Renouvelle pour garder tes avantages.', url: '/abonnement', tag: 'abo' }), `abo:${a.expires_at}`);
   }
 
   // 3) Vues de stories : au plus un récapitulatif par jour et par membre.
@@ -46,7 +57,7 @@ export async function GET(req: Request) {
     for (const v of vues) { const u = proprio.get(v.story_id); if (u) nb.set(u, (nb.get(u) ?? 0) + 1); }
     const jour = new Date(now).toISOString().slice(0, 10);
     for (const [uid, n] of nb) {
-      stats.vues += await pousser(uid, 'compte', (l) => ({ titre: 'Love Infinity', corps: l === 'en' ? `${n} ${n > 1 ? 'people' : 'person'} viewed your story.` : `${n} ${n > 1 ? 'personnes ont vu' : 'personne a vu'} ta story.`, url: '/moi', tag: 'vues' }), `vues:${jour}`);
+      stats.vues += await pousser(uid, 'compte', (l) => ({ titre: 'loveinfinity', corps: l === 'en' ? `${n} ${n > 1 ? 'people' : 'person'} viewed your story.` : `${n} ${n > 1 ? 'personnes ont vu' : 'personne a vu'} ta story.`, url: '/moi', tag: 'vues' }), `vues:${jour}`);
     }
   }
 
@@ -101,7 +112,7 @@ export async function GET(req: Request) {
 
       // Réactivation J+3 et J+7
       if (joursInactif >= 7 && joursInactif < 8) {
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
@@ -113,12 +124,12 @@ export async function GET(req: Request) {
           `inactif7:${jour}`,
         );
       } else if (joursInactif >= 3 && joursInactif < 4) {
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
             titre: l === 'en' ? `New profiles in ${u.ville || 'your city'}` : `Nouveaux profils à ${u.ville || 'découvrir'}`,
-            corps: l === 'en' ? 'Check out today’s compatible members on Love Infinity.' : 'Découvre les membres compatibles qui viennent de nous rejoindre.',
+            corps: l === 'en' ? 'Check out today’s compatible members on loveinfinity.' : 'Découvre les membres compatibles qui viennent de nous rejoindre.',
             url: '/decouvrir',
             tag: 'reactivation-3j',
           }),
@@ -126,7 +137,7 @@ export async function GET(req: Request) {
         );
       } else if (heureUtc === 18 && joursInactif >= 0.5) {
         // Coup de Cœur du Jour à 18h UTC pour ceux qui ne se sont pas encore connectés aujourd'hui
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
@@ -141,7 +152,7 @@ export async function GET(req: Request) {
 
       // Nudge Intro Vocale (1x/semaine max si pas encore de vocal)
       if (!u.vocal_path && ageCompteJ >= 1) {
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
@@ -156,7 +167,7 @@ export async function GET(req: Request) {
 
       // Conversion Abonnement (1x/semaine max pour les membres gratuits actifs > 3 jours)
       if (!estAbo.has(u.id) && ageCompteJ >= 3) {
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
@@ -171,7 +182,7 @@ export async function GET(req: Request) {
 
       // Amplification Parrainage (1x/semaine max pour les membres vérifiés >= 2)
       if ((u.verification_level ?? 0) >= 2 && ageCompteJ >= 2) {
-        stats.marketing += await pousser(
+        stats.marketing += await pousserHorsCloche(
           u.id,
           'compte',
           (l) => ({
@@ -183,10 +194,114 @@ export async function GET(req: Request) {
           `ref_nudge:${semaine}`,
         );
       }
+
+      // Certification (niveau 3) : 1x/semaine max pour les membres actifs encore au niveau 2
+      if ((u.verification_level ?? 0) === 2) {
+        stats.marketing += await pousserHorsCloche(
+          u.id,
+          'compte',
+          (l) => ({
+            titre: l === 'en' ? 'Certify your profile 🛡️' : 'Certifie ton profil 🛡️',
+            corps: l === 'en' ? 'Certified badge, priority visibility and 7 free days of Essential.' : 'Badge Certifié, visibilité prioritaire et 7 jours d’Essentiel offerts.',
+            url: '/verification/document',
+            tag: 'certif-nudge',
+          }),
+          `certif:${semaine}`,
+        );
+      }
     }
   } catch { /* marketing non critique */ }
 
-  // 6) Ménage des clés de dédoublonnage de plus de 10 jours.
+  // 5b) Anniversaires (heure d'Abidjan = UTC) : 9 h → vœux + Boost de 2 h à activer sur /moi ; 10 h → ses matchs (30 j) sont prévenus.
+  try {
+    const heureUtc = new Date(now).getUTCHours();
+    if (heureUtc === 9 || heureUtc === 10) {
+      const annee = new Date(now).getUTCFullYear();
+      const { data: anniv } = await db
+        .from('profiles')
+        .select('id,prenom,lang,birth_date')
+        .eq('account_status', 'active')
+        .eq('en_pause', false)
+        .not('birth_date', 'is', null)
+        .limit(5000);
+      const fetes = (anniv ?? []).filter((m) => estAnniversaire(m.birth_date));
+      for (const m of fetes) {
+        if (heureUtc === 9) {
+          stats.anniversaires += await pousser(m.id, 'compte', (l) => ({
+            titre: 'loveinfinity',
+            corps: l === 'en'
+              ? `Happy birthday ${m.prenom ?? ''}! 🎉 A 2-hour Boost is waiting for you: open the app to activate it.`
+              : `Joyeux anniversaire ${m.prenom ?? ''} ! 🎉 Un Boost de 2 h t’attend : ouvre l’app pour l’activer.`,
+            url: '/moi', tag: 'anniversaire',
+          }), `anniv:${annee}`);
+        } else {
+          const { data: ms } = await db.from('matches').select('id,user_a,user_b').is('unmatched_at', null)
+            .or(`user_a.eq.${m.id},user_b.eq.${m.id}`).gte('created_at', iso(now - 30 * 24 * H));
+          for (const x of ms ?? []) {
+            const autre = x.user_a === m.id ? x.user_b : x.user_a;
+            stats.annivMatchs += await pousser(autre, 'compte', (l) => ({
+              titre: 'loveinfinity',
+              corps: l === 'en'
+                ? `It’s ${m.prenom ?? 'your match'}’s birthday today 🎂 A little message?`
+                : `C’est l’anniversaire de ${m.prenom ?? 'ton match'} aujourd’hui 🎂 Un petit message ?`,
+              url: `/matchs/${x.id}`, tag: 'anniversaire-match',
+            }), `anniv-match:${annee}:${x.id}`);
+          }
+        }
+      }
+    }
+  } catch { /* anniversaires non critiques */ }
+
+  // 6) Relances d'inscription, J+1 puis J+3 (fenêtres de 2 h : le cron horaire passe deux fois, d'où la déduplication).
+  //    • email non confirmé → mail « Il ne te reste qu’un clic » avec un lien de confirmation frais (generateLink, même modèle que l'inscription).
+  //    • profil « pending » → mail selon l'étape (numéro / profil / photos) + push, bouton « Reprendre mon inscription » → /espace.
+  //    • rien pour les dossiers en attente de validation ('dossier'), ni pour les comptes actifs / suspendus.
+  try {
+    const { data: candidats } = await db.rpc('inscriptions_a_relancer');
+    const liste = (candidats ?? []) as { user_id: string; email: string; lang: string; etape: string; cree_le: string }[];
+    const ids = liste.filter((c) => c.etape !== 'email' && c.etape !== 'dossier').map((c) => c.user_id);
+    const { data: profs } = ids.length ? await db.from('profiles').select('id,account_status').in('id', ids) : { data: null };
+    const statut = new Map((profs ?? []).map((p) => [p.id, p.account_status as string]));
+    for (const c of liste) {
+      const ageJ = (now - new Date(c.cree_le).getTime()) / (24 * H);
+      const palier = ageJ >= 23 / 24 && ageJ < 25 / 24 ? 'j1' : ageJ >= 71 / 24 && ageJ < 73 / 24 ? 'j3' : null;
+      if (!palier || c.etape === 'dossier') continue;
+      if (c.etape !== 'email' && statut.get(c.user_id) !== 'pending') continue;
+      const cle = `inscription:${c.etape}:${palier}`;
+      const { error: deja } = await db.from('notif_envoyees').insert({ user_id: c.user_id, cle });
+      if (deja) continue; // déjà relancé pour cette étape à ce palier
+      let envoye = false;
+      if (c.etape === 'email') {
+        // Le compte a pu être confirmé entre la requête et l'envoi : on revérifie juste avant.
+        const { data: u } = await db.auth.admin.getUserById(c.user_id);
+        if (!u.user?.email_confirmed_at) {
+          // generateLink 'signup' : pour un compte existant non confirmé, GoTrue rafraîchit juste le jeton de confirmation
+          // (le mot de passe n'est utilisé que si le compte n'existe pas — impossible ici, on vient de le lire).
+          const { data: lien } = await db.auth.admin.generateLink({ type: 'signup', email: c.email, password: crypto.randomUUID(), options: { redirectTo: `${URL_SITE()}/auth/callback` } });
+          if (lien?.properties?.action_link) {
+            const dest: Dest = { email: c.email, prenom: '', lang: c.lang === 'en' ? 'en' : 'fr' };
+            envoye = await envoyer(mailRelanceInscription(dest, 'email', lien.properties.action_link));
+          }
+        }
+      } else {
+        const etape = c.etape as Exclude<EtapeInscription, 'email'>;
+        envoye = await emailRelanceInscription(c.user_id, etape);
+        await pousserHorsCloche(c.user_id, 'compte', (l) => ({ titre: RELANCE_PUSH[etape].titre[l === 'en' ? 1 : 0], corps: RELANCE_PUSH[etape].corps[l === 'en' ? 1 : 0], url: '/espace', tag: 'inscription' }), `inscription:push:${etape}:${palier}`);
+      }
+      if (envoye) stats.inscriptions++;
+      else await db.from('notif_envoyees').delete().eq('user_id', c.user_id).eq('cle', cle); // envoi en échec : le passage suivant réessaie
+    }
+  } catch { /* relances d'inscription non critiques */ }
+
+  // 7) Opportunités (une fois par jour, 10 h UTC) : à chaque membre actif, la première action qu'il n'a jamais faite
+  //    (profil, premier like, Fil, portefeuille, cadeau, ambassadeur, parrainage, identité, Premium) — poussée sur le
+  //    téléphone ET journalisée dans la cloche. La RPC garantit : jamais deux fois la même, au plus une par 24 h.
+  if (new Date().getUTCHours() === 10) {
+    try { stats.opportunites = (await envoyerOpportunites(db, 500)).total; } catch { /* opportunités non critiques */ }
+  }
+
+  // 8) Ménage : clés de dédoublonnage de plus de 10 jours, journal de la cloche de plus de 30 jours.
   await db.from('notif_envoyees').delete().lt('created_at', iso(now - 10 * 24 * H));
+  try { await db.rpc('purger_notifications'); } catch { /* purge non critique */ }
   return NextResponse.json({ ok: true, ...stats });
 }

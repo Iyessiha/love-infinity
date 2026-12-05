@@ -1,15 +1,18 @@
 import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { BoostCarte } from '@/components/BoostCarte';
+import { CadeauAnniversaire, type EtatCadeau } from '@/components/CadeauAnniversaire';
+import { CarteParcours } from '@/components/GuideApp';
 import { UpsellCarte } from '@/components/UpsellCarte';
 import { MoiOnglets } from '@/components/MoiOnglets';
 import { CarteParrainage } from '@/components/CarteParrainage';
 import { CarteAmbassadeur, type AmbassadeurInfo } from '@/components/CarteAmbassadeur';
 import { codeParrainDe } from '@/lib/parrainage';
+import { Montant } from '@/components/Devise';
 import { lireTarifs } from '@/lib/tarifs';
 import { MemberNav } from '@/components/MemberNav';
 import { PaiementBandeau } from '@/components/PaiementBandeau';
-import { CompassIcon, CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, ChevronRight, CardIcon, EditIcon } from '@/components/Icons';
+import { CompassIcon, CrownIcon, ShieldIcon, HeartIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, ChevronRight, CardIcon, EditIcon, WalletIcon, ImageIcon } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
@@ -23,15 +26,23 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
   const { paiement } = await searchParams;
   const { supabase, user } = await requireComplet();
   const t = await getT();
-  const [{ data: p }, { data: photos }, { data: abo }, { data: restants }, { data: likes }, { data: matchs }, { data: boost }] = await Promise.all([
-    supabase.from('profiles').select('prenom,birth_date,ville,pays,bio,intention,profession,verification_level,account_status,taille_cm,etudes,langues,interets,theme').eq('id', user.id).single(),
+  const [{ data: p }, { data: photos }, { data: abo }, { data: restants }, { data: likes }, { data: matchs }, { data: boost }, { data: cadeauAnniv }, { data: portefeuille }] = await Promise.all([
+    supabase.from('profiles').select('prenom,birth_date,ville,pays,bio,intention,profession,verification_level,account_status,taille_cm,etudes,situation_pro,langues,interets,theme').eq('id', user.id).single(),
     supabase.from('profile_photos').select('path').eq('user_id', user.id).order('position'),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
     supabase.rpc('likes_restants'),
     supabase.rpc('likes_recus'),
     supabase.rpc('mes_matchs'),
     supabase.rpc('etat_boost'),
+    supabase.rpc('etat_cadeau_anniversaire'),
+    // Solde du portefeuille (RLS propriétaire) : carte visible dès l'ouverture de « Moi ».
+    supabase.from('portefeuilles').select('solde_xof').eq('user_id', user.id).maybeSingle(),
   ]);
+  // Cadeau d'anniversaire (jour J ou J+1) : absent tant que la migration 0054 n'est pas appliquée.
+  const ligneCadeau = (cadeauAnniv ?? [])[0] as { jour_anniversaire: boolean; disponible: boolean; actif_jusqua: string | null } | undefined;
+  const etatCadeau: EtatCadeau = ligneCadeau
+    ? { jour: Boolean(ligneCadeau.jour_anniversaire), disponible: Boolean(ligneCadeau.disponible), actifJusqua: ligneCadeau.actif_jusqua ?? null }
+    : { jour: false, disponible: false, actifJusqua: null };
   const { plans } = await lireTarifs();
   let parrainValides = 0;
   let parrainAttente = 0;
@@ -73,16 +84,18 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
   const actif = Boolean(abo && new Date(abo.expires_at) > new Date());
   const niveau = p?.verification_level ?? 0;
   const nbPhotos = (photos ?? []).length;
-  const points = Math.min(3, nbPhotos) * 8 + (p?.bio ? 15 : 0) + (p?.profession ? 8 : 0) + (p?.taille_cm ? 4 : 0) + (p?.etudes ? 5 : 0) + ((p?.langues ?? []).length ? 5 : 0) + ((p?.interets ?? []).length >= 3 ? 12 : 0) + niveau * 9;
+  // Total toujours 100 : photos 24 + bio 12 + centres d'intérêt 12 + vérification 27 + métier 8 + études 5 + langues 5 + taille 4 + situation pro 3.
+  const points = Math.min(3, nbPhotos) * 8 + (p?.bio ? 12 : 0) + (p?.profession ? 8 : 0) + (p?.taille_cm ? 4 : 0) + (p?.etudes ? 5 : 0) + (p?.situation_pro ? 3 : 0) + ((p?.langues ?? []).length ? 5 : 0) + ((p?.interets ?? []).length >= 3 ? 12 : 0) + niveau * 9;
   const force = Math.min(100, points);
   type Manque = { cle: string; n?: number; pts: number; href: string };
   const manques: Manque[] = [
     nbPhotos < 3 ? { cle: 'photos', n: 3 - nbPhotos, pts: (3 - nbPhotos) * 8, href: '/moi/modifier' } : null,
-    !p?.bio ? { cle: 'bio', pts: 15, href: '/moi/modifier' } : null,
+    !p?.bio ? { cle: 'bio', pts: 12, href: '/moi/modifier' } : null,
     (p?.interets ?? []).length < 3 ? { cle: 'interests', pts: 12, href: '/moi/modifier' } : null,
-    niveau < 3 ? { cle: 'verify', pts: (3 - niveau) * 9, href: '/verification' } : null,
+    niveau < 3 ? { cle: 'verify', pts: (3 - niveau) * 9, href: niveau === 2 ? '/verification/document' : '/verification' } : null,
     !p?.profession ? { cle: 'job', pts: 8, href: '/moi/modifier' } : null,
     !p?.etudes ? { cle: 'studies', pts: 5, href: '/moi/modifier' } : null,
+    !p?.situation_pro ? { cle: 'workStatus', pts: 3, href: '/moi/modifier' } : null,
     !(p?.langues ?? []).length ? { cle: 'langs', pts: 5, href: '/moi/modifier' } : null,
     !p?.taille_cm ? { cle: 'height', pts: 4, href: '/moi/modifier' } : null,
   ].filter((x): x is Manque => x !== null).sort((a, b) => b.pts - a.pts).slice(0, 3);
@@ -102,7 +115,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           <Link className="moi-edit" href="/moi/modifier" aria-label={t('me.edit')}><EditIcon size={20} /></Link>
           {(niveau > 0 || (actif && abo?.plan === 'premium')) && (
             <div className="moi-badges">
-              {niveau > 0 && <span className="fiche-badge-verif"><ShieldIcon size={13} />{t(niveau === 2 ? 'badge.verif2' : `lvl.${Math.min(3, niveau)}`)}</span>}
+              {niveau > 0 && <span className={`fiche-badge-verif${niveau >= 3 ? ' certif' : ''}`}><ShieldIcon size={13} />{t(niveau >= 3 ? 'badge.verif3' : niveau === 2 ? 'badge.verif2' : 'lvl.1')}</span>}
               {actif && abo?.plan === 'premium' && <em className="badge-prem"><CrownIcon size={13} />{t('badge.premium')}</em>}
             </div>
           )}
@@ -118,11 +131,26 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           <div><b>{restants === null ? '∞' : restants}</b><span>{t('me.likesLeft')}</span></div>
         </div>
 
+        {/* Portefeuille : solde et recharge à portée de main (la fiche détaillée reste sur /moi/portefeuille). */}
+        <Link className="moi-pw" href="/moi/portefeuille" aria-label={t('me.wallet')}>
+          <span className="moi-pw-ico" aria-hidden="true"><WalletIcon size={22} /></span>
+          <span className="moi-pw-txt">
+            <small>{t('me.wallet')}</small>
+            <b><Montant xof={portefeuille?.solde_xof ?? 0} loc={t.lang} /></b>
+          </span>
+          <span className="moi-pw-cta">{t('pw.topup')}</span>
+        </Link>
+
+        {/* Ton parcours : les 8 étapes qui débloquent l'app, cochées en direct ; rouvre le guide de découverte. */}
+        <CarteParcours />
+
         <section className="card col" aria-label={t('me.subT')} style={{ gap: 10, border: '2px solid #E8873A', background: 'linear-gradient(160deg,#FFF6EC,#FFFFFF)' }}>
           <div className="row"><h2 style={{ fontSize: 18 }}>{t('me.subT')}</h2><span className="sp" /><span className="badge-prem">{actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free')}</span></div>
           <p className="small" style={{ margin: 0 }}>{actif ? t('me.subActive', { plan: abo?.plan === 'premium' ? t('me.premium') : t('me.essential'), date: t.date(abo!.expires_at, { day: 'numeric', month: 'long', year: 'numeric' }) }) : t('me.subFree')}</p>
           <Link className="cta or" style={{ height: 50, fontSize: 16 }} href="/abonnement">{actif ? t('me.subRenew') : t('me.subGo')}</Link>
         </section>
+
+        <CadeauAnniversaire prenom={p?.prenom} etat={etatCadeau} />
 
         <BoostCarte premium={actif && abo?.plan === 'premium'}actifJusqua={etatBoost?.actif_jusqua ?? null} prochain={etatBoost?.prochain ?? null} />
 
@@ -150,6 +178,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
               <div className="liste-lien">
                 <Link href="/moi/modifier"><UserIcon size={20} /> {t('me.edit')}</Link>
                 <Link href="/moi/apercu"><UserIcon size={20} /> {t('me.preview')}</Link>
+                <Link href="/moi/publications"><ImageIcon size={20} /> {t('pub.title')}</Link>
                 <Link href="/decouvrir?tuto=1"><CompassIcon size={20} /> {t('tu.redo')}</Link>
                 <Link href="/moi/parametres"><SettingsIcon size={20} /> {t('me.settings')}</Link>
                 <form action="/auth/signout" method="post"><button type="submit">{t('me.signout')}</button></form>
@@ -170,7 +199,17 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
                     <div key={n} className={`nv-ligne${niveau >= n ? ' ok' : ''}`}><span className="pt"><ShieldIcon size={14} /></span>{t(`lvl.${n}`)}{niveau >= n ? '' : <span className="small" style={{ marginLeft: 'auto' }}>{t('me.todo')}</span>}</div>
                   ))}
                 </div>
-                {niveau < 3 && <Link className="cta ghost" style={{ height: 46, fontSize: 15 }} href="/verification">{t('me.complete')}</Link>}
+                {niveau < 2 && <Link className="cta ghost" style={{ height: 46, fontSize: 15 }} href="/verification">{t('me.complete')}</Link>}
+                {niveau === 2 && (
+                  <div className="moi-certif" role="status">
+                    <b>🛡️ {t('me.certifT')}</b>
+                    <p className="small">{t('me.certifP')}</p>
+                    <Link className="cta" style={{ height: 44, fontSize: 15 }} href="/verification/document">{t('me.certifCta')}</Link>
+                  </div>
+                )}
+                {niveau >= 2 && p?.account_status === 'pending' && (
+                  <p className="small" style={{ margin: 0, color: '#8a3d0a', fontWeight: 700 }}>⚠️ {t('me.idRequired')}</p>
+                )}
               </section>
 
               {p?.bio && <section className="card"><h2 style={{ fontSize: 18, marginBottom: 6 }}>{t('me.aboutMe')}</h2><p>{p.bio}</p>{p.intention && <p className="small" style={{ marginTop: 8 }}>{t('me.looking', { x: t.v(p.intention) })}</p>}</section>}
@@ -178,6 +217,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
               <div className="liste-lien">
                 <Link href="/abonnement"><CrownIcon size={20} /> {t('me.sub')} <span className="fin">{actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free')}</span></Link>
                 <Link href="/abonnement/historique"><CardIcon size={20} /> {t('me.pay')}</Link>
+                <Link href="/moi/portefeuille"><WalletIcon size={20} /> {t('me.wallet')}</Link>
                 <Link href="/securite"><LockIcon size={20} /> {t('me.security')}</Link>
                 <Link href="/faq"><FlagIcon size={20} /> {t('me.help')}</Link>
               </div>

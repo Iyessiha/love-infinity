@@ -20,15 +20,18 @@ function calculerAge(birthDate: string | null | undefined): number | null {
   return age >= 18 && age <= 100 ? age : null;
 }
 
-export default async function PageFil({ searchParams }: { searchParams: Promise<{ u?: string }> }) {
-  const { u } = await searchParams;
+export default async function PageFil({ searchParams }: { searchParams: Promise<{ u?: string; p?: string }> }) {
+  // `u` : ouvre sur la première publication d'un auteur (anneau de story) ; `p` : sur une publication précise (« Mes publications »).
+  const { u, p } = await searchParams;
   const { supabase, user, profil } = await requireComplet();
   if (profil?.account_status !== 'active') redirect('/decouvrir');
   const adm = supabaseAdmin();
-  const [groupes, { data: moi }, premium] = await Promise.all([
+  const [groupes, { data: moi }, premium, { data: portefeuille }] = await Promise.all([
     chargerStories(supabase),
     supabase.from('profiles').select('pays,verification_level').eq('id', user.id).maybeSingle(),
     adm.rpc('est_premium', { p_user: user.id }),
+    // Solde (RLS propriétaire) rappelé dans le sélecteur de cadeaux ; absent tant qu'aucun mouvement.
+    supabase.from('portefeuilles').select('solde_xof').eq('user_id', user.id).maybeSingle(),
   ]);
   const ids = groupes.map((g) => g.user_id);
   type AuteurRow = { id: string; verification_level: number; ville: string | null; pays: string | null; birth_date: string | null };
@@ -70,14 +73,37 @@ export default async function PageFil({ searchParams }: { searchParams: Promise<
     })
     .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
 
+  // Interactions (likes, commentaires, « j'aime ») et cadeaux déjà offerts, en deux appels.
+  const idsPosts = items.map((i) => i.id);
+  type InterRow = { post_id: string; likes: number; commentaires: number; jai_like: boolean };
+  type CadeauRow = { cible_id: string; cadeau_id: string; de_id: string; de_prenom: string; icone: string; nom: string; cree_le: string; est_moi: boolean };
+  const [{ data: inter }, { data: cadeauxData }] = await Promise.all([
+    idsPosts.length ? supabase.rpc('post_interactions', { p_posts: idsPosts }) : Promise.resolve({ data: [] as InterRow[] }),
+    idsPosts.length ? supabase.rpc('cadeaux_publications', { p_posts: idsPosts }) : Promise.resolve({ data: [] as CadeauRow[] }),
+  ]);
+  const interMap = new Map<string, InterRow>();
+  for (const r of (inter ?? []) as InterRow[]) interMap.set(r.post_id, r);
+  const cadeauxMap = new Map<string, NonNullable<ItemFil['cadeaux']>>();
+  for (const c of (cadeauxData ?? []) as CadeauRow[]) {
+    const l = cadeauxMap.get(c.cible_id) ?? [];
+    l.push({ id: c.cadeau_id, de_prenom: c.de_prenom, icone: c.icone, nom: c.nom, est_moi: c.est_moi });
+    cadeauxMap.set(c.cible_id, l);
+  }
+  const itemsComplets: ItemFil[] = items.map((it) => {
+    const r = interMap.get(it.id);
+    return { ...it, likes: r?.likes ?? 0, commentaires: r?.commentaires ?? 0, jai_like: r?.jai_like ?? false, cadeaux: cadeauxMap.get(it.id) ?? [] };
+  });
+
   return (
     <>
       <main className="fil-page mb">
         <Fil
-          items={items}
+          items={itemsComplets}
           annonces={(pubs ?? []) as Annonce[]}
           debut={u && /^[0-9a-f-]{36}$/i.test(u) ? u : undefined}
+          post={p && /^[0-9a-f-]{36}$/i.test(p) ? p : undefined}
           peutEcrire={(moi?.verification_level ?? 0) >= 2}
+          solde={portefeuille?.solde_xof ?? null}
         />
       </main>
       <MemberNav actif="decouvrir" />

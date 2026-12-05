@@ -9,7 +9,7 @@ import { MAX_VIDEO, DUREE_MAX, dureeVideo, reduire } from '@/components/Stories'
 
 const FONDS = [0, 1, 2, 3, 4, 5] as const;
 
-/** Bouton « + » et feuille de création du Fil : photo/vidéo (7 j) avec aperçu ou pensée texte colorée (24 h). */
+/** Bouton « + » et feuille de création : photo/vidéo au choix en Fil (7 j) ou en story (24 h) avec aperçu, ou pensée texte colorée (story, 24 h). */
 export function PublierFil({
   ouvertExterne = false,
   onFermerExterne,
@@ -23,6 +23,8 @@ export function PublierFil({
   const ouvert = ouvertLocal || ouvertExterne;
 
   const [mode, setMode] = useState<'media' | 'texte'>('media');
+  // Format choisi explicitement pour un média : post du Fil (7 j, avec légende) ou story (24 h, anneau + Fil).
+  const [dest, setDest] = useState<'fil' | 'story'>('fil');
   const [fichier, setFichier] = useState<File | null>(null);
   const [apercuUrl, setApercuUrl] = useState<string | null>(null);
   const [legende, setLegende] = useState('');
@@ -57,6 +59,7 @@ export function PublierFil({
     setFichier(null);
     setLegende('');
     setTexte('');
+    setDest('fil');
     setErreur(undefined);
   }
 
@@ -74,19 +77,24 @@ export function PublierFil({
       }
       const bucket = video ? 'clips' : 'photos';
       const ext = video ? (fichier.type === 'video/webm' ? 'webm' : fichier.type === 'video/quicktime' ? 'mov' : 'mp4') : 'jpg';
-      const path = `${user.id}/fil/${crypto.randomUUID()}.${ext}`;
+      const path = `${user.id}/${dest === 'story' ? 'stories' : 'fil'}/${crypto.randomUUID()}.${ext}`;
       const up = await sb.storage.from(bucket).upload(path, video ? fichier : await reduire(fichier), { contentType: video ? fichier.type : 'image/jpeg' });
       if (up.error) throw up.error;
-      const { error } = await sb.rpc('ajouter_post_fil', { p_path: path, p_kind: video ? 'video' : 'photo', p_legende: legende.trim() || null });
+      // Même RPC que l'anneau « + » du rail pour une story ; même RPC que le Fil historique pour un post.
+      const { error } = dest === 'story'
+        ? await sb.rpc('ajouter_story', { p_path: path, p_kind: video ? 'video' : 'photo' })
+        : await sb.rpc('ajouter_post_fil', { p_path: path, p_kind: video ? 'video' : 'photo', p_legende: legende.trim() || null });
       if (error) {
         await sb.storage.from(bucket).remove([path]);
-        setErreur(error.message.includes('limite_posts') ? t('fil.postLimit') : error.message.includes('contact_interdit') ? t('fil.postContact') : t('fil.postErr'));
+        const code = error.message ?? '';
+        setErreur(code.includes('limite_stories') ? t('st.limit') : code.includes('limite_posts') ? t('fil.postLimit') : code.includes('contact_interdit') ? t('fil.postContact') : t('fil.postErr'));
         return;
       }
       setOuvertLocal(false);
       onFermerExterne?.();
       setFichier(null);
       setLegende('');
+      setDest('fil');
       router.refresh();
     } catch { setErreur(t('fil.postErr')); } finally { setEnvoi(false); }
   }
@@ -150,7 +158,22 @@ export function PublierFil({
 
             {mode === 'media' ? (
               <>
-                <p className="fil-comp-hint">{t('fil.postHint')}</p>
+                <div className="fil-comp-dest" role="radiogroup" aria-label={t('fil.destLabel')}>
+                  {(['fil', 'story'] as const).map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      role="radio"
+                      aria-checked={dest === d}
+                      className={dest === d ? 'on' : ''}
+                      onClick={() => { setDest(d); setErreur(undefined); }}
+                    >
+                      <b>{t(`fil.dest.${d}`)}</b>
+                      <small>{t(`fil.destSub.${d}`)}</small>
+                    </button>
+                  ))}
+                </div>
+                <p className="fil-comp-hint">{t(dest === 'fil' ? 'fil.postHint' : 'fil.storyHint')}</p>
                 <input
                   ref={champ}
                   type="file"
@@ -177,7 +200,7 @@ export function PublierFil({
                     <small>{t('fil.dropSub')}</small>
                   </button>
                 )}
-                <div className="fil-champ-wrap">
+                {dest === 'fil' && <div className="fil-champ-wrap">
                   <textarea
                     value={legende}
                     maxLength={150}
@@ -187,7 +210,7 @@ export function PublierFil({
                     onChange={(e) => setLegende(e.target.value)}
                   />
                   <small>{legende.length}/150</small>
-                </div>
+                </div>}
               </>
             ) : (
               <>

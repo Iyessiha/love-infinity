@@ -48,17 +48,33 @@ export default function Selfie() {
       return setErreur(t('vf.sf.perm'));
     }
     if (video.current && !video.current.srcObject) { video.current.srcObject = flux.current; await video.current.play().catch(() => {}); }
+    // Reprise : une demande selfie restée sans vidéo (envoi interrompu, onglet fermé…) se reprend telle quelle,
+    // au lieu de buter sur « une vérification est déjà en cours ».
+    const reprendre = async () => {
+      const { data } = await supabase.rpc('reprendre_selfie');
+      const r = Array.isArray(data) ? data[0] : data;
+      return r?.id ? { id: r.id as string, gesture: (r.gesture as string | null) ?? '' } : null;
+    };
     let id = vid;
     if (!id) {
-      const { data, error } = await supabase.from('verifications').insert({ user_id: user.id, kind: 'selfie' }).select('id, gesture').single();
-      if (error || !data) {
-        flux.current?.getTracks().forEach((k) => k.stop());
-        flux.current = null;
-        return setErreur(error?.message.includes('trop_essais') ? t('vf.tooMany') : t('vf.sf.busy'));
+      const vide = await reprendre();
+      if (vide) {
+        id = vide.id; setVid(vide.id); setGeste(vide.gesture);
+      } else {
+        const { data, error } = await supabase.from('verifications').insert({ user_id: user.id, kind: 'selfie' }).select('id, gesture').single();
+        if (error || !data) {
+          // Course possible avec un autre onglet : la demande vient d'apparaître, on la reprend si elle est vide.
+          const apres = error?.message.includes('trop_essais') ? null : await reprendre();
+          if (!apres) {
+            flux.current?.getTracks().forEach((k) => k.stop());
+            flux.current = null;
+            return setErreur(error?.message.includes('trop_essais') ? t('vf.tooMany') : t('vf.sf.busy'));
+          }
+          id = apres.id; setVid(apres.id); setGeste(apres.gesture);
+        } else {
+          id = data.id; setVid(data.id); setGeste(data.gesture ?? '');
+        }
       }
-      id = data.id;
-      setVid(data.id);
-      setGeste(data.gesture ?? '');
     }
     enregistrer();
   }
@@ -137,6 +153,7 @@ export default function Selfie() {
     <main className="ph">
       <div className="bar"><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i></div>
       <h1>{t('vf.sf.t')}</h1>
+      <p className="small" style={{ margin: 0, fontWeight: 700, color: '#1F6B41' }}>{t('vf.sf.unlock')}</p>
       <div className="cam" style={{ minHeight: 360 }}>
         {etat !== 'relecture' && <video ref={video} muted playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }} />}
         {etat === 'relecture' && essai && <video ref={apercu} src={essai.url} controls playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }} />}

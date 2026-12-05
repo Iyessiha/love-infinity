@@ -8,6 +8,7 @@ import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
 import type { T } from '@/lib/dict';
 import { ListeConvs } from '@/components/ListeConvs';
+import { ClocheNotifs } from '@/components/ClocheNotifs';
 import '@/app/membre.css';
 
 export const dynamic = 'force-dynamic';
@@ -48,7 +49,7 @@ export default async function Matchs() {
     <Link href="/faq" className="conv officiel">
       <div className="av"><Logo width={28} blanc /></div>
       <div style={{ minWidth: 0, flex: 1 }}>
-        <b>Love Infinity <span className="coche" aria-label={t('off.verified')}><ShieldIcon size={12} /></span></b>
+        <b>loveinfinity <span className="coche" aria-label={t('off.verified')}><ShieldIcon size={12} /></span></b>
         <p className="dern">{t('off.sub')}</p>
       </div>
       <ChevronRight size={18} />
@@ -61,6 +62,8 @@ export default async function Matchs() {
         <header className="mb-top">
           <Logo width={34} />
           <h1>{t('msgs.title')}</h1>
+          <span className="sp" />
+          <ClocheNotifs />
           {nbNonLus > 0 ? (
             <span className="sec-compteur alerte">{nbNonLus}</span>
           ) : liste.length > 0 ? (

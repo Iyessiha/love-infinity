@@ -2,12 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { listePays } from '@/lib/pays';
-
-const CEDEAO = new Set(['CI', 'SN', 'ML', 'BF', 'BJ', 'TG', 'NE', 'GN', 'GW', 'CV', 'GM', 'GH', 'LR', 'NG', 'SL']);
-const PLATEFORMES = ['TikTok', 'Instagram', 'YouTube', 'Facebook', 'Snapchat', 'X / Twitter', 'Communauté / Blog'];
-const AUDIENCES = ['Moins de 1 000', '1 000 – 10 000', '10 000 – 50 000', '50 000+'];
-const PAIEMENTS_CEDEAO = ['Wave', 'Orange Money', 'MTN MoMo', 'Moov Money'];
-const PAIEMENTS_INTL = ['USDT (TRC20)', 'USDT (BEP20)'];
+import { AUDIENCES, CEDEAO, PAIEMENTS_CEDEAO, PAIEMENTS_INTL, PLATEFORMES } from '@/lib/ambassadeur';
 
 export function FormulaireAmbassadeur({ statutInitial, niveau }: { statutInitial: string; niveau: number }) {
   const router = useRouter();
@@ -23,7 +18,8 @@ export function FormulaireAmbassadeur({ statutInitial, niveau }: { statutInitial
   const [motivation, setMotivation] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const [err, setErr] = useState<string>();
-  const [ok, setOk] = useState(statutInitial === 'en_attente');
+  const [ok, setOk] = useState(statutInitial === 'en_attente' || statutInitial === 'actif');
+  const dejaActif = statutInitial === 'actif';
 
   function changerPays(code: string) {
     setPays(code);
@@ -55,7 +51,7 @@ export function FormulaireAmbassadeur({ statutInitial, niveau }: { statutInitial
     } catch { setErr('Erreur réseau.'); } finally { setEnvoi(false); }
   }
 
-  if (niveau < 3) {
+  if (niveau < 3 && statutInitial === 'aucun') {
     return (
       <section className="card col" style={{ gap: 12 }}>
         <span className="ref-badge">🔒 Vérification requise</span>
@@ -68,9 +64,11 @@ export function FormulaireAmbassadeur({ statutInitial, niveau }: { statutInitial
   if (ok) {
     return (
       <section className="card col" style={{ gap: 12 }}>
-        <span className="ref-badge">⏳ Candidature en cours d’examen</span>
-        <h2 style={{ fontSize: 19 }}>Merci pour ta candidature !</h2>
-        <p className="small">Notre équipe vérifie ton profil et ton canal. Tu recevras une notification dès que ton Espace Ambassadeur sera activé.</p>
+        <span className="ref-badge">{dejaActif ? '💼 Ambassadeur rémunéré actif' : '⏳ Candidature en cours d’examen'}</span>
+        <h2 style={{ fontSize: 19 }}>{dejaActif ? 'Tu es Ambassadeur loveinfinity' : 'Merci pour ta candidature !'}</h2>
+        <p className="small">{dejaActif
+          ? 'Suis tes gains et demande tes retraits depuis ton espace (« Mon compte »). Chaque inscription vérifiée par tes filleuls te rapporte 50 FCFA, plus 5 % sur leur 1er abonnement.'
+          : 'Notre équipe vérifie ton profil et ton canal. Tu recevras une notification dès que ton Espace Ambassadeur sera activé.'}</p>
       </section>
     );
   }
@@ -119,7 +117,7 @@ export function FormulaireAmbassadeur({ statutInitial, niveau }: { statutInitial
       </div>
 
       <div>
-        <label className="lib" htmlFor="amb-mot">Comment comptes-tu promouvoir Love Infinity ? (optionnel)</label>
+        <label className="lib" htmlFor="amb-mot">Comment comptes-tu promouvoir loveinfinity ? (optionnel)</label>
         <textarea id="amb-mot" className="zone" rows={3} maxLength={200} value={motivation} onChange={(e) => setMotivation(e.target.value)} placeholder="Ex. Vidéos courtes, stories, recommandation à ma communauté..." />
       </div>
 

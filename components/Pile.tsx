@@ -2,15 +2,18 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ENFANTS, ETUDES, RELIGIONS, type LieuFavori } from '@/lib/profile';
+import { ENFANTS, ETUDES, RELIGIONS, SITUATIONS_PRO, type LieuFavori } from '@/lib/profile';
 import type { SigneAstro } from '@/lib/astro';
 import { calculerAffinite, sejourEstActif, type MonProfilAffinite } from '@/lib/affinite';
 import { FicheProfil } from '@/components/FicheProfil';
 import { useDefilement } from '@/components/useDefilement';
 import { aMotif, themeEffectif } from '@/lib/themes';
 import { lieu, listePays, nomPays } from '@/lib/pays';
-import { LockIcon, CrownIcon, HeartIcon, InfoIcon, MicIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, SparklesIcon, XIcon, SendIcon, UndoIcon, BoltIcon } from '@/components/Icons';
+import { LockIcon, CrownIcon, GiftIcon, HeartIcon, InfoIcon, MicIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, SparklesIcon, XIcon, SendIcon, UndoIcon, BoltIcon, BriefcaseIcon, CapIcon } from '@/components/Icons';
 import { SwitchFil } from '@/components/SwitchFil';
+import { FeuilleCadeau } from '@/components/FeuilleCadeau';
+import { FeuilleRecharge } from '@/components/FeuilleRecharge';
+import { chargerCatalogue, fixerSolde } from '@/lib/portefeuilleClient';
 import { useT } from '@/components/I18n';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -20,8 +23,10 @@ export type Carte = {
   id: string; prenom: string; age: number; ville: string; bio: string | null; intention: string | null;
   profession: string | null; pays?: string; interets: string[]; langues: string[]; verification_level: number;
   taille_cm: number | null; etudes: string | null; membre_depuis: string; photos: string[];
+  /** Situation professionnelle actuelle (salarié, indépendant, étudiant…), distincte du métier. */
+  situation_pro?: string | null;
   theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean; birth_date?: string | null; presence_visible?: boolean;
-  astro?: SigneAstro; en_ligne?: boolean; booste?: boolean;
+  astro?: SigneAstro; en_ligne?: boolean; booste?: boolean; anniversaire?: boolean;
   style_vie?: string | null; premier_rdv?: string | null; musique?: string | null;
   enfants?: string | null; religion?: string | null; lieux_favoris?: LieuFavori[];
   origine_pays?: string | null; sejour_pays?: string | null; sejour_ville?: string | null; sejour_fin?: string | null;
@@ -31,10 +36,13 @@ export type Carte = {
 export type Filtres = {
   age_min: number; age_max: number; ville: string; pays?: string; intention: string;
   tmin?: number; tmax?: number; etu?: string; enf?: string; rel?: string; vf?: boolean;
+  sit?: string;
   ha?: boolean; dia?: boolean;
 };
 
 type Action = 'like' | 'pass';
+/** Cadeau d'attention : le like part avec un sticker du catalogue et un mot facultatif (≤ 120). */
+type Offrande = { cadeau: string; message: string };
 
 const SEUIL = 110;
 
@@ -56,11 +64,13 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const [photo, setPhoto] = useState(0);
   const [reste, setReste] = useState(restants);
   const [match, setMatch] = useState<{ c: Carte; id: string | null } | null>(null);
-  const [erreur, setErreur] = useState<{ message: string; abo?: boolean }>();
+  const [erreur, setErreur] = useState<{ message: string; abo?: boolean; code?: string }>();
   const [upsell, setUpsell] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [fiche, setFiche] = useState(false);
   const [ecrire, setEcrire] = useState(false);
+  const [cadeauOuvert, setCadeauOuvert] = useState(false);
+  const [recharge, setRecharge] = useState(false);
   const [brouillon, setBrouillon] = useState('');
   const [filtreOuvert, setFiltreOuvert] = useState(false);
   const [dx, setDx] = useState(0);
@@ -79,6 +89,8 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
     return () => { clearTimeout(minuteurInactif.current); evs.forEach((e) => window.removeEventListener(e, reinitialiser)); };
   }, [i]);
   const [mode, setMode] = useState<'' | 'glisse' | 'vole' | 'retour'>('');
+  // Catalogue préchargé : la première feuille cadeau s'ouvre instantanément.
+  useEffect(() => { void chargerCatalogue().then(() => undefined, () => undefined); }, []);
   const [boostJusqua, setBoostJusqua] = useState(boost?.actif_jusqua ?? null);
   const [boostOccupe, setBoostOccupe] = useState(false);
   const depart = useRef<{ x: number } | null>(null);
@@ -90,7 +102,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   }, [i, cartes]);
   const suivante = cartes[i + 1];
   const th = c ? themeEffectif(c) : null;
-  useDefilement(c?.photos.length ?? 0, photo, setPhoto, Boolean(c) && !fiche && !ecrire && !filtreOuvert && !match && mode === '' && !envoi);
+  useDefilement(c?.photos.length ?? 0, photo, setPhoto, Boolean(c) && !fiche && !ecrire && !filtreOuvert && !match && !cadeauOuvert && mode === '' && !envoi);
   const nbFiltres =
     (filtres.age_min > 18 ? 1 : 0) +
     (filtres.age_max < 99 ? 1 : 0) +
@@ -104,38 +116,71 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
     (filtres.etu ? 1 : 0) +
     (filtres.enf ? 1 : 0) +
     (filtres.rel ? 1 : 0) +
+    (filtres.sit ? 1 : 0) +
     (filtres.vf ? 1 : 0);
 
-  const agir = useCallback(async (action: Action, note?: string): Promise<boolean> => {
-    if (!c || envoi) return false;
-    setEnvoi(true);
+  // Index courant lisible hors rendu (retour arrière, annulation) et dernière action en route.
+  const iRef = useRef(0);
+  iRef.current = i;
+  const enCours = useRef<{ carte: string; promesse: Promise<boolean> } | null>(null);
+
+  /**
+   * Enregistre le choix sur la carte courante. `immediat` : la pile avance tout de suite et le serveur répond ensuite
+   * (like, passe, cadeau) ; s'il refuse, la carte revient tant qu'on n'a pas déjà agi sur la suivante.
+   * Avec un cadeau, un seul appel atomique (like + débit) : si le cadeau est refusé, le like ne part pas.
+   */
+  const agir = useCallback(async (action: Action, note?: string, offrande?: Offrande, immediat = false): Promise<boolean> => {
+    if (!c || envoi || enCours.current?.carte === c.id) return false;
     setErreur(undefined);
-    try {
-      const r = await fetch('/api/swipe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: c.id, action, note }) });
-      if (r.status === 401) { router.push('/connexion'); return false; }
-      const j = await r.json();
-      if (!j.ok) { setErreur({ message: j.message, abo: j.code === 'limite' }); if (j.code === 'limite') setUpsell(true); return false; }
-      if (j.restants !== undefined) setReste(j.restants);
-      if (j.match) setMatch({ c, id: j.matchId ?? null });
-      setI((n) => n + 1);
-      setPhoto(0);
-      return true;
-    } catch {
-      setErreur({ message: t('c.netErr') });
-      return false;
-    } finally {
-      setEnvoi(false);
+    const carte = c; const index = i;
+    if (immediat) { setI((n) => n + 1); setPhoto(0); } else setEnvoi(true);
+    const promesse = (async () => {
+      try {
+        const r = await fetch(offrande ? '/api/cadeau/aimer' : '/api/swipe', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(offrande ? { to: carte.id, cadeau: offrande.cadeau, message: offrande.message } : { to: carte.id, action, note }),
+        });
+        if (r.status === 401) { router.push('/connexion'); return false; }
+        const j = await r.json();
+        if (!j.ok) {
+          setErreur({ message: j.message, abo: j.code === 'limite', code: j.code });
+          if (j.code === 'limite') setUpsell(true);
+          if (j.code === 'solde_insuffisant') setRecharge(true);
+          return false;
+        }
+        if (j.restants !== undefined) setReste(j.restants);
+        if (typeof j.cadeau?.solde_xof === 'number') fixerSolde(j.cadeau.solde_xof);
+        if (j.match) setMatch({ c: carte, id: j.matchId ?? null });
+        return true;
+      } catch {
+        setErreur({ message: t('c.netErr') });
+        return false;
+      }
+    })();
+    enCours.current = { carte: carte.id, promesse };
+    const ok = await promesse;
+    if (enCours.current?.promesse === promesse) enCours.current = null;
+    if (!immediat) setEnvoi(false);
+    else if (!ok && iRef.current === index + 1) {
+      // Refusé : la carte revient (elle n'a pas été likée ni débitée).
+      setI(index); setPhoto(0); setMode('retour'); setDx(0);
+      setTimeout(() => setMode(''), 260);
     }
-  }, [c, envoi, router, t]);
+    return ok;
+  }, [c, envoi, router, t, i]);
 
   async function annuler() {
     if (i === 0 || envoi) return;
     if (!abonne) { router.push('/abonnement?plan=essentiel#choix'); return; }
+    // Le swipe précédent est peut-être encore en route : on attend qu'il soit enregistré avant de l'annuler.
+    if (enCours.current) await enCours.current.promesse;
+    const idx = iRef.current;
+    if (idx === 0 || !cartes[idx - 1]) return;
     setEnvoi(true); setErreur(undefined);
-    const { error } = await supabaseBrowser().rpc('annuler_swipe', { p_to: cartes[i - 1].id });
+    const { error } = await supabaseBrowser().rpc('annuler_swipe', { p_to: cartes[idx - 1].id });
     setEnvoi(false);
     if (error) return setErreur({ message: error.message.includes('match_existe') ? t('pile.undoMatch') : t('pile.undoErr') });
-    setI((n) => n - 1); setPhoto(0); setMatch(null);
+    setI(idx - 1); setPhoto(0); setMatch(null);
   }
 
   async function lancerBoost() {
@@ -151,17 +196,37 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const boostAttente = Boolean(boost?.prochain && new Date(boost.prochain) > new Date());
 
   /** Fait sortir la carte puis enregistre le choix ; si la base refuse, la carte revient. */
+  /** Fait sortir la carte, puis la pile avance sans attendre le serveur ; si la base refuse, la carte revient. */
   const envoler = useCallback(async (action: Action) => {
-    if (!c || envoi) return;
+    if (!c || envoi || mode === 'vole') return;
     setFiche(false);
+    setCadeauOuvert(false);
     setMode('vole');
     setDx(action === 'like' ? 700 : -700);
+    setEnvoi(true);
     await new Promise((r) => setTimeout(r, 260));
-    const ok = await agir(action);
-    setMode(ok ? '' : 'retour');
+    setEnvoi(false);
+    setMode('');
     setDx(0);
-    if (!ok) setTimeout(() => setMode(''), 260);
-  }, [c, envoi, agir]);
+    await agir(action, undefined, undefined, true);
+  }, [c, envoi, mode, agir]);
+
+  const offrandeEnCours = useRef(false);
+  /** Cadeau d'attention : la feuille se referme et la carte s'envole tout de suite ; le débit et le like suivent. */
+  async function offrir(cadeau: string, message: string) {
+    if (!c || envoi || offrandeEnCours.current || mode === 'vole') return;
+    offrandeEnCours.current = true;
+    setCadeauOuvert(false);
+    setMode('vole');
+    setDx(700);
+    setEnvoi(true);
+    await new Promise((r) => setTimeout(r, 260));
+    setEnvoi(false);
+    setMode('');
+    setDx(0);
+    await agir('like', undefined, { cadeau, message }, true);
+    offrandeEnCours.current = false;
+  }
 
   async function envoyerMessage(note: string) {
     const ok = await agir('like', note);
@@ -174,13 +239,13 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (fiche || ecrire || filtreOuvert || match) return;
+      if (fiche || ecrire || filtreOuvert || match || cadeauOuvert) return;
       if (e.key === 'ArrowRight') envoler('like');
       if (e.key === 'ArrowLeft') envoler('pass');
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [envoler, fiche, ecrire, filtreOuvert, match]);
+  }, [envoler, fiche, ecrire, filtreOuvert, match, cadeauOuvert]);
 
   function bas(e: React.PointerEvent<HTMLDivElement>) {
     if (envoi || mode === 'vole' || (e.target as HTMLElement).closest('button')) return;
@@ -232,8 +297,9 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
     <>
       {filtreOuvert && <FeuilleFiltres f={filtres} premium={Boolean(abonne)} onClose={() => setFiltreOuvert(false)} />}
       {upsell && <FeuilleLimite onClose={() => setUpsell(false)} />}
+      {recharge && <FeuilleRecharge onClose={() => setRecharge(false)} />}
       {match && <EcranMatch c={match.c} moi={moi} matchId={match.id} onClose={() => setMatch(null)} />}
-      {inactif && !fiche && !match && !filtreOuvert && !ecrire && !upsell && (
+      {inactif && !fiche && !match && !filtreOuvert && !ecrire && !upsell && !cadeauOuvert && (
         <div className="nudge-inactif" role="note">
           <MsgIcon size={18} />
           <div><b>{t('dec.idleT')}</b><p>{t('dec.idleP')}</p></div>
@@ -272,6 +338,10 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const affinite = calculerAffinite(moi, c);
   const sejourActif = Boolean(c.sejour_pays && (!c.sejour_fin || sejourEstActif(c.sejour_fin)));
   const destSejour = sejourActif ? (c.sejour_ville?.trim() || nomPays(c.sejour_pays, t.lang)) : '';
+  // Pastilles de la carte : voix, séjour, intention, études, situation pro ; les centres d'intérêt comblent le reste (sans dépasser ~4 pastilles).
+  const situationPro = c.situation_pro && c.situation_pro !== 'Je préfère ne pas dire' ? t.v(c.situation_pro) : '';
+  const nbFixes = [Boolean(c.vocal_url), Boolean(destSejour), Boolean(c.intention), Boolean(c.etudes), Boolean(situationPro)].filter(Boolean).length;
+  const nbInterets = nbFixes >= 3 ? 0 : nbFixes === 2 ? 1 : c.vocal_url || destSejour ? 1 : 2;
 
   return (
     <div className="dk">
@@ -304,7 +374,8 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
           ) : (
             <span className="dk-aff">{affinite.score} %</span>
           )}
-          {c.verification_level > 0 && <span className="dk-verif"><ShieldIcon size={14} />{t(c.verification_level === 2 ? 'badge.verif2' : `lvl.${Math.min(3, c.verification_level)}`)}</span>}
+          {c.verification_level > 0 && <span className={`dk-verif${c.verification_level >= 3 ? ' certif' : ''}`}><ShieldIcon size={14} />{t(c.verification_level >= 3 ? 'badge.verif3' : c.verification_level === 2 ? 'badge.verif2' : 'lvl.1')}</span>}
+          {c.anniversaire && <span className="dk-anniv">🎂 {t('anniv.badge')}</span>}
           <span className="dk-stamp l" style={{ opacity: dx > 0 ? p : 0 }}>{t('pile.like')}</span>
           <span className="dk-stamp p" style={{ opacity: dx < 0 ? p : 0 }}>{t('pile.pass')}</span>
           <div className="dk-info">
@@ -314,7 +385,9 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
               {c.vocal_url && <span className="dk-chip-voc"><MicIcon size={12} /> {t('voc.title')}</span>}
               {destSejour && <span className="dk-chip-dia">✈ {destSejour}</span>}
               {c.intention && <span>{t.v(c.intention)}</span>}
-              {c.interets.slice(0, c.vocal_url || destSejour ? 1 : 2).map((x) => <span key={x}>{t.v(x)}</span>)}
+              {c.etudes && <span className="dk-chip-ico"><CapIcon size={12} /> {t.v(c.etudes)}</span>}
+              {situationPro && <span className="dk-chip-ico"><BriefcaseIcon size={12} /> {situationPro}</span>}
+              {c.interets.slice(0, nbInterets).map((x) => <span key={x}>{t.v(x)}</span>)}
             </div>
           </div>
           <button className="dk-more" onClick={(e) => { e.stopPropagation(); setFiche(true); }} aria-label={t('pile.seeAll', { name: c.prenom })}><InfoIcon size={22} /></button>
@@ -330,6 +403,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
         <button className="rond undo" disabled={envoi || i === 0} onClick={annuler} aria-label={t(abonne ? 'pile.undo' : 'pile.undoLock')}><UndoIcon size={22} />{!abonne && <span className="undo-lock"><LockIcon size={11} /></span>}</button>
         <button className="rond pass" disabled={envoi} onClick={() => envoler('pass')} aria-label={t('pile.passAria', { name: c.prenom })}><XIcon size={28} /></button>
         <button className="rond msg" disabled={envoi} onClick={() => { setBrouillon(''); setEcrire(true); }} aria-label={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={24} /></button>
+        <button className="rond cadeau" disabled={envoi} onClick={() => { setErreur(undefined); setCadeauOuvert(true); }} aria-label={t('pile.giftAria', { name: c.prenom })}><GiftIcon size={22} /></button>
         <button className="rond like" disabled={envoi} onClick={() => envoler('like')} aria-label={t('pile.likeAria', { name: c.prenom })}><HeartIcon size={34} /></button>
       </div>
       <p className="dk-reste" role="status">{reste === null ? t('pile.unlimited') : <><b>{reste}</b> {t.n('pile.left', reste)}{!abonne && <> · <Link href="/abonnement?plan=essentiel#choix" className="dk-up">{t('up.tip')}</Link></>}</>}</p>
@@ -348,6 +422,16 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
           onMessage={() => { setFiche(false); setBrouillon(''); setEcrire(true); }}
           onReagirElement={(prefill) => { setFiche(false); setBrouillon(prefill); setEcrire(true); }}
           onSignale={() => { setFiche(false); setPhoto(0); setI((n) => n + 1); }}
+        />
+      )}
+      {cadeauOuvert && (
+        <FeuilleCadeau
+          prenom={c.prenom}
+          envoi={envoi}
+          erreur={erreur?.message}
+          sansBalance={erreur?.code === 'solde_insuffisant'}
+          onClose={() => { setCadeauOuvert(false); setErreur(undefined); }}
+          onEnvoyer={offrir}
         />
       )}
       {ecrire && (
@@ -415,6 +499,7 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
   const [tmin, setTmin] = useState(f.tmin ? String(f.tmin) : '');
   const [tmax, setTmax] = useState(f.tmax ? String(f.tmax) : '');
   const [etu, setEtu] = useState(f.etu ?? '');
+  const [sit, setSit] = useState(f.sit ?? '');
   const [enf, setEnf] = useState(f.enf ?? '');
   const [rel, setRel] = useState(f.rel ?? '');
   const [vf, setVf] = useState(Boolean(f.vf));
@@ -426,7 +511,7 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
     intention !== '',
     ha,
     Boolean(pays && dia),
-    ...(premium ? [Boolean(parseInt(tmin, 10) || parseInt(tmax, 10)), etu !== '', enf !== '', rel !== '', vf] : []),
+    ...(premium ? [Boolean(parseInt(tmin, 10) || parseInt(tmax, 10)), etu !== '', sit !== '', enf !== '', rel !== '', vf] : []),
   ].filter(Boolean).length;
 
   function appliquer(reset = false) {
@@ -446,6 +531,7 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
         if (a2 >= 120) q.set('tmin', String(a2));
         if (b2 >= 120 && b2 <= 230) q.set('tmax', String(b2));
         if (etu) q.set('etu', etu);
+        if (sit) q.set('sit', sit);
         if (enf) q.set('enf', enf);
         if (rel) q.set('rel', rel);
         if (vf) q.set('vf', '1');
@@ -503,6 +589,8 @@ function FeuilleFiltres({ f, onClose, premium }: { f: Filtres; onClose: () => vo
             <div className="champ-num"><input inputMode="numeric" value={tmin} onChange={(e) => setTmin(e.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="150" aria-label={t('flt.min')} /><span>{t('flt.to')}</span><input inputMode="numeric" value={tmax} onChange={(e) => setTmax(e.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="200" aria-label={t('flt.max')} /></div>
             <span className="small" style={{ fontWeight: 800 }}>{t('flt.studies')}</span>
             <div className="pastilles"><button type="button" className={`pastille${etu === '' ? ' on' : ''}`} onClick={() => setEtu('')}>{t('flt.any')}</button>{ETUDES.map((k) => <button type="button" key={k} className={`pastille${etu === k ? ' on' : ''}`} onClick={() => setEtu(k)}>{t.v(k)}</button>)}</div>
+            <span className="small" style={{ fontWeight: 800 }}>{t('flt.workStatus')}</span>
+            <div className="pastilles"><button type="button" className={`pastille${sit === '' ? ' on' : ''}`} onClick={() => setSit('')}>{t('flt.any')}</button>{SITUATIONS_PRO.filter((k) => k !== 'Je préfère ne pas dire').map((k) => <button type="button" key={k} className={`pastille${sit === k ? ' on' : ''}`} onClick={() => setSit(k)}>{t.v(k)}</button>)}</div>
             <span className="small" style={{ fontWeight: 800 }}>{t('flt.kids')}</span>
             <div className="pastilles"><button type="button" className={`pastille${enf === '' ? ' on' : ''}`} onClick={() => setEnf('')}>{t('flt.any')}</button>{ENFANTS.map(([k, l]) => <button type="button" key={k} className={`pastille${enf === k ? ' on' : ''}`} onClick={() => setEnf(k)}>{t.v(l)}</button>)}</div>
             <span className="small" style={{ fontWeight: 800 }}>{t('flt.religion')}</span>

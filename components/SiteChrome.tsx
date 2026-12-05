@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 import { NavMenu } from '@/components/NavMenu';
 import { LangSetter } from '@/components/LangSetter';
-import { YoutubeIcon, FacebookIcon, TiktokIcon, InstagramIcon, LinkedinIcon } from '@/components/Icons';
+import { YoutubeIcon, FacebookIcon, TiktokIcon, InstagramIcon, SnapchatIcon, LinkedinIcon } from '@/components/Icons';
 import { SITE } from '@/lib/site';
 import { href, tr, type Lang } from '@/lib/i18n';
 import '@/app/landing.css';
@@ -14,12 +14,13 @@ export function SiteNav({ lang, path, sombre = false }: { lang: Lang; path: stri
     { href: href(lang, '/securite'), label: t('Sécurité', 'Safety') },
     { href: href(lang, '/tarifs'), label: t('Tarifs', 'Pricing') },
     { href: href(lang, '/faq'), label: t('Questions', 'FAQ') },
+    { href: '/blog', label: t('Blog', 'Blog') },
   ];
   return (
     <div className={`lp-nav${sombre ? ' sombre' : ''}`}>
       <LangSetter lang={lang} />
       <Link href={href(lang, '/')} className="lp-marque" aria-label={`${SITE.nom} – ${t('accueil', 'home')}`}>
-        <Logo width={40} blanc /><span>Love Infinity</span>
+        <Logo width={40} blanc /><span>loveinfinity</span>
       </Link>
       <NavMenu liens={liens} lang={lang} hrefFr={href('fr', path)} hrefEn={href('en', path)}
         connexion={t('Me connecter', 'Log in')} cta={t('Créer mon compte', 'Sign up')}
@@ -44,6 +45,7 @@ export function SiteFooter({ lang, path, credits }: { lang: Lang; path: string; 
             <a href={SITE.reseaux.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FacebookIcon size={18} /></a>
             <a href={SITE.reseaux.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok"><TiktokIcon size={18} /></a>
             <a href={SITE.reseaux.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><InstagramIcon size={18} /></a>
+            <a href={SITE.reseaux.snapchat} target="_blank" rel="noopener noreferrer" aria-label="Snapchat"><SnapchatIcon size={18} /></a>
             <a href={SITE.reseaux.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><LinkedinIcon size={18} /></a>
           </div>
         </div>
@@ -54,6 +56,7 @@ export function SiteFooter({ lang, path, credits }: { lang: Lang; path: string; 
           <Link href={href(lang, '/tarifs')}>{t('Tarifs', 'Pricing')}</Link>
           <Link href={href(lang, '/ambassadeurs')}>{t('Programme Ambassadeur', 'Ambassador Program')}</Link>
           <Link href={href(lang, '/faq')}>{t('Questions fréquentes', 'FAQ')}</Link>
+          <Link href="/blog">{t('Blog', 'Blog')}</Link>
         </div>
         <div>
           <b className="lp-pied-titre">{t('Informations légales', 'Legal')}</b>

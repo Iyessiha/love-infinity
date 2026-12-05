@@ -32,7 +32,7 @@ export default function Style() {
   }
 
   return (
-    <ProfilShell step={3} back="/profil/apropos">
+    <ProfilShell step={3} back="/verification">
       <form onSubmit={suite} className="col" style={{ gap: 12 }}>
         <div className="field"><span className="lbl">{t('ed.looking')}</span><Chips options={INTENTIONS} value={intention || undefined} onChange={setIntention} /><span className="hint">{t('pf.intentHint')}</span></div>
         <div className="field"><span className="lbl">{t('ed.kids')}</span><Chips options={ENFANTS} value={enfants || undefined} onChange={setEnfants} /></div>

@@ -21,7 +21,7 @@ export function Splash() {
   return (
     <div className={`li-splash${etat === 'out' ? ' out' : ''}`} aria-hidden="true">
       <LogoAnime width={118} blanc />
-      <span className="li-splash-t">Love Infinity</span>
+      <span className="li-splash-t">loveinfinity</span>
     </div>
   );
 }

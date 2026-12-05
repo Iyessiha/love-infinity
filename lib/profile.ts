@@ -8,6 +8,14 @@ const ageMin = (d: string) => {
   return !Number.isNaN(n.getTime()) && n <= limite && n.getFullYear() > 1930;
 };
 
+export const INTENTIONS = [
+  ['relation_serieuse', 'Relation sérieuse'],
+  ['mariage', 'Mariage'],
+  ['amitie', 'Amitié'],
+  ['decouverte', 'Découverte'],
+] as const;
+const CLE_INTENTIONS = INTENTIONS.map((i) => i[0]) as [string, ...string[]];
+
 export const Etape1 = z.object({
   prenom: z.string().trim().min(2).max(40),
   nom: z.string().trim().min(2).max(60),
@@ -16,32 +24,38 @@ export const Etape1 = z.object({
   pays: z.string().toUpperCase().refine((c) => estPays(c), 'Pays invalide'),
   genre: z.enum(['homme', 'femme']),
   recherche: z.enum(['homme', 'femme']),
+  // Parcours raccourci : « ce que je cherche » est demandé dès l'étape identité (facultatif côté schéma, requis dans le formulaire).
+  intention: z.enum(CLE_INTENTIONS).optional(),
 });
 
 export const LANGUES = ['Français', 'Anglais', 'Dioula', 'Baoulé', 'Bété', 'Mooré', 'Autre'] as const;
 export const ETUDES = ['Bac', 'Licence', 'Master', 'Doctorat', 'Autre'] as const;
+/** Situation professionnelle actuelle (distincte du métier) : salarié, indépendant, étudiant… */
+export const SITUATIONS_PRO = [
+  'Salarié(e)', 'Fonctionnaire', 'Indépendant(e) / Freelance', 'Entrepreneur(e)',
+  'Étudiant(e)', 'Sans emploi', 'Retraité(e)', 'Je préfère ne pas dire',
+] as const;
 export const PROFESSIONS = [
   'Étudiant(e)', 'Sans emploi', 'Entrepreneur(e)', 'Commerçant(e)', 'Fonctionnaire',
-  'Enseignant(e)', 'Ingénieur(e)', 'Médecin', 'Infirmier(e)', 'Avocat(e)',
-  'Comptable', 'Informaticien(ne)', 'Commercial(e) / Marketing', 'Artiste',
+  'Enseignant(e)', 'Ingénieur(e)', 'Médecin', 'Infirmier(e)', 'Pharmacien(ne)', 'Avocat(e)',
+  'Comptable', 'Informaticien(ne)', 'Commercial(e) / Marketing', 'Communication / Événementiel',
+  'Créateur(rice) de contenu / Influenceur(e)', 'Banque / Finance', 'Ressources humaines / Administration',
+  'Agent immobilier(ère)', 'Artiste', 'Mannequin', 'Photographe / Vidéaste', 'Graphiste / Designer',
+  'Journaliste', 'Maquilleur(e)', 'Coiffeur(e)', 'Esthéticien(ne)',
   'Chauffeur(e)', 'Agriculteur(rice)', 'Artisan(e)', 'Militaire / Police',
-  'Ouvrier(ère)', 'Retraité(e)', 'Autre',
+  'Ouvrier(ère)', 'Hôtellerie / Restauration', 'Transport / Logistique', 'Retraité(e)', 'Autre',
 ] as const;
 
 export const Etape2 = z.object({
   bio: z.string().trim().max(300).optional().default(''),
   profession: z.string().trim().max(80).optional().default(''),
   taille_cm: z.number().int().min(120).max(230).optional(),
-  etudes: z.enum(ETUDES).optional(),
+  // null = le membre retire la valeur ; absent (undefined) = on ne touche pas à la colonne.
+  etudes: z.enum(ETUDES).nullable().optional(),
+  situation_pro: z.enum(SITUATIONS_PRO).nullable().optional(),
   langues: z.array(z.enum(LANGUES)).max(7),
 });
 
-export const INTENTIONS = [
-  ['relation_serieuse', 'Relation sérieuse'],
-  ['mariage', 'Mariage'],
-  ['amitie', 'Amitié'],
-  ['decouverte', 'Découverte'],
-] as const;
 export const ENFANTS = [
   ['aucun', 'Aucun'],
   ['jai', 'J’en ai'],
@@ -53,7 +67,7 @@ export const RELIGIONS = ['Chrétienne', 'Musulmane', 'Autre', 'Je préfère ne 
 export const FREQ = ['Non', 'Parfois', 'Souvent'] as const;
 
 export const Etape3 = z.object({
-  intention: z.enum(INTENTIONS.map((i) => i[0]) as [string, ...string[]]),
+  intention: z.enum(CLE_INTENTIONS),
   enfants: z.enum(ENFANTS.map((i) => i[0]) as [string, ...string[]]),
   tabac: z.enum(FREQ),
   alcool: z.enum(FREQ),

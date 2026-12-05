@@ -6,9 +6,9 @@ export function Conditions({ lang }: { lang: Lang }) {
   const t = tr(lang);
   const mail = <a href={`mailto:${SITE.contact}`}>{SITE.contact}</a>;
   return (
-    <InfoPage lang={lang} path="/conditions" titre={t('Conditions d’utilisation', 'Terms of use')} maj={SITE.maj[lang]} cta={false} intro={t('En créant un compte sur Love Infinity, tu acceptes ces conditions. Elles existent pour que la communauté reste sûre et sincère.', 'By creating an account on Love Infinity you accept these terms. They exist to keep the community safe and sincere.')}>
+    <InfoPage lang={lang} path="/conditions" titre={t('Conditions d’utilisation', 'Terms of use')} maj={SITE.maj[lang]} cta={false} intro={t('En créant un compte sur loveinfinity, tu acceptes ces conditions. Elles existent pour que la communauté reste sûre et sincère.', 'By creating an account on loveinfinity you accept these terms. They exist to keep the community safe and sincere.')}>
       <h2 className="lp-doc-h2">{t('1. Le service', '1. The service')}</h2>
-      <p>{t('Love Infinity, édité par ', 'Love Infinity, published by ')}{SITE.editeur}{t(', est un service de rencontres en ligne. Il te permet de créer un profil, de découvrir d’autres membres vérifiés et d’échanger avec ceux qui te correspondent.', ', is an online dating service. It lets you create a profile, discover other verified members and chat with those who match you.')}</p>
+      <p>{t('loveinfinity, édité par ', 'loveinfinity, published by ')}{SITE.editeur}{t(', est un service de rencontres en ligne. Il te permet de créer un profil, de découvrir d’autres membres vérifiés et d’échanger avec ceux qui te correspondent.', ', is an online dating service. It lets you create a profile, discover other verified members and chat with those who match you.')}</p>
 
       <h2 className="lp-doc-h2">{t('2. Conditions pour s’inscrire', '2. Eligibility')}</h2>
       <ul>
@@ -18,7 +18,7 @@ export function Conditions({ lang }: { lang: Lang }) {
       </ul>
 
       <h2 className="lp-doc-h2">{t('3. Vérification', '3. Verification')}</h2>
-      <p>{t('Ton compte s’active après l’approbation de tes photos. Nous pouvons te demander un selfie vidéo et une pièce d’identité pour vérifier ton profil. Nous pouvons refuser ou retirer un badge si les informations ne correspondent pas. Les documents sont supprimés après la décision, comme expliqué dans la ', 'Your account activates once your photos are approved. We may ask for a video selfie and an ID document to verify your profile. We may refuse or remove a badge if the information does not match. Documents are deleted after the decision, as explained in the ')}<a href={href(lang, '/confidentialite')}>{t('politique de confidentialité', 'privacy policy')}</a>.</p>
+      <p>{t('Ton compte s’active après l’approbation de tes photos et de ton selfie vidéo, qui te donne accès à toute l’application. La pièce d’identité est facultative : elle donne le badge Certifié, une visibilité prioritaire et 7 jours d’Essentiel offerts. Nous pouvons l’exiger sur un profil, et refuser ou retirer un badge si les informations ne correspondent pas. Les documents sont supprimés après la décision, comme expliqué dans la ', 'Your account activates once your photos and video selfie are approved, which unlocks the whole app. The ID document is optional: it gives the Certified badge, priority visibility and 7 free days of Essential. We may require it on a profile, and may refuse or remove a badge if the information does not match. Documents are deleted after the decision, as explained in the ')}<a href={href(lang, '/confidentialite')}>{t('politique de confidentialité', 'privacy policy')}</a>.</p>
 
       <h2 className="lp-doc-h2">{t('4. Comportement attendu', '4. Expected behaviour')}</h2>
       <p>{t('Tu t’engages à respecter les autres membres. Sont interdits :', 'You agree to respect other members. The following are prohibited:')}</p>

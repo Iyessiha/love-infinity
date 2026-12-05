@@ -1,11 +1,19 @@
 import Link from 'next/link';
 import { Chevron } from '@/components/Icons';
+import { RenvoyerConfirmation } from '@/components/RenvoyerConfirmation';
 import { getT } from '@/lib/lang';
+
+/** Domaines Apple : les emails de confirmation y atterrissent souvent dans « Indésirables » (Junk), surtout sans DMARC côté expéditeur. */
+const DOMAINES_APPLE = ['icloud.com', 'me.com', 'mac.com', 'privaterelay.appleid.apple.com'];
 
 export default async function ConfirmerEmail({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const { e } = await searchParams;
   const t = await getT();
-  const masque = e ? e.replace(/^(.).*(@.*)$/, '$1***$2') : t('ce.addr');
+  const email = (e ?? '').trim().toLowerCase();
+  const masque = email ? email.replace(/^(.).*(@.*)$/, '$1***$2') : t('ce.addr');
+  const domaine = email.includes('@') ? email.split('@')[1] : '';
+  const estApple = DOMAINES_APPLE.includes(domaine);
+
   return (
     <main className="ph">
       <Link className="back" href="/inscription"><Chevron /> {t('c.back')}</Link>
@@ -14,6 +22,17 @@ export default async function ConfirmerEmail({ searchParams }: { searchParams: P
         <h1 style={{ textAlign: 'center' }}>{t('ce.title')}</h1>
         <p className="sub" style={{ textAlign: 'center' }}>{t('ce.t1')}<b>{masque}</b>{t('ce.t2')}</p>
         <p className="small" style={{ textAlign: 'center' }}>{t('ce.spam')}</p>
+        {estApple && (
+          <p className="small" style={{ textAlign: 'center', padding: '10px 14px', borderRadius: 12, background: '#FBF6EE', border: '1px solid #E6D6CC' }} role="note">
+            {t('ce.icloud')}
+          </p>
+        )}
+        {email && (
+          <RenvoyerConfirmation
+            email={email}
+            labels={{ bouton: t('ce.resend'), ok: t('ce.resendOk'), err: t('ce.resendErr') }}
+          />
+        )}
       </div>
     </main>
   );

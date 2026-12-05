@@ -4,9 +4,14 @@ import { signeAstro, type SigneAstro } from '@/lib/astro';
 import { urlsPhotos } from '@/lib/photos';
 import type { LieuFavori } from '@/lib/profile';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { estAnniversaire } from '@/lib/anniversaire';
 
 export type EnrichiProfil = {
   astro?: SigneAstro;
+  /** Jour J de l'anniversaire (heure d'Abidjan) : badge « 🎂 » sur la carte et la fiche. */
+  anniversaire?: boolean;
+  /** Situation professionnelle actuelle (salarié, indépendant, étudiant…), distincte du métier. */
+  situation_pro?: string | null;
   en_ligne?: boolean;
   presence_visible?: boolean;
   booste?: boolean;
@@ -94,6 +99,7 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
     type Row = {
       id: string;
       birth_date?: string | null;
+      situation_pro?: string | null;
       enfants?: string | null;
       religion?: string | null;
       updated_at?: string | null;
@@ -109,6 +115,7 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
       vocal_path?: string | null;
       vocal_question?: string | null;
       vocal_ms?: number | null;
+      verification_level?: number | null;
     };
 
     const nowIso = new Date().toISOString();
@@ -117,7 +124,7 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
 
     const [{ data: full50, error: err50 }, { data: boosts }, { data: abos }, { data: swipesRecents }] = await Promise.all([
       db.from('profiles')
-        .select('id,birth_date,enfants,religion,updated_at,presence_visible,style_vie,premier_rdv,musique,lieux_favoris,origine_pays,sejour_pays,sejour_ville,sejour_fin,vocal_path,vocal_question,vocal_ms')
+        .select('id,birth_date,situation_pro,enfants,religion,updated_at,presence_visible,style_vie,premier_rdv,musique,lieux_favoris,origine_pays,sejour_pays,sejour_ville,sejour_fin,vocal_path,vocal_question,vocal_ms,verification_level')
         .in('id', uniques),
       db.from('boosts')
         .select('user_id')
@@ -140,21 +147,21 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
     if (err50) {
       const { data: full49, error: err49 } = await db
         .from('profiles')
-        .select('id,birth_date,enfants,religion,updated_at,presence_visible,style_vie,premier_rdv,musique,lieux_favoris')
+        .select('id,birth_date,enfants,religion,updated_at,presence_visible,style_vie,premier_rdv,musique,lieux_favoris,verification_level')
         .in('id', uniques);
       if (!err49) {
         rows = (full49 ?? []) as Row[];
       } else {
         const { data: mid, error: errMid } = await db
           .from('profiles')
-          .select('id,birth_date,enfants,religion,updated_at,presence_visible')
+          .select('id,birth_date,enfants,religion,updated_at,presence_visible,verification_level')
           .in('id', uniques);
         if (!errMid) {
           rows = (mid ?? []) as Row[];
         } else {
           const { data: base } = await db
             .from('profiles')
-            .select('id,birth_date,enfants,religion,updated_at')
+            .select('id,birth_date,enfants,religion,updated_at,verification_level')
             .in('id', uniques);
           rows = (base ?? []) as Row[];
         }
@@ -218,9 +225,13 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
       const { lieux, meta } = extraireLieuxEtDiaspora(r.lieux_favoris);
       const voc = vocauxChemins.get(r.id);
       const vocUrl = voc ? urlsVocaux.get(voc.path) ?? null : null;
+      // Racines & prochain séjour : réservés aux profils certifiés (pièce d'identité validée, niveau 3).
+      const certifie = (r.verification_level ?? 0) >= 3;
 
       out.set(r.id, {
         astro: signeAstro(r.birth_date),
+        anniversaire: estAnniversaire(r.birth_date),
+        situation_pro: r.situation_pro ?? null,
         presence_visible: visible,
         en_ligne: visible && (majRecente || actifsSet.has(r.id)),
         booste: boostSet.has(r.id),
@@ -231,10 +242,10 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
         enfants: r.enfants ?? null,
         religion: r.religion ?? null,
         lieux_favoris: lieux,
-        origine_pays: r.origine_pays ?? meta?.op ?? null,
-        sejour_pays: r.sejour_pays ?? meta?.sp ?? null,
-        sejour_ville: r.sejour_ville ?? meta?.sv ?? null,
-        sejour_fin: r.sejour_fin ?? meta?.sf ?? null,
+        origine_pays: certifie ? (r.origine_pays ?? meta?.op ?? null) : null,
+        sejour_pays: certifie ? (r.sejour_pays ?? meta?.sp ?? null) : null,
+        sejour_ville: certifie ? (r.sejour_ville ?? meta?.sv ?? null) : null,
+        sejour_fin: certifie ? (r.sejour_fin ?? meta?.sf ?? null) : null,
         vocal_url: vocUrl,
         vocal_ms: vocUrl && voc ? voc.ms : null,
         vocal_question: vocUrl && voc ? voc.question : null,

@@ -190,7 +190,7 @@ export function FicheProfil({
 
   async function partager() {
     const url = lienPartage();
-    const data = { title: 'Love Infinity', text: t('fiche.shareText'), url };
+    const data = { title: 'loveinfinity', text: t('fiche.shareText'), url };
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share(data);
@@ -229,7 +229,7 @@ export function FicheProfil({
   }
 
   const niveauVerif = Math.min(3, Math.max(0, c.verification_level ?? 0));
-  const labelVerif = niveauVerif === 2 ? t('badge.verif2') : t(`lvl.${niveauVerif}`);
+  const labelVerif = niveauVerif >= 3 ? t('badge.verif3') : niveauVerif === 2 ? t('badge.verif2') : t('lvl.1');
   const estEnLigne = apercu || enLigne || (c.presence_visible !== false && Boolean(c.en_ligne));
 
   const cleAstro = c.astro ?? signeAstro(c.birth_date);
@@ -267,6 +267,7 @@ export function FicheProfil({
   const brefPrincipaux: ({ icone: React.ReactNode; label: string; val: string } | null)[] = [
     c.intention ? { icone: <TargetIcon size={14} />, label: t('fiche.looking'), val: traduireVal(t, c.intention) } : null,
     c.etudes ? { icone: <CapIcon size={14} />, label: t('fiche.studies'), val: traduireVal(t, c.etudes) } : null,
+    c.situation_pro && c.situation_pro !== 'Je préfère ne pas dire' ? { icone: <BriefcaseIcon size={14} />, label: t('fiche.workStatus'), val: traduireVal(t, c.situation_pro) } : null,
     c.taille_cm ? { icone: <RulerIcon size={14} />, label: t('fiche.height'), val: `${c.taille_cm} cm` } : null,
     c.style_vie ? { icone: <UserIcon size={14} />, label: t('fiche.lifestyle'), val: traduireVal(t, c.style_vie) } : null,
     c.premier_rdv ? { icone: <HeartIcon size={13} filled={false} />, label: t('fiche.firstDate'), val: traduireVal(t, c.premier_rdv) } : null,
@@ -360,10 +361,11 @@ export function FicheProfil({
                 </span>
               )}
 
-              {(niveauVerif > 0 || c.premium) && (
+              {(niveauVerif > 0 || c.premium || c.anniversaire) && (
                 <div className="fiche-ph-badges">
+                  {c.anniversaire && <span className="fiche-anniv">🎂 {t('anniv.badge')}</span>}
                   {niveauVerif > 0 && (
-                    <span className="fiche-badge-verif">
+                    <span className={`fiche-badge-verif${niveauVerif >= 3 ? ' certif' : ''}`}>
                       <ShieldIcon size={14} />
                       <span>{labelVerif}</span>
                     </span>

@@ -39,7 +39,7 @@ export function ChoixAbonnement({
     const id = ++seq.current;
     const h = setTimeout(async () => {
       try {
-        const r = await fetch('/api/paiement/prix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan, mois, code: code.trim() || undefined }) });
+        const r = await fetch('/api/paiement/prix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'abonnement', plan, mois, code: code.trim() || undefined }) });
         const j = await r.json();
         if (id === seq.current && j.ok) setPrix(j);
       } catch { /* l'aperçu est facultatif : le vrai prix est recalculé au paiement */ }
@@ -58,7 +58,7 @@ export function ChoixAbonnement({
   async function payer() {
     setEnvoi(true); setErr(undefined);
     try {
-      const r = await fetch('/api/paiement/creer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan, mois, code: code.trim() || undefined }) });
+      const r = await fetch('/api/paiement/creer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'abonnement', plan, mois, code: code.trim() || undefined }) });
       const j = await r.json();
       if (!j.ok) { setErr(j.message); setEnvoi(false); return; }
       window.location.href = j.url;

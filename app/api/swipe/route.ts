@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     matchId = data?.id ?? null;
     const cible0 = p.data.to; const mid0 = matchId; const de = user.id;
     if (!match) {
-      after(() => pousser(cible0, 'likes', (l) => ({ titre: 'Love Infinity', corps: l === 'en' ? 'Someone liked your profile.' : 'Quelqu’un a aimé ton profil.', url: '/likes', tag: 'like' }), `like:${de}`));
+      after(() => pousser(cible0, 'likes', (l) => ({ titre: 'loveinfinity', corps: l === 'en' ? 'Someone liked your profile.' : 'Quelqu’un a aimé ton profil.', url: '/likes', tag: 'like' }), `like:${de}`));
     }
     if (match) {
       after(async () => {

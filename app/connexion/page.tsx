@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { Chevron } from '@/components/Icons';
 import { LangSwitch, useT } from '@/components/I18n';
@@ -14,6 +14,14 @@ export default function Connexion() {
   const [password, setPassword] = useState('');
   const [erreur, setErreur] = useState<string>();
   const [envoi, setEnvoi] = useState(false);
+  // Après un lien de confirmation ouvert dans un autre navigateur que celui de l'inscription : l'email est confirmé,
+  // il reste à se connecter pour reprendre l'inscription là où elle s'était arrêtée.
+  const [confirme, setConfirme] = useState(false);
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get('confirme') === '1') setConfirme(true);
+    } catch { /* ignore */ }
+  }, []);
 
   async function entrer(e: React.FormEvent) {
     e.preventDefault();
@@ -32,8 +40,9 @@ export default function Connexion() {
   return (
     <main className="ph">
       <Link className="back" href="/"><Chevron /> {t('c.back')}</Link>
-      <div className="marque-ph"><LogoComplet width={170} /></div>
+      <div className="marque-ph"><LogoComplet width={84} /></div>
       <h1>{t('auth.welcome')}</h1>
+      {confirme && <div className="alert" role="status" style={{ background: '#E9F3EC', borderColor: '#B9DDC6' }}>{t('auth.confirme')}</div>}
       <form onSubmit={entrer} className="col" style={{ gap: 14 }}>
         <div className="field"><label className="lbl" htmlFor="email">{t('auth.email')}</label><input id="email" className="in" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         <div className="field"><label className="lbl" htmlFor="pw">{t('auth.password')}</label><input id="pw" className="in" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>

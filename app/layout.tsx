@@ -2,18 +2,22 @@ import type { Metadata, Viewport } from 'next';
 import { InstallApp } from '@/components/InstallApp';
 import { SonsApp } from '@/components/SonsApp';
 import { PresenceApp } from '@/components/PresenceApp';
+import { GuideApp } from '@/components/GuideApp';
+import { LangRacine } from '@/components/I18n';
+import { DeviseApp } from '@/components/Devise';
+import { PaiementRetourApp } from '@/components/PaiementRetourApp';
 import { Pixels } from '@/components/Pixels';
 import { lirePixels } from '@/lib/pixels';
 import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://loveinfinity.app'),
-  title: { default: 'Love Infinity', template: '%s' },
-  openGraph: { siteName: 'Love Infinity', type: 'website', locale: 'fr_FR', alternateLocale: ['en_GB'] },
+  title: { default: 'loveinfinity', template: '%s' },
+  openGraph: { siteName: 'loveinfinity', type: 'website', locale: 'fr_FR', alternateLocale: ['en_GB'] },
   twitter: { card: 'summary_large_image' },
   description: 'Ici, tout le monde est vrai. Rencontres vérifiées à Abidjan.',
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, title: 'Love Infinity', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'loveinfinity', statusBarStyle: 'black-translucent' },
   formatDetection: { telephone: false },
 };
 
@@ -34,7 +38,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
         />
       </head>
-      <body>{children}<InstallApp /><SonsApp /><PresenceApp /><Pixels config={pixels} /></body>
+      <body>
+        {children}
+        {/* Composants montés hors des pages : langue (cookie), devise des réglages, retour de paiement, présence, guide. */}
+        <LangRacine><DeviseApp /><PaiementRetourApp /><InstallApp /><SonsApp /><PresenceApp /><GuideApp /><Pixels config={pixels} /></LangRacine>
+      </body>
     </html>
   );
 }

@@ -21,14 +21,18 @@ export default function Inscription() {
   const [token, setToken] = useState<string>();
   const [erreur, setErreur] = useState<string>();
   const [envoi, setEnvoi] = useState(false);
+  // Lien de confirmation expiré ou déjà utilisé (renvoyé par /auth/callback) : on explique au lieu d'un formulaire muet.
+  const [lienInvalide, setLienInvalide] = useState(false);
   const onToken = useCallback((t: string) => setToken(t), []);
 
   useEffect(() => {
     try {
-      const ref = new URLSearchParams(window.location.search).get('ref');
+      const sp = new URLSearchParams(window.location.search);
+      const ref = sp.get('ref');
       if (ref && /^[A-Za-z0-9]{6,12}$/.test(ref)) {
         localStorage.setItem('li_ref', ref.toUpperCase());
       }
+      if (sp.get('lien') === 'invalide') setLienInvalide(true);
     } catch { /* ignore */ }
   }, []);
 
@@ -64,8 +68,9 @@ export default function Inscription() {
     <main className="ph">
       <Link className="back" href="/"><Chevron /> {t('c.back')}</Link>
       <div className="bar"><i className="on"></i><i></i><i></i><i></i><i></i></div>
-      <div className="marque-ph"><LogoComplet width={170} /></div>
+      <div className="marque-ph"><LogoComplet width={84} /></div>
       <h1>{t('su.title')}</h1>
+      {lienInvalide && <div className="alert" role="status">{t('su.lienInvalide')}</div>}
       <form onSubmit={envoyer} className="col" style={{ gap: 14 }} noValidate>
         <div className="field">
           <label className="lbl" htmlFor="email">{t('auth.email')}</label>

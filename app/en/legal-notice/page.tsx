@@ -4,8 +4,8 @@ import { MentionsLegales } from '@/components/pages/MentionsLegales';
 import { alternates } from '@/lib/i18n';
 
 export const metadata: Metadata = {
-  title: 'Legal notice – Love Infinity',
-  description: 'Publisher, hosting and contact details of Love Infinity.',
+  title: 'Legal notice – loveinfinity',
+  description: 'Publisher, hosting and contact details of loveinfinity.',
   alternates: alternates('en', '/mentions-legales'),
 };
 

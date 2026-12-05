@@ -7,7 +7,7 @@ import { MemberNav } from '@/components/MemberNav';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
 import { estPays } from '@/lib/pays';
-import { ENFANTS, ETUDES, RELIGIONS } from '@/lib/profile';
+import { ENFANTS, ETUDES, RELIGIONS, SITUATIONS_PRO } from '@/lib/profile';
 import { enrichirProfils } from '@/lib/enrichir';
 import { calculerAffinite, choisirCoupDeCoeurId, sejourEstActif, trierParAffinite, type MonProfilAffinite } from '@/lib/affinite';
 import { Tutoriel } from '@/components/Tutoriel';
@@ -20,6 +20,7 @@ export const dynamic = 'force-dynamic';
 type SP = {
   pays?: string; min?: string; max?: string; ville?: string; but?: string;
   tmin?: string; tmax?: string; etu?: string; enf?: string; rel?: string; vf?: string;
+  sit?: string;
   ha?: string; dia?: string; tuto?: string;
 };
 
@@ -54,6 +55,7 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
     tmin: parseInt(sp.tmin ?? '', 10) >= 120 ? parseInt(sp.tmin!, 10) : undefined,
     tmax: parseInt(sp.tmax ?? '', 10) >= 120 && parseInt(sp.tmax ?? '', 10) <= 230 ? parseInt(sp.tmax!, 10) : undefined,
     etu: (ETUDES as readonly string[]).includes(sp.etu ?? '') ? sp.etu : undefined,
+    sit: (SITUATIONS_PRO as readonly string[]).includes(sp.sit ?? '') ? sp.sit : undefined,
     enf: ENFANTS.some(([k]) => k === sp.enf) ? sp.enf : undefined,
     rel: (RELIGIONS as readonly string[]).includes(sp.rel ?? '') ? sp.rel : undefined,
     vf: sp.vf === '1',
@@ -76,6 +78,7 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
       p_taille_min: f.tmin ?? null,
       p_taille_max: f.tmax ?? null,
       p_etudes: f.etu ?? null,
+      p_situation_pro: f.sit ?? null,
       p_enfants: f.enf ?? null,
       p_religion: f.rel ?? null,
       p_verif_min: f.vf ? 2 : null,

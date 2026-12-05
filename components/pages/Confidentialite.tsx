@@ -6,9 +6,9 @@ export function Confidentialite({ lang }: { lang: Lang }) {
   const t = tr(lang);
   const mail = <a href={`mailto:${SITE.contact}`}>{SITE.contact}</a>;
   return (
-    <InfoPage lang={lang} path="/confidentialite" titre={t('Politique de confidentialité', 'Privacy policy')} maj={SITE.maj[lang]} cta={false} intro={t('Nous collectons seulement ce qui sert à faire fonctionner Love Infinity et à protéger ses membres. Cette page explique quoi, pourquoi et pour combien de temps.', 'We collect only what is needed to run Love Infinity and protect its members. This page explains what, why and for how long.')}>
+    <InfoPage lang={lang} path="/confidentialite" titre={t('Politique de confidentialité', 'Privacy policy')} maj={SITE.maj[lang]} cta={false} intro={t('Nous collectons seulement ce qui sert à faire fonctionner loveinfinity et à protéger ses membres. Cette page explique quoi, pourquoi et pour combien de temps.', 'We collect only what is needed to run loveinfinity and protect its members. This page explains what, why and for how long.')}>
       <h2 className="lp-doc-h2">{t('Qui est responsable de tes données', 'Who is responsible for your data')}</h2>
-      <p>{SITE.editeur}{t(', société de droit américain (Nouveau-Mexique) exploitant Love Infinity depuis Abidjan, Côte d’Ivoire. Contact : ', ', a US company (New Mexico) operating Love Infinity from Abidjan, Côte d’Ivoire. Contact: ')}{mail}.</p>
+      <p>{SITE.editeur}{t(', société de droit américain (Nouveau-Mexique) exploitant loveinfinity depuis Abidjan, Côte d’Ivoire. Contact : ', ', a US company (New Mexico) operating loveinfinity from Abidjan, Côte d’Ivoire. Contact: ')}{mail}.</p>
 
       <h2 className="lp-doc-h2">{t('Les données que nous collectons', 'The data we collect')}</h2>
       <ul>
@@ -79,7 +79,7 @@ export function Confidentialite({ lang }: { lang: Lang }) {
       <p>{t('Nous utilisons uniquement les cookies et le stockage local nécessaires à ta connexion, à ta langue et au fonctionnement de l’application (y compris son installation et ses notifications). Nous n’utilisons pas de cookies publicitaires ni de suivi par des tiers.', 'We only use the cookies and local storage needed for your login, your language and the app to work (including its installation and notifications). We use no advertising cookies and no third-party tracking.')}</p>
 
       <h2 className="lp-doc-h2">{t('Âge minimum', 'Minimum age')}</h2>
-      <p>{t('Love Infinity est réservé aux personnes de 18 ans et plus. Si nous découvrons qu’un compte appartient à une personne mineure, nous le supprimons.', 'Love Infinity is for people aged 18 and over. If we find that an account belongs to a minor, we delete it.')}</p>
+      <p>{t('loveinfinity est réservé aux personnes de 18 ans et plus. Si nous découvrons qu’un compte appartient à une personne mineure, nous le supprimons.', 'loveinfinity is for people aged 18 and over. If we find that an account belongs to a minor, we delete it.')}</p>
 
       <h2 className="lp-doc-h2">{t('Modifications', 'Changes')}</h2>
       <p>{t('Si nous changeons cette politique de façon importante, nous te prévenons dans l’application ou par email. La date de dernière mise à jour figure en haut de la page.', 'If we make a significant change to this policy, we will tell you in the app or by email. The date of the last update is at the top of the page.')}</p>

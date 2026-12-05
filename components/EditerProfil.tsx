@@ -4,25 +4,29 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 import { Chips } from '@/components/Chips';
 import { ChampMetier } from '@/components/ChampMetier';
-import { ENFANTS, ETUDES, FREQ, INTENTIONS, INTERETS, LANGUES, PREMIERS_RDV, RELIGIONS, STYLES_VIE, TYPES_LIEU, type LieuFavori } from '@/lib/profile';
+import { ENFANTS, ETUDES, FREQ, INTENTIONS, INTERETS, LANGUES, PREMIERS_RDV, RELIGIONS, SITUATIONS_PRO, STYLES_VIE, TYPES_LIEU, type LieuFavori } from '@/lib/profile';
 import { listePays, nomPays } from '@/lib/pays';
 import { sauverEtape } from '@/lib/save';
 import { GestionPhotos, type PhotoItem } from '@/components/GestionPhotos';
 import { useT } from '@/components/I18n';
 import { StyleProfil, type Prompt, type StyleHandle } from '@/components/StyleProfil';
 import { ModifierLieu } from '@/components/ModifierLieu';
+import { LockIcon } from '@/components/Icons';
 import { EditeurVocalProfil } from '@/components/VocalProfil';
 import { supabaseBrowser } from '@/lib/supabase/client';
 
 type Init = {
   pays: string; ville: string; bio: string; profession: string; taille: string; etudes: string;
+  situation_pro?: string;
   langues: string[]; intention: string; enfants: string; tabac: string; alcool: string; religion: string; interets: string[];
   style_vie?: string; premier_rdv?: string; musique?: string; lieux_favoris?: LieuFavori[];
   origine_pays?: string; sejour_pays?: string; sejour_ville?: string; sejour_fin?: string;
   vocal_url?: string | null; vocal_ms?: number | null; vocal_question?: string | null;
 };
 
-export function EditerProfil({ userId, init, photos, theme, prompts, premium }: { userId: string; init: Init; photos: PhotoItem[]; theme: string; prompts: Prompt[]; premium: boolean }) {
+export function EditerProfil({ userId, init, photos, theme, prompts, premium, niveau = 0 }: { userId: string; init: Init; photos: PhotoItem[]; theme: string; prompts: Prompt[]; premium: boolean; niveau?: number }) {
+  // Racines & prochain séjour : réservés aux profils certifiés (pièce d'identité validée, niveau 3).
+  const certifie = niveau >= 3;
   const router = useRouter();
   const t = useT();
   const lang = t.lang;
@@ -33,6 +37,7 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium }: 
     langues: init.langues.filter((x) => (LANGUES as readonly string[]).includes(x)),
     interets: init.interets.filter((x) => (INTERETS as readonly string[]).includes(x)),
     etudes: (ETUDES as readonly string[]).includes(init.etudes) ? init.etudes : '',
+    situation_pro: (SITUATIONS_PRO as readonly string[]).includes(init.situation_pro ?? '') ? init.situation_pro! : '',
     style_vie: init.style_vie ?? '',
     premier_rdv: init.premier_rdv ?? '',
     musique: init.musique ?? '',
@@ -63,7 +68,7 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium }: 
     e.preventDefault();
     if (!pret || envoi) return;
     setEnvoi(true); setErreur(undefined); setOk(false);
-    const e2 = await sauverEtape(2, { bio: f.bio, profession: f.profession, taille_cm: f.taille ? Number(f.taille) : undefined, etudes: f.etudes || undefined, langues: f.langues }, router.push);
+    const e2 = await sauverEtape(2, { bio: f.bio, profession: f.profession, taille_cm: f.taille ? Number(f.taille) : undefined, etudes: f.etudes || null, situation_pro: f.situation_pro || null, langues: f.langues }, router.push);
     const e3 = e2 ?? await sauverEtape(3, { intention: f.intention, enfants: f.enfants, tabac: f.tabac, alcool: f.alcool, religion: f.religion, interets: f.interets }, router.push);
     const lieuxPropres = lieux.map((l) => ({ nom: l.nom.trim(), type: l.type.trim() })).filter((l) => l.nom.length > 0);
     const e4 = e3 ?? await sauverEtape(4, {
@@ -71,10 +76,10 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium }: 
       premier_rdv: f.premier_rdv,
       musique: f.musique,
       lieux_favoris: lieuxPropres,
-      origine_pays: f.origine_pays || undefined,
-      sejour_pays: f.sejour_pays || undefined,
-      sejour_ville: f.sejour_pays ? (f.sejour_ville || undefined) : undefined,
-      sejour_fin: f.sejour_pays ? (f.sejour_fin || undefined) : undefined,
+      origine_pays: certifie ? (f.origine_pays || undefined) : undefined,
+      sejour_pays: certifie ? (f.sejour_pays || undefined) : undefined,
+      sejour_ville: certifie && f.sejour_pays ? (f.sejour_ville || undefined) : undefined,
+      sejour_fin: certifie && f.sejour_pays ? (f.sejour_fin || undefined) : undefined,
     }, router.push);
     let lieuOk = true;
     if (!e4 && lieuChange) {
@@ -116,13 +121,18 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium }: 
             <div><label className="lib" htmlFor="metier">{t('ed.job')}</label><ChampMetier id="metier" className="zone" value={f.profession} onChange={set('profession')} /></div>
             <div><label className="lib" htmlFor="taille">{t('ed.height')}</label><input id="taille" className="zone" type="number" inputMode="numeric" min={120} max={230} value={f.taille} onChange={(e) => set('taille')(e.target.value)} /></div>
           </div>
-          <div><label className="lib" htmlFor="etudes">{t('ed.studies')}</label>
-            <select id="etudes" className="zone" value={f.etudes} onChange={(e) => set('etudes')(e.target.value)}><option value="">{t('ed.unset')}</option>{ETUDES.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}</select></div>
+          <div className="rang">
+            <div><label className="lib" htmlFor="etudes">{t('ed.studies')}</label>
+              <select id="etudes" className="zone" value={f.etudes} onChange={(e) => set('etudes')(e.target.value)}><option value="">{t('ed.unset')}</option>{ETUDES.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}</select></div>
+            <div><label className="lib" htmlFor="situation_pro">{t('ed.workStatus')}</label>
+              <select id="situation_pro" className="zone" value={f.situation_pro ?? ''} onChange={(e) => set('situation_pro')(e.target.value)}><option value="">{t('ed.unset')}</option>{SITUATIONS_PRO.map((x) => <option key={x} value={x}>{t.v(x)}</option>)}</select></div>
+          </div>
           <div><span className="lib">{t('ed.langs')}</span><div className="ed-chips"><Chips options={LANGUES} value={f.langues} onChange={set('langues')} /></div></div>
         </details>
 
         <ModifierLieu pays={pays} ville={ville} onPays={(v) => { setOk(false); setPays(v); }} onVille={(v) => { setOk(false); setVille(v); }} />
 
+        {certifie ? (
         <details className="ed-acc"><summary className="ed-sum"><span className="ed-sum-t">{t('dia.title')}</span><span className="ed-sum-v">{resumeDiaspora || t('ed.unset')}</span></summary>
           <p className="small">{t('dia.sub')}</p>
           <div>
@@ -168,6 +178,13 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium }: 
             </div>
           )}
         </details>
+        ) : (
+          <div className="dia-lock" role="note">
+            <b style={{ display: 'flex', alignItems: 'center', gap: 6 }}><LockIcon size={16} /> {t('dia.title')}</b>
+            <p className="small">{t('dia.locked')}</p>
+            <Link className="cta" href="/verification/document">{t('dia.lockedCta')}</Link>
+          </div>
+        )}
 
         <details className="ed-acc"><summary className="ed-sum"><span className="ed-sum-t">{t('ed.secLooking')}</span><span className="ed-sum-v">{f.intention ? t.v(f.intention) : t('ed.unset')}</span></summary>
           <div><span className="lib">{t('ed.looking')}</span><div className="ed-chips"><Chips options={INTENTIONS} value={f.intention || undefined} onChange={set('intention')} /></div></div>

@@ -13,7 +13,7 @@ export async function requireAdmin() {
 export const nombre = (n: number | string | null | undefined) => new Intl.NumberFormat('fr-FR').format(Number(n ?? 0));
 export const fcfa = (n: number | string | null | undefined) => `${nombre(n)} FCFA`;
 
-// Frais GeniusPay : 1 % du montant, prélevé sur le marchand (Love Infinity).
+// Frais GeniusPay : 1 % du montant, prélevé sur le marchand (loveinfinity).
 // Les 100 FCFA fixes par transaction sont payés par le client, pas déduits du net.
 export const TAUX_COMMISSION = 0.01;
 export const commissionEstimee = (brut: number | null | undefined) => Math.round((Number(brut) || 0) * TAUX_COMMISSION);
@@ -34,11 +34,15 @@ export const STATUT_PAIEMENT: Record<string, string> = {
 };
 
 export type Stats = {
-  kpis: Record<'profils' | 'actifs' | 'en_attente' | 'suspendus' | 'niveau1' | 'niveau2' | 'niveau3' | 'inscrits_7j' | 'verifs' | 'signalements' | 'matchs' | 'messages' | 'abonnes' | 'revenus' | 'revenus_30j' | 'liste_attente', number>;
+  kpis: Record<'profils' | 'actifs' | 'en_attente' | 'suspendus' | 'niveau1' | 'niveau2' | 'niveau3' | 'inscrits_7j' | 'verifs' | 'signalements' | 'matchs' | 'messages' | 'abonnes' | 'revenus' | 'revenus_30j' | 'liste_attente', number>
+    & Partial<Record<'retraits_en_attente' | 'solde_membres_xof' | 'cadeaux_30j' | 'parts_plateforme_xof', number>>;
   inscriptions: { jour: string; n: number }[];
   verifs: { kind: string; n: number; heures: number }[];
   signalements: { reason: string; n: number }[];
   revenus_mois: { mois: string; n: number; xof: number }[];
   pays: { country: string; n: number }[];
   attente_pays: { country: string; n: number }[];
+  /** Entonnoir d'inscription (0056) : comptes créés depuis 7 j / 30 j, chaque étape cumulée. Peut être absent si la migration n'est pas appliquée. */
+  entonnoir?: { j7: CohorteInscriptions; j30: CohorteInscriptions };
 };
+export type CohorteInscriptions = { jours: number; inscrits: number; confirmes: number; telephone: number; identite: number; photos: number; actifs: number };

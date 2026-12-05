@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {
-  CalendarIcon, ChevronLeft, ChevronRight, FlagIcon, HeartIcon, ImageIcon,
+  CalendarIcon, ChevronLeft, ChevronRight, FlagIcon, GiftIcon, HeartIcon, ImageIcon,
   MicIcon, SendIcon, ShieldIcon, UserIcon, XIcon,
 } from '@/components/Icons';
 import '@/app/membre.css';
@@ -14,11 +14,15 @@ import { FicheProfil } from '@/components/FicheProfil';
 import type { Carte } from '@/components/Pile';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { PhotoChat, Vocal, formatAudio, reduirePhoto } from '@/components/MediaChat';
+import { FeuilleCadeau } from '@/components/FeuilleCadeau';
+import { catalogueEnMemoire, chargerCatalogue, fixerSolde } from '@/lib/portefeuilleClient';
+import { iconeCadeau, imageCadeau } from '@/lib/cadeaux';
 
-export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; edited_at?: string | null; media_path?: string | null; media_type?: 'audio' | 'image' | null; media_ms?: number | null; etat?: 'envoi' | 'echec' };
+export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; edited_at?: string | null; media_path?: string | null; media_type?: 'audio' | 'image' | null; media_ms?: number | null; cadeau_id?: string | null; etat?: 'envoi' | 'echec' };
+type InfoCadeau = { code: string; nom: string };
 type Reac = { message_id: string; user_id: string; emoji: string };
 
-const COLS = 'id,sender_id,body,created_at,read_at,reply_to,deleted_at,edited_at,media_path,media_type,media_ms';
+const COLS = 'id,sender_id,body,created_at,read_at,reply_to,deleted_at,edited_at,media_path,media_type,media_ms,cadeau_id';
 const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
 const ERREURS: Record<string, string> = { verification_requise: 'e.verif', trop_vite: 'e.fast', indisponible: 'e.gone', compte_inactif: 'e.inactive', contact_externe: 'e.contact', contenu_interdit: 'e.scam', premium_requis: 'e.premium' };
 const ERR_SORTIE: Record<string, string> = { date_invalide: 'e.soDate', deja_propose: 'e.soDup', donnees_invalides: 'e.soData', deja_traite: 'e.soDone' };
@@ -76,6 +80,12 @@ export function Chat({
   const [jeuRep, setJeuRep] = useState('');
   const [jeuInline, setJeuInline] = useState<Record<string, string>>({});
   const [ficheOuverte, setFicheOuverte] = useState(false);
+  // Cadeaux offerts dans la conversation : identifiant du message → sticker (code + nom) résolu auprès de `cadeaux`.
+  const [cadeauxMsg, setCadeauxMsg] = useState<Record<string, InfoCadeau>>({});
+  const [feuilleCadeau, setFeuilleCadeau] = useState(false);
+  const [cadeauEnvoi, setCadeauEnvoi] = useState(false);
+  const [cadeauErr, setCadeauErr] = useState<string>();
+  const [cadeauCode, setCadeauCode] = useState<string>();
 
   type Trad = { etat: 'charge' | 'ok' | 'meme' | 'erreur'; texte?: string; montre: boolean };
   const [trads, setTrads] = useState<Record<string, Trad>>({});
@@ -142,14 +152,28 @@ export function Chat({
     if (data) setReacs(data as Reac[]);
   }, [sb]);
 
+  /** Relie chaque message-cadeau au sticker du catalogue (deux lectures simples : RLS `cadeaux` = participants). */
+  const resoudreCadeaux = useCallback(async (liste: Msg[]) => {
+    const ids = [...new Set(liste.map((m) => m.cadeau_id).filter((x): x is string => Boolean(x)))];
+    if (!ids.length) return;
+    const { data: envoyes } = await sb.from('cadeaux').select('id,cadeau_id').in('id', ids);
+    const catIds = [...new Set(((envoyes ?? []) as { id: string; cadeau_id: string }[]).map((c) => c.cadeau_id))];
+    const { data: cats } = catIds.length ? await sb.from('cadeaux_catalogue').select('id,code,nom').in('id', catIds) : { data: [] };
+    const catalogue = new Map<string, InfoCadeau>(((cats ?? []) as { id: string; code: string; nom: string }[]).map((c) => [c.id, { code: c.code, nom: c.nom }]));
+    const parCadeau = new Map<string, InfoCadeau>();
+    for (const c of (envoyes ?? []) as { id: string; cadeau_id: string }[]) { const i = catalogue.get(c.cadeau_id); if (i) parCadeau.set(c.id, i); }
+    setCadeauxMsg((d) => { const n = { ...d }; for (const m of liste) { const i = m.cadeau_id ? parCadeau.get(m.cadeau_id) : undefined; if (i) n[m.id] = i; } return n; });
+  }, [sb]);
+
   const charger = useCallback(async () => {
     const { data } = await sb.from('messages').select(COLS).eq('match_id', matchId).order('created_at', { ascending: true }).limit(200);
     if (data) {
       setMsgs((l) => [...(data as Msg[]), ...l.filter((x) => x.etat && !(data as Msg[]).some((d) => d.id === x.id))]);
       void chargerReacs((data as Msg[]).map((m) => m.id));
+      void resoudreCadeaux(data as Msg[]);
     }
     await sb.rpc('marquer_lus', { p_match: matchId });
-  }, [sb, matchId, chargerReacs]);
+  }, [sb, matchId, chargerReacs, resoudreCadeaux]);
 
   useEffect(() => {
     charger();
@@ -164,6 +188,7 @@ export function Chat({
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, (p) => {
           const m = p.new as Msg;
           setMsgs((l) => (l.some((x) => x.id === m.id) ? l : [...l, m]));
+          if (m.cadeau_id) void resoudreCadeaux([m]);
           if (m.sender_id !== moi) {
             void sb.rpc('marquer_lus', { p_match: matchId }).then(() => undefined);
             if (!procheBas.current) setNouveaux((n) => n + 1);
@@ -187,7 +212,7 @@ export function Chat({
     const retour = () => { if (document.visibilityState === 'visible') charger(); };
     document.addEventListener('visibilitychange', retour);
     return () => { annule = true; clearInterval(filet); document.removeEventListener('visibilitychange', retour); canal.current = null; if (ch) void sb.removeChannel(ch); };
-  }, [charger, sb, matchId, moi, autreId]);
+  }, [charger, sb, matchId, moi, autreId, resoudreCadeaux]);
 
   const defiler = useCallback((doux = true) => { bas.current?.scrollIntoView({ block: 'end', behavior: doux ? 'smooth' : 'auto' }); setNouveaux(0); }, []);
   useEffect(() => { if (procheBas.current) defiler(false); }, [msgs.length, ecrit, defiler]);
@@ -215,6 +240,61 @@ export function Chat({
     clearTimeout(f.arret);
     f.arret = setTimeout(() => { f.dernier = 0; void ch.track({ typing: false }); }, 2500);
     const el = zone.current; if (el) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 120)}px`; }
+  }
+
+  const offrirEnCours = useRef(false);
+  // Catalogue et solde préchargés dès l'ouverture de la conversation : la feuille cadeau s'ouvre pleine.
+  useEffect(() => { void chargerCatalogue().then(() => undefined, () => undefined); }, []);
+  /**
+   * Offrir un cadeau dans la conversation, instantanément : la feuille se referme et la bulle-cadeau apparaît tout de suite
+   * (« en envoi ») ; `envoyer_cadeau` débite et écrit le message-cadeau en une seule transaction, puis la bulle réelle
+   * remplace la bulle provisoire (dédoublonnée par id). Si la base refuse, rien n'a été débité : la bulle disparaît
+   * et la feuille se rouvre avec l'explication (recharge proposée si le solde manque).
+   */
+  async function offrirCadeau(cadeau: string, message: string) {
+    if (cadeauEnvoi || offrirEnCours.current) return;
+    offrirEnCours.current = true;
+    setCadeauErr(undefined); setCadeauCode(undefined);
+    setFeuilleCadeau(false);
+    const tmp = `tmp-${Date.now()}`;
+    const info = catalogueEnMemoire()?.find((c) => c.id === cadeau);
+    setMsgs((l) => [...l, { id: tmp, sender_id: moi, body: message || '', created_at: new Date().toISOString(), read_at: null, cadeau_id: cadeau, etat: 'envoi' }]);
+    if (info) setCadeauxMsg((d) => ({ ...d, [tmp]: { code: info.code, nom: info.nom } }));
+    procheBas.current = true;
+    setCadeauEnvoi(true);
+    const { data, error } = await sb.rpc('envoyer_cadeau', { p_cadeau: cadeau, p_pour: autreId, p_cible_type: 'match', p_cible_id: matchId, p_message: message || null });
+    setCadeauEnvoi(false);
+    offrirEnCours.current = false;
+    const retirer = () => { setMsgs((l) => l.filter((x) => x.id !== tmp)); setCadeauxMsg((d) => { const n = { ...d }; delete n[tmp]; return n; }); };
+    if (error) {
+      // La base lève des erreurs nommées (SQLSTATE P0001) : le code est dans `message`.
+      const code = error.message ?? '';
+      const traduit: Record<string, string> = {
+        solde_insuffisant: t('fil.giftNoBalance'),
+        limite_cadeaux: t('fil.giftLimit'),
+        plafond_atteint: t('fil.giftLimit'),
+        contact_interdit: t('e.contact'),
+        bloque: t('e.gone'),
+        destinataire_indisponible: t('e.gone'),
+        compte_inactif: t('e.inactive'),
+        verification_requise: t('e.verif'),
+      };
+      retirer();
+      setCadeauErr(traduit[code] ?? t('fil.giftErr')); setCadeauCode(code);
+      setFeuilleCadeau(true);
+      return;
+    }
+    const r = data as { id?: string; message_id?: string | null; solde_xof?: number };
+    if (typeof r?.solde_xof === 'number') fixerSolde(r.solde_xof);
+    // Push + cloche au destinataire (une alerte par cadeau, jamais le mot d'accompagnement) ; silencieux en cas d'échec.
+    if (r?.id) void fetch('/api/notif/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ matchId, kind: 'cadeau', cadeauId: r.id }) }).catch(() => undefined);
+    // La bulle réelle remplace la provisoire ; elle arrive aussi par Realtime (dédoublonnée par id).
+    const { data: ligne } = r?.message_id ? await sb.from('messages').select(COLS).eq('id', r.message_id).maybeSingle() : { data: null };
+    if (!ligne) { retirer(); return; }
+    const m = ligne as Msg;
+    setMsgs((l) => { const sans = l.filter((x) => x.id !== tmp); return sans.some((x) => x.id === m.id) ? sans : [...sans, m]; });
+    setCadeauxMsg((d) => { const n = { ...d }; delete n[tmp]; return n; });
+    void resoudreCadeaux([m]);
   }
 
   async function poster(body: string, cite: string | null, tmp: string) {
@@ -435,7 +515,10 @@ export function Chat({
             <div className="chat-profil-txt">
               <b className="chat-nom">
                 <span>{prenom}</span>
-                {profilAutre.verification_level >= 2 && <ShieldIcon size={14} />}
+                {profilAutre.verification_level >= 2 && (
+                  <ShieldIcon size={14} />
+                )}
+                {profilAutre.verification_level >= 3 && <em className="chat-certif">{t('badge.verif3')}</em>}
               </b>
               <span className={`small${enLigne || ecrit ? ' chat-etat' : ''}`}>
                 {ecrit ? t('chat.typing', { name: prenom }) : enLigne ? t('chat.online') : t('chat.matchOn', { date: depuis })}
@@ -468,6 +551,16 @@ export function Chat({
         <button
           type="button"
           className="mb-ico"
+          aria-haspopup="dialog"
+          aria-label={t('chat.gift')}
+          title={t('chat.gift')}
+          onClick={() => { setCadeauErr(undefined); setFeuilleCadeau(true); }}
+        >
+          <GiftIcon size={20} />
+        </button>
+        <button
+          type="button"
+          className="mb-ico"
           aria-expanded={menu}
           aria-label={t('chat.options')}
           onClick={() => { setConfirme(false); setMenu((v) => !v); }}
@@ -475,6 +568,13 @@ export function Chat({
           <FlagIcon size={18} />
         </button>
       </header>
+
+      {profilAutre && profilAutre.verification_level < 3 && (
+        <div className="chat-alerte-id" role="note">
+          <ShieldIcon size={16} />
+          <span>{t('chat.noId', { name: prenom })}</span>
+        </div>
+      )}
 
       {sorties.length > 0 && (
         <div className="so-liste">
@@ -559,7 +659,7 @@ export function Chat({
               <div key={m.id} className={`msg-ligne ${mien ? 'moi' : 'autre'}`} id={`m-${m.id}`}>
                 {nouveauJour && <div className="jour">{jour(m.created_at)}</div>}
                 <div
-                  className={`bulle2 ${mien ? 'moi' : 'autre'}${supprime ? ' supprime' : ''}${m.etat === 'echec' ? ' echec' : ''}${m.etat === 'envoi' ? ' envoi' : ''}`}
+                  className={`bulle2 ${mien ? 'moi' : 'autre'}${m.cadeau_id && !supprime ? ' cadeau' : ''}${supprime ? ' supprime' : ''}${m.etat === 'echec' ? ' echec' : ''}${m.etat === 'envoi' ? ' envoi' : ''}`}
                   onClick={(e) => { e.stopPropagation(); if (!supprime && !m.etat) setActif(ouvert ? null : m.id); }}
                   role={supprime ? undefined : 'button'} tabIndex={supprime || m.etat ? undefined : 0}
                   onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !supprime && !m.etat) { e.preventDefault(); setActif(ouvert ? null : m.id); } }}
@@ -571,7 +671,24 @@ export function Chat({
                           <b>{nomDe(cite)}</b><span>{cite.deleted_at ? t('chat.deleted') : cite.body}</span>
                         </button>
                       )}
-                      {m.media_type === 'audio' && m.media_path ? <Vocal path={m.media_path} ms={m.media_ms ?? 1000} />
+                      {m.cadeau_id ? (
+                        (() => {
+                          const info = cadeauxMsg[m.id];
+                          const img = info ? imageCadeau(info.code, 192) : undefined;
+                          return (
+                            <span className="chat-cadeau">
+                              {img ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img className="chat-cadeau-img" src={img} alt={info?.nom ?? ''} />
+                              ) : (
+                                <span className="chat-cadeau-emoji" aria-hidden="true">{iconeCadeau(info?.code)}</span>
+                              )}
+                              {info && <b className="chat-cadeau-nom">{info.nom}</b>}
+                              {m.body && m.body !== '🎁' && <span className="chat-cadeau-mot">{m.body}</span>}
+                            </span>
+                          );
+                        })()
+                        ) : m.media_type === 'audio' && m.media_path ? <Vocal path={m.media_path} ms={m.media_ms ?? 1000} />
                         : m.media_type === 'image' && m.media_path ? <PhotoChat path={m.media_path} />
                         : (() => {
                             const jeu = parseJeuMsg(m.body);
@@ -608,7 +725,7 @@ export function Chat({
                             }
                             return AUTO[m.body] ? t(AUTO[m.body]) : m.body;
                           })()}
-                      {traduction && !mien && !m.media_path && !m.etat && !AUTO[m.body] && (() => {
+                      {traduction && !mien && !m.media_path && !m.cadeau_id && !m.etat && !AUTO[m.body] && (() => {
                         const tr = trads[m.id];
                         return (
                           <span className="trad" onClick={(e) => e.stopPropagation()}>
@@ -640,8 +757,8 @@ export function Chat({
                     </div>
                     <div className="act-liste">
                       <button type="button" onClick={() => repondre(m)}>{t('chat.reply')}</button>
-                      {!m.media_type && <button type="button" onClick={() => copier(m)}>{t('chat.copy')}</button>}
-                      {mien && !m.media_type && <button type="button" onClick={() => (premium ? commencerEdition(m) : reserve())}>{t('chat.edit')}{!premium && <small className="tag-prem">Premium</small>}</button>}
+                      {!m.media_type && !m.cadeau_id && <button type="button" onClick={() => copier(m)}>{t('chat.copy')}</button>}
+                      {mien && !m.media_type && !m.cadeau_id && <button type="button" onClick={() => (premium ? commencerEdition(m) : reserve())}>{t('chat.edit')}{!premium && <small className="tag-prem">Premium</small>}</button>}
                       {mien && <button type="button" className="danger" onClick={() => (premium ? supprimer(m) : reserve())}>{t('chat.del')}{!premium && <small className="tag-prem">Premium</small>}</button>}
                     </div>
                   </div>
@@ -707,6 +824,17 @@ export function Chat({
         </form>
       )}
 
+      {feuilleCadeau && (
+        <FeuilleCadeau
+          prenom={prenom}
+          contexte="chat"
+          envoi={cadeauEnvoi}
+          erreur={cadeauErr}
+          sansBalance={cadeauCode === 'solde_insuffisant'}
+          onClose={() => { setFeuilleCadeau(false); setCadeauErr(undefined); }}
+          onEnvoyer={offrirCadeau}
+        />
+      )}
       {feuilleJeu && (
         <div className="voile" role="dialog" aria-modal="true" aria-label={t('chat.gameTitle')} onClick={(e) => { if (e.target === e.currentTarget) setFeuilleJeu(false); }}>
           <div className="feuille chat-menu-feuille">

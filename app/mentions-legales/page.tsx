@@ -4,8 +4,8 @@ import { MentionsLegales } from '@/components/pages/MentionsLegales';
 import { alternates } from '@/lib/i18n';
 
 export const metadata: Metadata = {
-  title: 'Mentions légales – Love Infinity',
-  description: 'Éditeur, hébergement et contact de Love Infinity.',
+  title: 'Mentions légales – loveinfinity',
+  description: 'Éditeur, hébergement et contact de loveinfinity.',
   alternates: alternates('fr', '/mentions-legales'),
 };
 

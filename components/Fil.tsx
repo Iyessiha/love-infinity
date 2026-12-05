@@ -6,15 +6,20 @@ import { createPortal } from 'react-dom';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { SwitchFil } from '@/components/SwitchFil';
+import { SelecteurCadeau } from '@/components/SelecteurCadeau';
+import { FeuilleRecharge } from '@/components/FeuilleRecharge';
+import { useMontant } from '@/components/Devise';
+import { catalogueEnMemoire, chargerCatalogue, fixerSolde, soldeEnMemoire, useSolde } from '@/lib/portefeuilleClient';
 import { PublierFil } from '@/components/PublierFil';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import {
-  Check, CompassIcon, FlagIcon, HeartIcon, MsgIcon, PinIcon,
+  Check, ChevronRight, CompassIcon, EyeIcon, FlagIcon, FlowerIcon, HeartIcon, MsgIcon, PinIcon,
   PlayIcon, SendIcon, ShieldIcon, SparklesIcon, TrashIcon,
-  VolumeIcon, VolumeOffIcon, XIcon,
+  VolumeIcon, VolumeOffIcon, WalletIcon, XIcon, GiftIcon,
 } from '@/components/Icons';
 import { lieu } from '@/lib/pays';
 import type { StoryItem } from '@/components/Stories';
+import { DUREE_EFFET, formatXof, iconeCadeau, imageCadeau, palierCadeau, type CadeauCatalogue, type Palier } from '@/lib/cadeaux';
 
 export type ItemFil = StoryItem & {
   user_id: string;
@@ -25,9 +30,25 @@ export type ItemFil = StoryItem & {
   pays?: string | null;
   age?: number | null;
   avatar?: string | null;
+  /** Nombre de « j'aime » de la publication (côté serveur). */
+  likes?: number;
+  /** Nombre de commentaires de la publication (côté serveur). */
+  commentaires?: number;
+  /** Vrai si le membre connecté a déjà aimé cette publication. */
+  jai_like?: boolean;
+  /** Cadeaux déjà offerts sur cette publication : [id, prenom, icone, nom]. */
+  cadeaux?: { id: string; de_prenom: string; icone: string; nom: string; est_moi: boolean }[];
 };
 export type Annonce = { id: string; annonceur: string; titre: string; texte: string | null; media_url: string; media_kind: 'photo' | 'video'; lien: string; cta: string };
 type Entree = { type: 'story'; it: ItemFil } | { type: 'pub'; a: Annonce };
+type Commentaire = { id: string; user_id: string; prenom: string; texte: string; created_at: string; est_moi: boolean };
+/** Cible d'un signalement depuis le Fil : la publication ou un commentaire. */
+type Signal = { cible_type: 'post' | 'commentaire'; cible_id: string; user_id: string; prenom: string };
+/** Cadeau vient d'être envoyé : illustration affichée en grand, ampleur selon le palier de prix. */
+type CadeauPop = { img?: string; emoji: string; nom: string; palier: Palier };
+/** Étincelles de l'overlay (positions déterministes) ; le nombre affiché dépend du palier. */
+const ETINCELLES = Array.from({ length: 22 }, (_, i) => ({ left: 6 + ((i * 37) % 88), top: 8 + ((i * 53) % 76), delay: (i * 83) % 800, size: 6 + (i % 4) * 3 }));
+const NB_ETINCELLES: Record<Palier, number> = { petit: 6, moyen: 10, grand: 14, xl: 22 };
 
 const MOTIFS = ['contenu_inapproprie', 'harcelement', 'faux_profil', 'arnaque', 'mineur'] as const;
 const CLE: Record<string, string> = { contenu_inapproprie: 'fil.r.contenu', harcelement: 'fil.r.harc', faux_profil: 'fil.r.faux', arnaque: 'fil.r.arnaque', mineur: 'fil.r.mineur' };
@@ -38,18 +59,30 @@ function depuis(d: string, t: ReturnType<typeof useT>) {
   return h < 1 ? t('fil.now') : t('fil.ago', { h });
 }
 
+/** Compteur optionnel sous un bouton du rail (masqué si 0). */
+function RailN({ n }: { n: number }) {
+  return n > 0 ? <small className="fil-rail-n">{n > 99 ? '99+' : n}</small> : null;
+}
+
 export function Fil({
   items,
   annonces,
   debut,
+  post,
   peutEcrire = true,
+  solde = null,
 }: {
   items: ItemFil[];
   annonces: Annonce[];
   debut?: string;
+  /** Ouvre le Fil directement sur cette publication (depuis « Mes publications »). */
+  post?: string;
   peutEcrire?: boolean;
+  /** Solde du portefeuille (FCFA), affiché dans le sélecteur de cadeaux ; `null` si inconnu. */
+  solde?: number | null;
 }) {
   const t = useT();
+  const montant = useMontant();
   const enLigne = usePresenceEnLigne();
   const entrees: Entree[] = [];
   items.forEach((it, i) => {
@@ -65,12 +98,49 @@ export function Fil({
   const [likes, setLikes] = useState<Set<string>>(new Set());
   const [coeurPulse, setCoeurPulse] = useState<string | null>(null);
   const [info, setInfo] = useState<{ msg: string; lien?: string }>();
-  const [signal, setSignal] = useState<ItemFil | null>(null);
+  const [signal, setSignal] = useState<Signal | null>(null);
   const [ecrireCible, setEcrireCible] = useState<ItemFil | null>(null);
   const [noteTexte, setNoteTexte] = useState('');
   const [noteEnvoi, setNoteEnvoi] = useState(false);
   const [noteErr, setNoteErr] = useState<string>();
   const [cache, setCache] = useState<Set<string>>(new Set());
+  const [compteurs, setCompteurs] = useState<Record<string, { likes: number; commentaires: number; jai_like: boolean }>>({});
+  const [cadeauxPost, setCadeauxPost] = useState<Record<string, NonNullable<ItemFil['cadeaux']>>>({});
+  const [commentaires, setCommentaires] = useState<{ it: ItemFil; liste: Commentaire[] } | null>(null);
+  const [commentaireTexte, setCommentaireTexte] = useState('');
+  const [commentaireEnvoi, setCommentaireEnvoi] = useState(false);
+  const [cadeauCible, setCadeauCible] = useState<ItemFil | null>(null);
+  const [cadeauCatalogue, setCadeauCatalogue] = useState<CadeauCatalogue[] | null>(null);
+  // Classement par valeur : le prix fait foi (et non l'ordre saisi par l'admin).
+  const [cadeauChoisi, setCadeauChoisi] = useState<string | null>(null);
+  const [cadeauMsg, setCadeauMsg] = useState('');
+  const [cadeauEnvoi, setCadeauEnvoi] = useState(false);
+  const [cadeauErr, setCadeauErr] = useState<string>();
+  const [recharge, setRecharge] = useState(false);
+  const [cadeauPop, setCadeauPop] = useState<CadeauPop | null>(null);
+  const popTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Solde affiché dans le sélecteur de cadeaux : valeur serveur d'emblée, puis partagé avec les autres écrans
+  // (lib/portefeuilleClient) — décrémenté dès qu'un cadeau part, ici ou ailleurs.
+  const soldeLocal = useSolde();
+  useEffect(() => { if (solde !== null && soldeEnMemoire() === null) fixerSolde(solde); }, [solde]);
+  // Vues de mes publications (compteur pour tous, prénoms pour les abonnés — même règle que les stories).
+  const [vues, setVues] = useState<Record<string, { nb: number; noms: { id: string; prenom: string }[] }>>({});
+  const [vuesPour, setVuesPour] = useState<ItemFil | null>(null);
+  // Compteurs affichés : valeur serveur (props) jusqu'au premier retour RPC (état local).
+  const cpt = (it: ItemFil) => compteurs[it.id] ?? { likes: it.likes ?? 0, commentaires: it.commentaires ?? 0, jai_like: it.jai_like ?? false };
+  const cadeauxDe = (it: ItemFil) => cadeauxPost[it.id] ?? it.cadeaux ?? [];
+  const prixChoisi = cadeauCatalogue?.find((c) => c.id === cadeauChoisi)?.prix_xof ?? 0;
+  /** Traduit un code d'erreur RPC en message ; sinon message par défaut. */
+  const codeEnMessage = (code: string, fallback: string) => {
+    const m: Record<string, string> = {
+      contact_interdit: t('fil.postContact'),
+      texte_invalide: t('fil.commentErr'),
+      trop_rapide: t('fil.tooFast'),
+      compte_inactif: t('c.actionErr'),
+      bloque: t('c.actionErr'),
+    };
+    return m[code] ?? fallback;
+  };
   const visibles = entrees.filter((e) => e.type === 'pub' || !cache.has(e.it.user_id));
   const router = useRouter();
   const [suppr, setSuppr] = useState<string | null>(null);
@@ -95,8 +165,8 @@ export function Fil({
   // Arrivée depuis un anneau de story : ouvre le Fil sur la première publication de cet auteur.
   useEffect(() => {
     const el = conteneur.current;
-    if (!el || !debut) return;
-    const idx = visibles.findIndex((e) => e.type === 'story' && e.it.user_id === debut);
+    if (!el || !(debut || post)) return;
+    const idx = visibles.findIndex((e) => e.type === 'story' && (post ? e.it.id === post : e.it.user_id === debut));
     if (idx > 0) { el.scrollTop = idx * el.clientHeight; setActif(idx); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -120,6 +190,17 @@ export function Fil({
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actif, muet, enPause]);
+
+  useEffect(() => {
+    // Compteurs de mes publications chargés d'emblée, puis rafraîchis quand l'une d'elles passe à l'écran.
+    visibles.forEach((e) => { if (e.type === 'story' && e.it.est_moi) void chargerVues(e.it); });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const e = visibles[actif];
+    if (e?.type === 'story' && e.it.est_moi) void chargerVues(e.it);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actif]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -204,13 +285,124 @@ export function Fil({
     if (it.kind === 'video') setEnPause((p) => !p);
   }
 
+  /** Like/unlike d'une publication (distinct du like « swipe » envoyé à l'auteur). */
+  async function likerPost(it: ItemFil) {
+    const actuel = cpt(it);
+    // Optimiste
+    setCompteurs((c) => ({ ...c, [it.id]: { ...actuel, jai_like: !actuel.jai_like, likes: actuel.likes + (actuel.jai_like ? -1 : 1) } }));
+    const { data, error } = await supabaseBrowser().rpc('interagir_post', { p_post: it.id, p_action: actuel.jai_like ? 'unlike' : 'like' });
+    if (error) { setCompteurs((c) => ({ ...c, [it.id]: actuel })); return setInfo({ msg: codeEnMessage(error.message, t('c.actionErr')) }); }
+    const r = data as unknown as { likes: number; jai_like: boolean };
+    setCompteurs((c) => ({ ...c, [it.id]: { likes: r.likes, commentaires: actuel.commentaires, jai_like: r.jai_like } }));
+  }
+
+  async function chargerVues(it: ItemFil) {
+    const { data } = await supabaseBrowser().rpc('vues_story', { p_story: it.id });
+    const l = (data ?? []) as { nb: number; viewer_id: string | null; prenom: string | null }[];
+    setVues((v) => ({ ...v, [it.id]: { nb: Number(l[0]?.nb ?? 0), noms: l.filter((x) => x.viewer_id).map((x) => ({ id: x.viewer_id as string, prenom: x.prenom ?? '' })) } }));
+  }
+
+  async function ouvrirCommentaires(it: ItemFil) {
+    setCommentaires({ it, liste: [] });
+    setCommentaireTexte('');
+    const { data, error } = await supabaseBrowser().rpc('post_commentaires_liste', { p_post: it.id });
+    if (error) { setCommentaires(null); return setInfo({ msg: t('fil.commentErr') }); }
+    setCommentaires({ it, liste: (data ?? []) as Commentaire[] });
+  }
+
+  async function envoyerCommentaire(it: ItemFil) {
+    const texte = commentaireTexte.trim();
+    if (!texte || commentaireEnvoi) return;
+    setCommentaireEnvoi(true);
+    const { data, error } = await supabaseBrowser().rpc('commenter_post', { p_post: it.id, p_texte: texte });
+    setCommentaireEnvoi(false);
+    if (error) return setInfo({ msg: codeEnMessage(error.message, t('fil.commentErr')) });
+    const r = data as unknown as Commentaire & { commentaires: number };
+    setCommentaireTexte('');
+    setCommentaires((c) => (c && c.it.id === it.id ? { ...c, liste: [{ id: r.id, user_id: r.user_id, prenom: r.prenom || t('fil.moi'), texte: r.texte, created_at: r.created_at, est_moi: true }, ...c.liste] } : c));
+    setCompteurs((c) => ({ ...c, [it.id]: { ...cpt(it), commentaires: r.commentaires } }));
+    setInfo({ msg: t('fil.commentSent') });
+  }
+
+  async function supprimerCommentaire(id: string, post: string) {
+    const { error } = await supabaseBrowser().rpc('supprimer_commentaire', { p_id: id });
+    if (error) return setInfo({ msg: t('c.actionErr') });
+    setCommentaires((c) => (c && c.it.id === post ? { ...c, liste: c.liste.filter((x) => x.id !== id) } : c));
+    setCompteurs((c) => {
+      const k = c[post];
+      return k ? { ...c, [post]: { ...k, commentaires: Math.max(0, k.commentaires - 1) } } : c;
+    });
+  }
+
+  function ouvrirCadeau(it: ItemFil) {
+    setCadeauCible(it);
+    setCadeauChoisi(null);
+    setCadeauMsg('');
+    setCadeauErr(undefined);
+    // Catalogue déjà en mémoire : la feuille s'affiche pleine ; sinon un seul chargement (partagé avec Découvrir et les conversations).
+    const deja = catalogueEnMemoire();
+    if (deja) { setCadeauCatalogue(deja); return; }
+    chargerCatalogue()
+      .then(setCadeauCatalogue)
+      .catch(() => { setCadeauCible(null); setInfo({ msg: t('fil.giftErr') }); });
+  }
+
+  /**
+   * Envoi instantané : la feuille se referme, le sticker s'affiche sous la publication et l'effet joue tout de suite ;
+   * `envoyer_cadeau` (débit + enregistrement, une seule transaction) tourne en parallèle. Si la base refuse,
+   * le sticker disparaît, la feuille se rouvre avec l'explication (et la recharge proposée si le solde manque).
+   */
+  async function envoyerCadeau() {
+    const it = cadeauCible;
+    const c = cadeauCatalogue?.find((x) => x.id === cadeauChoisi);
+    const mot = cadeauMsg.trim();
+    if (!it || !c || cadeauEnvoi) return;
+    setCadeauEnvoi(true);
+    setCadeauErr(undefined);
+    setCadeauCible(null);
+    const tmp = `tmp-${Date.now()}`;
+    setCadeauxPost((m) => ({ ...m, [it.id]: [...cadeauxDe(it), { id: tmp, de_prenom: t('fil.moi'), icone: c.icone, nom: c.nom, est_moi: true }] }));
+    fixerSolde(soldeLocal === null ? null : Math.max(0, soldeLocal - c.prix_xof));
+    // Effet « façon TikTok » : l'illustration monte en grand avec halo et étincelles ; plus le cadeau est cher,
+    // plus l'effet est ample (plein écran dès 5 000 FCFA, rayons tournants dès 20 000).
+    const palier = palierCadeau(c.prix_xof);
+    setCadeauPop({ img: imageCadeau(c.icone, 640), emoji: iconeCadeau(c.icone), nom: c.nom, palier });
+    if (popTimer.current) clearTimeout(popTimer.current);
+    popTimer.current = setTimeout(() => setCadeauPop(null), DUREE_EFFET[palier]);
+    const { data, error } = await supabaseBrowser().rpc('envoyer_cadeau', { p_cadeau: c.id, p_pour: it.user_id, p_cible_type: 'post', p_cible_id: it.id, p_message: mot || null });
+    setCadeauEnvoi(false);
+    if (error) {
+      // La base lève des erreurs nommées (SQLSTATE P0001) : le code est dans `message`. Rien n'a été débité.
+      setCadeauxPost((m) => ({ ...m, [it.id]: (m[it.id] ?? []).filter((x) => x.id !== tmp) }));
+      fixerSolde(soldeLocal);
+      setCadeauCible(it); setCadeauChoisi(c.id); setCadeauMsg(mot);
+      const code = error.message ?? '';
+      if (code === 'solde_insuffisant') return setCadeauErr(t('fil.giftNoBalance'));
+      if (code === 'limite_cadeaux' || code === 'plafond_atteint') return setCadeauErr(t('fil.giftLimit'));
+      return setCadeauErr(codeEnMessage(code, t('fil.giftErr')));
+    }
+    const res = data as { id: string; solde_xof?: number };
+    // L'identifiant réel remplace l'identifiant provisoire (le push a besoin du vrai) ; le solde exact vient de la base.
+    setCadeauxPost((m) => ({ ...m, [it.id]: (m[it.id] ?? []).map((x) => (x.id === tmp ? { ...x, id: res.id } : x)) }));
+    if (typeof res.solde_xof === 'number') fixerSolde(res.solde_xof);
+    // Push « compte » au destinataire (dédupliqué par `cadeau:<id>`) ; silencieux en cas d'échec.
+    void fetch('/api/cadeau/notifier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: res.id }) }).catch(() => undefined);
+    setInfo({ msg: t('fil.giftSent', { name: it.prenom }) });
+  }
+
   async function envoyerSignal(motif: string) {
-    if (!signal) return;
-    const { error } = await supabaseBrowser().rpc('signaler', { p_user: signal.user_id, p_reason: motif });
-    const id = signal.user_id;
+    const c = signal;
+    if (!c) return;
+    const sb = supabaseBrowser();
+    const { data, error } = await sb.rpc('signaler_contenu', { p_cible_type: c.cible_type, p_cible_id: c.cible_id, p_reason: motif });
     setSignal(null);
     if (error) return setInfo({ msg: t('fil.reportErr') });
-    setCache((c) => new Set(c).add(id));
+    void sb.rpc('bloquer', { p_user: c.user_id }).then(() => undefined);
+    if (c.cible_type === 'post') {
+      setCache((x) => new Set(x).add(c.user_id));
+    } else if ((data as unknown as { masque?: boolean } | null)?.masque) {
+      setCommentaires((x) => (x ? { ...x, liste: x.liste.filter((l) => l.id !== c.cible_id) } : x));
+    }
     setInfo({ msg: t('fil.reported') });
   }
 
@@ -283,7 +475,8 @@ export function Fil({
                 )}
 
                 <div className="fil-bas">
-                  <div className="fil-auteur">
+                  {/* Avatar + nom : ouvre le profil de l'auteur (le sien renvoie vers /moi). */}
+                  <Link className="fil-auteur fil-auteur-lien" href={e.it.est_moi ? '/moi' : `/profil/${e.it.user_id}`} aria-label={t('fil.viewProfile', { name: e.it.prenom })}>
                     <span className="fil-av" aria-hidden="true">
                       {e.it.avatar ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -309,12 +502,46 @@ export function Fil({
                         {depuis(e.it.created_at, t)}
                       </small>
                     </div>
-                  </div>
+                    <span className="fil-profil-ico" aria-hidden="true"><ChevronRight size={20} /></span>
+                  </Link>
                   {e.it.legende && <p className="fil-legende">{e.it.legende}</p>}
+                  {cadeauxDe(e.it).length > 0 && (
+                    <div className="fil-cadeaux" aria-label={t.n('fil.giftsN', cadeauxDe(e.it).length)}>
+                      {cadeauxDe(e.it).map((c) => (
+                        <span key={c.id} className="fil-cadeau" title={t('fil.giftFrom', { name: c.est_moi ? t('fil.moi') : c.de_prenom })}>
+                          {imageCadeau(c.icone)
+                            // eslint-disable-next-line @next/next/no-img-element
+                            ? <img src={imageCadeau(c.icone)} alt="" width={20} height={20} />
+                            : <i aria-hidden="true">{iconeCadeau(c.icone)}</i>}
+                          {' '}{c.nom} · {c.est_moi ? t('fil.moi') : c.de_prenom}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {e.it.est_moi ? (
                   <div className="fil-rail">
+                    <button
+                      type="button"
+                      className={vuesPour?.id === e.it.id ? 'on' : ''}
+                      aria-label={t.n('st.viewsN', vues[e.it.id]?.nb ?? 0)}
+                      title={t('st.seenBy')}
+                      onClick={() => { setVuesPour((v) => (v?.id === e.it.id ? null : e.it)); if (!vues[e.it.id]) void chargerVues(e.it); }}
+                    >
+                      <EyeIcon size={24} />
+                      <RailN n={vues[e.it.id]?.nb ?? 0} />
+                    </button>
+                    <span className="fil-rail-stat fleur" aria-label={t.n('fil.likesN', cpt(e.it).likes)}><FlowerIcon filled size={24} /><RailN n={cpt(e.it).likes} /></span>
+                    <button
+                      type="button"
+                      className={commentaires?.it.id === e.it.id ? 'on' : ''}
+                      aria-label={t('fil.comments')}
+                      onClick={() => void ouvrirCommentaires(e.it)}
+                    >
+                      <MsgIcon size={24} />
+                      <RailN n={cpt(e.it).commentaires} />
+                    </button>
                     {e.it.kind === 'video' && (
                       <button type="button" aria-label={muet ? t('fil.unmute') : t('fil.mute')} onClick={() => setMuet((m) => !m)}>
                         {muet ? <VolumeOffIcon size={22} /> : <VolumeIcon size={22} />}
@@ -332,28 +559,47 @@ export function Fil({
                   </div>
                 ) : (
                   <div className="fil-rail">
+                    {/* Like social de la publication = une fleur ; le cœur rouge reste le like dating (double-tap). */}
                     <button
                       type="button"
-                      className={likes.has(e.it.user_id) ? 'on' : ''}
-                      aria-label={t('fil.like')}
-                      aria-pressed={likes.has(e.it.user_id)}
-                      onClick={() => void aimer(e.it)}
+                      className={`fleur${cpt(e.it).jai_like ? ' on' : ''}`}
+                      aria-label={t('fil.flower')}
+                      aria-pressed={cpt(e.it).jai_like}
+                      onClick={() => void likerPost(e.it)}
                     >
-                      <HeartIcon filled={likes.has(e.it.user_id)} size={26} />
+                      <FlowerIcon filled={cpt(e.it).jai_like} size={26} />
+                      <RailN n={cpt(e.it).likes} />
+                    </button>
+                    <button
+                      type="button"
+                      className={commentaires?.it.id === e.it.id ? 'on' : ''}
+                      aria-label={t('fil.comments')}
+                      onClick={() => void ouvrirCommentaires(e.it)}
+                    >
+                      <MsgIcon size={24} />
+                      <RailN n={cpt(e.it).commentaires} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t('fil.gift')}
+                      onClick={() => void ouvrirCadeau(e.it)}
+                    >
+                      <GiftIcon size={24} />
+                      <RailN n={cadeauxDe(e.it).length} />
                     </button>
                     <button
                       type="button"
                       aria-label={t('fil.write')}
                       onClick={() => { setEcrireCible(e.it); setNoteTexte(''); setNoteErr(undefined); }}
                     >
-                      <MsgIcon size={24} />
+                      <SendIcon size={22} />
                     </button>
                     {e.it.kind === 'video' && (
                       <button type="button" aria-label={muet ? t('fil.unmute') : t('fil.mute')} onClick={() => setMuet((m) => !m)}>
                         {muet ? <VolumeOffIcon size={22} /> : <VolumeIcon size={22} />}
                       </button>
                     )}
-                    <button type="button" aria-label={t('fil.report')} onClick={() => setSignal(e.it)}>
+                    <button type="button" aria-label={t('fil.report')} onClick={() => setSignal({ cible_type: 'post', cible_id: e.it.id, user_id: e.it.user_id, prenom: e.it.prenom })}>
                       <FlagIcon size={20} />
                     </button>
                   </div>
@@ -392,6 +638,22 @@ export function Fil({
 
       {typeof document !== 'undefined' && createPortal(
         <>
+          {cadeauPop && (
+            <div className={`fil-cadeau-pop ${cadeauPop.palier}`} aria-hidden="true">
+              {cadeauPop.palier === 'xl' && <span className="fil-cadeau-rays" />}
+              {cadeauPop.palier === 'petit' ? null : <span className="fil-cadeau-halo" />}
+              {ETINCELLES.slice(0, NB_ETINCELLES[cadeauPop.palier]).map((e, i) => (
+                <i key={i} style={{ left: `${e.left}%`, top: `${e.top}%`, width: e.size, height: e.size, animationDelay: `${e.delay}ms` }} />
+              ))}
+              <span className="fil-cadeau-img">
+                {cadeauPop.img
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={cadeauPop.img} alt="" />
+                  : <i>{cadeauPop.emoji}</i>}
+              </span>
+              <b>{cadeauPop.nom}</b>
+            </div>
+          )}
           {info && (
             <div className="fil-info" role="status">
               {info.msg}
@@ -449,10 +711,148 @@ export function Fil({
             </div>
           )}
 
+          {commentaires && (() => {
+            const it = commentaires.it;
+            return (
+              <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t('fil.comments')} onClick={() => setCommentaires(null)}>
+                <div className="fil-feuille-in fil-commentaires" onClick={(ev) => ev.stopPropagation()}>
+                  <div className="fil-comp-tete">
+                    <h2>{t('fil.comments')} · {it.prenom}</h2>
+                    <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={() => setCommentaires(null)}><XIcon size={18} /></button>
+                  </div>
+                  <div className="fil-comm-liste">
+                    {commentaires.liste.length === 0 && <p className="fil-comm-vide">{t('fil.commentNone')}</p>}
+                    {commentaires.liste.map((c) => (
+                      <div key={c.id} className={`fil-comm${c.est_moi ? ' moi' : ''}`}>
+                        <b>{c.est_moi ? t('fil.moi') : c.prenom}</b>
+                        <p>{c.texte}</p>
+                        <div className="fil-comm-actions">
+                          <small>{depuis(c.created_at, t)}</small>
+                          {c.est_moi && (
+                            <button
+                              type="button"
+                              className={suppr === c.id ? 'danger on' : ''}
+                              aria-label={t('fil.commentDel')}
+                              title={suppr === c.id ? t('fil.confirmDel') : t('fil.commentDel')}
+                              onClick={() => (suppr === c.id ? void supprimerCommentaire(c.id, it.id) : setSuppr(c.id))}
+                            >
+                              {suppr === c.id ? <Check size={14} /> : <TrashIcon size={15} />}
+                            </button>
+                          )}
+                          {!c.est_moi && (
+                            <button type="button" aria-label={t('fil.report')} title={t('fil.report')} onClick={() => setSignal({ cible_type: 'commentaire', cible_id: c.id, user_id: c.user_id, prenom: c.prenom })}>
+                              <FlagIcon size={14} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="fil-champ-wrap">
+                    <textarea
+                      value={commentaireTexte}
+                      maxLength={300}
+                      rows={2}
+                      placeholder={t('fil.commentPh')}
+                      aria-label={t('fil.comment')}
+                      onChange={(ev) => setCommentaireTexte(ev.target.value)}
+                    />
+                    <small>{commentaireTexte.length}/300</small>
+                  </div>
+                  <div className="fil-comp-actions">
+                    <button type="button" className="annule" onClick={() => setCommentaires(null)}>{t('fil.cancel')}</button>
+                    <button type="button" className="fil-publier" disabled={commentaireEnvoi || !commentaireTexte.trim()} onClick={() => void envoyerCommentaire(it)}>
+                      <SendIcon size={17} /> {commentaireEnvoi ? t('msg.sending') : t('fil.comment')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {vuesPour && (() => {
+            const v = vues[vuesPour.id] ?? { nb: 0, noms: [] };
+            return (
+              <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t('st.seenBy')} onClick={() => setVuesPour(null)}>
+                <div className="fil-feuille-in" onClick={(ev) => ev.stopPropagation()}>
+                  <div className="fil-comp-tete">
+                    <h2>{t.n('st.viewsN', v.nb)}</h2>
+                    <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={() => setVuesPour(null)}><XIcon size={18} /></button>
+                  </div>
+                  {v.nb === 0 && <p>{t('st.noViews')}</p>}
+                  {v.noms.length > 0 && (
+                    <ul className="fil-vues-liste">
+                      {v.noms.map((n) => <li key={n.id}>{n.prenom}</li>)}
+                    </ul>
+                  )}
+                  {v.nb > 0 && v.noms.length === 0 && <Link className="cta" style={{ height: 46, fontSize: 15 }} href="/abonnement">{t('st.premiumSee')}</Link>}
+                </div>
+              </div>
+            );
+          })()}
+
+          {cadeauCible && (
+            <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t('fil.gift')} onClick={() => setCadeauCible(null)}>
+              <div className="fil-feuille-in" onClick={(ev) => ev.stopPropagation()}>
+                <div className="fil-comp-tete">
+                  <h2>{t('fil.giftTitle', { name: cadeauCible.prenom })}</h2>
+                  <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={() => setCadeauCible(null)}><XIcon size={18} /></button>
+                </div>
+                <SelecteurCadeau catalogue={cadeauCatalogue} choisi={cadeauChoisi} onChoisir={setCadeauChoisi} />
+                <div className="fil-champ-wrap">
+                  <textarea
+                    value={cadeauMsg}
+                    maxLength={120}
+                    rows={2}
+                    placeholder={t('fil.giftPh')}
+                    aria-label={t('fil.giftPh')}
+                    onChange={(ev) => setCadeauMsg(ev.target.value)}
+                  />
+                  <small>{cadeauMsg.length}/120</small>
+                </div>
+                <div className="pastilles" aria-label={t('msg.ideas')}>
+                  <button type="button" className="pastille" onClick={() => setCadeauMsg(t('fil.giftPh2'))}>{t('fil.giftPh2')}</button>
+                  <button type="button" className="pastille" onClick={() => setCadeauMsg(t('fil.giftPh3'))}>{t('fil.giftPh3')}</button>
+                </div>
+                {cadeauErr && (
+                  <div className="alert" role="alert">
+                    {cadeauErr}{' '}
+                    {cadeauErr === t('fil.giftNoBalance') && <button type="button" className="lien-bouton" onClick={() => setRecharge(true)}>{t('fil.giftOk')}</button>}
+                  </div>
+                )}
+                {/* Solde connu : rappelé ici, en rouge si le cadeau choisi le dépasse — et la recharge proposée sur place. */}
+                {soldeLocal !== null && (
+                  <p className={`fil-solde${prixChoisi > soldeLocal ? ' court' : ''}`}>
+                    <WalletIcon size={15} /> {t('fil.balance', { x: montant(soldeLocal) })}
+                    {' '}· {prixChoisi > soldeLocal ? <button type="button" className="lien-bouton" onClick={() => setRecharge(true)}>{t('rc.short', { x: montant(prixChoisi - soldeLocal) })}</button> : <Link href="/moi/portefeuille">{t('fil.giftOk')}</Link>}
+                  </p>
+                )}
+                <p>{t('fil.giftNote', { name: cadeauCible.prenom })}</p>
+                <div className="fil-comp-actions">
+                  <button type="button" className="annule" onClick={() => setCadeauCible(null)}>{t('fil.cancel')}</button>
+                  {prixChoisi > (soldeLocal ?? 0) && soldeLocal !== null
+                    ? <button type="button" className="fil-publier" onClick={() => setRecharge(true)}><WalletIcon size={17} /> {t('fil.giftOk')}</button>
+                    : (
+                      <button
+                        type="button"
+                        className="fil-publier"
+                        disabled={!cadeauChoisi || cadeauEnvoi}
+                        onClick={() => void envoyerCadeau()}
+                      >
+                        <GiftIcon size={17} /> {cadeauChoisi ? t('fil.giftSend', { x: montant(prixChoisi) }) : t('fil.gift')}
+                      </button>
+                    )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {recharge && <FeuilleRecharge manque={prixChoisi > (soldeLocal ?? 0) ? prixChoisi - (soldeLocal ?? 0) : undefined} onClose={() => setRecharge(false)} />}
+
           {signal && (
             <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t('fil.report')} onClick={() => setSignal(null)}>
               <div className="fil-feuille-in" onClick={(ev) => ev.stopPropagation()}>
-                <h2>{t('fil.reportTitle', { name: signal.prenom })}</h2>
+                <h2>{signal.cible_type === 'commentaire' ? t('fil.reportCommentTitle', { name: signal.prenom }) : t('fil.reportTitle', { name: signal.prenom })}</h2>
                 {MOTIFS.map((m) => <button key={m} type="button" onClick={() => void envoyerSignal(m)}>{t(CLE[m])}</button>)}
                 <p>{t('fil.reportNote')}</p>
                 <button type="button" className="annule" onClick={() => setSignal(null)}>{t('fil.cancel')}</button>

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { age as calcAge, dateHeure, nombre, pays, requireAdmin } from '@/lib/admin';
 import { DOCS, GENRE_LABEL, KIND_LABEL, NIVEAU_LABEL, RAISONS_PAR_TYPE, type DocType, type Kind } from '@/lib/verification';
-import { mailSelfieNonRecu, refuser, toutValider, valider } from '../actions';
+import { annulerDemandesVides, mailSelfieNonRecu, refuser, toutValider, valider } from '../actions';
 import { avisIA, type AvisIA } from '@/lib/verification-ai';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
@@ -14,7 +14,8 @@ const MESSAGES: Record<string, string> = {
   rejected: 'Demande refusée.',
   erreur: 'La décision n’a pas pu être enregistrée. Recharge la page et réessaie.',
   sanselement: 'Validation impossible : il n’y a ni fichier ni photo à comparer pour cette demande. Refuse-la avec un motif, ou attends les éléments.',
-  mail: 'Mail envoyé au membre.',
+  mail: 'Mail « vidéo non reçue » envoyé et demande vide annulée : le membre peut recommencer immédiatement.',
+  annulee: 'Demande vide annulée : le membre peut recommencer immédiatement.',
   mailerr: 'Le mail n’a pas pu être envoyé. Vérifie la configuration Resend (clé et domaine).',
 };
 const ORDRE: Kind[] = ['photos', 'selfie', 'document'];
@@ -90,7 +91,7 @@ export default async function Dossier({ params, searchParams }: { params: Promis
           <div className="adm-sp" />
           <form action={mailSelfieNonRecu}>
             <input type="hidden" name="userId" value={userId} />
-            <button className="adm-btn" type="submit" style={{ background: '#fff', color: '#4A0E2E', border: '1px solid #4A0E2E' }}>Envoyer le mail « vidéo non reçue »</button>
+            <button className="adm-btn" type="submit" style={{ background: '#fff', color: '#4A0E2E', border: '1px solid #4A0E2E' }}>Mail « vidéo non reçue » + annuler la demande vide</button>
           </form>
           {ia !== '1' && (
             <Link href={`/admin/verifications/${userId}?ia=1${filtre ? `&kind=${filtre}` : ''}`} className="adm-btn" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', background: '#fff', color: '#4A0E2E', border: '1px solid #4A0E2E' }}>Demander l’avis de l’IA</Link>
@@ -152,7 +153,12 @@ export default async function Dossier({ params, searchParams }: { params: Promis
 
             {kind !== 'photos' && fichiers.length === 0 && (
               <div className="adm-alert" role="alert">
-                Aucun fichier n’a été reçu pour cette demande. Refuse-la avec le motif « Vidéo non reçue » (ou « Document illisible ») : le membre sera prévenu par mail.
+                Aucun fichier n’a été reçu pour cette demande (envoi interrompu côté membre). Deux options : « Refuser » avec le motif « Vidéo non reçue » (le membre reçoit un mail et peut recommencer), ou simplement annuler la demande vide ci-dessous.
+                <form action={annulerDemandesVides} style={{ marginTop: 8 }}>
+                  <input type="hidden" name="userId" value={userId} />
+                  <input type="hidden" name="kind" value={kind} />
+                  <button className="adm-btn ghost sm" type="submit">Annuler cette demande vide</button>
+                </form>
               </div>
             )}
 

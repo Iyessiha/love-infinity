@@ -28,8 +28,8 @@ async function appliquer(supabase: Client, id: string, decision: 'approved' | 'r
   if (decision === 'rejected' && v?.kind === 'photos' && refusees.length) await supabaseAdmin().storage.from('photos').remove(refusees);
   if (v?.user_id) {
     after(() => pousser(v.user_id, 'compte', (l) => (decision === 'approved'
-      ? { titre: 'Love Infinity', corps: l === 'en' ? 'Your profile is verified. Your badge is now visible.' : 'Ton profil est vérifié. Ton badge est maintenant visible.', url: '/moi', tag: 'verif' }
-      : { titre: 'Love Infinity', corps: l === 'en' ? 'Your verification needs another try. Open the app to see why.' : 'Ta vérification n’a pas pu être validée. Ouvre l’app pour voir pourquoi.', url: '/verification', tag: 'verif' }), `verif:${id}`));
+      ? { titre: 'loveinfinity', corps: l === 'en' ? 'Your profile is verified. Your badge is now visible.' : 'Ton profil est vérifié. Ton badge est maintenant visible.', url: '/moi', tag: 'verif' }
+      : { titre: 'loveinfinity', corps: l === 'en' ? 'Your verification needs another try. Open the app to see why.' : 'Ta vérification n’a pas pu être validée. Ouvre l’app pour voir pourquoi.', url: '/verification', tag: 'verif' }), `verif:${id}`));
   }
   const chemins = (fichiers ?? []).map((f) => f.file_path);
   if (chemins.length) await supabase.storage.from('verifications').remove(chemins);
@@ -103,10 +103,23 @@ export async function toutValider(formData: FormData) {
   await suite(supabase, userId, filtre, 'approved');
 }
 
-/** Envoie au membre le mail « vidéo non reçue » (déclenchable depuis son dossier). */
+/** Envoie au membre le mail « vidéo non reçue » et annule sa demande vide (selfie sans fichier) : il peut recommencer tout de suite. */
 export async function mailSelfieNonRecu(formData: FormData) {
   const userId = String(formData.get('userId'));
   await requireAdmin();
   const ok = await emailSelfieNonRecu(userId);
+  await supabaseAdmin().rpc('annuler_demandes_vides', { p_user: userId, p_kind: 'selfie' });
+  revalidatePath('/admin', 'layout');
   redirect(`/admin/verifications/${userId}?m=${ok ? 'mail' : 'mailerr'}`);
+}
+
+/** Annule les demandes vides (aucun fichier reçu) d'un membre : il peut recommencer immédiatement. */
+export async function annulerDemandesVides(formData: FormData) {
+  const userId = String(formData.get('userId'));
+  const kindRaw = String(formData.get('kind') || 'selfie');
+  const kind = kindRaw === 'document' ? 'document' : 'selfie';
+  await requireAdmin();
+  const { error } = await supabaseAdmin().rpc('annuler_demandes_vides', { p_user: userId, p_kind: kind });
+  revalidatePath('/admin', 'layout');
+  redirect(`/admin/verifications/${userId}?m=${error ? 'erreur' : 'annulee'}`);
 }
