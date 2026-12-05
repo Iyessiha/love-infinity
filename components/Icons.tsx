@@ -54,6 +54,12 @@ export const VolumeIcon = ({ size = 22 }: P) => <svg {...s} width={size} height=
 export const VolumeOffIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><path d="M11 5L6 9H3v6h3l5 4V5zM22 9l-6 6M16 9l6 6" /></svg>;
 export const SparklesIcon = ({ size = 26 }: P) => <svg {...s} width={size} height={size}><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15zM5 15l.7 1.8L7.5 17.5l-1.8.7L5 20l-.7-1.8L2.5 17.5l1.8-.7L5 15z" /></svg>;
 export const GiftIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" /></svg>;
+/** Plus : ajouter des crédits (recharge). */
+export const PlusIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 5v14M5 12h14" /></svg>;
+/** Flèche vers le haut : retrait (l'argent sort du portefeuille). */
+export const ArrowUpIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 19V5M5 12l7-7 7 7" /></svg>;
+/** Flèche vers le bas : argent qui entre (gain, recharge confirmée). */
+export const ArrowDownIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 5v14M5 12l7 7 7-7" /></svg>;
 /** Mégaphone : programme ambassadeur. */
 export const MegaphoneIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" /></svg>;
 /** Cloche : centre de notifications de Messages. */
