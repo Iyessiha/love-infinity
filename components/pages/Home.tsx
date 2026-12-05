@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { InstallLanding } from '@/components/InstallLanding';
-import { Check, GiftIcon, HeartIcon, MsgIcon, ShieldIcon, WalletIcon, XIcon, PinIcon } from '@/components/Icons';
+import { BellIcon, Check, GiftIcon, HeartIcon, MsgIcon, ShieldIcon, WalletIcon, XIcon, PinIcon } from '@/components/Icons';
 import { SiteFooter, SiteNav } from '@/components/SiteChrome';
 import { Offres } from '@/components/Offres';
 import { href, tr, type Lang } from '@/lib/i18n';
@@ -41,7 +41,7 @@ export async function Home({ lang }: { lang: Lang }) {
           <SiteNav lang={lang} path="/" />
           <div className="lp2-hero-grille">
             <div className="lp2-hero-txt">
-              <a href="#fil" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('Le Fil, à la TikTok', 'The feed, TikTok-style')}</a>
+              <a href="#matchs" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('On te prévient quand ton match est en ligne', 'We tell you when your match is online')}</a>
               <h1>{t('Ici, tout le monde est vrai.', 'Here, everyone is real.')}</h1>
               <p className="lp2-sous">{t('Photos contrôlées, selfie vidéo, pièce d’identité : notre équipe vérifie chaque profil. Tu rencontres de vraies personnes, sans faux comptes ni arnaques.', 'Photos checked, video selfie, ID: our team verifies every profile. You meet real people, with no fake accounts or scams.')}</p>
               <div className="lp-actions">
@@ -291,7 +291,7 @@ export async function Home({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="mt-bande" aria-labelledby="mt1">
+      <section className="mt-bande" id="matchs" aria-labelledby="mt1">
         <div className="lp-wrap mt-grille">
           <div className="mt-duo" aria-hidden="true">
             <img src={`https://images.unsplash.com/${MEDIA.profils[0].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" />
@@ -299,14 +299,23 @@ export async function Home({ lang }: { lang: Lang }) {
             <img src={`https://images.unsplash.com/${MEDIA.profils[1].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" />
           </div>
           <div>
-            <h2 id="mt1" className="lp2-h2">{t('C’est un match, et la conversation s’ouvre', 'It’s a match, and the conversation opens')}</h2>
+            <h2 id="mt1" className="lp2-h2">{t('C’est un match, et tu sais quand écrire', 'It’s a match, and you know when to write')}</h2>
             <div className="mt-chat">
+              <p className="n"><i aria-hidden="true"><BellIcon size={16} /></i><span><b>Love Infinity · {t('à l’instant', 'now')}</b><small>{t('Awa est en ligne, va lui écrire 💬', 'Awa is online — go say hi 💬')}</small></span></p>
               <p className="a">{t('Ton profil m’a fait sourire. Ta semaine ?', 'Your profile made me smile. How’s your week?')}</p>
               <p className="b">{t('Chargée, mais je cherche un café sympa pour samedi ☕', 'Busy, but I’m looking for a nice café for Saturday ☕')}</p>
+              <p className="g"><img src="/cadeaux/rose-192.webp" alt="" width={44} height={44} loading="lazy" /><span><b>{t('Rose · 500 FCFA', 'Rose · 500 FCFA')}</b><small>{t('« Pour ton sourire 😊 »', '“For your smile 😊”')}</small></span></p>
               <p className="s">{t('📅 Sortie proposée : Café du coin, samedi 16 h', '📅 Outing suggested: Café du coin, Saturday 4 pm')}</p>
             </div>
             <div className="lp-actions" style={{ marginTop: 24 }}><Link href="/inscription" className="lp-btn or">{t('Je crée mon profil', 'Create my profile')}</Link></div>
           </div>
+        </div>
+        <div className="lp-wrap">
+          <ul className="cd-grille mt-atouts">
+            <li><span><MsgIcon size={20} /></span><b>{t('Écris au bon moment', 'Write at the right moment')}</b><small>{t('Dès que l’un de tes matchs se connecte, tu reçois « Awa est en ligne, va lui écrire 💬 ». Un tap ouvre la conversation, au moment où la personne est là.', 'As soon as one of your matches logs in, you get “Awa is online — go say hi 💬”. One tap opens the conversation, while they’re still there.')}</small></li>
+            <li><span><BellIcon size={20} /></span><b>{t('Rien ne se perd, même app fermée', 'Nothing gets lost, even with the app closed')}</b><small>{t('Messages, cadeaux, sorties, matchs qui se connectent : chaque alerte arrive sur ton téléphone et se retrouve dans la cloche 🔔 de Messages. Tu choisis ce que tu veux recevoir.', 'Messages, gifts, outings, matches coming online: every alert reaches your phone and shows up in the 🔔 bell in Messages. You choose what you want to receive.')}</small></li>
+            <li><span><GiftIcon size={20} /></span><b>{t('Un cadeau au cœur de la conversation', 'A gift right in the conversation')}</b><small>{t('Offre un sticker, de 50 à 50 000 FCFA, directement dans la discussion : il s’affiche comme un message, et 80 % du montant arrive sur le portefeuille de l’autre. Un cadeau ne t’achète rien : la réponse reste libre.', 'Send a sticker, from 50 to 50,000 FCFA, right in the chat: it shows as a message, and 80 % of the amount lands in their wallet. A gift buys you nothing: the reply stays free.')}</small></li>
+          </ul>
         </div>
       </section>
 
