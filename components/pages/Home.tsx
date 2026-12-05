@@ -42,17 +42,18 @@ export async function Home({ lang }: { lang: Lang }) {
           <div className="lp2-hero-grille">
             <div className="lp2-hero-txt">
               <a href="#matchs" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('On te prévient quand ton match est en ligne', 'We tell you when your match is online')}</a>
-              <h1>{t('Ici, tout le monde est vrai.', 'Here, everyone is real.')}</h1>
-              <p className="lp2-sous">{t('Photos contrôlées, selfie vidéo, pièce d’identité : notre équipe vérifie chaque profil. Tu rencontres de vraies personnes, sans faux comptes ni arnaques.', 'Photos checked, video selfie, ID: our team verifies every profile. You meet real people, with no fake accounts or scams.')}</p>
+              <h1>{t('Du vrai. Et ça rapporte.', 'Real people. And it pays.')}</h1>
+              <p className="lp2-sous">{t('Des profils vérifiés un par un : pas de faux comptes, pas d’arnaques. On te prévient dès qu’un match se connecte, pour écrire au bon moment. Et les cadeaux qu’on t’envoie arrivent sur ton portefeuille : 80 %, retirables en Mobile Money.', 'Every profile verified by hand: no fake accounts, no scams. We tell you the moment a match comes online, so you write at the right time. And gifts sent to you land in your wallet: 80 %, withdrawable via Mobile Money.')}</p>
               <div className="lp-actions">
                 <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
                 <InstallLanding lang={lang} />
                 <Link href={href(lang, '/comment-ca-marche')} className="lp-lien">{t('Voir comment ça marche', 'See how it works')}</Link>
               </div>
               <ul className="lp2-garanties">
-                <li><Check size={15} /> {t('Gratuit pour commencer', 'Free to start')}</li>
-                <li><Check size={15} /> {t('Nom et numéro privés', 'Name and number private')}</li>
-                <li><Check size={15} /> {t('Mobile Money et carte', 'Mobile Money and card')}</li>
+                <li><Check size={15} /> {t('Gratuit, sans carte bancaire', 'Free, no card needed')}</li>
+                <li><Check size={15} /> {t('5 likes par jour offerts', '5 likes a day, on us')}</li>
+                <li><Check size={15} /> {t('Prévenu·e quand un match est en ligne', 'Alerted when a match is online')}</li>
+                <li><Check size={15} /> {t('80 % des cadeaux reçus, pour toi', '80 % of gifts received, yours')}</li>
               </ul>
             </div>
 
