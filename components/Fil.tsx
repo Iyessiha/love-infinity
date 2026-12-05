@@ -9,7 +9,7 @@ import { SwitchFil } from '@/components/SwitchFil';
 import { PublierFil } from '@/components/PublierFil';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import {
-  Check, ChevronRight, CompassIcon, FlagIcon, FlowerIcon, HeartIcon, MsgIcon, PinIcon,
+  Check, ChevronRight, CompassIcon, EyeIcon, FlagIcon, FlowerIcon, HeartIcon, MsgIcon, PinIcon,
   PlayIcon, SendIcon, ShieldIcon, SparklesIcon, TrashIcon,
   VolumeIcon, VolumeOffIcon, WalletIcon, XIcon, GiftIcon,
 } from '@/components/Icons';
@@ -65,12 +65,15 @@ export function Fil({
   items,
   annonces,
   debut,
+  post,
   peutEcrire = true,
   solde = null,
 }: {
   items: ItemFil[];
   annonces: Annonce[];
   debut?: string;
+  /** Ouvre le Fil directement sur cette publication (depuis « Mes publications »). */
+  post?: string;
   peutEcrire?: boolean;
   /** Solde du portefeuille (FCFA), affiché dans le sélecteur de cadeaux ; `null` si inconnu. */
   solde?: number | null;
@@ -115,6 +118,9 @@ export function Fil({
   // Solde affiché dans le sélecteur de cadeaux : valeur serveur, décrémentée localement après un envoi.
   const [soldeLocal, setSoldeLocal] = useState<number | null>(solde);
   useEffect(() => setSoldeLocal(solde), [solde]);
+  // Vues de mes publications (compteur pour tous, prénoms pour les abonnés — même règle que les stories).
+  const [vues, setVues] = useState<Record<string, { nb: number; noms: { id: string; prenom: string }[] }>>({});
+  const [vuesPour, setVuesPour] = useState<ItemFil | null>(null);
   // Compteurs affichés : valeur serveur (props) jusqu'au premier retour RPC (état local).
   const cpt = (it: ItemFil) => compteurs[it.id] ?? { likes: it.likes ?? 0, commentaires: it.commentaires ?? 0, jai_like: it.jai_like ?? false };
   const cadeauxDe = (it: ItemFil) => cadeauxPost[it.id] ?? it.cadeaux ?? [];
@@ -153,8 +159,8 @@ export function Fil({
   // Arrivée depuis un anneau de story : ouvre le Fil sur la première publication de cet auteur.
   useEffect(() => {
     const el = conteneur.current;
-    if (!el || !debut) return;
-    const idx = visibles.findIndex((e) => e.type === 'story' && e.it.user_id === debut);
+    if (!el || !(debut || post)) return;
+    const idx = visibles.findIndex((e) => e.type === 'story' && (post ? e.it.id === post : e.it.user_id === debut));
     if (idx > 0) { el.scrollTop = idx * el.clientHeight; setActif(idx); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -178,6 +184,17 @@ export function Fil({
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actif, muet, enPause]);
+
+  useEffect(() => {
+    // Compteurs de mes publications chargés d'emblée, puis rafraîchis quand l'une d'elles passe à l'écran.
+    visibles.forEach((e) => { if (e.type === 'story' && e.it.est_moi) void chargerVues(e.it); });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const e = visibles[actif];
+    if (e?.type === 'story' && e.it.est_moi) void chargerVues(e.it);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actif]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -271,6 +288,12 @@ export function Fil({
     if (error) { setCompteurs((c) => ({ ...c, [it.id]: actuel })); return setInfo({ msg: codeEnMessage(error.message, t('c.actionErr')) }); }
     const r = data as unknown as { likes: number; jai_like: boolean };
     setCompteurs((c) => ({ ...c, [it.id]: { likes: r.likes, commentaires: actuel.commentaires, jai_like: r.jai_like } }));
+  }
+
+  async function chargerVues(it: ItemFil) {
+    const { data } = await supabaseBrowser().rpc('vues_story', { p_story: it.id });
+    const l = (data ?? []) as { nb: number; viewer_id: string | null; prenom: string | null }[];
+    setVues((v) => ({ ...v, [it.id]: { nb: Number(l[0]?.nb ?? 0), noms: l.filter((x) => x.viewer_id).map((x) => ({ id: x.viewer_id as string, prenom: x.prenom ?? '' })) } }));
   }
 
   async function ouvrirCommentaires(it: ItemFil) {
@@ -477,6 +500,16 @@ export function Fil({
 
                 {e.it.est_moi ? (
                   <div className="fil-rail">
+                    <button
+                      type="button"
+                      className={vuesPour?.id === e.it.id ? 'on' : ''}
+                      aria-label={t.n('st.viewsN', vues[e.it.id]?.nb ?? 0)}
+                      title={t('st.seenBy')}
+                      onClick={() => { setVuesPour((v) => (v?.id === e.it.id ? null : e.it)); if (!vues[e.it.id]) void chargerVues(e.it); }}
+                    >
+                      <EyeIcon size={24} />
+                      <RailN n={vues[e.it.id]?.nb ?? 0} />
+                    </button>
                     <span className="fil-rail-stat fleur" aria-label={t.n('fil.likesN', cpt(e.it).likes)}><FlowerIcon filled size={24} /><RailN n={cpt(e.it).likes} /></span>
                     <button
                       type="button"
@@ -710,6 +743,27 @@ export function Fil({
                       <SendIcon size={17} /> {commentaireEnvoi ? t('msg.sending') : t('fil.comment')}
                     </button>
                   </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {vuesPour && (() => {
+            const v = vues[vuesPour.id] ?? { nb: 0, noms: [] };
+            return (
+              <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t('st.seenBy')} onClick={() => setVuesPour(null)}>
+                <div className="fil-feuille-in" onClick={(ev) => ev.stopPropagation()}>
+                  <div className="fil-comp-tete">
+                    <h2>{t.n('st.viewsN', v.nb)}</h2>
+                    <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={() => setVuesPour(null)}><XIcon size={18} /></button>
+                  </div>
+                  {v.nb === 0 && <p>{t('st.noViews')}</p>}
+                  {v.noms.length > 0 && (
+                    <ul className="fil-vues-liste">
+                      {v.noms.map((n) => <li key={n.id}>{n.prenom}</li>)}
+                    </ul>
+                  )}
+                  {v.nb > 0 && v.noms.length === 0 && <Link className="cta" style={{ height: 46, fontSize: 15 }} href="/abonnement">{t('st.premiumSee')}</Link>}
                 </div>
               </div>
             );

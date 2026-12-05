@@ -20,8 +20,9 @@ function calculerAge(birthDate: string | null | undefined): number | null {
   return age >= 18 && age <= 100 ? age : null;
 }
 
-export default async function PageFil({ searchParams }: { searchParams: Promise<{ u?: string }> }) {
-  const { u } = await searchParams;
+export default async function PageFil({ searchParams }: { searchParams: Promise<{ u?: string; p?: string }> }) {
+  // `u` : ouvre sur la première publication d'un auteur (anneau de story) ; `p` : sur une publication précise (« Mes publications »).
+  const { u, p } = await searchParams;
   const { supabase, user, profil } = await requireComplet();
   if (profil?.account_status !== 'active') redirect('/decouvrir');
   const adm = supabaseAdmin();
@@ -100,6 +101,7 @@ export default async function PageFil({ searchParams }: { searchParams: Promise<
           items={itemsComplets}
           annonces={(pubs ?? []) as Annonce[]}
           debut={u && /^[0-9a-f-]{36}$/i.test(u) ? u : undefined}
+          post={p && /^[0-9a-f-]{36}$/i.test(p) ? p : undefined}
           peutEcrire={(moi?.verification_level ?? 0) >= 2}
           solde={portefeuille?.solde_xof ?? null}
         />
