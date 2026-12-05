@@ -11,6 +11,15 @@ import { ProfilRail } from '@/components/ProfilRail';
 import { MEDIA } from '@/lib/media';
 import { StickyCta } from '@/components/StickyCta';
 
+/** Les 14 stickers du catalogue (public/cadeaux/<code>-192.webp), du plus petit au plus grand : l'aperçu de la section cadeaux. Mêmes noms et prix que l'app. */
+const CATALOGUE: { code: string; fr: string; en: string; prix: number }[] = [
+  { code: 'etoile', fr: 'Étoile', en: 'Star', prix: 50 }, { code: 'cerises', fr: 'Cerises', en: 'Cherries', prix: 100 }, { code: 'ourson', fr: 'Ourson', en: 'Teddy bear', prix: 250 },
+  { code: 'rose', fr: 'Rose', en: 'Rose', prix: 500 }, { code: 'coeur', fr: 'Cœur', en: 'Heart', prix: 1000 }, { code: 'papillon', fr: 'Papillon', en: 'Butterfly', prix: 1500 },
+  { code: 'bouquet', fr: 'Bouquet', en: 'Bouquet', prix: 2000 }, { code: 'renard', fr: 'Renard', en: 'Fox', prix: 3000 }, { code: 'parfum', fr: 'Parfum', en: 'Perfume', prix: 5000 },
+  { code: 'couronne', fr: 'Couronne', en: 'Crown', prix: 7500 }, { code: 'baleine', fr: 'Baleine galactique', en: 'Galactic whale', prix: 10000 }, { code: 'dragon', fr: 'Dragon galactique', en: 'Galactic dragon', prix: 20000 },
+  { code: 'phenix', fr: 'Phénix', en: 'Phoenix', prix: 30000 }, { code: 'licorne', fr: 'Licorne galactique', en: 'Galactic unicorn', prix: 50000 },
+];
+
 export async function Home({ lang }: { lang: Lang }) {
   const t = tr(lang);
   const tarifs = await lireTarifs();
@@ -41,9 +50,9 @@ export async function Home({ lang }: { lang: Lang }) {
           <SiteNav lang={lang} path="/" />
           <div className="lp2-hero-grille">
             <div className="lp2-hero-txt">
-              <a href="#cadeaux" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('Les cadeaux que tu reçois deviennent un revenu', 'The gifts you receive become income')}</a>
+              <a href="#cadeaux" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('Les cadeaux qu’on t’envoie se retirent en Mobile Money', 'The gifts you receive can be withdrawn via Mobile Money')}</a>
               <h1>{t('Du vrai. Et ça rapporte.', 'Real people. And it pays.')}</h1>
-              <p className="lp2-sous">{t('Les cadeaux qu’on t’envoie arrivent sur ton portefeuille : 80 %, retirables en Mobile Money (Wave, Orange Money, MTN MoMo). Des profils vérifiés un par un — pas de faux comptes, pas d’arnaques. Et on te prévient quand un match se connecte.', 'Gifts sent to you land in your wallet: 80 %, withdrawable via Mobile Money (Wave, Orange Money, MTN MoMo). Every profile verified by hand — no fake accounts, no scams. And we tell you when a match comes online.')}</p>
+              <p className="lp2-sous">{t('Tu viens d’abord pour rencontrer quelqu’un de vrai : des profils vérifiés un par un — pas de faux comptes, pas d’arnaques. Et si tu plais, ça peut rapporter : les cadeaux qu’on t’envoie arrivent sur ton portefeuille, 80 % pour toi, retirables en Mobile Money (Wave, Orange Money, MTN MoMo). Un cadeau met en avant, il n’achète rien. Et on te prévient quand un match se connecte.', 'You come first to meet someone real: profiles verified one by one — no fake accounts, no scams. And if they like you, it can pay: gifts sent to you land in your wallet, 80 % yours, withdrawable via Mobile Money (Wave, Orange Money, MTN MoMo). A gift puts you first, it buys nothing. And we tell you when a match comes online.')}</p>
               <div className="lp-actions">
                 <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
                 <InstallLanding lang={lang} />
@@ -143,8 +152,24 @@ export async function Home({ lang }: { lang: Lang }) {
 
       <section className="cd-section" id="cadeaux" aria-labelledby="cd1">
         <div className="lp-wrap">
+          <span className="cd-pastille"><GiftIcon size={14} /> {t('Catalogue · 14 cadeaux illustrés, de 50 à 50 000 FCFA', 'Catalogue · 14 illustrated gifts, 50 to 50,000 FCFA')}</span>
           <h2 id="cd1" className="lp2-h2">{t('Ici, séduire a de la valeur', 'Here, courting has value')}</h2>
           <p className="lp-intro">{t('Un like peut venir avec un cadeau : de 50 à 50 000 FCFA, payé par Mobile Money, il se transforme en revenu pour la personne qui le reçoit. Visibilité pour l’un, revenu pour l’autre — et jamais une réponse due.', 'A like can come with a gift: 50 to 50,000 FCFA, paid via Mobile Money, it turns into income for the person who receives it. Visibility for one, income for the other — and never a reply owed.')}</p>
+          <div className="cd-vitrine" role="group" aria-label={t('Les cadeaux du catalogue, en aperçu', 'The gift catalogue, a preview')}>
+            <div className="cd-vitrine-masque">
+              <ul className="cd-rail">
+                {[...CATALOGUE, ...CATALOGUE].map((c, i) => (
+                  <li key={`${c.code}-${i}`} className="cd-sticker" aria-hidden={i >= CATALOGUE.length ? true : undefined}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/cadeaux/${c.code}-192.webp`} alt="" width={76} height={76} loading="lazy" decoding="async" />
+                    <b>{lang === 'en' ? c.en : c.fr}</b>
+                    <small>{lang === 'en' ? c.prix.toLocaleString('en-US') : c.prix.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, '\u2009')} FCFA</small>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <p className="cd-vitrine-note">{t('Un avant-goût du catalogue, du plus petit au plus grand : chacun met en avant, aucun n’achète une réponse. Les cadeaux reçus arrivent sur ton portefeuille, 80 % pour toi.', 'A taste of the catalogue, from the smallest to the greatest: each one puts you first, none buys a reply. Gifts you receive land in your wallet, 80 % yours.')}</p>
+          </div>
           <ul className="cd-grille">
             <li><span><GiftIcon size={20} /></span><b>{t('Tu offres', 'You give')}</b><small>{t('Ton like passe en tête de sa file, avec ton cadeau et un mot. Tu es vu avant les autres — sans jamais forcer une réponse.', 'Your like goes to the top of their list, with your gift and a word. You’re seen before the others — without ever forcing a reply.')}</small></li>
             <li><span><WalletIcon size={20} /></span><b>{t('Tu reçois', 'You receive')}</b><small>{t('80 % de chaque cadeau arrive sur ton portefeuille. Tu le retires par Mobile Money (Wave, Orange Money, MTN MoMo, Moov) dès 10 000 FCFA, sous 7 jours, une fois ton identité certifiée.', '80 % of every gift lands in your wallet. Withdraw via Mobile Money (Wave, Orange Money, MTN MoMo, Moov) from 10,000 FCFA, within 7 days, once your identity is verified.')}</small></li>
