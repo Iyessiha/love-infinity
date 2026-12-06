@@ -9,6 +9,7 @@ import { PaiementRetourApp } from '@/components/PaiementRetourApp';
 import { Pixels } from '@/components/Pixels';
 import { lirePixels } from '@/lib/pixels';
 import './globals.css';
+import './video-format.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://loveinfinity.app'),
