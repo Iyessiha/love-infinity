@@ -21,7 +21,7 @@ const LIGNES: Ligne[] = [
   { fr: 'Modifier ou supprimer un message envoyé', en: 'Edit or delete a sent message', gratuit: false, essentiel: false, premium: true },
   { fr: 'Profil mis en avant dans la découverte', en: 'Profile shown first in discovery', gratuit: false, essentiel: false, premium: true },
   { fr: 'Badge Premium sur ton profil', en: 'Premium badge on your profile', gratuit: false, essentiel: false, premium: true },
-  { fr: 'Stories de 24 h (photo, vidéo 10 s, texte)', en: '24-hour Stories (photo, 10 s video, text)', gratuit: '1', essentiel: '5', premium: '10' },
+  { fr: 'Stories de 24 h (photo, vidéo 60 s, texte)', en: '24-hour Stories (photo, 60 s video, text)', gratuit: '1', essentiel: '5', premium: '10' },
   { fr: 'Qui a vu mes stories', en: 'Who viewed my stories', gratuit: false, essentiel: true, premium: true },
 ];
 
