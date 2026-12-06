@@ -4,9 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentType } from 're
 import { BellIcon, CalendarIcon, HeartIcon, MsgIcon, XIcon } from '@/components/Icons';
 import { useT } from '@/components/I18n';
 import { supabaseBrowser } from '@/lib/supabase/client';
-
-/** Événement fenêtre : « des notifications ont changé, recharge la cloche ». */
-export const EVT_NOTIFS = 'li-notifs';
+import { EVT_NOTIFS, prevenirChangement } from '@/lib/compteursNav';
 type Cat = 'messages' | 'likes' | 'sorties' | 'compte';
 type Notif = { id: string; cat: Cat; titre: string; corps: string; url: string | null; icon: string | null; cree_le: string; lue_le: string | null };
 type Icone = ComponentType<{ size?: number }>;
@@ -16,6 +14,7 @@ const ICONE: Record<Cat, Icone> = { messages: MsgIcon, likes: HeartIcon, sorties
  * Cloche de l'en-tête de Messages : le centre de notifications du membre (tout ce que `pousser()` a journalisé,
  * même sans abonnement push). Badge = nombre de non lues ; ouvrir la feuille marque tout comme lu.
  * Se rafraîchit quand le service worker reçoit un push, quand la fenêtre reprend le focus et chaque minute.
+ * Ouvrir la cloche marque tout comme lu et prévient la barre du bas : la pastille de « Messages » disparaît aussitôt.
  */
 export function ClocheNotifs() {
   const t = useT();
@@ -69,7 +68,7 @@ export function ClocheNotifs() {
     setCharge(false);
     // Ouvrir = tout lire ; les pastilles restent affichées jusqu'à la fermeture pour montrer ce qui était nouveau.
     const { data: n } = await sb.rpc('notifications_marquer_lues');
-    if (typeof n === 'number') setNonLus(0);
+    if (typeof n === 'number') { setNonLus(0); prevenirChangement(); }
   }
 
   function quand(iso: string) {

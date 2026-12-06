@@ -8,6 +8,7 @@ import '@/app/membre.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { prevenirChangement } from '@/lib/compteursNav';
 import { useT } from '@/components/I18n';
 import { AUTO } from '@/lib/auto';
 import { FicheProfil } from '@/components/FicheProfil';
@@ -173,6 +174,7 @@ export function Chat({
       void resoudreCadeaux(data as Msg[]);
     }
     await sb.rpc('marquer_lus', { p_match: matchId });
+    prevenirChangement(); // la pastille « Messages » de la barre du bas se met à jour tout de suite
   }, [sb, matchId, chargerReacs, resoudreCadeaux]);
 
   useEffect(() => {

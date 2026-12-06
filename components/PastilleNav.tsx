@@ -1,36 +1,18 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
+import { abonnerCompteurs, pastilleMessages, type Compteurs } from '@/lib/compteursNav';
 
-type Compteurs = { likes: number; non_lus: number };
-const ecouteurs = new Set<(c: Compteurs) => void>();
-let minuteur: ReturnType<typeof setInterval> | undefined;
-
-async function rafraichir() {
-  if (document.visibilityState === 'hidden') return;
-  const { data } = await supabaseBrowser().rpc('compteurs_nav');
-  const c = (data ?? [])[0] as Compteurs | undefined;
-  if (c) ecouteurs.forEach((f) => f({ likes: c.likes ?? 0, non_lus: c.non_lus ?? 0 }));
-}
-
-/** Pastille de la barre du bas : se met à jour toute seule (toutes les 30 s et au retour sur l'application). */
-export function PastilleNav({ quoi, initial }: { quoi: keyof Compteurs; initial: number }) {
+/**
+ * Pastille de la barre du bas : likes reçus, ou « Messages » (conversations non lues + notifications non lues de la
+ * cloche). Se met à jour toute seule : toutes les 30 s, au retour sur l'application, dès qu'un push arrive et dès
+ * que la cloche ou une conversation est ouverte (lib/compteursNav.ts).
+ */
+export function PastilleNav({ quoi, initial }: { quoi: 'likes' | 'messages'; initial: number }) {
   const t = useT();
   const [n, setN] = useState(initial);
   useEffect(() => setN(initial), [initial]);
-  useEffect(() => {
-    const f = (c: Compteurs) => setN(c[quoi]);
-    ecouteurs.add(f);
-    if (!minuteur) {
-      minuteur = setInterval(() => void rafraichir(), 30000);
-      document.addEventListener('visibilitychange', () => void rafraichir());
-    }
-    return () => {
-      ecouteurs.delete(f);
-      if (!ecouteurs.size && minuteur) { clearInterval(minuteur); minuteur = undefined; }
-    };
-  }, [quoi]);
+  useEffect(() => abonnerCompteurs((c: Compteurs) => setN(quoi === 'likes' ? c.likes : pastilleMessages(c))), [quoi]);
   if (n <= 0) return null;
   return <span className="pt" aria-label={t('nav.badge', { n })}>{n > 9 ? '9+' : n}</span>;
 }
