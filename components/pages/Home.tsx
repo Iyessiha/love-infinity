@@ -280,9 +280,9 @@ export async function Home({ lang }: { lang: Lang }) {
             </article>
             <article className="b">
               <h3>{t('Stories de 24 h', '24-hour Stories')}</h3>
-              <p>{t('Montre ton quotidien en photo, en vidéo de 10 s ou en texte. Ça disparaît tout seul.', 'Share your day in a photo, a 10 s video or text. It disappears on its own.')}</p>
+              <p>{t('Montre ton quotidien en photo, en vidéo de 60 s ou en texte. Ça disparaît tout seul.', 'Share your day in a photo, a 60 s video or text. It disappears on its own.')}</p>
               <div className="lp2-stories">
-                {[[0, 'Awa', '🍲'], [1, 'Éric', '▶ 10 s'], [2, 'Camille', '☕'], [4, 'Fatou', '📷']].map(([i, n, b]) => (
+                {[[0, 'Awa', '🍲'], [1, 'Éric', '▶ 60 s'], [2, 'Camille', '☕'], [4, 'Fatou', '📷']].map(([i, n, b]) => (
                   <figure key={String(n)}>
                     <span className="st-anneau"><img src={`https://images.unsplash.com/${MEDIA.profils[i as number].id}?auto=format&fit=crop&crop=faces,top&w=140&h=140&q=70`} alt="" width={70} height={70} loading="lazy" /><em>{b}</em></span>
                     <figcaption>{n}</figcaption>

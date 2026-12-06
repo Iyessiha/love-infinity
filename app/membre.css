@@ -1750,7 +1750,16 @@ button.pub-stat:hover,button.pub-stat.on{border-color:var(--or)}
 .pw-hist li b{font:800 14px Nunito,sans-serif;color:#2B1B22}
 .pw-hist-g{display:flex;align-items:center;gap:10px;min-width:0}
 .pw-hist-g>span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.pw-hist-ico{width:32px;height:32px;object-fit:contain;flex:none;font-style:normal;font-size:24px;line-height:32px;text-align:center}
+.pw-hist-ico.pw-cadeau-visuel{width:32px;height:32px}
+/* Aperçus de cadeaux (catalogue dans « recharges », cadeaux reçus dans « gains ») : rangée défilante, visuels protégés */
+.pw-cadeaux{display:flex;gap:10px;overflow-x:auto;padding:10px 12px;border-radius:16px;background:#FBF6EE;border:1px solid #EFE3D8;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.pw-cadeaux.recus{background:#F2FAF5;border-color:#CDE8D8}
+.pw-cadeau{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:64px}
+.pw-cadeau-visuel{display:grid;place-items:center;flex:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.pw-cadeau-visuel img{display:block;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.pw-cadeau-visuel i{font-style:normal;font-size:24px;line-height:1}
+.pw-cadeau small{font:800 11.5px Nunito,sans-serif;color:#5E4A53;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pw-cadeaux.recus .pw-cadeau small{color:#2F7D4F}
 .pw-hist small{color:#8A7079;font-size:12px;font-weight:700}
 .pw-montant-l{font:800 15px Nunito,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pw-montant-l.pos{color:#2E9A66}

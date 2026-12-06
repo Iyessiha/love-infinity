@@ -6,8 +6,9 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { useMontant } from '@/components/Devise';
 import { ArrowDownIcon, ArrowUpIcon, Check, ChevronRight, GiftIcon, MegaphoneIcon, PlusIcon, ShieldIcon, WalletIcon } from '@/components/Icons';
-import { AIDE_METHODE, MONTANTS_RECHARGE, formatXof, iconeCadeau, imageCadeau, methodesPour, nomMethode, type MethodeRetrait } from '@/lib/cadeaux';
-import { fixerSolde } from '@/lib/portefeuilleClient';
+import { AIDE_METHODE, MONTANTS_RECHARGE, formatXof, methodesPour, nomMethode, type CadeauCatalogue, type MethodeRetrait } from '@/lib/cadeaux';
+import { chargerCatalogue, fixerSolde } from '@/lib/portefeuilleClient';
+import { VignetteCadeau, bloquerClicDroit } from '@/components/CadeauProtege';
 
 export type ParamsPortefeuille = { retrait_min_xof: number; retrait_delai_jours: number; retrait_niveau: number };
 export type RetraitRow = { id: string; montant_xof: number; methode: string; coordonnees: string; statut: 'en_attente' | 'valide' | 'refuse'; echeance_le: string; traite_le: string | null; motif_refus: string | null; cree_le: string };
@@ -21,8 +22,9 @@ const CATEGORIE: Record<string, Filtre> = { recharge: 'recharge', cadeau_envoye:
 
 /**
  * Portefeuille, en deux compartiments bien séparés :
- *  • **Mes recharges** — l'argent que le membre met sur son compte (crédits) pour offrir des cadeaux ; bouton « Recharger mes crédits » (GeniusPay).
- *  • **Mes gains** — l'argent qu'il a gagné (80 % des cadeaux reçus), retirable par Mobile Money une fois l'identité certifiée ; retraits en cours et passés.
+ *  • **Mes recharges** — l'argent que le membre met sur son compte (crédits) pour offrir des cadeaux ; bouton « Recharger mes crédits » (GeniusPay), puis un aperçu du catalogue (ce que les crédits permettent d'offrir).
+ *  • **Mes gains** — l'argent qu'il a gagné (80 % des cadeaux reçus), retirable par Mobile Money une fois l'identité certifiée ; aperçu des derniers cadeaux reçus, retraits en cours et passés.
+ * Les visuels de cadeaux (aperçus comme historique) sont affichés via <VignetteCadeau> : clic droit, glisser-déposer et appui long bloqués.
  * Puis l'historique complet, filtrable. Montants affichés dans la devise des réglages ; les montants payés (recharge, retrait) restent en FCFA.
  */
 export function Portefeuille({
@@ -45,6 +47,13 @@ export function Portefeuille({
   const [okRetrait, setOkRetrait] = useState(false);
   const [retraitOuvert, setRetraitOuvert] = useState(false);
   const [filtre, setFiltre] = useState<Filtre>('tout');
+  // Aperçu du catalogue (cache partagé de portefeuilleClient : déjà chargé sur la plupart des écrans).
+  const [catalogue, setCatalogue] = useState<CadeauCatalogue[]>([]);
+  useEffect(() => {
+    let vivant = true;
+    chargerCatalogue().then((c) => { if (vivant) setCatalogue(c); }).catch(() => undefined);
+    return () => { vivant = false; };
+  }, []);
   const methodes = methodesPour(pays);
   const enCours = retraits.find((r) => r.statut === 'en_attente');
   const certifie = niveau >= params.retrait_niveau;
@@ -91,6 +100,9 @@ export function Portefeuille({
   const date = (d: string) => t.date(d, { day: 'numeric', month: 'short', year: 'numeric' });
   const heure = (d: string) => t.date(d, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const historique = useMemo(() => (filtre === 'tout' ? mouvements : mouvements.filter((m) => CATEGORIE[m.type] === filtre)), [filtre, mouvements]);
+  // Derniers cadeaux reçus (80 % de leur valeur est arrivée sur le solde) : l'aperçu du compartiment « gains ».
+  const cadeauxRecus = useMemo(() => mouvements.filter((m) => m.type === 'cadeau_recu').slice(0, 12), [mouvements]);
+  const nomDuCadeau = (icone: string | null | undefined) => catalogue.find((c) => c.icone === icone)?.nom;
   const nbPar = (f: Filtre) => (f === 'tout' ? mouvements.length : mouvements.filter((m) => CATEGORIE[m.type] === f).length);
   const libelle = (m: MouvementRow) => { const k = `pw.t.${m.type}`; const trad = t(k); return trad === k ? (m.libelle ?? m.type) : trad; };
 
@@ -130,6 +142,19 @@ export function Portefeuille({
             <span>{rechargeEnvoi ? t('msg.sending') : t('pw.topupGo')}</span>
             <small>{formatXof(choix)} FCFA · {t('pw.payVia')}</small>
           </button>
+          <h3 className="pw-sous-titre">{t('pw.offer')}</h3>
+          {catalogue.length === 0
+            ? <p className="small pw-none">{t('pw.none')}</p>
+            : (
+              <div className="pw-cadeaux" role="list" aria-label={t('pw.offer')} onContextMenu={bloquerClicDroit}>
+                {catalogue.map((c) => (
+                  <div key={c.id} className="pw-cadeau" role="listitem" aria-label={`${c.nom} · ${formatXof(c.prix_xof)} FCFA`} title={c.nom}>
+                    <VignetteCadeau code={c.icone} px={48} />
+                    <small>{formatXof(c.prix_xof)}</small>
+                  </div>
+                ))}
+              </div>
+            )}
           <h3 className="pw-sous-titre">{t('pw.lastRecharges')}</h3>
           {recharges.length === 0
             ? <p className="small pw-none">{t('pw.none')}</p>
@@ -208,6 +233,20 @@ export function Portefeuille({
             </Link>
           )}
 
+          <h3 className="pw-sous-titre">{t('pw.giftsReceived')}</h3>
+          {cadeauxRecus.length === 0
+            ? <p className="small pw-none">{t('pw.giftsReceivedEmpty')}</p>
+            : (
+              <div className="pw-cadeaux recus" role="list" aria-label={t('pw.giftsReceived')} onContextMenu={bloquerClicDroit}>
+                {cadeauxRecus.map((m, i) => (
+                  <div key={`${m.cree_le}-${i}`} className="pw-cadeau" role="listitem" aria-label={`+${xof(m.montant_xof)}`} title={nomDuCadeau(m.icone)}>
+                    <VignetteCadeau code={m.icone} px={56} />
+                    <small>+{xof(m.montant_xof)}</small>
+                  </div>
+                ))}
+              </div>
+            )}
+
           <h3 className="pw-sous-titre">{t('pw.lastRetraits')}</h3>
           {retraits.length === 0
             ? <p className="small pw-none">{t('pw.none')}</p>
@@ -244,12 +283,7 @@ export function Portefeuille({
             {historique.map((m, i) => (
               <li key={`${m.cree_le}-${i}`}>
                 <span className="pw-hist-g">
-                  {m.icone && (
-                    imageCadeau(m.icone)
-                      // eslint-disable-next-line @next/next/no-img-element
-                      ? <img className="pw-hist-ico" src={imageCadeau(m.icone)} alt="" width={32} height={32} />
-                      : <i className="pw-hist-ico" aria-hidden="true">{iconeCadeau(m.icone)}</i>
-                  )}
+                  {m.icone && <VignetteCadeau code={m.icone} px={32} className="pw-hist-ico" />}
                   <span>
                     <b>{libelle(m)}</b>
                     <small>{heure(m.cree_le)}{m.solde_apres_xof !== null ? ` · ${t('pw.balance')} ${xof(m.solde_apres_xof)}` : ''}</small>
