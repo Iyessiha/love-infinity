@@ -4,25 +4,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
+import { MAX_VIDEO, extVideo, preparerVideo } from '@/lib/video';
 
 export type StoryItem = { id: string; url: string; created_at: string; kind: 'photo' | 'video' | 'texte'; texte?: string | null; fond?: number; path?: string | null; destination?: 'story' | 'fil'; legende?: string | null };
 export type StoryGroup = { user_id: string; prenom: string; est_moi: boolean; items: StoryItem[] };
 
 /** Réduit la photo à 1080 px max, en JPEG : stockage léger et envoi rapide. */
-export const MAX_VIDEO = 12 * 1024 * 1024;
-export const DUREE_MAX = 10.5;
-
-export function dureeVideo(f: File): Promise<number> {
-  return new Promise((ok, ko) => {
-    const v = document.createElement('video');
-    const u = URL.createObjectURL(f);
-    v.preload = 'metadata';
-    v.onloadedmetadata = () => { URL.revokeObjectURL(u); ok(v.duration); };
-    v.onerror = () => { URL.revokeObjectURL(u); ko(new Error('video')); };
-    v.src = u;
-  });
-}
-
 export async function reduire(f: File): Promise<Blob> {
   const bmp = await createImageBitmap(f);
   const k = Math.min(1, 1080 / Math.max(bmp.width, bmp.height));
@@ -44,6 +31,8 @@ export function Stories({ groupes, peutReagir = true }: { groupes: StoryGroup[];
   const [ouvert, setOuvert] = useState<{ g: number; i: number } | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string>();
+  // Vidéo trop longue ou trop lourde : découpage/ré-encodage dans le navigateur, avec la progression.
+  const [decoupe, setDecoupe] = useState<number | null>(null);
   // Les anneaux ne montrent que les vraies stories (24 h) ; les posts du Fil n'y apparaissent pas.
   const groupesStories = groupes
     .map((g) => ({ ...g, items: g.items.filter((x) => (x.destination ?? 'story') === 'story') }))
@@ -55,27 +44,33 @@ export function Stories({ groupes, peutReagir = true }: { groupes: StoryGroup[];
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f) return;
-    setEnvoi(true); setErreur(undefined);
+    setEnvoi(true); setErreur(undefined); setDecoupe(null);
     try {
       const sb = supabaseBrowser();
       const { data: { user } } = await sb.auth.getUser();
       if (!user) return router.push('/connexion');
       const video = f.type.startsWith('video/');
+      // Vidéo : jusqu'à 60 s (au-delà, on publie les 60 premières secondes) et 50 Mo au plus après préparation.
+      let media: Blob = f;
+      let typeMedia = f.type;
       if (video) {
-        if (f.size > MAX_VIDEO) return setErreur(t('st.errBig'));
-        if ((await dureeVideo(f)) > DUREE_MAX) return setErreur(t('st.errLong'));
+        const prete = await preparerVideo(f, (r) => setDecoupe(r));
+        if ('erreur' in prete) return setErreur(t(prete.erreur));
+        media = prete.blob;
+        typeMedia = prete.blob.type || f.type;
+        if (media.size > MAX_VIDEO) return setErreur(t('st.errBig'));
       }
       const bucket = video ? 'clips' : 'photos';
-      const ext = video ? (f.type === 'video/webm' ? 'webm' : f.type === 'video/quicktime' ? 'mov' : 'mp4') : 'jpg';
+      const ext = video ? extVideo(typeMedia) : 'jpg';
       const path = `${user.id}/stories/${crypto.randomUUID()}.${ext}`;
-      const up = await sb.storage.from(bucket).upload(path, video ? f : await reduire(f), { contentType: video ? f.type : 'image/jpeg' });
+      const up = await sb.storage.from(bucket).upload(path, video ? media : await reduire(f), { contentType: video ? typeMedia : 'image/jpeg' });
       if (up.error) throw up.error;
       const { error } = await sb.rpc('ajouter_story', { p_path: path, p_kind: video ? 'video' : 'photo' });
       if (error) {
         await sb.storage.from(bucket).remove([path]);
         setErreur(error.message.includes('limite_stories') ? t('st.limit') : t('st.err'));
       } else router.refresh();
-    } catch { setErreur(t('st.err')); } finally { setEnvoi(false); }
+    } catch { setErreur(t('st.err')); } finally { setEnvoi(false); setDecoupe(null); }
   }
 
   async function supprimer(it: StoryItem) {
@@ -184,7 +179,7 @@ export function Stories({ groupes, peutReagir = true }: { groupes: StoryGroup[];
           </button>
           <button type="button" className="st-plus" aria-label={t('st.addP')} onClick={() => setChoix(true)} disabled={envoi}>{envoi ? '…' : '+'}</button>
           <input ref={fichier} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden onChange={ajouter} disabled={envoi} />
-          <small>{envoi ? t('st.sending') : t('st.add')}</small>
+          <small>{envoi ? (decoupe === null ? t('st.sending') : t('st.trimming', { p: Math.round(decoupe * 100) })) : t('st.add')}</small>
         </div>
         {autres.map((a) => (
           <div className="st-item" key={a.user_id}>

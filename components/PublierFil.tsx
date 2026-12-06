@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { ImageIcon, XIcon } from '@/components/Icons';
-import { MAX_VIDEO, DUREE_MAX, dureeVideo, reduire } from '@/components/Stories';
+import { reduire } from '@/components/Stories';
+import { MAX_VIDEO, extVideo, preparerVideo } from '@/lib/video';
 
 const FONDS = [0, 1, 2, 3, 4, 5] as const;
 
@@ -32,6 +33,8 @@ export function PublierFil({
   const [fond, setFond] = useState<number>(0);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string>();
+  // Vidéo trop longue ou trop lourde : découpage/ré-encodage dans le navigateur, avec la progression.
+  const [decoupe, setDecoupe] = useState<number | null>(null);
   const champ = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -65,20 +68,26 @@ export function PublierFil({
 
   async function publierMedia() {
     if (!fichier) return;
-    setEnvoi(true); setErreur(undefined);
+    setEnvoi(true); setErreur(undefined); setDecoupe(null);
     try {
       const sb = supabaseBrowser();
       const { data: { user } } = await sb.auth.getUser();
       if (!user) return router.push('/connexion');
       const video = fichier.type.startsWith('video/');
+      // Vidéo : jusqu'à 60 s (au-delà, on publie les 60 premières secondes) et 50 Mo au plus après préparation.
+      let media: Blob = fichier;
+      let typeMedia = fichier.type;
       if (video) {
-        if (fichier.size > MAX_VIDEO) return setErreur(t('st.errBig'));
-        if ((await dureeVideo(fichier)) > DUREE_MAX) return setErreur(t('st.errLong'));
+        const prete = await preparerVideo(fichier, (r) => setDecoupe(r));
+        if ('erreur' in prete) return setErreur(t(prete.erreur));
+        media = prete.blob;
+        typeMedia = prete.blob.type || fichier.type;
+        if (media.size > MAX_VIDEO) return setErreur(t('st.errBig'));
       }
       const bucket = video ? 'clips' : 'photos';
-      const ext = video ? (fichier.type === 'video/webm' ? 'webm' : fichier.type === 'video/quicktime' ? 'mov' : 'mp4') : 'jpg';
+      const ext = video ? extVideo(typeMedia) : 'jpg';
       const path = `${user.id}/${dest === 'story' ? 'stories' : 'fil'}/${crypto.randomUUID()}.${ext}`;
-      const up = await sb.storage.from(bucket).upload(path, video ? fichier : await reduire(fichier), { contentType: video ? fichier.type : 'image/jpeg' });
+      const up = await sb.storage.from(bucket).upload(path, video ? media : await reduire(fichier), { contentType: video ? typeMedia : 'image/jpeg' });
       if (up.error) throw up.error;
       // Même RPC que l'anneau « + » du rail pour une story ; même RPC que le Fil historique pour un post.
       const { error } = dest === 'story'
@@ -96,7 +105,7 @@ export function PublierFil({
       setLegende('');
       setDest('fil');
       router.refresh();
-    } catch { setErreur(t('fil.postErr')); } finally { setEnvoi(false); }
+    } catch { setErreur(t('fil.postErr')); } finally { setEnvoi(false); setDecoupe(null); }
   }
 
   async function publierTexte() {
@@ -254,7 +263,7 @@ export function PublierFil({
                 disabled={!peutPublier || envoi}
                 onClick={() => void (mode === 'media' ? publierMedia() : publierTexte())}
               >
-                {envoi ? t('st.sending') : t('fil.postPublish')}
+                {envoi ? (decoupe === null ? t('st.sending') : t('st.trimming', { p: Math.round(decoupe * 100) })) : t('fil.postPublish')}
               </button>
             </div>
           </div>
