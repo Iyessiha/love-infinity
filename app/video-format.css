@@ -1,8 +1,11 @@
-/* Vidéos du Fil, des stories et des annonces : le fichier s'affiche en entier, dans son format d'origine
-   (portrait, carré ou paysage). Pas de recadrage ni de zoom ; les bandes restantes restent noires. */
+/* Médias du Fil, des stories et des annonces : le fichier s'affiche en entier, dans son format d'origine
+   (portrait, carré ou paysage) — vidéos comme photos, mêmes réglages. Pas de recadrage ni de zoom ;
+   les bandes restantes restent noires. Sélecteurs en enfant direct : avatars, stickers et pastilles ne sont pas concernés. */
 .fil video,
 .fil-item video,
-.st-view video {
+.st-view video,
+.fil-item > img,
+.st-view > img {
   object-fit: contain !important;
   background: #000;
   width: 100% !important;

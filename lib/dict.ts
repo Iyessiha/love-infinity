@@ -9,6 +9,7 @@ export const D: Record<string, [string, string]> = {
   'c.save': ['Enregistrer', 'Save'],
   'c.optional': ['facultatif', 'optional'],
   'c.netErr': ['Connexion impossible. Réessaie.', 'Can’t connect. Try again.'],
+  'c.loading': ['Chargement…', 'Loading…'],
   'c.actionErr': ['Action impossible. Réessaie.', 'Couldn’t do that. Try again.'],
   'c.reportLimit': ['Limite de signalements atteinte pour aujourd’hui.', 'You’ve reached today’s report limit.'],
   'lang.label': ['Langue', 'Language'],
@@ -248,8 +249,14 @@ export const D: Record<string, [string, string]> = {
   // Mon profil
   'me.title': ['Mon profil', 'My profile'],
   'moi.tabsAria': ['Sections du profil', 'Profile sections'],
-  'moi.tabProfil': ['Mon profil', 'My profile'],
-  'moi.tabConfiance': ['Offre & Confiance', 'Plan & Trust'],
+  'moi.tabProfil': ['Profil', 'Profile'],
+  'moi.tabVisibilite': ['Visibilité', 'Visibility'],
+  'moi.tabGains': ['Gains', 'Earnings'],
+  'moi.quick': ['Actions du profil', 'Profile actions'],
+  'moi.secApp': ['L’application', 'The app'],
+  'me.editShort': ['Modifier', 'Edit'],
+  'me.previewShort': ['Aperçu', 'Preview'],
+  'me.postsShort': ['Publications', 'Posts'],
   'ref.badge': ['Cercle de Confiance', 'Trusted Circle'],
   'ref.title': ['Invite tes amis, gagne 7 jours Essentiel', 'Invite friends, earn 7 days Essential'],
   'ref.sub': ['Pour chaque ami(e) qui valide son Selfie, vous recevez tous les deux 7 jours Essentiel offerts.', 'For every friend who verifies their Selfie, you both get 7 free days of Essential.'],
@@ -1117,6 +1124,10 @@ D['nav.feed'] = ['Fil', 'Feed'];
 D['fil.del'] = ['Supprimer (touche encore pour confirmer)', 'Delete (tap again to confirm)'];
 D['fil.post'] = ['Publier sur le Fil', 'Post to the feed'];
 D['fil.postTitle'] = ['Publier sur le Fil', 'Post to the feed'];
+// Bouton « Partager » du Fil : lien d'invitation personnel + pitch de l'app (partage natif, sinon lien copié)
+D['fil.share'] = ['Partager', 'Share'];
+D['fil.shareText'] = ['Du vrai. Et ça rapporte. — Des profils vérifiés un par un, pas de faux comptes ; 80 % des cadeaux reçus vont sur ton portefeuille, retirables en Mobile Money. Rejoins-moi sur loveinfinity :', 'Real people. And it pays. — Profiles verified one by one, no fake accounts; 80 % of the gifts you receive land in your wallet, withdrawable via Mobile Money. Join me on loveinfinity:'];
+D['fil.shareCopied'] = ['Lien d’invitation copié : colle-le où tu veux.', 'Invite link copied: paste it anywhere.'];
 D['fil.postHint'] = ['Photo ou vidéo de 60 secondes max (au-delà, on publie les 60 premières), visible 7 jours sur le Fil (contrairement à une story de 24 h).', 'Photo or video up to 60 seconds (beyond that, the first 60 are posted), visible for 7 days on the feed (unlike a 24-hour story).'];
 D['fil.postFile'] = ['▣ Choisir une photo ou une vidéo', '▣ Choose a photo or video'];
 D['fil.postCaption'] = ['Légende (facultatif, 150 caractères)', 'Caption (optional, 150 characters)'];
@@ -1360,8 +1371,6 @@ D['jeu.q.qualite'] = ['La qualité qui te touche le plus chez quelqu’un ?', 'T
 D['jeu.q.dimanche'] = ['Plutôt grasse matinée cocooning ou escapade improvisée ?', 'Cozy slow morning or spontaneous weekend trip?'];
 
 // ── Espace /moi en 2 onglets & Cercle de Confiance (Parrainage) ──
-D['moi.tabProfile'] = ['Mon profil', 'My profile'];
-D['moi.tabTrust'] = ['Offre & Confiance', 'Plan & Trust'];
 D['par.title'] = ['Cercle de Confiance · +7 jours offerts', 'Circle of Trust · +7 free days'];
 D['par.sub'] = ['Invite un(e) ami(e) célibataire sérieux(se) : dès que son selfie est vérifié, vous recevez chacun 7 jours d’Essentiel offerts.', 'Invite a serious single friend: as soon as their selfie is verified, you both get 7 free days of Essential.'];
 D['par.codeLabel'] = ['Ton code personnel', 'Your personal code'];
@@ -1406,6 +1415,43 @@ D['fil.giftFrom'] = ['un cadeau de {name}', 'a gift from {name}'];
 D['fil.giftsN'] = ['cadeau', 'gift'];
 D['fil.giftsN.1'] = ['{n} cadeau', '{n} gift'];
 D['fil.giftsN.n'] = ['{n} cadeaux', '{n} gifts'];
+// Cadeau reçu en direct sur le Fil (Realtime) : grand effet sur la publication à l'écran, sinon toast.
+D['fil.giftReceivedToast'] = ['{name} t’a envoyé {gift} · +{x}', '{name} sent you {gift} · +{x}'];
+D['fil.giftReceivedFrom'] = ['de {name}', 'from {name}'];
+D['fil.walletNow'] = ['Ton solde : {x}', 'Your balance: {x}'];
+D['fil.someone'] = ['Quelqu’un', 'Someone'];
+// Pastille « N nouvelles publications » en haut du Fil.
+D['fil.newPosts.1'] = ['1 nouvelle publication', '1 new post'];
+D['fil.newPosts.n'] = ['{n} nouvelles publications', '{n} new posts'];
+D['fil.see'] = ['Voir', 'See'];
+// Lot B : onglets du Fil, carte « Aujourd'hui » (sondage express, défi du jour, top de la semaine), Fil vide avec idées.
+D['fil.tabs'] = ['Tri du Fil', 'Feed order'];
+D['fil.tabPourtoi'] = ['Pour toi', 'For you'];
+D['fil.tabPres'] = ['Près de moi', 'Near me'];
+D['fil.tabNouveautes'] = ['Nouveautés', 'New faces'];
+D['fil.tabNouveautesHint'] = ['Membres inscrits depuis moins de 14 jours', 'Members who joined in the last 14 days'];
+D['fil.tabVidePres'] = ['Personne près de toi pour l’instant', 'No one near you yet'];
+D['fil.tabVidePresText'] = ['Dès qu’un membre de ta ville ou de ton pays publie, sa publication arrive ici.', 'As soon as a member from your town or country posts, it shows up here.'];
+D['fil.tabVideNouveautes'] = ['Aucun nouveau membre ces 14 jours', 'No new members in the last 14 days'];
+D['fil.tabVideNouveautesText'] = ['Les nouveaux inscrits apparaissent ici pendant deux semaines.', 'New members show up here for two weeks.'];
+D['fil.tabVideCta'] = ['Voir « Pour toi »', 'See “For you”'];
+D['fil.emptyIdeas'] = ['Idées pour te lancer', 'Ideas to get started'];
+D['fil.emptyIdeasHint'] = ['Touche une idée : la phrase est déjà commencée, tu n’as qu’à la finir.', 'Tap an idea — the sentence is started, just finish it.'];
+D['fil.auj'] = ['Aujourd’hui', 'Today'];
+D['fil.sondage'] = ['Sondage express', 'Quick poll'];
+D['fil.sondageHint'] = ['Un tap pour voter, puis tu vois les résultats.', 'One tap to vote, then you see the results.'];
+D['fil.sondageN.1'] = ['{n} réponse', '{n} answer'];
+D['fil.sondageN.n'] = ['{n} réponses', '{n} answers'];
+D['fil.defi'] = ['Défi du jour', 'Daily challenge'];
+D['fil.defiGo'] = ['Participer', 'Join in'];
+D['fil.defiHint'] = ['Réponds en une phrase : ça se publie sur ton profil.', 'Answer in one line — it posts to your profile.'];
+D['fil.top'] = ['Top de la semaine', 'Top of the week'];
+D['fil.topHint'] = ['Parmi les publications affichées : fleurs et cadeaux reçus.', 'Among the posts shown: flowers and gifts received.'];
+D['fil.topVide'] = ['Pas encore de fleur cette semaine.', 'No flowers yet this week.'];
+D['fil.seePost'] = ['Voir la publication de {name}', 'See {name}’s post'];
+// Réactions rapides sur la fleur (appui maintenu + glissé).
+D['fil.reactHint'] = ['Appuie sur la fleur et glisse vers un emoji', 'Press the flower and slide to an emoji'];
+D['fil.reactSlide'] = ['Glisse vers un emoji', 'Slide to an emoji'];
 D['fil.giftNoBalance'] = ['Solde insuffisant. Recharge ton portefeuille pour offrir un cadeau.', 'Not enough balance. Top up your wallet to send a gift.'];
 D['fil.giftNoBalance2'] = ['Solde insuffisant pour ce cadeau.', 'Not enough balance for this gift.'];
 D['fil.giftOk'] = ['Recharger', 'Top up'];

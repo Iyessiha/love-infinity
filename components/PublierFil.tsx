@@ -14,14 +14,24 @@ const FONDS = [0, 1, 2, 3, 4, 5] as const;
 export function PublierFil({
   ouvertExterne = false,
   onFermerExterne,
+  prefill = null,
 }: {
   ouvertExterne?: boolean;
   onFermerExterne?: () => void;
+  /** Ouvre directement en mode texte avec une phrase déjà commencée (défi du jour, idée du Fil vide). */
+  prefill?: { texte: string } | null;
 } = {}) {
   const t = useT();
   const router = useRouter();
   const [ouvertLocal, setOuvertLocal] = useState(false);
   const ouvert = ouvertLocal || ouvertExterne;
+  // Le pré-remplissage s'applique à chaque ouverture demandée avec un nouvel objet `prefill`.
+  useEffect(() => {
+    if (!ouvert || !prefill) return;
+    setMode('texte');
+    setTexte(prefill.texte);
+    setErreur(undefined);
+  }, [ouvert, prefill]);
 
   const [mode, setMode] = useState<'media' | 'texte'>('media');
   // Format choisi explicitement pour un média : post du Fil (7 j, avec légende) ou story (24 h, anneau + Fil).
