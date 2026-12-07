@@ -249,8 +249,14 @@ export const D: Record<string, [string, string]> = {
   // Mon profil
   'me.title': ['Mon profil', 'My profile'],
   'moi.tabsAria': ['Sections du profil', 'Profile sections'],
-  'moi.tabProfil': ['Mon profil', 'My profile'],
-  'moi.tabConfiance': ['Offre & Confiance', 'Plan & Trust'],
+  'moi.tabProfil': ['Profil', 'Profile'],
+  'moi.tabVisibilite': ['Visibilité', 'Visibility'],
+  'moi.tabGains': ['Gains', 'Earnings'],
+  'moi.quick': ['Actions du profil', 'Profile actions'],
+  'moi.secApp': ['L’application', 'The app'],
+  'me.editShort': ['Modifier', 'Edit'],
+  'me.previewShort': ['Aperçu', 'Preview'],
+  'me.postsShort': ['Publications', 'Posts'],
   'ref.badge': ['Cercle de Confiance', 'Trusted Circle'],
   'ref.title': ['Invite tes amis, gagne 7 jours Essentiel', 'Invite friends, earn 7 days Essential'],
   'ref.sub': ['Pour chaque ami(e) qui valide son Selfie, vous recevez tous les deux 7 jours Essentiel offerts.', 'For every friend who verifies their Selfie, you both get 7 free days of Essential.'],
@@ -1365,8 +1371,6 @@ D['jeu.q.qualite'] = ['La qualité qui te touche le plus chez quelqu’un ?', 'T
 D['jeu.q.dimanche'] = ['Plutôt grasse matinée cocooning ou escapade improvisée ?', 'Cozy slow morning or spontaneous weekend trip?'];
 
 // ── Espace /moi en 2 onglets & Cercle de Confiance (Parrainage) ──
-D['moi.tabProfile'] = ['Mon profil', 'My profile'];
-D['moi.tabTrust'] = ['Offre & Confiance', 'Plan & Trust'];
 D['par.title'] = ['Cercle de Confiance · +7 jours offerts', 'Circle of Trust · +7 free days'];
 D['par.sub'] = ['Invite un(e) ami(e) célibataire sérieux(se) : dès que son selfie est vérifié, vous recevez chacun 7 jours d’Essentiel offerts.', 'Invite a serious single friend: as soon as their selfie is verified, you both get 7 free days of Essential.'];
 D['par.codeLabel'] = ['Ton code personnel', 'Your personal code'];

@@ -32,6 +32,7 @@ export function CrownIcon({ size = 16 }: { size?: number }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" /></svg>);
 }
 export const UndoIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>;
+export const LogoutIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>;
 export const BoltIcon = ({ size = 18 }: P) => <svg {...s} width={size} height={size}><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>;
 export const MicIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>;
 export const ImageIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-5 4 4 3-3 4 4" /></svg>;

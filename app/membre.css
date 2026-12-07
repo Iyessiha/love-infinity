@@ -1664,17 +1664,49 @@ body:has(.nav) main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .chat-jeu-form { display: flex; gap: 6px; margin-top: 4px; }
 .chat-jeu-form .zone { min-height: 36px; height: 36px; padding: 0 10px; font-size: 13px; flex: 1; }
 
-/* /moi 2-tab & Parrainage */
-.moi-tabs-wrap { display: flex; flex-direction: column; gap: 14px; }
-.moi-tabs {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-  padding: 4px; border-radius: 14px; background: rgba(74,14,46,.08);
-}
-.moi-tab {
-  height: 40px; border: none; border-radius: 10px; background: transparent;
-  font-weight: 800; font-size: 14px; color: var(--prune, #4a0e2e); cursor: pointer;
-}
-.moi-tab.on { background: #fff; box-shadow: 0 2px 8px rgba(74,14,46,.1); }
+/* « Mon profil » rangé : actions rapides sous la carte, trois sections (Profil · Visibilité · Gains) dans une barre
+   collante, menu de l'app en bas. Même cartes qu'avant, une seule section affichée à la fois. */
+.moi-actions{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px}
+.moi-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;border-radius:22px;border:1.5px solid rgba(74,14,46,.16);background:#fff;color:var(--prune);font:800 13.5px Nunito,sans-serif;text-decoration:none;white-space:nowrap;transition:background .15s ease,transform .15s ease}
+.moi-action:hover{background:#FFF6EC}
+.moi-action:active{transform:scale(.97)}
+.moi-action.plein{background:var(--prune);color:#FBF6EE;border-color:var(--prune)}
+.moi-action.plein:hover{background:var(--prune2)}
+.moi-carte .moi-sous{display:block;font-size:14px;font-weight:700;line-height:1.35}
+.moi-bio{display:flex;flex-direction:column;gap:6px}
+.moi-bio h2{font-size:18px}
+.moi-abo{gap:10px;border:2px solid #E8873A;background:linear-gradient(160deg,#FFF6EC,#FFFFFF)}
+.moi-abo h2{font-size:18px}
+.moi-abo-cta{height:50px;font-size:16px}
+.moi-petit-lien{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:36px;color:var(--prune);font:800 13.5px Nunito,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.moi-confiance{gap:12px}
+.moi-confiance h2{font-size:18px}
+.moi-alerte{margin:0;color:#8a3d0a;font-weight:700}
+.moi-tabs-wrap{display:flex;flex-direction:column;gap:14px;position:sticky;top:0;z-index:6;margin:0 -16px;padding:8px 16px 10px;background:linear-gradient(var(--creme,#FBF6EE) 0%,var(--creme,#FBF6EE) 78%,rgba(251,246,238,0) 100%)}
+.moi-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:16px;background:rgba(74,14,46,.08);border:1px solid rgba(74,14,46,.06)}
+.moi-tab{display:flex;align-items:center;justify-content:center;gap:6px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--prune);font:800 13.5px Nunito,sans-serif;cursor:pointer;transition:background .15s ease,box-shadow .15s ease,transform .15s ease}
+.moi-tab svg{flex:none;opacity:.75}
+.moi-tab.on{background:#fff;box-shadow:0 2px 8px rgba(74,14,46,.12)}
+.moi-tab.on svg{opacity:1}
+.moi-tab:active{transform:scale(.98)}
+.moi-tab:focus-visible{outline:3px solid #E8873A;outline-offset:2px}
+.moi-tab-panel{display:flex;flex-direction:column;gap:14px}
+/* Menu de « Mon profil » : groupes de lignes (icône, libellé, valeur à droite, chevron). */
+.mm-groupe{display:flex;flex-direction:column;gap:8px}
+.mm-titre{margin:6px 0 0 4px;font:800 12px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mm-liste{display:flex;flex-direction:column;background:#fff;border:1px solid var(--ligne);border-radius:20px;overflow:hidden}
+.mm-form{display:contents}
+.mm-lien{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px 10px 12px;border:0;border-bottom:1px solid var(--ligne);background:none;color:var(--txt);font:700 15px Nunito,sans-serif;text-align:left;text-decoration:none;cursor:pointer;transition:background .15s ease}
+.mm-lien:last-child{border-bottom:0}
+.mm-lien:hover{background:#FBF6EE}
+.mm-lien:active{background:#F3EBE4}
+.mm-lien:focus-visible{outline:3px solid #E8873A;outline-offset:-3px}
+.mm-ico{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#F3EBE4;color:var(--prune)}
+.mm-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-fin{flex:none;font:700 13px Nunito,sans-serif;color:var(--mute)}
+.mm-chev{flex:none;color:#B9A6AE}
+.mm-deco{color:#A32626}
+.mm-deco .mm-ico{background:#FBE9E9;color:#A32626}
 .ref-carte { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .ref-haut { display: flex; flex-direction: column; gap: 4px; }
 .ref-badge {
