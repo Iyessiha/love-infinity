@@ -27,8 +27,16 @@ export function listePays(lang: LangPays = 'fr') {
   return { tete, reste };
 }
 
-/** « Abidjan, Côte d'Ivoire » : ville et pays d'un membre. */
-export function lieu(ville: string | null | undefined, pays: string | null | undefined, lang: LangPays = 'fr'): string {
+/** Drapeau emoji d'un pays (code ISO à 2 lettres) : « CI » → 🇨🇮. Chaîne vide si le code est inconnu. */
+export function drapeau(code: string | null | undefined): string {
+  const c = code?.trim().toUpperCase() ?? '';
+  if (!/^[A-Z]{2}$/.test(c)) return '';
+  return String.fromCodePoint(...[...c].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
+}
+
+/** « Abidjan, Côte d'Ivoire » : ville et pays d'un membre. Avec `avecDrapeau` : « Abidjan, 🇨🇮 Côte d'Ivoire ». */
+export function lieu(ville: string | null | undefined, pays: string | null | undefined, lang: LangPays = 'fr', avecDrapeau = false): string {
   const p = nomPays(pays, lang);
-  return [ville?.trim(), p].filter(Boolean).join(', ');
+  const paysComplet = [avecDrapeau ? drapeau(pays) : '', p].filter(Boolean).join(' ');
+  return [ville?.trim(), paysComplet].filter(Boolean).join(', ');
 }

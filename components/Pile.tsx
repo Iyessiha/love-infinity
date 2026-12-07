@@ -28,7 +28,7 @@ export type Carte = {
   theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean; birth_date?: string | null; presence_visible?: boolean;
   astro?: SigneAstro; en_ligne?: boolean; booste?: boolean; anniversaire?: boolean;
   style_vie?: string | null; premier_rdv?: string | null; musique?: string | null;
-  enfants?: string | null; religion?: string | null; lieux_favoris?: LieuFavori[];
+  enfants?: string | null; enfants_nb?: number | null; tabac?: string | null; alcool?: string | null; religion?: string | null; lieux_favoris?: LieuFavori[];
   origine_pays?: string | null; sejour_pays?: string | null; sejour_ville?: string | null; sejour_fin?: string | null;
   vocal_url?: string | null; vocal_ms?: number | null; vocal_question?: string | null;
 };

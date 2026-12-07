@@ -25,8 +25,10 @@ export async function POST(req: Request) {
     return rep(400, { ok: false, message: t('err.fields'), champs: parsed.error.flatten().fieldErrors });
   }
 
-  // Racines & prochain séjour : réservés aux profils certifiés (pièce d'identité validée, niveau 3).
   const donnees: Record<string, unknown> = { ...parsed.data };
+  // Le nombre d'enfants n'a de sens que pour « J'en ai » : on l'efface sinon, côté serveur (clients anciens compris).
+  if (step === 3 && donnees.enfants !== 'jai') donnees.enfants_nb = null;
+  // Racines & prochain séjour : réservés aux profils certifiés (pièce d'identité validée, niveau 3).
   if (step === 4 && (donnees.origine_pays || donnees.sejour_pays)) {
     const { data: pr } = await supabase.from('profiles').select('verification_level').eq('id', user.id).maybeSingle();
     if ((pr?.verification_level ?? 0) < 3) {
@@ -39,6 +41,12 @@ export async function POST(req: Request) {
 
   const { error } = await supabase.from('profiles').update(donnees).eq('id', user.id);
   if (error) {
+    if (step === 3 && estColonneManquante(error.code)) {
+      // Repli transparent si la migration 0070 (enfants_nb) n'est pas encore appliquée : le reste de l'étape est sauvegardé.
+      const { enfants_nb: _ignore, ...reste } = donnees;
+      const { error: err3 } = await supabase.from('profiles').update(reste).eq('id', user.id);
+      if (!err3) return rep(200, { ok: true });
+    }
     if (step === 4 && estColonneManquante(error.code)) {
       // Repli transparent si la migration 0050 n'est pas encore appliquée : conserve origines & séjour dans lieux_favoris (0049)
       const d4 = donnees as unknown as z.infer<typeof Etape4>;

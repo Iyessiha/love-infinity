@@ -15,7 +15,7 @@ export default async function Modifier() {
   const { supabase, user } = await requireComplet();
   const t = await getT();
   const [{ data: p }, { data: photos }, { data: abo }, { data: attente }, extras] = await Promise.all([
-    supabase.from('profiles').select('ville,pays,bio,profession,taille_cm,etudes,langues,intention,enfants,tabac,alcool,religion,interets,theme,prompts,verification_level').eq('id', user.id).single(),
+    supabase.from('profiles').select('ville,pays,bio,profession,taille_cm,etudes,langues,intention,enfants,enfants_nb,tabac,alcool,religion,interets,theme,prompts,verification_level').eq('id', user.id).single(),
     supabase.from('profile_photos').select('path').eq('user_id', user.id).order('position'),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
     supabase.from('photos_en_attente').select('path').eq('user_id', user.id).order('created_at'),
@@ -37,7 +37,7 @@ export default async function Modifier() {
           pays: p?.pays ?? 'CI', ville: p?.ville ?? '',
           bio: p?.bio ?? '', profession: p?.profession ?? '', taille: p?.taille_cm ? String(p.taille_cm) : '', etudes: p?.etudes ?? '',
           situation_pro: extra?.situation_pro ?? '',
-          langues: p?.langues ?? [], intention: p?.intention ?? '', enfants: p?.enfants ?? '', tabac: p?.tabac ?? 'Non', alcool: p?.alcool ?? 'Non',
+          langues: p?.langues ?? [], intention: p?.intention ?? '', enfants: p?.enfants ?? '', enfants_nb: p?.enfants_nb ? String(p.enfants_nb) : '', tabac: p?.tabac ?? 'Non', alcool: p?.alcool ?? 'Non',
           religion: p?.religion ?? 'Je préfère ne pas dire', interets: p?.interets ?? [],
           style_vie: extra?.style_vie ?? '', premier_rdv: extra?.premier_rdv ?? '', musique: extra?.musique ?? '',
           lieux_favoris: extra?.lieux_favoris ?? [],
