@@ -55,7 +55,7 @@ type Commentaire = { id: string; user_id: string; prenom: string; texte: string;
 /** Cible d'un signalement depuis le Fil : la publication ou un commentaire. */
 type Signal = { cible_type: 'post' | 'commentaire'; cible_id: string; user_id: string; prenom: string };
 /** Cadeau vient d'être envoyé : illustration affichée en grand, ampleur selon le palier de prix. */
-type CadeauPop = { img?: string; emoji: string; nom: string; palier: Palier; recu?: { de: string; xof: number; avant: number | null } };
+type CadeauPop = { img?: string; emoji: string; nom: string; palier: Palier; /** Code du cadeau : animation signature à l'envoi (jet qui vole, voiture qui roule…). */ code?: string; recu?: { de: string; xof: number; avant: number | null } };
 /** Réactions rapides : on appuie sur la fleur, on glisse vers l'emoji, on relâche. Chacune compte comme une fleur. */
 const REACTIONS = ['😍', '🔥', '👏', '✨'] as const;
 /** Petits cœurs projetés autour du grand cœur du double-tap (angle et distance réguliers, un peu de variété). */
@@ -67,8 +67,8 @@ const ECLATS = Array.from({ length: 10 }, (_, i) => {
 /** Délai avant l'ouverture du plateau de réactions quand on maintient la fleur. */
 const DELAI_REACTIONS = 180;
 /** Étincelles de l'overlay (positions déterministes) ; le nombre affiché dépend du palier. */
-const ETINCELLES = Array.from({ length: 22 }, (_, i) => ({ left: 6 + ((i * 37) % 88), top: 8 + ((i * 53) % 76), delay: (i * 83) % 800, size: 6 + (i % 4) * 3 }));
-const NB_ETINCELLES: Record<Palier, number> = { petit: 6, moyen: 10, grand: 14, xl: 22, prestige: 22 };
+const ETINCELLES = Array.from({ length: 30 }, (_, i) => ({ left: 6 + ((i * 37) % 88), top: 8 + ((i * 53) % 76), delay: (i * 83) % 800, size: 6 + (i % 4) * 3 }));
+const NB_ETINCELLES: Record<Palier, number> = { petit: 6, moyen: 10, grand: 14, xl: 22, prestige: 30 };
 
 const MOTIFS = ['contenu_inapproprie', 'harcelement', 'faux_profil', 'arnaque', 'mineur'] as const;
 const CLE: Record<string, string> = { contenu_inapproprie: 'fil.r.contenu', harcelement: 'fil.r.harc', faux_profil: 'fil.r.faux', arnaque: 'fil.r.arnaque', mineur: 'fil.r.mineur' };
@@ -624,7 +624,7 @@ export function Fil({
     const e = v[i];
     if (e && e.type === 'story' && e.it.id === c.cible_id) {
       const palier = palierCadeau(c.prix_xof);
-      setCadeauPop({ img: icone ? imageCadeau(icone, 640) : undefined, emoji: iconeCadeau(icone), nom, palier, recu: { de, xof: c.net_destinataire_xof, avant } });
+      setCadeauPop({ img: icone ? imageCadeau(icone, 640) : undefined, emoji: iconeCadeau(icone), nom, palier, code: icone ?? undefined, recu: { de, xof: c.net_destinataire_xof, avant } });
       if (popTimer.current) clearTimeout(popTimer.current);
       popTimer.current = setTimeout(() => setCadeauPop(null), Math.max(DUREE_EFFET[palier], 2200));
     } else {
@@ -704,7 +704,7 @@ export function Fil({
     // Effet « façon TikTok » : l'illustration monte en grand avec halo et étincelles ; plus le cadeau est cher,
     // plus l'effet est ample (plein écran dès 5 000 FCFA, rayons tournants dès 20 000).
     const palier = palierCadeau(c.prix_xof);
-    setCadeauPop({ img: imageCadeau(c.icone, 640), emoji: iconeCadeau(c.icone), nom: c.nom, palier });
+    setCadeauPop({ img: imageCadeau(c.icone, 640), emoji: iconeCadeau(c.icone), nom: c.nom, palier, code: c.icone });
     jouer('cadeau');
     vibrer(15);
     if (popTimer.current) clearTimeout(popTimer.current);
@@ -1073,7 +1073,7 @@ export function Fil({
       {typeof document !== 'undefined' && createPortal(
         <>
           {cadeauPop && (
-            <div className={`fil-cadeau-pop ${cadeauPop.palier}`} aria-hidden="true">
+            <div className={`fil-cadeau-pop ${cadeauPop.palier}`} data-cadeau={cadeauPop.code} aria-hidden="true">
               {(cadeauPop.palier === 'xl' || cadeauPop.palier === 'prestige') && <span className="fil-cadeau-rays" />}
               {cadeauPop.palier === 'petit' ? null : <span className="fil-cadeau-halo" />}
               {ETINCELLES.slice(0, NB_ETINCELLES[cadeauPop.palier]).map((e, i) => (

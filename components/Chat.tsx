@@ -682,7 +682,7 @@ export function Chat({
                           const info = cadeauxMsg[m.id];
                           const img = info ? imageCadeau(info.code, 192) : undefined;
                           return (
-                            <span className="chat-cadeau">
+                            <span className="chat-cadeau" data-cadeau={info?.code}>
                               {img ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img className="chat-cadeau-img" src={img} alt={info?.nom ?? ''} />

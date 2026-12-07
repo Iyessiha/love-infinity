@@ -33,6 +33,7 @@ export function SelecteurCadeau({ catalogue, choisi, onChoisir, verifie = true }
             <button
               type="button"
               className={`fil-cadeau-choix${palier === 'grand' || palier === 'xl' || palier === 'prestige' ? ' grand' : ''}${palier === 'xl' || palier === 'prestige' ? ' xl' : ''}${palier === 'prestige' ? ' prestige' : ''}${PALIERS_ANIMES.includes(palier) && !verrou ? ' anim' : ''}${verrou ? ' verrou' : ''}${choisi === c.id ? ' on' : ''}`}
+              data-cadeau={c.icone}
               aria-pressed={choisi === c.id}
               aria-disabled={verrou || undefined}
               title={verrou ? t('fil.giftVerif') : undefined}
