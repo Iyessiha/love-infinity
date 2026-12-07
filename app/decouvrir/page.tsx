@@ -173,6 +173,7 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
             ...moiAffinite,
           }}
           peutEcrire={(moiProfil?.verification_level ?? 0) >= 2}
+          certifie={(moiProfil?.verification_level ?? 0) >= 3}
           stories={<Stories groupes={groupesStories} peutReagir={(moiProfil?.verification_level ?? 0) >= 2} />}
           premium={premium}
           boost={(boostEtat ?? [])[0] ?? undefined}

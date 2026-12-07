@@ -46,12 +46,14 @@ type Offrande = { cadeau: string; message: string };
 
 const SEUIL = 110;
 
-export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, premium, abonne, boost, coupDeCoeurId }: {
+export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = true, stories, premium, abonne, boost, coupDeCoeurId }: {
   cartes: Carte[];
   restants: number | null;
   moi: { prenom: string; photo: string | null } & MonProfilAffinite;
   filtres: Filtres;
   peutEcrire: boolean;
+  /** Profil certifié (niveau 3) : sinon les cadeaux Prestige sont verrouillés dans le sélecteur. */
+  certifie?: boolean;
   stories?: React.ReactNode;
   premium?: boolean;
   abonne?: boolean;
@@ -430,6 +432,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
           envoi={envoi}
           erreur={erreur?.message}
           sansBalance={erreur?.code === 'solde_insuffisant'}
+          verifie={certifie}
           onClose={() => { setCadeauOuvert(false); setErreur(undefined); }}
           onEnvoyer={offrir}
         />

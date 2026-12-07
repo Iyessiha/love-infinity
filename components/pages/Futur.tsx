@@ -15,6 +15,9 @@ const CATALOGUE: { code: string; fr: string; en: string; prix: number }[] = [
   { code: 'bouquet', fr: 'Bouquet', en: 'Bouquet', prix: 2000 }, { code: 'renard', fr: 'Renard', en: 'Fox', prix: 3000 }, { code: 'parfum', fr: 'Parfum', en: 'Perfume', prix: 5000 },
   { code: 'couronne', fr: 'Couronne', en: 'Crown', prix: 7500 }, { code: 'baleine', fr: 'Baleine galactique', en: 'Galactic whale', prix: 10000 }, { code: 'dragon', fr: 'Dragon galactique', en: 'Galactic dragon', prix: 20000 },
   { code: 'phenix', fr: 'Phénix', en: 'Phoenix', prix: 30000 }, { code: 'licorne', fr: 'Licorne galactique', en: 'Galactic unicorn', prix: 50000 },
+  { code: 'diamant', fr: 'Diamant', en: 'Diamond', prix: 75000 }, { code: 'elephant', fr: 'Éléphant d’or', en: 'Golden elephant', prix: 100000 },
+  { code: 'bague', fr: 'Bague de diamants', en: 'Diamond ring', prix: 150000 }, { code: 'voiture', fr: 'Voiture de luxe', en: 'Luxury car', prix: 200000 },
+  { code: 'jet', fr: 'Jet privé', en: 'Private jet', prix: 300000 }, { code: 'chateau', fr: 'Château', en: 'Castle', prix: 500000 },
 ];
 const fmt = (n: number) => n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, '\u2009');
 const unsplash = (id: string, w: number, h: number) => `https://images.unsplash.com/${id}?auto=format&fit=crop&crop=faces,top&w=${w}&h=${h}&q=75`;
@@ -212,7 +215,7 @@ export async function Futur({ lang }: { lang: Lang }) {
           <div className="fz-tete fz-reveal">
             <span className="fz-surtitre">{t('Les cadeaux', 'The gifts')}</span>
             <h2 id="fz2" className="fz-h2">{t('Ici, séduire a de la valeur', 'Here, courting has value')}</h2>
-            <p className="fz-intro">{t('14 cadeaux, de 50 à 50 000 FCFA, envoyés en une seconde sur le Fil, dans Découvrir ou en conversation. Un cadeau met ton profil en avant — 24 h, 3 jours ou 7 jours selon sa valeur.', '14 gifts, from 50 to 50,000 FCFA, sent in a second on the feed, in Discover or in a chat. A gift puts your profile forward — 24 h, 3 days or 7 days depending on its value.')}</p>
+            <p className="fz-intro">{t('20 cadeaux, de 50 à 500 000 FCFA, envoyés en une seconde sur le Fil, dans Découvrir ou en conversation. Un cadeau met ton profil en avant — 24 h à 14 jours selon sa valeur.', '20 gifts, from 50 to 500,000 FCFA, sent in a second on the feed, in Discover or in a chat. A gift puts your profile forward — 24 h to 14 days depending on its value.')}</p>
           </div>
           <ul className="fz-cadeaux" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {CATALOGUE.map((c) => (

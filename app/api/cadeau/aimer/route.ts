@@ -35,6 +35,7 @@ export async function POST(req: Request) {
     if (code === 'limite_cadeaux' || code === 'plafond_atteint') return rep(400, { ok: false, code, message: t('fil.giftLimit') });
     if (code === 'cadeau_deja_envoye') return rep(400, { ok: false, code, message: t('pile.giftDeja') });
     if (code === 'deja_swipe') return rep(400, { ok: false, code, message: t('pile.giftDejaSwipe') });
+    if (code === 'certification_requise') return rep(403, { ok: false, code, message: t('fil.giftVerif') });
     if (code === 'contact_interdit') return rep(400, { ok: false, code, message: t('e.contact') });
     return rep(400, { ok: false, code, message: t('fil.giftErr') });
   }

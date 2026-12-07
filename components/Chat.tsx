@@ -50,6 +50,7 @@ export function Chat({
   depuis,
   premium,
   traduction,
+  certifie = true,
   profilAutre,
   commun,
 }: {
@@ -62,6 +63,8 @@ export function Chat({
   depuis: string;
   premium: boolean;
   traduction?: boolean;
+  /** Profil certifié (niveau 3) : sinon les cadeaux Prestige sont verrouillés dans le sélecteur. */
+  certifie?: boolean;
   profilAutre?: Carte;
   commun?: { interets?: string[]; langues?: string[] };
 }) {
@@ -280,6 +283,7 @@ export function Chat({
         destinataire_indisponible: t('e.gone'),
         compte_inactif: t('e.inactive'),
         verification_requise: t('e.verif'),
+        certification_requise: t('fil.giftVerif'),
       };
       retirer();
       setCadeauErr(traduit[code] ?? t('fil.giftErr')); setCadeauCode(code);
@@ -678,7 +682,7 @@ export function Chat({
                           const info = cadeauxMsg[m.id];
                           const img = info ? imageCadeau(info.code, 192) : undefined;
                           return (
-                            <span className="chat-cadeau">
+                            <span className="chat-cadeau" data-cadeau={info?.code}>
                               {img ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img className="chat-cadeau-img" src={img} alt={info?.nom ?? ''} />
@@ -830,6 +834,7 @@ export function Chat({
         <FeuilleCadeau
           prenom={prenom}
           contexte="chat"
+          verifie={certifie}
           envoi={cadeauEnvoi}
           erreur={cadeauErr}
           sansBalance={cadeauCode === 'solde_insuffisant'}

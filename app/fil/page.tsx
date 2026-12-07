@@ -106,6 +106,7 @@ export default async function PageFil({ searchParams }: { searchParams: Promise<
           debut={u && /^[0-9a-f-]{36}$/i.test(u) ? u : undefined}
           post={p && /^[0-9a-f-]{36}$/i.test(p) ? p : undefined}
           peutEcrire={(moi?.verification_level ?? 0) >= 2}
+          certifie={(moi?.verification_level ?? 0) >= 3}
           solde={portefeuille?.solde_xof ?? null}
           codeParrain={codeParrainDe(user.id)}
           maVille={moi?.ville ?? null}
