@@ -922,7 +922,7 @@
 .sw-fil.fonce{background:rgba(24,6,16,.5);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 24px -14px rgba(0,0,0,.65)}
 .sw-fil.fonce a{color:rgba(255,249,243,.82)}
 .sw-fil.fonce a.on{background:#FFFDF9;color:#4A0E2E;box-shadow:0 2px 10px -4px rgba(0,0,0,.55)}
-.fil-haut{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;z-index:5;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 14px;pointer-events:none}
+.fil-haut{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;z-index:5;min-height:44px;display:flex;align-items:center;justify-content:flex-start;padding:0 14px;pointer-events:none}
 .fil-haut .sw-fil{pointer-events:auto}
 .fil-plus{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:auto;box-sizing:border-box;height:44px;min-width:44px;padding:0 11px;border-radius:22px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(135deg,#F7B042,#E8873A);color:#1F0B14;font:800 14px Nunito,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 22px -10px rgba(232,135,58,.85);transition:transform .15s ease}
 .fil-plus-txt{display:none}

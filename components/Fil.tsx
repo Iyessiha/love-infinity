@@ -722,6 +722,21 @@ export function Fil({
     setInfo({ msg: t('fil.giftSent', { name: it.prenom }) });
   }
 
+  async function partagerPost(it: ItemFil) {
+    const url = `${window.location.origin}/fil?p=${it.id}`;
+    const titre = t('fil.shareTitle', { name: it.prenom });
+    if (typeof navigator.share === 'function') {
+      try { await navigator.share({ title: titre, url }); } catch { /* annulé par l'utilisateur */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setInfo({ msg: t('fil.shareCopied') });
+    } catch {
+      setInfo({ msg: url });
+    }
+  }
+
   async function envoyerSignal(motif: string) {
     const c = signal;
     if (!c) return;
@@ -1005,18 +1020,21 @@ export function Fil({
                     </button>
                     <button
                       type="button"
+                      aria-label={t('fil.write')}
+                      onClick={() => { setEcrireCible(e.it); setNoteTexte(''); setNoteErr(undefined); }}
+                    >
+                      <SendIcon size={22} />
+                    </button>
+                    <button
+                      type="button"
                       aria-label={t('fil.gift')}
                       onClick={() => void ouvrirCadeau(e.it)}
                     >
                       <GiftIcon size={24} />
                       <RailN n={cadeauxDe(e.it).length} />
                     </button>
-                    <button
-                      type="button"
-                      aria-label={t('fil.write')}
-                      onClick={() => { setEcrireCible(e.it); setNoteTexte(''); setNoteErr(undefined); }}
-                    >
-                      <SendIcon size={22} />
+                    <button type="button" aria-label={t('fil.share')} onClick={() => void partagerPost(e.it)}>
+                      <ShareIcon size={22} />
                     </button>
                     {e.it.kind === 'video' && (
                       <button type="button" aria-label={muet ? t('fil.unmute') : t('fil.mute')} onClick={() => setMuet((m) => !m)}>
