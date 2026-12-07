@@ -1,7 +1,7 @@
 /* loveinfinity — espace membre (découverte, likes, matchs, moi) */
 .mb{--prune:#4A0E2E;--prune2:#33081F;--or:#E8873A;--creme:#FBF6EE;--txt:#2B1B22;--mute:#5E4A53;--ligne:#E6D6CC;
   width:100%;max-width:480px;min-height:100dvh;margin:0 auto;box-sizing:border-box;background:var(--creme);color:var(--txt);
-  font-family:Nunito,system-ui,sans-serif;display:flex;flex-direction:column;padding:14px 16px calc(84px + env(safe-area-inset-bottom));gap:12px;position:relative}
+  font-family:Nunito,system-ui,sans-serif;display:flex;flex-direction:column;padding:14px 16px calc(72px + env(safe-area-inset-bottom));gap:12px;position:relative}
 .mb *{box-sizing:border-box}
 .mb h1{font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:1.15;color:var(--prune);margin:0;font-weight:700}
 .mb h2{font-family:'Playfair Display',Georgia,serif;font-size:20px;color:var(--prune);margin:0;font-weight:700}
@@ -1904,3 +1904,17 @@ a.cloche-item:hover{border-color:var(--prune)}
 .chat-cadeau-emoji{font-size:56px;line-height:1.1}
 .chat-cadeau-nom{font-size:14.5px;color:#4A0E2E}
 .chat-cadeau-mot{font-size:14.5px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Menu de l'application : feuille ouverte par la roue dentée de l'en-tête de « Mon profil » (plus rien à chercher
+   en bas de page). Mêmes lignes que le reste des menus (MenuMoi). */
+.moi-menu{gap:12px}
+.moi-menu-tete{display:flex;align-items:center;gap:10px}
+.moi-menu-tete h2{flex:1;margin:0}
+
+/* Barre du bas plus compacte : 46 px de haut au lieu de 54, icônes 30 px au lieu de 36, libellés 10,5 px, marge
+   basse 6 px — les pages réservent 72 px (voir .mb et BarreMembre). */
+.nav{padding:0 10px calc(6px + env(safe-area-inset-bottom))}
+.nav-in{max-width:400px;padding:5px 6px}
+.nav a{min-height:46px;padding:4px 0;gap:1px;font-size:10.5px;line-height:1.15}
+.nav a svg,.nav a img.nav-mark{width:30px;height:30px;padding:6px;border-radius:10px}
+.nav .pt{top:0;left:calc(50% + 3px);min-width:16px;height:16px;padding:0 3px;font-size:10px}

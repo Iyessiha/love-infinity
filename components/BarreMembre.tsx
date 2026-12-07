@@ -29,7 +29,7 @@ export function BarreMembre({ lang = 'fr' }: { lang?: 'fr' | 'en' }) {
   useEffect(() => {
     if (!connecte) return;
     const avant = document.body.style.paddingBottom;
-    document.body.style.paddingBottom = 'calc(84px + env(safe-area-inset-bottom))';
+    document.body.style.paddingBottom = 'calc(72px + env(safe-area-inset-bottom))';
     return () => { document.body.style.paddingBottom = avant; };
   }, [connecte]);
   if (!connecte) return null;

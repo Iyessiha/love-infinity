@@ -5,7 +5,7 @@ import { CadeauAnniversaire, type EtatCadeau } from '@/components/CadeauAnnivers
 import { CarteParcours } from '@/components/GuideApp';
 import { UpsellCarte } from '@/components/UpsellCarte';
 import { MoiOnglets } from '@/components/MoiOnglets';
-import { Groupe, Lien, Deconnexion } from '@/components/MenuMoi';
+import { MenuApp } from '@/components/MenuApp';
 import { CarteParrainage } from '@/components/CarteParrainage';
 import { CarteAmbassadeur, type AmbassadeurInfo } from '@/components/CarteAmbassadeur';
 import { codeParrainDe } from '@/lib/parrainage';
@@ -106,7 +106,18 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
   return (
     <>
       <main className="mb moi">
-        <header className="mb-top"><Logo width={34} /><h1>{t('me.title')}</h1><span className="sp" /><Link className="mb-ico" href="/moi/parametres" aria-label={t('me.settings')} title={t('me.settings')}><SettingsIcon /></Link></header>
+        <header className="mb-top"><Logo width={34} /><h1>{t('me.title')}</h1><span className="sp" /><MenuApp
+          label={t('moi.menu')}
+          titre={t('moi.secApp')}
+          fermer={t('st.close')}
+          deconnexion={t('me.signout')}
+          lignes={[
+            { href: '/moi/parametres', icone: <SettingsIcon size={20} />, label: t('me.settings') },
+            { href: '/securite', icone: <LockIcon size={20} />, label: t('me.security') },
+            { href: '/faq', icone: <FlagIcon size={20} />, label: t('me.help') },
+            { href: '/decouvrir?tuto=1', icone: <CompassIcon size={20} />, label: t('tu.redo') },
+          ]}
+        /></header>
 
         {paiement === 'ok' && <PaiementBandeau actif={actif} plan={plan} />}
 
@@ -162,7 +173,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
         </Link>
 
         {/* Trois sections, une seule affichée à la fois : Profil (ce que les autres voient), Visibilité (abonnement, boost),
-            Gains (parrainage, ambassadeur, vérification). Les réglages de l'app restent en bas, toujours visibles. */}
+            Gains (parrainage, ambassadeur, vérification). Les réglages de l'app : roue dentée de l'en-tête. */}
         <MoiOnglets
           onglets={[
             {
@@ -242,14 +253,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           ]}
         />
 
-        {/* Réglages de l'app : toujours visibles, quelle que soit la section ouverte. */}
-        <Groupe titre={t('moi.secApp')}>
-          <Lien href="/moi/parametres" icone={<SettingsIcon size={20} />}>{t('me.settings')}</Lien>
-          <Lien href="/securite" icone={<LockIcon size={20} />}>{t('me.security')}</Lien>
-          <Lien href="/faq" icone={<FlagIcon size={20} />}>{t('me.help')}</Lien>
-          <Lien href="/decouvrir?tuto=1" icone={<CompassIcon size={20} />}>{t('tu.redo')}</Lien>
-          <Deconnexion label={t('me.signout')} />
-        </Groupe>
+        {/* Le menu de l'app (Paramètres, Sécurité, Aide, tutoriel, déconnexion) est dans la feuille ouverte par la roue dentée de l'en-tête. */}
       </main>
       <MemberNav actif="moi" />
     </>

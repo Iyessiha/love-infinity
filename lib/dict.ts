@@ -254,6 +254,7 @@ export const D: Record<string, [string, string]> = {
   'moi.tabGains': ['Gains', 'Earnings'],
   'moi.quick': ['Actions du profil', 'Profile actions'],
   'moi.secApp': ['L’application', 'The app'],
+  'moi.menu': ['Menu de l’application', 'App menu'],
   'me.editShort': ['Modifier', 'Edit'],
   'me.previewShort': ['Aperçu', 'Preview'],
   'me.postsShort': ['Publications', 'Posts'],
