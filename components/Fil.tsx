@@ -7,6 +7,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { SwitchFil } from '@/components/SwitchFil';
 import { SelecteurCadeau } from '@/components/SelecteurCadeau';
+import { CadeauPop, type EtatCadeauPop } from '@/components/CadeauPop';
 import { FeuilleRecharge } from '@/components/FeuilleRecharge';
 import { useMontant } from '@/components/Devise';
 import { catalogueEnMemoire, chargerCatalogue, fixerGains, fixerSolde, gainsEnMemoire, rafraichirGains, soldeEnMemoire, useSolde } from '@/lib/portefeuilleClient';
@@ -22,7 +23,7 @@ import {
 } from '@/components/Icons';
 import { lieu } from '@/lib/pays';
 import type { StoryItem } from '@/components/Stories';
-import { DUREE_EFFET, formatXof, iconeCadeau, imageCadeau, palierCadeau, type CadeauCatalogue, type Palier } from '@/lib/cadeaux';
+import { DUREE_EFFET, formatXof, iconeCadeau, imageCadeau, palierCadeau, type CadeauCatalogue } from '@/lib/cadeaux';
 
 export type ItemFil = StoryItem & {
   user_id: string;
@@ -54,8 +55,6 @@ const AILLEURS = 2;
 type Commentaire = { id: string; user_id: string; prenom: string; texte: string; created_at: string; est_moi: boolean };
 /** Cible d'un signalement depuis le Fil : la publication ou un commentaire. */
 type Signal = { cible_type: 'post' | 'commentaire'; cible_id: string; user_id: string; prenom: string };
-/** Cadeau vient d'être envoyé : illustration affichée en grand, ampleur selon le palier de prix. */
-type CadeauPop = { img?: string; emoji: string; nom: string; palier: Palier; /** Code du cadeau : animation signature à l'envoi (jet qui vole, voiture qui roule…). */ code?: string; recu?: { de: string; xof: number; avant: number | null } };
 /** Réactions rapides : on appuie sur la fleur, on glisse vers l'emoji, on relâche. Chacune compte comme une fleur. */
 const REACTIONS = ['😍', '🔥', '👏', '✨'] as const;
 /** Petits cœurs projetés autour du grand cœur du double-tap (angle et distance réguliers, un peu de variété). */
@@ -66,9 +65,6 @@ const ECLATS = Array.from({ length: 10 }, (_, i) => {
 });
 /** Délai avant l'ouverture du plateau de réactions quand on maintient la fleur. */
 const DELAI_REACTIONS = 180;
-/** Étincelles de l'overlay (positions déterministes) ; le nombre affiché dépend du palier. */
-const ETINCELLES = Array.from({ length: 30 }, (_, i) => ({ left: 6 + ((i * 37) % 88), top: 8 + ((i * 53) % 76), delay: (i * 83) % 800, size: 6 + (i % 4) * 3 }));
-const NB_ETINCELLES: Record<Palier, number> = { petit: 6, moyen: 10, grand: 14, xl: 22, prestige: 30 };
 
 const MOTIFS = ['contenu_inapproprie', 'harcelement', 'faux_profil', 'arnaque', 'mineur'] as const;
 const CLE: Record<string, string> = { contenu_inapproprie: 'fil.r.contenu', harcelement: 'fil.r.harc', faux_profil: 'fil.r.faux', arnaque: 'fil.r.arnaque', mineur: 'fil.r.mineur' };
@@ -92,24 +88,6 @@ function RailN({ n }: { n: number }) {
     return () => clearTimeout(id);
   }, [n]);
   return n > 0 ? <small className={`fil-rail-n${saute ? ' saute' : ''}`}>{n > 99 ? '99+' : n}</small> : null;
-}
-
-/** Nombre qui roule jusqu'à sa valeur (solde, gain) ; `formate` reçoit un nombre entier de FCFA. */
-function CompteQuiRoule({ de, a, formate, duree = 700 }: { de: number; a: number; formate: (x: number) => string; duree?: number }) {
-  const [v, setV] = useState(de);
-  useEffect(() => {
-    if (de === a) { setV(a); return; }
-    const debut = performance.now();
-    let raf = 0;
-    const pas = (m: number) => {
-      const p = Math.min(1, (m - debut) / duree);
-      setV(Math.round(de + (a - de) * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) raf = requestAnimationFrame(pas);
-    };
-    raf = requestAnimationFrame(pas);
-    return () => cancelAnimationFrame(raf);
-  }, [de, a, duree]);
-  return <>{formate(v)}</>;
 }
 
 export function Fil({
@@ -194,7 +172,7 @@ export function Fil({
   const [cadeauEnvoi, setCadeauEnvoi] = useState(false);
   const [cadeauErr, setCadeauErr] = useState<string>();
   const [recharge, setRecharge] = useState(false);
-  const [cadeauPop, setCadeauPop] = useState<CadeauPop | null>(null);
+  const [cadeauPop, setCadeauPop] = useState<EtatCadeauPop | null>(null);
   const popTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Solde affiché dans le sélecteur de cadeaux : valeur serveur d'emblée, puis partagé avec les autres écrans
   // (lib/portefeuilleClient) — décrémenté dès qu'un cadeau part, ici ou ailleurs.
@@ -1072,31 +1050,7 @@ export function Fil({
 
       {typeof document !== 'undefined' && createPortal(
         <>
-          {cadeauPop && (
-            <div className={`fil-cadeau-pop ${cadeauPop.palier}`} data-cadeau={cadeauPop.code} aria-hidden="true">
-              {(cadeauPop.palier === 'xl' || cadeauPop.palier === 'prestige') && <span className="fil-cadeau-rays" />}
-              {cadeauPop.palier === 'petit' ? null : <span className="fil-cadeau-halo" />}
-              {ETINCELLES.slice(0, NB_ETINCELLES[cadeauPop.palier]).map((e, i) => (
-                <i key={i} style={{ left: `${e.left}%`, top: `${e.top}%`, width: e.size, height: e.size, animationDelay: `${e.delay}ms` }} />
-              ))}
-              <span className="fil-cadeau-img">
-                {cadeauPop.img
-                  // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={cadeauPop.img} alt="" />
-                  : <i>{cadeauPop.emoji}</i>}
-              </span>
-              <b>{cadeauPop.nom}</b>
-              {cadeauPop.recu && (
-                <span className="fil-cadeau-recu">
-                  <small>{t('fil.giftReceivedFrom', { name: cadeauPop.recu.de })}</small>
-                  <b className="fil-cadeau-gain"><CompteQuiRoule de={0} a={cadeauPop.recu.xof} formate={(x) => `+${montant(x)}`} /></b>
-                  <small className="fil-cadeau-solde">
-                    {t('fil.walletNow', { x: '' })}<CompteQuiRoule de={cadeauPop.recu.avant ?? 0} a={(cadeauPop.recu.avant ?? 0) + cadeauPop.recu.xof} formate={montant} />
-                  </small>
-                </span>
-              )}
-            </div>
-          )}
+          {cadeauPop && <CadeauPop pop={cadeauPop} />}
           {cadeauPop?.recu && (
             <span className="fil-sr" role="status">{t('fil.giftReceivedToast', { name: cadeauPop.recu.de, gift: cadeauPop.nom, x: montant(cadeauPop.recu.xof) })}</span>
           )}

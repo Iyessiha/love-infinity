@@ -59,7 +59,7 @@ export function FeuilleCadeau({ prenom, envoi, erreur, sansBalance = false, onCl
   return (
     <>
       <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t(cleTitre, { name: prenom })} onClick={onClose}>
-        <div className="fil-feuille-in" onClick={(ev) => ev.stopPropagation()}>
+        <div className="fil-feuille-in fil-feuille-cadeau" onClick={(ev) => ev.stopPropagation()}>
           <div className="fil-comp-tete">
             <h2>{t(cleTitre, { name: prenom })}</h2>
             <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={onClose}><XIcon size={18} /></button>

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { InstallLanding } from '@/components/InstallLanding';
-import { BellIcon, Check, GiftIcon, HeartIcon, MsgIcon, ShieldIcon, WalletIcon, XIcon, PinIcon } from '@/components/Icons';
+import { BellIcon, Check, CrownIcon, GiftIcon, HeartIcon, MsgIcon, ShieldIcon, WalletIcon, XIcon, PinIcon } from '@/components/Icons';
 import { SiteFooter, SiteNav } from '@/components/SiteChrome';
 import { Offres } from '@/components/Offres';
 import { href, tr, type Lang } from '@/lib/i18n';
@@ -10,6 +10,7 @@ import { HeroTel } from '@/components/HeroTel';
 import { ProfilRail } from '@/components/ProfilRail';
 import { MEDIA } from '@/lib/media';
 import { StickyCta } from '@/components/StickyCta';
+import { PRESTIGE_MIN } from '@/lib/cadeaux';
 
 /** Les 20 stickers du catalogue (public/cadeaux/<code>-192.webp), du plus petit au plus grand : l'aperçu de la section cadeaux. Mêmes noms et prix que l'app. */
 const CATALOGUE: { code: string; fr: string; en: string; prix: number }[] = [
@@ -162,7 +163,8 @@ export async function Home({ lang }: { lang: Lang }) {
             <div className="cd-vitrine-masque">
               <ul className="cd-rail">
                 {[...CATALOGUE, ...CATALOGUE].map((c, i) => (
-                  <li key={`${c.code}-${i}`} className="cd-sticker" aria-hidden={i >= CATALOGUE.length ? true : undefined}>
+                  <li key={`${c.code}-${i}`} className={`cd-sticker${c.prix >= PRESTIGE_MIN ? ' prestige' : ''}`} aria-hidden={i >= CATALOGUE.length ? true : undefined}>
+                    {c.prix >= PRESTIGE_MIN && <span className="cd-couronne"><CrownIcon size={11} /></span>}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/cadeaux/${c.code}-192.webp`} alt="" width={76} height={76} loading="lazy" decoding="async" />
                     <b>{lang === 'en' ? c.en : c.fr}</b>
@@ -171,7 +173,7 @@ export async function Home({ lang }: { lang: Lang }) {
                 ))}
               </ul>
             </div>
-            <p className="cd-vitrine-note">{t('Un avant-goût du catalogue, du plus petit au plus grand : chacun met en avant, aucun n’achète une réponse. Les cadeaux reçus arrivent sur ton portefeuille, 80 % pour toi.', 'A taste of the catalogue, from the smallest to the greatest: each one puts you first, none buys a reply. Gifts you receive land in your wallet, 80 % yours.')}</p>
+            <p className="cd-vitrine-note">{t('Un avant-goût du catalogue, du plus petit au plus grand : chacun met en avant, aucun n’achète une réponse. Les six Prestige (dès 75 000 FCFA) sont réservés aux profils certifiés. Les cadeaux reçus arrivent sur ton portefeuille, 80 % pour toi.', 'A taste of the catalogue, from the smallest to the greatest: each one puts you first, none buys a reply. The six Prestige gifts (from 75,000 FCFA) are reserved for certified profiles. Gifts you receive land in your wallet, 80 % yours.')}</p>
           </div>
           <ul className="cd-grille">
             <li><span><GiftIcon size={20} /></span><b>{t('Tu offres', 'You give')}</b><small>{t('Ton like passe en tête de sa file, avec ton cadeau et un mot. Tu es vu avant les autres — sans jamais forcer une réponse.', 'Your like goes to the top of their list, with your gift and a word. You’re seen before the others — without ever forcing a reply.')}</small></li>

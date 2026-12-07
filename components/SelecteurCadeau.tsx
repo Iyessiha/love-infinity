@@ -1,7 +1,7 @@
 'use client';
 import { Fragment } from 'react';
 import { useT } from '@/components/I18n';
-import { LockIcon } from '@/components/Icons';
+import { CrownIcon, LockIcon } from '@/components/Icons';
 import { iconeCadeau, imageCadeau, PALIERS_ANIMES, palierCadeau, type CadeauCatalogue } from '@/lib/cadeaux';
 import { useMontant } from '@/components/Devise';
 
@@ -29,7 +29,7 @@ export function SelecteurCadeau({ catalogue, choisi, onChoisir, verifie = true }
         const verrou = palier === 'prestige' && !verifie;
         return (
           <Fragment key={c.id}>
-            {nouveauPalier && <h3 className="fil-cadeau-palier">{t(`fil.tier.${palier}`)}</h3>}
+            {nouveauPalier && <h3 className={`fil-cadeau-palier${palier === 'prestige' ? ' prestige' : ''}`}>{palier === 'prestige' && <CrownIcon size={12} />}{t(`fil.tier.${palier}`)}</h3>}
             <button
               type="button"
               className={`fil-cadeau-choix${palier === 'grand' || palier === 'xl' || palier === 'prestige' ? ' grand' : ''}${palier === 'xl' || palier === 'prestige' ? ' xl' : ''}${palier === 'prestige' ? ' prestige' : ''}${PALIERS_ANIMES.includes(palier) && !verrou ? ' anim' : ''}${verrou ? ' verrou' : ''}${choisi === c.id ? ' on' : ''}`}
@@ -39,6 +39,7 @@ export function SelecteurCadeau({ catalogue, choisi, onChoisir, verifie = true }
               title={verrou ? t('fil.giftVerif') : undefined}
               onClick={() => { if (!verrou) onChoisir(c.id); }}
             >
+              {palier === 'prestige' && <span className="fil-cadeau-couronne" aria-hidden="true"><CrownIcon size={11} /></span>}
               {illustation
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={illustation} alt="" width={76} height={76} loading="lazy" style={{ animationDelay: `${(i % 3) * -0.85}s` }} />

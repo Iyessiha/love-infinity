@@ -16,8 +16,9 @@ import type { Carte } from '@/components/Pile';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { PhotoChat, Vocal, formatAudio, reduirePhoto } from '@/components/MediaChat';
 import { FeuilleCadeau } from '@/components/FeuilleCadeau';
+import { CadeauPop, useCadeauPop } from '@/components/CadeauPop';
 import { catalogueEnMemoire, chargerCatalogue, fixerSolde } from '@/lib/portefeuilleClient';
-import { iconeCadeau, imageCadeau } from '@/lib/cadeaux';
+import { iconeCadeau, imageCadeau, palierCadeau } from '@/lib/cadeaux';
 
 export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; edited_at?: string | null; media_path?: string | null; media_type?: 'audio' | 'image' | null; media_ms?: number | null; cadeau_id?: string | null; etat?: 'envoi' | 'echec' };
 type InfoCadeau = { code: string; nom: string };
@@ -87,6 +88,7 @@ export function Chat({
   // Cadeaux offerts dans la conversation : identifiant du message → sticker (code + nom) résolu auprès de `cadeaux`.
   const [cadeauxMsg, setCadeauxMsg] = useState<Record<string, InfoCadeau>>({});
   const [feuilleCadeau, setFeuilleCadeau] = useState(false);
+  const { pop: cadeauPop, jouerEnvoi } = useCadeauPop();
   const [cadeauEnvoi, setCadeauEnvoi] = useState(false);
   const [cadeauErr, setCadeauErr] = useState<string>();
   const [cadeauCode, setCadeauCode] = useState<string>();
@@ -297,6 +299,10 @@ export function Chat({
     // La bulle réelle remplace la provisoire ; elle arrive aussi par Realtime (dédoublonnée par id).
     const { data: ligne } = r?.message_id ? await sb.from('messages').select(COLS).eq('id', r.message_id).maybeSingle() : { data: null };
     if (!ligne) { retirer(); return; }
+    // Dès 5 000 FCFA (palier « grand » et plus), le grand effet d'envoi du Fil joue par-dessus la conversation ;
+    // en dessous, la bulle-cadeau anime d'elle-même le sticker à l'arrivée.
+    const palier = info ? palierCadeau(info.prix_xof) : null;
+    if (info && (palier === 'grand' || palier === 'xl' || palier === 'prestige')) jouerEnvoi(info);
     const m = ligne as Msg;
     setMsgs((l) => { const sans = l.filter((x) => x.id !== tmp); return sans.some((x) => x.id === m.id) ? sans : [...sans, m]; });
     setCadeauxMsg((d) => { const n = { ...d }; delete n[tmp]; return n; });
@@ -830,6 +836,7 @@ export function Chat({
         </form>
       )}
 
+      {cadeauPop && <CadeauPop pop={cadeauPop} />}
       {feuilleCadeau && (
         <FeuilleCadeau
           prenom={prenom}

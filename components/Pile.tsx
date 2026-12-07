@@ -12,8 +12,9 @@ import { lieu, listePays, nomPays } from '@/lib/pays';
 import { LockIcon, CrownIcon, GiftIcon, HeartIcon, InfoIcon, MicIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, SparklesIcon, XIcon, SendIcon, UndoIcon, BoltIcon, BriefcaseIcon, CapIcon } from '@/components/Icons';
 import { SwitchFil } from '@/components/SwitchFil';
 import { FeuilleCadeau } from '@/components/FeuilleCadeau';
+import { CadeauPop, useCadeauPop } from '@/components/CadeauPop';
 import { FeuilleRecharge } from '@/components/FeuilleRecharge';
-import { chargerCatalogue, fixerSolde } from '@/lib/portefeuilleClient';
+import { catalogueEnMemoire, chargerCatalogue, fixerSolde } from '@/lib/portefeuilleClient';
 import { useT } from '@/components/I18n';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -72,6 +73,9 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = tr
   const [fiche, setFiche] = useState(false);
   const [ecrire, setEcrire] = useState(false);
   const [cadeauOuvert, setCadeauOuvert] = useState(false);
+  /** Vrai quand le dernier like + cadeau a déclenché un match : l'écran « C'est un match » prime sur l'effet du cadeau. */
+  const matchRecu = useRef(false);
+  const { pop: cadeauPop, jouerEnvoi } = useCadeauPop();
   const [recharge, setRecharge] = useState(false);
   const [brouillon, setBrouillon] = useState('');
   const [filtreOuvert, setFiltreOuvert] = useState(false);
@@ -152,7 +156,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = tr
         }
         if (j.restants !== undefined) setReste(j.restants);
         if (typeof j.cadeau?.solde_xof === 'number') fixerSolde(j.cadeau.solde_xof);
-        if (j.match) setMatch({ c: carte, id: j.matchId ?? null });
+        if (j.match) { setMatch({ c: carte, id: j.matchId ?? null }); matchRecu.current = true; }
         return true;
       } catch {
         setErreur({ message: t('c.netErr') });
@@ -226,8 +230,13 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = tr
     setEnvoi(false);
     setMode('');
     setDx(0);
-    await agir('like', undefined, { cadeau, message }, true);
+    matchRecu.current = false;
+    const ok = await agir('like', undefined, { cadeau, message }, true);
     offrandeEnCours.current = false;
+    // Une fois le serveur d'accord (jamais d'effet pour un cadeau refusé) : le grand effet d'envoi du Fil, avec
+    // l'animation signature des Prestige ; l'écran « C'est un match » prime s'il s'ouvre.
+    const offert = catalogueEnMemoire()?.find((x) => x.id === cadeau);
+    if (ok && offert && !matchRecu.current) jouerEnvoi(offert);
   }
 
   async function envoyerMessage(note: string) {
@@ -426,6 +435,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = tr
           onSignale={() => { setFiche(false); setPhoto(0); setI((n) => n + 1); }}
         />
       )}
+      {cadeauPop && <CadeauPop pop={cadeauPop} />}
       {cadeauOuvert && (
         <FeuilleCadeau
           prenom={c.prenom}

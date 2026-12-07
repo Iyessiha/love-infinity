@@ -4,11 +4,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { FicheProfil } from '@/components/FicheProfil';
 import { FeuilleCadeau } from '@/components/FeuilleCadeau';
+import { CadeauPop, useCadeauPop } from '@/components/CadeauPop';
 import { EcranMatch } from '@/components/Pile';
 import { useT } from '@/components/I18n';
 import type { Carte } from '@/components/Pile';
 import type { MonProfilAffinite } from '@/lib/affinite';
-import { fixerSolde } from '@/lib/portefeuilleClient';
+import { catalogueEnMemoire, fixerSolde } from '@/lib/portefeuilleClient';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import type { PublicationFiche } from '@/lib/stories';
 
@@ -41,6 +42,7 @@ export function FicheMembre({
   const [avis, setAvis] = useState<Avis | null>(null);
   const [matchOuvert, setMatchOuvert] = useState(false);
   const [cadeauOuvert, setCadeauOuvert] = useState(false);
+  const { pop: cadeauPop, jouerEnvoi } = useCadeauPop();
   const [cadeauErr, setCadeauErr] = useState<{ message?: string; code?: string }>();
 
   // Un avis sans lien disparaît tout seul ; un match reste affiché jusqu'au prochain geste.
@@ -119,7 +121,13 @@ export function FicheMembre({
       if (typeof solde === 'number') fixerSolde(solde);
       setCadeauOuvert(false);
       if (match) creerMatch(idMatch);
-      else { if (etat === 'aucun') setEtat('like'); setAvis({ txt: t('fiche.giftSent', { name: c.prenom }) }); }
+      else {
+        if (etat === 'aucun') setEtat('like');
+        setAvis({ txt: t('fiche.giftSent', { name: c.prenom }) });
+        // Grand effet d'envoi du Fil (animation signature pour les Prestige) ; l'écran « C'est un match » prime sinon.
+        const offert = catalogueEnMemoire()?.find((x) => x.id === cadeau);
+        if (offert) jouerEnvoi(offert);
+      }
     } catch {
       setCadeauErr({ message: t('c.netErr') });
     } finally {
@@ -157,6 +165,7 @@ export function FicheMembre({
       {matchOuvert && (
         <EcranMatch c={c} moi={moi ?? { prenom: '', photo: null }} matchId={conversation} onClose={() => setMatchOuvert(false)} />
       )}
+      {cadeauPop && <CadeauPop pop={cadeauPop} />}
       {cadeauOuvert && (
         <FeuilleCadeau
           prenom={c.prenom}
