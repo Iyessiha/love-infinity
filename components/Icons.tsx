@@ -61,6 +61,10 @@ export const PlusIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={s
 export const ArrowUpIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 19V5M5 12l7-7 7 7" /></svg>;
 /** Partager : une flèche sort d'un cadre (partage natif, iOS comme Android). */
 export const ShareIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>;
+/** Cigarette : tabac (fiche). */
+export const SmokeIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M3 15h13v4H3zM18 15v4M21 9c0-1.5-1-2.5-1-4M17 9c0-1.5-1-2.5-1-4" /></svg>;
+/** Verre à pied : alcool (fiche). */
+export const GlassIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M8 3h8l-.6 6a3.4 3.4 0 0 1-6.8 0zM12 12.5V21M8.5 21h7" /></svg>;
 /** Flèche vers le bas : argent qui entre (gain, recharge confirmée). */
 export const ArrowDownIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 5v14M5 12l7 7 7-7" /></svg>;
 /** Mégaphone : programme ambassadeur. */

@@ -20,6 +20,10 @@ export type EnrichiProfil = {
   premier_rdv?: string | null;
   musique?: string | null;
   enfants?: string | null;
+  /** Combien d'enfants (1 à 3, 4 = 4 et plus), quand « J'en ai ». */
+  enfants_nb?: number | null;
+  tabac?: string | null;
+  alcool?: string | null;
   religion?: string | null;
   lieux_favoris?: LieuFavori[];
   origine_pays?: string | null;
@@ -101,6 +105,9 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
       birth_date?: string | null;
       situation_pro?: string | null;
       enfants?: string | null;
+      enfants_nb?: number | null;
+      tabac?: string | null;
+      alcool?: string | null;
       religion?: string | null;
       updated_at?: string | null;
       presence_visible?: boolean | null;
@@ -124,7 +131,7 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
 
     const [{ data: full50, error: err50 }, { data: boosts }, { data: abos }, { data: swipesRecents }] = await Promise.all([
       db.from('profiles')
-        .select('id,birth_date,situation_pro,enfants,religion,updated_at,presence_visible,style_vie,premier_rdv,musique,lieux_favoris,origine_pays,sejour_pays,sejour_ville,sejour_fin,vocal_path,vocal_question,vocal_ms,verification_level')
+        .select('id,birth_date,situation_pro,enfants,enfants_nb,tabac,alcool,religion,updated_at,presence_visible,style_vie,premier_rdv,musique,lieux_favoris,origine_pays,sejour_pays,sejour_ville,sejour_fin,vocal_path,vocal_question,vocal_ms,verification_level')
         .in('id', uniques),
       db.from('boosts')
         .select('user_id')
@@ -240,6 +247,9 @@ export async function enrichirProfils(ids: string[], clientFallback?: SupabaseCl
         premier_rdv: r.premier_rdv ?? null,
         musique: r.musique ?? null,
         enfants: r.enfants ?? null,
+        enfants_nb: r.enfants_nb ?? null,
+        tabac: r.tabac ?? null,
+        alcool: r.alcool ?? null,
         religion: r.religion ?? null,
         lieux_favoris: lieux,
         origine_pays: certifie ? (r.origine_pays ?? meta?.op ?? null) : null,

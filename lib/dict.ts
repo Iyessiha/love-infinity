@@ -191,8 +191,28 @@ export const D: Record<string, [string, string]> = {
   'fiche.photos': ['Photos', 'Photos'],
   'fiche.trust': ['Confiance', 'Trust'],
   'fiche.notDone': [' · non fait', ' · not done'],
-  'fiche.since': ['Membre depuis {date}.', 'Member since {date}.'],
+  'fiche.since': ['Membre depuis {date}', 'Member since {date}'],
   'fiche.report': ['Signaler ou bloquer {name}', 'Report or block {name}'],
+  'fiche.smoke': ['Tabac', 'Smoking'],
+  'fiche.seePlans': ['Voir les abonnements', 'See plans'],
+  'fiche.postOpen': ['Ouvrir sur le Fil', 'Open on the feed'],
+  'fiche.alcohol': ['Alcool', 'Alcohol'],
+  'fiche.share': ['Partager ce profil', 'Share this profile'],
+  'fiche.more': ['…plus', 'More'],
+  'fiche.less': ['…moins', 'Less'],
+  'fiche.posts': ['Ses publications', 'Their posts'],
+  'fiche.postsHint': ['Toucher ouvre le Fil sur la publication.', 'Tap to open the feed on that post.'],
+  'fiche.block': ['Bloquer {name}', 'Block {name}'],
+  'fiche.blockConfirm': ['Bloquer {name} ? Cette personne ne pourra plus voir ton profil ni t’écrire.', 'Block {name}? They won’t be able to see your profile or message you.'],
+  'fiche.blockYes': ['Oui, bloquer', 'Yes, block'],
+  'fiche.blockNo': ['Annuler', 'Cancel'],
+  'fiche.blockErr': ['Le blocage n’a pas pu être enregistré.', 'Blocking failed.'],
+  'fiche.giftAria': ['Offrir un cadeau à {name}', 'Send {name} a gift'],
+  'fiche.likeSent': ['Like envoyé.', 'Like sent.'],
+  'fiche.likeSentAlready': ['Like déjà envoyé', 'Like already sent'],
+  'fiche.matchNow': ['C’est un match !', 'It’s a match!'],
+  'fiche.matchOpen': ['Ouvrir la conversation', 'Open the conversation'],
+  'fiche.giftSent': ['Cadeau envoyé 🎁 · {name} passe en avant.', 'Gift sent 🎁 · {name} is featured.'],
   'fiche.reason': ['Raison du signalement', 'Reason for report'],
   'fiche.pick': ['Choisir une raison', 'Choose a reason'],
   'fiche.reportBtn': ['Signaler et bloquer', 'Report and block'],
@@ -340,6 +360,7 @@ export const D: Record<string, [string, string]> = {
   'ed.langs': ['Langues parlées', 'Languages spoken'],
   'ed.looking': ['Je cherche', 'Looking for'],
   'ed.kids': ['Enfants', 'Children'],
+  'ed.kidsNb': ['Combien d’enfants ?', 'How many children?'],
   'ed.tobacco': ['Tabac', 'Smoking'],
   'ed.alcohol': ['Alcool', 'Alcohol'],
   'ed.religion': ['Religion', 'Religion'],
@@ -561,10 +582,6 @@ D['signe.sagittaire'] = ['Sagittaire', 'Sagittarius'];
 D['signe.capricorne'] = ['Capricorne', 'Capricorn'];
 D['signe.verseau'] = ['Verseau', 'Aquarius'];
 D['signe.poissons'] = ['Poissons', 'Pisces'];
-D['fiche.shareT'] = ['Partager', 'Share'];
-D['fiche.shareP'] = ['Tous les profils affichés sont vérifiés. Fais-le connaître à un ami.', 'Every profile shown is verified. Share it with a friend.'];
-D['fiche.recommend'] = ['Recommander à un ami', 'Recommend to a friend'];
-D['fiche.copyLink'] = ['Copier le lien', 'Copy link'];
 D['fiche.copied'] = ['Lien copié', 'Link copied'];
 D['fiche.shareText'] = ['Découvre loveinfinity, des rencontres avec des profils vérifiés.', 'Discover loveinfinity, dating with verified profiles.'];
 // Stories
@@ -1426,6 +1443,8 @@ D['fil.walletNow'] = ['Tes gains : {x}', 'Your earnings: {x}'];
 D['fil.someone'] = ['Quelqu’un', 'Someone'];
 // Pastille « N nouvelles publications » en haut du Fil.
 D['fil.newPosts.1'] = ['1 nouvelle publication', '1 new post'];
+D['fiche.kidsN.1'] = ['1 enfant', '1 child'];
+D['fiche.kidsN.n'] = ['{n} enfants', '{n} children'];
 D['fil.newPosts.n'] = ['{n} nouvelles publications', '{n} new posts'];
 D['fil.see'] = ['Voir', 'See'];
 // Lot B : onglets du Fil, carte « Aujourd'hui » (sondage express, défi du jour, top de la semaine), Fil vide avec idées.

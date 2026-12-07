@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 import { Chips } from '@/components/Chips';
 import { ChampMetier } from '@/components/ChampMetier';
-import { ENFANTS, ETUDES, FREQ, INTENTIONS, INTERETS, LANGUES, PREMIERS_RDV, RELIGIONS, SITUATIONS_PRO, STYLES_VIE, TYPES_LIEU, type LieuFavori } from '@/lib/profile';
+import { ENFANTS, ENFANTS_NB, ETUDES, FREQ, INTENTIONS, INTERETS, LANGUES, PREMIERS_RDV, RELIGIONS, SITUATIONS_PRO, STYLES_VIE, TYPES_LIEU, type LieuFavori } from '@/lib/profile';
 import { listePays, nomPays } from '@/lib/pays';
 import { sauverEtape } from '@/lib/save';
 import { GestionPhotos, type PhotoItem } from '@/components/GestionPhotos';
@@ -18,7 +18,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 type Init = {
   pays: string; ville: string; bio: string; profession: string; taille: string; etudes: string;
   situation_pro?: string;
-  langues: string[]; intention: string; enfants: string; tabac: string; alcool: string; religion: string; interets: string[];
+  langues: string[]; intention: string; enfants: string; enfants_nb?: string; tabac: string; alcool: string; religion: string; interets: string[];
   style_vie?: string; premier_rdv?: string; musique?: string; lieux_favoris?: LieuFavori[];
   origine_pays?: string; sejour_pays?: string; sejour_ville?: string; sejour_fin?: string;
   vocal_url?: string | null; vocal_ms?: number | null; vocal_question?: string | null;
@@ -69,7 +69,8 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium, ni
     if (!pret || envoi) return;
     setEnvoi(true); setErreur(undefined); setOk(false);
     const e2 = await sauverEtape(2, { bio: f.bio, profession: f.profession, taille_cm: f.taille ? Number(f.taille) : undefined, etudes: f.etudes || null, situation_pro: f.situation_pro || null, langues: f.langues }, router.push);
-    const e3 = e2 ?? await sauverEtape(3, { intention: f.intention, enfants: f.enfants, tabac: f.tabac, alcool: f.alcool, religion: f.religion, interets: f.interets }, router.push);
+    // Le nombre d'enfants n'a de sens que pour « J'en ai » : sinon il est effacé (null).
+    const e3 = e2 ?? await sauverEtape(3, { intention: f.intention, enfants: f.enfants, enfants_nb: f.enfants === 'jai' ? (f.enfants_nb ? Number(f.enfants_nb) : null) : null, tabac: f.tabac, alcool: f.alcool, religion: f.religion, interets: f.interets }, router.push);
     const lieuxPropres = lieux.map((l) => ({ nom: l.nom.trim(), type: l.type.trim() })).filter((l) => l.nom.length > 0);
     const e4 = e3 ?? await sauverEtape(4, {
       style_vie: f.style_vie,
@@ -189,6 +190,9 @@ export function EditerProfil({ userId, init, photos, theme, prompts, premium, ni
         <details className="ed-acc"><summary className="ed-sum"><span className="ed-sum-t">{t('ed.secLooking')}</span><span className="ed-sum-v">{f.intention ? t.v(f.intention) : t('ed.unset')}</span></summary>
           <div><span className="lib">{t('ed.looking')}</span><div className="ed-chips"><Chips options={INTENTIONS} value={f.intention || undefined} onChange={set('intention')} /></div></div>
           <div><span className="lib">{t('ed.kids')}</span><div className="ed-chips"><Chips options={ENFANTS} value={f.enfants || undefined} onChange={set('enfants')} /></div></div>
+          {f.enfants === 'jai' && (
+            <div><span className="lib">{t('ed.kidsNb')}</span><div className="ed-chips"><Chips options={ENFANTS_NB} value={f.enfants_nb || undefined} onChange={set('enfants_nb')} /></div></div>
+          )}
           <div>
             <label className="lib" htmlFor="premier_rdv">{t('ed.firstDate')} <span className="small">· {t('c.optional')}</span></label>
             <select id="premier_rdv" className="zone" value={f.premier_rdv ?? ''} onChange={(e) => set('premier_rdv')(e.target.value)}>

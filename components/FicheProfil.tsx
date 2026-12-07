@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import {
-  BoltIcon, BriefcaseIcon, CalendarIcon, CapIcon, ChevronLeft, CrownIcon, FlagIcon,
-  GlobeIcon, HeartIcon, MoonIcon, MsgIcon, PinIcon, RulerIcon,
+  BoltIcon, BriefcaseIcon, CalendarIcon, CapIcon, ChevronLeft, CrownIcon, FlagIcon, GiftIcon, GlassIcon,
+  GlobeIcon, HeartIcon, MoonIcon, MsgIcon, PinIcon, PlayIcon, RulerIcon, ShareIcon, SmokeIcon,
   ShieldIcon, SparklesIcon, SunIcon, TargetIcon, UserIcon, XIcon,
 } from '@/components/Icons';
 import { useT } from '@/components/I18n';
@@ -13,7 +13,8 @@ import { LecteurVocalProfil } from '@/components/VocalProfil';
 import { useDefilement } from '@/components/useDefilement';
 import { calculerAffinite, sejourEstActif, type MonProfilAffinite, type RaisonAffinite } from '@/lib/affinite';
 import { themeEffectif } from '@/lib/themes';
-import { lieu, nomPays } from '@/lib/pays';
+import { drapeau, lieu, nomPays } from '@/lib/pays';
+import type { PublicationFiche } from '@/lib/stories';
 import { infoAstro, signeAstro } from '@/lib/astro';
 
 const RAISONS = ['faux_profil', 'arnaque', 'harcelement', 'contenu_inapproprie', 'mineur', 'autre'];
@@ -43,7 +44,8 @@ function libelleRaisonAffinite(t: ReturnType<typeof useT>, r: RaisonAffinite): s
   return t(`aff.r.${r.cle}`);
 }
 
-/** Fiche profil signature (Crème & Prune par défaut, bascule Prune adouci disponible) : photo encadrée, badges à leur place, affinité, voix 15 s, diaspora/séjour, réactions contextuelles, points communs, en bref, astro, questions, intérêts, langues, lieux favoris et partage. */
+/** Fiche profil signature (Crème & Prune par défaut, bascule Prune adouci disponible) : photo encadrée, badges à leur place, affinité, voix 15 s, diaspora/séjour, réactions contextuelles, points communs, publications du Fil, en bref, astro, questions, intérêts, langues, lieux favoris ; partage (⤴ dans l'en-tête) et signalement / blocage en bas. */
+export type ActionsFiche = { etat: 'aucun' | 'like' | 'match'; occupe?: boolean; onLike: () => void; onCadeau: () => void; onMessage?: () => void };
 export function FicheProfil({
   voyeurPremium = true,
   apercu = false,
@@ -61,6 +63,8 @@ export function FicheProfil({
   onMessage = () => undefined,
   onReagirElement,
   onSignale = () => undefined,
+  publications,
+  actions,
 }: {
   voyeurPremium?: boolean;
   apercu?: boolean;
@@ -78,6 +82,10 @@ export function FicheProfil({
   onMessage?: () => void;
   onReagirElement?: (prefill: string) => void;
   onSignale?: () => void;
+  /** Trois dernières publications du Fil de ce membre ; toucher l'une ouvre le Fil dessus (`/fil?p=<id>`). */
+  publications?: PublicationFiche[];
+  /** Barre d'actions de la fiche d'un membre (Like · Message si match · Cadeau) ; absente pour l'aperçu et la pile. */
+  actions?: ActionsFiche;
 }) {
   const t = useT();
   const [menu, setMenu] = useState(false);
@@ -86,7 +94,15 @@ export function FicheProfil({
   const [signalEnvoi, setSignalEnvoi] = useState(false);
   const [copie, setCopie] = useState(false);
   const [ambiance, setAmbiance] = useState<'clair' | 'sombre'>('clair');
+  const [blocageDemande, setBlocageDemande] = useState(false);
+  const [blocageEnvoi, setBlocageEnvoi] = useState(false);
+  // Bio longue : 4 lignes puis « …plus » (la mesure se fait serée, pour savoir si elle déborde).
+  const bioRef = useRef<HTMLParagraphElement>(null);
+  const [bioDeborde, setBioDeborde] = useState(false);
+  const [bioOuverte, setBioOuverte] = useState(false);
 
+  const bioPropre = c.bio?.trim() ?? '';
+  const dateMembreValide = Boolean(c.membre_depuis && !Number.isNaN(new Date(c.membre_depuis).getTime()));
   const ficheRef = useRef<HTMLDivElement>(null);
   const sb = useRef(supabaseBrowser()).current;
   const swipeX = useRef<number | null>(null);
@@ -122,8 +138,20 @@ export function FicheProfil({
     setRaison('');
     setMsg(undefined);
     setSignalEnvoi(false);
+    setBlocageDemande(false);
+    setBioOuverte(false);
     if (ficheRef.current) ficheRef.current.scrollTop = 0;
   }, [c.id]);
+
+  // La bio est toujours serrée à 4 lignes tant qu'elle n'est pas ouverte : c'est ce qui permet de mesurer le débordement.
+  useEffect(() => {
+    const mesurer = () => { const el = bioRef.current; if (el) setBioDeborde(el.scrollHeight > el.clientHeight + 2); };
+    mesurer();
+    // La police (Playfair) arrive après le premier rendu ; un changement de largeur religne le texte.
+    void document.fonts?.ready.then(mesurer).catch(() => undefined);
+    window.addEventListener('resize', mesurer);
+    return () => window.removeEventListener('resize', mesurer);
+  }, [bioPropre, t.lang]);
 
   useDefilement(nbPhotos, idxVue, setVue, nbPhotos > 1);
 
@@ -173,6 +201,17 @@ export function FicheProfil({
     const { error } = await sb.rpc('signaler', { p_user: c.id, p_reason: raison });
     setSignalEnvoi(false);
     if (error) return setMsg(error.message.includes('trop_de') ? t('c.reportLimit') : t('c.actionErr'));
+    onSignale();
+  }
+
+  /** Bloquer sans signaler (la fiche se referme : la personne disparaît du Fil et de Découvrir). */
+  async function bloquer() {
+    if (blocageEnvoi || occupe) return;
+    setBlocageEnvoi(true);
+    setMsg(undefined);
+    const { error } = await sb.rpc('bloquer', { p_user: c.id });
+    setBlocageEnvoi(false);
+    if (error) return setMsg(t('fiche.blockErr'));
     onSignale();
   }
 
@@ -234,7 +273,7 @@ export function FicheProfil({
 
   const cleAstro = c.astro ?? signeAstro(c.birth_date);
   const astro = cleAstro ? infoAstro(cleAstro, t.lang) : null;
-  const lieuAffiche = lieu(c.ville, c.pays, t.lang);
+  const lieuAffiche = lieu(c.ville, c.pays, t.lang, true);
   const metierAffiche = c.profession ? traduireVal(t, c.profession) : '';
 
   const interets = Array.from(new Set((c.interets ?? []).map((x) => x.trim()).filter(Boolean)));
@@ -256,7 +295,7 @@ export function FicheProfil({
     ? nomPays(c.origine_pays, t.lang)
     : '';
   const sejourValide = Boolean(c.sejour_pays && (!c.sejour_fin || sejourEstActif(c.sejour_fin)));
-  const lieuSejour = sejourValide ? lieu(c.sejour_ville ?? '', c.sejour_pays, t.lang) : '';
+  const lieuSejour = sejourValide ? lieu(c.sejour_ville ?? '', c.sejour_pays, t.lang, true) : '';
   const texteSejour = lieuSejour
     ? (c.sejour_fin
         ? t('dia.tripBadge', { place: lieuSejour, date: t.date(c.sejour_fin, { day: 'numeric', month: 'short' }) })
@@ -264,23 +303,29 @@ export function FicheProfil({
     : '';
 
   // En bref : attributs complémentaires normalisés, sans répéter inutilement Ville & Profession déjà présents sous le nom.
+  // Enfants : « 2 enfants » / « 4+ enfants » quand le nombre est renseigné, sinon le projet (« J'en veux », « Aucun »…).
+  const enfantsVal = c.enfants_nb && c.enfants_nb > 0
+    ? t.n('fiche.kidsN', c.enfants_nb, { n: c.enfants_nb >= 4 ? '4+' : c.enfants_nb })
+    : c.enfants ? traduireVal(t, c.enfants) : '';
   const brefPrincipaux: ({ icone: React.ReactNode; label: string; val: string } | null)[] = [
     c.intention ? { icone: <TargetIcon size={14} />, label: t('fiche.looking'), val: traduireVal(t, c.intention) } : null,
+    enfantsVal ? { icone: <UserIcon size={14} />, label: t('fiche.kids'), val: enfantsVal } : null,
+    c.tabac ? { icone: <SmokeIcon size={14} />, label: t('fiche.smoke'), val: traduireVal(t, c.tabac) } : null,
+    c.alcool ? { icone: <GlassIcon size={14} />, label: t('fiche.alcohol'), val: traduireVal(t, c.alcool) } : null,
+    c.religion && c.religion !== 'Je préfère ne pas dire' ? { icone: <ShieldIcon size={14} />, label: t('fiche.religion'), val: traduireVal(t, c.religion) } : null,
+    c.taille_cm ? { icone: <RulerIcon size={14} />, label: t('fiche.height'), val: `${c.taille_cm} cm` } : null,
     c.etudes ? { icone: <CapIcon size={14} />, label: t('fiche.studies'), val: traduireVal(t, c.etudes) } : null,
     c.situation_pro && c.situation_pro !== 'Je préfère ne pas dire' ? { icone: <BriefcaseIcon size={14} />, label: t('fiche.workStatus'), val: traduireVal(t, c.situation_pro) } : null,
-    c.taille_cm ? { icone: <RulerIcon size={14} />, label: t('fiche.height'), val: `${c.taille_cm} cm` } : null,
     c.style_vie ? { icone: <UserIcon size={14} />, label: t('fiche.lifestyle'), val: traduireVal(t, c.style_vie) } : null,
     c.premier_rdv ? { icone: <HeartIcon size={13} filled={false} />, label: t('fiche.firstDate'), val: traduireVal(t, c.premier_rdv) } : null,
     c.musique ? { icone: <GlobeIcon size={14} />, label: t('fiche.music'), val: c.musique.trim() } : null,
-    c.enfants ? { icone: <UserIcon size={14} />, label: t('fiche.kids'), val: traduireVal(t, c.enfants) } : null,
-    c.religion && c.religion !== 'Je préfère ne pas dire' ? { icone: <ShieldIcon size={14} />, label: t('fiche.religion'), val: traduireVal(t, c.religion) } : null,
   ];
   let bref = brefPrincipaux.filter((x): x is { icone: React.ReactNode; label: string; val: string } => Boolean(x));
   if (bref.length === 0) {
     const secours: ({ icone: React.ReactNode; label: string; val: string } | null)[] = [
       lieuAffiche ? { icone: <PinIcon size={14} />, label: t('fiche.city'), val: lieuAffiche } : null,
       metierAffiche ? { icone: <BriefcaseIcon size={14} />, label: t('fiche.job'), val: metierAffiche } : null,
-      nomPays(c.pays, t.lang) && !lieuAffiche ? { icone: <GlobeIcon size={14} />, label: t('fiche.origin'), val: nomPays(c.pays, t.lang) } : null,
+      nomPays(c.pays, t.lang) && !lieuAffiche ? { icone: <GlobeIcon size={14} />, label: t('fiche.origin'), val: `${drapeau(c.pays)} ${nomPays(c.pays, t.lang)}`.trim() } : null,
     ];
     bref = secours.filter((x): x is { icone: React.ReactNode; label: string; val: string } => Boolean(x));
   }
@@ -288,8 +333,6 @@ export function FicheProfil({
   const lieuxFavoris = (c.lieux_favoris ?? []).filter((l) => l && l.nom?.trim() && l.type?.trim());
   const promptsValides = (c.prompts ?? []).filter((p) => p && typeof p.q === 'string' && typeof p.a === 'string' && p.q.trim() && p.a.trim());
 
-  const dateMembreValide = Boolean(c.membre_depuis && !Number.isNaN(new Date(c.membre_depuis).getTime()));
-  const bioPropre = c.bio?.trim() ?? '';
 
   return (
     <div
@@ -317,6 +360,14 @@ export function FicheProfil({
             )}
             <span className="fiche-poignee" aria-hidden="true" />
             <div className="fiche-top-actions">
+              {!apercu && (
+                <>
+                  {copie && <span className="fiche-copie" role="status">{t('fiche.copied')}</span>}
+                  <button type="button" className="fiche-mode-btn" onClick={partager} aria-label={t('fiche.share')} title={t('fiche.share')}>
+                    <ShareIcon size={17} />
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 className="fiche-mode-btn"
@@ -416,16 +467,19 @@ export function FicheProfil({
               </div>
               {(lieuAffiche || metierAffiche || astro) && (
                 <div className="fiche-sous">
-                  {lieuAffiche && <span className="fiche-sous-lieu"><PinIcon size={15} />{lieuAffiche}</span>}
+                  {lieuAffiche && <span className="fiche-sous-lieu">{!drapeau(c.pays) && <PinIcon size={15} />}{lieuAffiche}</span>}
                   {metierAffiche && <span>{lieuAffiche ? ` · ${metierAffiche}` : metierAffiche}</span>}
                   {astro && <span className="astro-sym">{(lieuAffiche || metierAffiche) ? ' · ' : ''}{astro.emoji} {astro.nom}</span>}
                 </div>
+              )}
+              {dateMembreValide && (
+                <p className="fiche-depuis fiche-depuis-ligne">{t('fiche.since', { date: t.date(c.membre_depuis, { month: 'long', year: 'numeric' }) })}</p>
               )}
               {(origineNom || texteSejour) && (
                 <div className="fiche-diaspora">
                   {origineNom && (
                     <span className="fiche-dia-pill">
-                      <GlobeIcon size={13} /> {t('dia.rootsBadge', { country: origineNom })}
+                      {!drapeau(c.origine_pays) && <GlobeIcon size={13} />} {t('dia.rootsBadge', { country: `${drapeau(c.origine_pays)} ${origineNom}`.trim() })}
                     </span>
                   )}
                   {texteSejour && (
@@ -506,7 +560,12 @@ export function FicheProfil({
 
             {bioPropre && (
               <div className="fiche-bio-wrap">
-                <p className="fiche-bio">{bioPropre}</p>
+                <p ref={bioRef} className={`fiche-bio${bioOuverte ? '' : ' serre'}`}>{bioPropre}</p>
+                {bioDeborde && (
+                  <button type="button" className="fiche-bio-plus" onClick={() => setBioOuverte((v) => !v)} aria-expanded={bioOuverte}>
+                    {t(bioOuverte ? 'fiche.less' : 'fiche.more')}
+                  </button>
+                )}
                 {peutReagir && (
                   <button
                     type="button"
@@ -517,6 +576,24 @@ export function FicheProfil({
                   </button>
                 )}
               </div>
+            )}
+
+            {!apercu && publications && publications.length > 0 && (
+              <section className="fiche-sec">
+                <h3>{t('fiche.posts')}</h3>
+                <div className="fiche-pubs" role="list" aria-label={t('fiche.posts')}>
+                  {publications.map((p) => (
+                    <Link key={p.id} role="listitem" className={`fiche-pub ${p.kind}${p.kind === 'texte' ? ` st-fond f${p.fond ?? 0}` : ''}`} href={`/fil?p=${p.id}`} aria-label={t('fiche.postOpen')}>
+                      {p.kind === 'texte' ? <p>{p.texte}</p> : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={p.url} alt="" loading="lazy" draggable={false} />
+                      )}
+                      {p.kind === 'video' && <span className="fiche-pub-video" aria-hidden="true"><PlayIcon size={14} /></span>}
+                    </Link>
+                  ))}
+                </div>
+                <p className="small fiche-posts-hint">{t('fiche.postsHint')}</p>
+              </section>
             )}
 
             {bref.length > 0 && (
@@ -622,24 +699,6 @@ export function FicheProfil({
               </Link>
             )}
 
-            <section className="fiche-sec">
-              <h3>{t('fiche.shareT')}</h3>
-              <p className="fiche-share-p">{t('fiche.shareP')}</p>
-              <div className="col" style={{ gap: 10 }}>
-                <button type="button" className="fiche-btn-or" onClick={partager}>
-                  {t('fiche.recommend')}
-                </button>
-                <button type="button" className="fiche-btn-ghost" onClick={copierLien}>
-                  {copie ? t('fiche.copied') : t('fiche.copyLink')}
-                </button>
-              </div>
-              {dateMembreValide && (
-                <p className="fiche-depuis">
-                  {t('fiche.since', { date: t.date(c.membre_depuis, { month: 'long', year: 'numeric' }) })}
-                </p>
-              )}
-            </section>
-
             {!apercu && (
               <section className="fiche-sec fiche-mod">
                 <button type="button" className="lien-doux" onClick={() => setMenu((v) => !v)} aria-expanded={menu}>
@@ -653,12 +712,46 @@ export function FicheProfil({
                     </select>
                     {msg && <div className="erreur" role="alert">{msg}</div>}
                     <button type="button" className="fiche-btn-ghost" disabled={!raison || signalEnvoi || occupe} onClick={signaler}>{t('fiche.reportBtn')}</button>
+                    <div className="fiche-blocage">
+                      {blocageDemande ? (
+                        <>
+                          <p className="small">{t('fiche.blockConfirm', { name: c.prenom })}</p>
+                          <div className="row" style={{ gap: 8 }}>
+                            <button type="button" className="fiche-btn-ghost rouge" disabled={blocageEnvoi || occupe} onClick={bloquer}>{t('fiche.blockYes')}</button>
+                            <button type="button" className="fiche-btn-ghost" onClick={() => setBlocageDemande(false)}>{t('fiche.blockNo')}</button>
+                          </div>
+                        </>
+                      ) : (
+                        <button type="button" className="fiche-btn-ghost" onClick={() => setBlocageDemande(true)}>{t('fiche.block', { name: c.prenom })}</button>
+                      )}
+                    </div>
                   </div>
                 )}
               </section>
             )}
           </div>
         </div>
+
+        {!apercu && sansActions && actions && (
+          <div className="fiche-barre">
+            <div className="fiche-barre-capsule">
+              <button type="button" className="rond cadeau" disabled={actions.occupe} onClick={actions.onCadeau} aria-label={t('fiche.giftAria', { name: c.prenom })} title={t('fiche.giftAria', { name: c.prenom })}><GiftIcon size={22} /></button>
+              {actions.etat === 'match' && actions.onMessage && (
+                <button type="button" className="rond msg" onClick={actions.onMessage} aria-label={t('pile.writeAria', { name: c.prenom })} title={t('pile.writeAria', { name: c.prenom })}><MsgIcon size={20} /></button>
+              )}
+              <button
+                type="button"
+                className={`rond like${actions.etat !== 'aucun' ? ' fait' : ''}`}
+                disabled={actions.occupe || actions.etat !== 'aucun'}
+                onClick={actions.onLike}
+                aria-label={actions.etat === 'match' ? t('fiche.matchNow') : actions.etat === 'like' ? t('fiche.likeSentAlready') : t('pile.likeAria', { name: c.prenom })}
+                title={actions.etat === 'match' ? t('fiche.matchNow') : actions.etat === 'like' ? t('fiche.likeSentAlready') : t('pile.likeAria', { name: c.prenom })}
+              >
+                <HeartIcon size={28} filled={actions.etat !== 'aucun'} />
+              </button>
+            </div>
+          </div>
+        )}
 
         {!apercu && !sansActions && (
           <div className="fiche-barre">
