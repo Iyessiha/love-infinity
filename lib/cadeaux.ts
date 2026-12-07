@@ -73,7 +73,14 @@ export const AIDE_METHODE: Record<string, string> = {
   usdt_trc20: 'T… (adresse TRON, 34 caractères)', usdt_bep20: '0x… (adresse BSC, 42 caractères)',
 };
 
-/** Montants de recharge acceptés (FCFA entiers). Référence unique, partagée avec /api/paiement/creer qui les impose. */
+/**
+ * Plafond GeniusPay par transaction (FCFA), vérifié auprès du prestataire le 7 décembre 2026. Tout montant de recharge
+ * ajouté à `MONTANTS_RECHARGE` doit rester strictement inférieur (marge pour d'éventuels frais) ; le plus gros cadeau
+ * du catalogue (500 000) et le plafond journalier de cadeaux (1 000 000) tiennent donc en une ou deux recharges.
+ */
+export const PLAFOND_TRANSACTION_XOF = 1000000;
+
+/** Montants de recharge acceptés (FCFA entiers, tous ≤ PLAFOND_TRANSACTION_XOF). Référence unique, partagée avec /api/paiement/creer qui les impose. */
 export const MONTANTS_RECHARGE = [1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000] as const;
 
 /** 12000 → « 12 000 » (espace fine insécable), pour les montants FCFA. */

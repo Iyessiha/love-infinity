@@ -1442,6 +1442,7 @@ D['fil.giftsN.1'] = ['{n} cadeau', '{n} gift'];
 D['fil.giftsN.n'] = ['{n} cadeaux', '{n} gifts'];
 // Cadeau reçu en direct sur le Fil (Realtime) : grand effet sur la publication à l'écran, sinon toast.
 D['fil.giftReceivedToast'] = ['{name} t’a envoyé {gift} · +{x}', '{name} sent you {gift} · +{x}'];
+D['fil.giftReceivedLine'] = ['{name} t’a envoyé {gift}', '{name} sent you {gift}'];
 D['fil.giftReceivedFrom'] = ['de {name}', 'from {name}'];
 D['fil.walletNow'] = ['Tes gains : {x}', 'Your earnings: {x}'];
 D['fil.someone'] = ['Quelqu’un', 'Someone'];
@@ -1539,6 +1540,11 @@ D['fil.tier.xl'] = ['Exceptionnels', 'Exceptional'];
 D['fil.tier.prestige'] = ['Prestige', 'Prestige'];
 D['fil.giftVerif'] = ['Les cadeaux Prestige sont réservés aux profils certifiés (pièce d’identité validée).', 'Prestige gifts are for verified profiles (ID checked).'];
 D['fil.giftLocked'] = ['Certifié requis', 'Verified only'];
+D['fil.giftVerifCta'] = ['Vérifier mon profil', 'Verify my profile'];
+D['fil.quotaReste.1'] = ['Sur 24 h : encore 1 cadeau · {x}', 'Over 24 h: 1 gift · {x} left'];
+D['fil.quotaReste.n'] = ['Sur 24 h : encore {n} cadeaux · {x}', 'Over 24 h: {n} gifts · {x} left'];
+D['fil.quotaNbFull'] = ['Limite atteinte : {n} cadeaux sur 24 h. Réessaie plus tard.', 'Limit reached: {n} gifts over 24 h. Try again later.'];
+D['fil.quotaXofFull'] = ['Plafond atteint : {x} sur 24 h. Réessaie plus tard.', 'Cap reached: {x} over 24 h. Try again later.'];
 
 // Portefeuille (cadeaux, recharges, retraits)
 D['me.wallet'] = ['Mon portefeuille', 'My wallet'];

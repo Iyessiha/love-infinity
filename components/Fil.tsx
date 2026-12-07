@@ -8,6 +8,8 @@ import { useT } from '@/components/I18n';
 import { SwitchFil } from '@/components/SwitchFil';
 import { SelecteurCadeau } from '@/components/SelecteurCadeau';
 import { CadeauPop, type EtatCadeauPop } from '@/components/CadeauPop';
+import { QuotaCadeau } from '@/components/QuotaCadeau';
+import { abonnerCadeauxRecus, EVT_ALLER_PUBLICATION, marquerCadeauTraite, type CadeauRecu } from '@/lib/cadeauxRecus';
 import { FeuilleRecharge } from '@/components/FeuilleRecharge';
 import { useMontant } from '@/components/Devise';
 import { catalogueEnMemoire, chargerCatalogue, fixerGains, fixerSolde, gainsEnMemoire, rafraichirGains, soldeEnMemoire, useSolde } from '@/lib/portefeuilleClient';
@@ -152,7 +154,7 @@ export function Fil({
   const [publierOuvert, setPublierOuvert] = useState(false);
   const [likes, setLikes] = useState<Set<string>>(new Set());
   const [coeurPulse, setCoeurPulse] = useState<string | null>(null);
-  const [info, setInfo] = useState<{ msg: string; lien?: string; aller?: string }>();
+  const [info, setInfo] = useState<{ msg: string; lien?: string }>();
   const [signal, setSignal] = useState<Signal | null>(null);
   const [ecrireCible, setEcrireCible] = useState<ItemFil | null>(null);
   const [noteTexte, setNoteTexte] = useState('');
@@ -307,9 +309,25 @@ export function Fil({
     return () => window.removeEventListener('keydown', k);
   }, [actif, visibles.length, onglet]);
 
-  // Direct (Realtime, migration 0067) : nouvelles publications → pastille en haut ; cadeau reçu → il atterrit sur la
-  // publication et le solde roule ; portefeuille modifié → solde partout. La base ne renvoie que ce que le membre a le
-  // droit de lire (RLS). Mes propres envois (déjà affichés à l'envoi) sont ignorés.
+  // Cadeaux reçus : un seul abonnement Realtime, global (CadeauxRecusApp), joue le son et prévient ici. Si la publication
+  // ciblée est à l'écran, on prend le grand effet (le toast global passe son tour) ; sinon le toast global s'en charge
+  // et, touché alors que le Fil est ouvert, remonte à la publication.
+  useEffect(() => {
+    const desabonner = abonnerCadeauxRecus((c: CadeauRecu) => {
+      const { visibles: v, actif: i } = dernier.current;
+      const e = v[i];
+      const grand = Boolean(e && e.type === 'story' && e.it.id === c.cible_id);
+      if (grand) marquerCadeauTraite(c.id);
+      void recevoirRef.current(c, grand);
+    });
+    const surAller = (ev: Event) => { const id = (ev as CustomEvent<string>).detail; if (typeof id === 'string') allerRef.current(id); };
+    window.addEventListener(EVT_ALLER_PUBLICATION, surAller);
+    return () => { desabonner(); window.removeEventListener(EVT_ALLER_PUBLICATION, surAller); };
+  }, []);
+
+  // Direct (Realtime, migration 0067) : nouvelles publications → pastille en haut ; portefeuille modifié → solde
+  // partout. La base ne renvoie que ce que le membre a le droit de lire (RLS). Mes propres envois (déjà affichés à
+  // l'envoi) sont ignorés. Les cadeaux reçus passent par le dépôt global (ci-dessus).
   useEffect(() => {
     const sb = supabaseBrowser();
     let ch: ReturnType<typeof sb.channel> | null = null;
@@ -329,11 +347,6 @@ export function Fil({
           if (dernier.current.items.some((it) => it.id === s.id)) return;
           vuesNouvelles.current.add(s.id);
           setNouvelles((n) => n + 1);
-        })
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'cadeaux' }, (p) => {
-          const c = p.new as { id: string; de_id: string; pour_id: string; cible_type: string; cible_id: string; prix_xof: number; net_destinataire_xof: number };
-          if (c.de_id === moi || c.pour_id !== moi) return;
-          void recevoirCadeau(c);
         })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'portefeuilles', filter: `user_id=eq.${moi}` }, (p) => {
           const w = p.new as { solde_xof: number | null; gains_xof: number | null };
@@ -566,7 +579,7 @@ export function Fil({
     router.refresh();
   }
 
-  /** Remonte à une publication du Fil (toast « cadeau reçu ») ; silencieux si elle n'est plus là. */
+  /** Remonte à une publication du Fil (toast global « cadeau reçu » touché) ; silencieux si elle n'est plus là. */
   function allerA(id: string) {
     const idx = visibles.findIndex((e) => e.type === 'story' && e.it.id === id);
     const el = conteneur.current;
@@ -574,14 +587,15 @@ export function Fil({
     if (idx < 0 || !el) return;
     el.scrollTo({ top: idx * el.clientHeight, behavior: 'smooth' });
   }
+  const allerRef = useRef(allerA);
+  allerRef.current = allerA;
 
   /**
-   * Un cadeau vient d'arriver (Realtime, migration 0067) : son de pièce, vibration, sticker posé sur la publication,
-   * grande illustration quand elle est à l'écran (sinon toast qui y remonte), solde qui roule.
+   * Un cadeau vient d'arriver (dépôt global `lib/cadeauxRecus.ts` — le son et la vibration sont joués là-bas) : sticker
+   * posé sur la publication, et grande illustration quand elle est à l'écran (`grand`, décidé par l'abonné). Sinon, le
+   * toast global s'en charge. Le solde qui roule suit.
    */
-  async function recevoirCadeau(c: { id: string; cible_type: string; cible_id: string; prix_xof: number; net_destinataire_xof: number }) {
-    jouer('gain');
-    vibrer(25);
+  async function recevoirCadeau(c: { id: string; cible_type: string; cible_id: string; prix_xof: number; net_destinataire_xof: number }, grand = false) {
     const { visibles: v, actif: i } = dernier.current;
     // Gains d'avant le cadeau : la base crédite le portefeuille Gains dans la même transaction (événement
     // `portefeuilles` reçu juste avant ou juste après). On reconnaît le crédit à son montant, sinon on part du montant connu.
@@ -600,17 +614,17 @@ export function Fil({
       setCadeauxPost((m) => ({ ...m, [c.cible_id]: lignes.map((x) => ({ id: x.cadeau_id, de_prenom: x.de_prenom, icone: x.icone, nom: x.nom, est_moi: x.est_moi })) }));
     }
     const e = v[i];
-    if (e && e.type === 'story' && e.it.id === c.cible_id) {
+    if (grand && e && e.type === 'story' && e.it.id === c.cible_id) {
       const palier = palierCadeau(c.prix_xof);
       setCadeauPop({ img: icone ? imageCadeau(icone, 640) : undefined, emoji: iconeCadeau(icone), nom, palier, code: icone ?? undefined, recu: { de, xof: c.net_destinataire_xof, avant } });
       if (popTimer.current) clearTimeout(popTimer.current);
       popTimer.current = setTimeout(() => setCadeauPop(null), Math.max(DUREE_EFFET[palier], 2200));
-    } else {
-      setInfo({ msg: t('fil.giftReceivedToast', { name: de, gift: nom, x: montant(c.net_destinataire_xof) }), aller: c.cible_id });
     }
     // Le montant exact arrive par l'événement `portefeuilles` ; on le relit aussi (silencieux) au cas où l'événement manque.
     void rafraichirGains();
   }
+  const recevoirRef = useRef(recevoirCadeau);
+  recevoirRef.current = recevoirCadeau;
 
   async function chargerVues(it: ItemFil) {
     const { data } = await supabaseBrowser().rpc('vues_story', { p_story: it.id });
@@ -1089,7 +1103,6 @@ export function Fil({
             <div className="fil-info" role="status">
               {info.msg}
               {info.lien && <> <Link href={info.lien}>{t('fil.open')}</Link></>}
-              {info.aller && <> <button type="button" className="fil-info-lien" onClick={() => allerA(String(info.aller))}>{t('fil.see')}</button></>}
               <button type="button" aria-label={t('st.close')} onClick={() => setInfo(undefined)}>×</button>
             </div>
           )}
@@ -1259,6 +1272,7 @@ export function Fil({
                     {' '}· {prixChoisi > soldeLocal ? <button type="button" className="lien-bouton" onClick={() => setRecharge(true)}>{t('rc.short', { x: montant(prixChoisi - soldeLocal) })}</button> : <Link href="/moi/portefeuille">{t('fil.giftOk')}</Link>}
                   </p>
                 )}
+                <QuotaCadeau />
                 <p>{t('fil.giftNote', { name: cadeauCible.prenom })}</p>
                 <div className="fil-comp-actions">
                   <button type="button" className="annule" onClick={() => setCadeauCible(null)}>{t('fil.cancel')}</button>

@@ -1030,6 +1030,15 @@
 @keyframes filDescend{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes filPoint{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.6);opacity:.6}}
 .fil-info-lien{border:0;background:none;padding:0;color:#4A0E2E;font:800 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer}
+/* Toast global « cadeau reçu » (hors Fil : Découvrir, fiche, Messages…) : sticker, prénom, gain ; or pour les Prestige. */
+.cadeau-recu{font-family:Nunito,sans-serif;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:80;display:flex;align-items:center;gap:10px;max-width:min(92vw,380px);padding:10px 16px 10px 10px;background:#FFFDF9;color:#2B1B22;border:1px solid #E6D6CC;border-radius:18px;box-shadow:0 16px 30px -18px rgba(74,14,46,.5);cursor:pointer;text-align:left;animation:monte .3s}
+.cadeau-recu:active{transform:translateX(-50%) scale(.98)}
+.cadeau-recu img{width:44px;height:44px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 8px rgba(74,14,46,.25))}
+.cadeau-recu i{font-style:normal;font-size:34px;line-height:1;flex:none;width:44px;text-align:center}
+.cadeau-recu span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cadeau-recu b{font:800 14px/1.25 Nunito,sans-serif}
+.cadeau-recu small{font:800 13px/1.2 Nunito,sans-serif;color:#A8741A}
+.cadeau-recu.prestige{border-color:#E2B45A;background:linear-gradient(180deg,#FFFBF0,#FFF3E3);box-shadow:0 0 0 3px rgba(247,176,66,.35),0 16px 30px -18px rgba(226,180,90,.7)}
 .fil-cadeau-recu{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;color:#FFF9F3;animation:monte .5s .3s both}
 .fil-cadeau-recu small{font:700 14px Nunito,sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.5);animation:none}
 .fil-cadeau-recu .fil-cadeau-gain{color:#F7B042;font:800 24px Nunito,sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
@@ -1152,6 +1161,16 @@
 .fil-cadeau-choix.on{border-color:#4A0E2E;background:#FFF3E3;box-shadow:0 0 0 3px rgba(247,176,66,.5)}
 .fil-cadeau-choix.grand.on{box-shadow:0 0 0 3px rgba(247,176,66,.75),0 10px 24px -12px rgba(232,135,58,.7)}
 .fil-feuille-in .alert a{color:#4A0E2E;font-weight:800;text-decoration:underline;margin-left:6px}
+/* Limites du jour sous le solde (feuille cadeau, compositeur du Fil) ; rouge quand une limite est atteinte. */
+.fil-quota{display:flex;align-items:center;gap:6px;margin:0;font:700 13px/1.35 Nunito,sans-serif;color:var(--mute)}
+.fil-quota svg{flex:none;color:var(--or)}
+.fil-quota.epuise,.fil-quota.epuise svg{color:#B3261E}
+/* Tap sur une tuile Prestige verrouillée : l'explication s'ouvre sous la tuile, avec le lien vers la vérification. */
+.fil-cadeau-verrou-info{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:2px 0 6px;padding:10px 12px;border-radius:14px;background:#FFF6E6;border:1px solid #EBC79E;color:#5E4A53;font-size:13px;line-height:1.4;animation:fond .2s}
+.fil-cadeau-verrou-info>svg{flex:none;color:#A8741A}
+.fil-cadeau-verrou-info>span{flex:1 1 180px}
+.fil-cadeau-verrou-info>a{flex:none;color:#4A0E2E;font-weight:800;white-space:nowrap}
+.fil-cadeau-verrou-info>button{flex:none;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:50%;background:rgba(74,14,46,.08);color:#4A0E2E;cursor:pointer}
 
 /* Fil : effet d'envoi d'un cadeau (halo doré, étincelles, illustration en grand ; plein écran pour les gros cadeaux) */
 .fil-cadeau-pop{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(74,14,46,.55),rgba(24,4,15,.35) 55%,transparent 78%);animation:fond .25s}

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { GiftIcon, WalletIcon, XIcon } from '@/components/Icons';
 import { SelecteurCadeau } from '@/components/SelecteurCadeau';
+import { QuotaCadeau } from '@/components/QuotaCadeau';
 import { FeuilleRecharge } from '@/components/FeuilleRecharge';
 import { useMontant } from '@/components/Devise';
 import { useT } from '@/components/I18n';
@@ -95,6 +96,7 @@ export function FeuilleCadeau({ prenom, envoi, erreur, sansBalance = false, onCl
               {soldeCourt && <><br />{t('rc.short', { x: montant(manque) })}</>}
             </p>
           )}
+          <QuotaCadeau />
           {contexte === 'like' && <p>{t('pile.giftNote', { name: prenom })}</p>}
           <div className="fil-comp-actions">
             <button type="button" className="annule" onClick={onClose}>{t('fil.cancel')}</button>

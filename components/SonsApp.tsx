@@ -52,8 +52,10 @@ export function SonsApp() {
 
       ch = sb.channel(nom)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (p) => {
-          const m = p.new as { sender_id: string; match_id: string };
+          const m = p.new as { sender_id: string; match_id: string; cadeau_id?: string | null };
           if (m.sender_id === moi) return;
+          // Un message-cadeau a son propre son (pièce, joué par CadeauxRecusApp) : pas de « message » par-dessus.
+          if (m.cadeau_id) return;
           // Pas de son si la conversation est déjà ouverte à l'écran.
           if (window.location.pathname.startsWith(`/matchs/${m.match_id}`)) return;
           jouer('message');
