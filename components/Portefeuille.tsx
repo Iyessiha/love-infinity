@@ -6,7 +6,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { useMontant } from '@/components/Devise';
 import { ArrowDownIcon, ArrowUpIcon, Check, ChevronRight, GiftIcon, MegaphoneIcon, PlusIcon, ShieldIcon, WalletIcon } from '@/components/Icons';
-import { AIDE_METHODE, MONTANTS_RECHARGE, formatXof, methodesPour, nomMethode, type CadeauCatalogue, type MethodeRetrait } from '@/lib/cadeaux';
+import { AIDE_METHODE, MONTANTS_RECHARGE, PRESTIGE_MIN, formatXof, methodesPour, nomMethode, type CadeauCatalogue, type MethodeRetrait } from '@/lib/cadeaux';
 import { chargerCatalogue, fixerGains, fixerSolde } from '@/lib/portefeuilleClient';
 import { VignetteCadeau, bloquerClicDroit } from '@/components/CadeauProtege';
 
@@ -163,7 +163,7 @@ export function Portefeuille({
             : (
               <div className="pw-cadeaux" role="list" aria-label={t('pw.offer')} onContextMenu={bloquerClicDroit}>
                 {catalogue.map((c) => (
-                  <div key={c.id} className="pw-cadeau" role="listitem" aria-label={`${c.nom} · ${formatXof(c.prix_xof)} FCFA`} title={c.nom}>
+                  <div key={c.id} className={`pw-cadeau${c.prix_xof >= PRESTIGE_MIN ? ' prestige' : ''}`} role="listitem" aria-label={`${c.nom} · ${formatXof(c.prix_xof)} FCFA`} title={c.nom}>
                     <VignetteCadeau code={c.icone} px={48} />
                     <small>{formatXof(c.prix_xof)}</small>
                   </div>

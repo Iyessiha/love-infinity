@@ -1109,7 +1109,13 @@
 .fil-cadeau-choix.anim{animation:fil-lueur 2.6s ease-in-out infinite}
 .fil-cadeau-choix.anim img{animation:fil-flotte 2.6s ease-in-out infinite}
 /* Palier Prestige (≥ 75 000 FCFA) : tuile or, réservée aux profils certifiés (🔒 verrouillée sinon). */
-.fil-cadeau-choix.prestige{background:linear-gradient(180deg,#FFFBF0,#F8E6C4);border-color:#E2B45A}
+.fil-cadeau-choix.prestige{background:linear-gradient(180deg,#FFFBF0,#F8E6C4);border-color:#E2B45A;box-shadow:inset 0 0 0 1px rgba(226,180,90,.5)}
+/* Prestige : couronne sur la tuile, en-tête de palier doré ; la feuille cadeau s'ouvre sur un fond chaud. */
+.fil-cadeau-couronne{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#F7B042,#E8873A);color:#2B1B22;box-shadow:0 4px 10px -4px rgba(232,135,58,.8)}
+.fil-cadeau-palier.prestige{color:#A8741A;gap:6px}
+.fil-cadeau-palier.prestige::after{background:linear-gradient(90deg,rgba(247,176,66,.8),transparent)}
+.fil-cadeau-palier.prestige svg{color:#C9961A}
+.fil-feuille-cadeau{background:linear-gradient(180deg,#FFF6E6,#FBF6EE 150px)}
 .fil-cadeau-choix.prestige.on{box-shadow:0 0 0 3px rgba(247,176,66,.85),0 12px 26px -12px rgba(226,180,90,.8)}
 .fil-cadeau-choix.verrou{filter:grayscale(.6);opacity:.72;cursor:not-allowed;animation:none}
 .fil-cadeau-choix.verrou img{animation:none}
@@ -1121,15 +1127,21 @@
 .fil-cadeau-choix.anim[data-cadeau="bague"] img{animation-name:fil-pulse}
 .fil-cadeau-choix.anim[data-cadeau="jet"] img{animation:fil-vole 3s ease-in-out infinite}
 .fil-cadeau-choix.anim[data-cadeau="voiture"] img{animation:fil-flotte 2.2s ease-in-out infinite}
+/* Château : il s'élève doucement et se pose (sélecteur en boucle, une seule fois dans la conversation). */
+.fil-cadeau-choix.anim[data-cadeau="chateau"] img{animation:fil-siege 3.6s ease-in-out infinite}
 @keyframes fil-scintille{0%,100%{transform:translateY(0) rotate(-4deg);filter:drop-shadow(0 6px 10px rgba(74,14,46,.22)) brightness(1)}50%{transform:translateY(-5px) rotate(4deg);filter:drop-shadow(0 6px 10px rgba(74,14,46,.22)) brightness(1.25)}}
 @keyframes fil-berce{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-5px) rotate(5deg)}}
 @keyframes fil-pulse{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.06)}}
 @keyframes fil-vole{0%,100%{transform:translate(-3px,0) rotate(-3deg)}50%{transform:translate(3px,-6px) rotate(3deg)}}
+@keyframes fil-siege{0%,100%{transform:translateY(2px) scale(1)}50%{transform:translateY(-6px) scale(1.03)}}
+@keyframes fil-roule{0%{transform:translateX(-14px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}100%{transform:translateX(0)}}
 /* Conversation : à l'arrivée, le sticker Prestige joue une fois son animation. */
 .chat-cadeau[data-cadeau="diamant"] .chat-cadeau-img{animation:fil-scintille 1.2s ease-in-out 1}
 .chat-cadeau[data-cadeau="elephant"] .chat-cadeau-img{animation:fil-berce 1.2s ease-in-out 1}
 .chat-cadeau[data-cadeau="bague"] .chat-cadeau-img{animation:fil-pulse 1.2s ease-in-out 1}
 .chat-cadeau[data-cadeau="jet"] .chat-cadeau-img{animation:fil-vole 1.4s ease-in-out 1}
+.chat-cadeau[data-cadeau="voiture"] .chat-cadeau-img{animation:fil-roule 1.4s ease-in-out 1}
+.chat-cadeau[data-cadeau="chateau"] .chat-cadeau-img{animation:fil-siege 1.6s ease-in-out 1}
 .fil-cadeau-choix.xl::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-130%);animation:fil-brillance 3.2s ease-in-out infinite;pointer-events:none}
 .fil-cadeau-choix.anim.on{animation:none;box-shadow:0 0 0 3px rgba(247,176,66,.75),0 10px 24px -12px rgba(232,135,58,.7)}
 @keyframes fil-flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -1932,6 +1944,9 @@ button.pub-stat:hover,button.pub-stat.on{border-color:var(--or)}
 .pw-cadeau-visuel img{display:block;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .pw-cadeau-visuel i{font-style:normal;font-size:24px;line-height:1}
 .pw-cadeau small{font:800 11.5px Nunito,sans-serif;color:#5E4A53;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Prestige (≥ 75 000 FCFA) : halo doré sur la vignette, prix doré. */
+.pw-cadeau.prestige .pw-cadeau-visuel img{filter:drop-shadow(0 0 10px rgba(247,176,66,.6))}
+.pw-cadeau.prestige small{color:#A8741A}
 .pw-cadeaux.recus .pw-cadeau small{color:#2F7D4F}
 .pw-hist small{color:#8A7079;font-size:12px;font-weight:700}
 .pw-montant-l{font:800 15px Nunito,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
