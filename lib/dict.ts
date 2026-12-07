@@ -1410,6 +1410,18 @@ D['fil.giftFrom'] = ['un cadeau de {name}', 'a gift from {name}'];
 D['fil.giftsN'] = ['cadeau', 'gift'];
 D['fil.giftsN.1'] = ['{n} cadeau', '{n} gift'];
 D['fil.giftsN.n'] = ['{n} cadeaux', '{n} gifts'];
+// Cadeau reçu en direct sur le Fil (Realtime) : grand effet sur la publication à l'écran, sinon toast.
+D['fil.giftReceivedToast'] = ['{name} t’a envoyé {gift} · +{x}', '{name} sent you {gift} · +{x}'];
+D['fil.giftReceivedFrom'] = ['de {name}', 'from {name}'];
+D['fil.walletNow'] = ['Ton solde : {x}', 'Your balance: {x}'];
+D['fil.someone'] = ['Quelqu’un', 'Someone'];
+// Pastille « N nouvelles publications » en haut du Fil.
+D['fil.newPosts.1'] = ['1 nouvelle publication', '1 new post'];
+D['fil.newPosts.n'] = ['{n} nouvelles publications', '{n} new posts'];
+D['fil.see'] = ['Voir', 'See'];
+// Réactions rapides sur la fleur (appui maintenu + glissé).
+D['fil.reactHint'] = ['Appuie sur la fleur et glisse vers un emoji', 'Press the flower and slide to an emoji'];
+D['fil.reactSlide'] = ['Glisse vers un emoji', 'Slide to an emoji'];
 D['fil.giftNoBalance'] = ['Solde insuffisant. Recharge ton portefeuille pour offrir un cadeau.', 'Not enough balance. Top up your wallet to send a gift.'];
 D['fil.giftNoBalance2'] = ['Solde insuffisant pour ce cadeau.', 'Not enough balance for this gift.'];
 D['fil.giftOk'] = ['Recharger', 'Top up'];

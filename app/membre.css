@@ -998,6 +998,41 @@
 .fil-rail button,.fil-rail-stat{position:relative}
 .fil-rail-stat{width:48px;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.18);background:rgba(24,6,16,.52);color:#F7B042;display:grid;place-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .fil-rail-n{position:absolute;right:-5px;bottom:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold,#F7B042);color:#4A0E2E;border:2px solid rgba(24,6,16,.75);font:800 11px/16px Nunito,sans-serif;text-align:center;letter-spacing:0}
+
+/* Fil vivant : compteurs qui sautent, cœur qui éclate (double-tap), réactions rapides sur la fleur, squelette de
+   chargement, pastille « N nouvelles publications », cadeau reçu en direct. Léger : animations CSS courtes, une seule
+   image animée par réaction (Web Animations API), tout coupé si le système demande moins de mouvement. */
+.fil-rail-n.saute{animation:filSaute .45s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes filSaute{0%{transform:scale(1)}35%{transform:scale(1.55)}100%{transform:scale(1)}}
+.fil-rail button.fleur{touch-action:pan-y;-webkit-touch-callout:none}
+.fil-rail button.fleur.on svg{animation:filFleur .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes filFleur{0%{transform:scale(.5) rotate(-25deg)}55%{transform:scale(1.25) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+.fil-coeur-etagere{position:absolute;left:50%;top:50%;width:0;height:0}
+.fil-coeur-etagere i{position:absolute;left:-6px;top:-6px;color:#FF3B5C;opacity:0;animation:filEclate .75s ease-out forwards;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+@keyframes filEclate{0%{opacity:0;transform:translate(0,0) scale(.3)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
+.fil-reactions{position:absolute;right:58px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 4px;border-radius:22px;background:rgba(24,6,16,.82);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 26px rgba(0,0,0,.4);white-space:nowrap;animation:filPlateau .16s ease-out}
+.fil-reactions small{font:700 10px/1.2 Nunito,sans-serif;color:rgba(255,249,243,.75);padding:0 4px 2px}
+.fil-reactions-emo{display:flex;gap:2px}
+.fil-reactions-emo i{display:grid;place-items:center;width:38px;height:38px;border-radius:19px;font-size:24px;line-height:1;font-style:normal;transition:transform .12s ease,background .12s ease}
+.fil-reactions-emo i.choisi{transform:scale(1.4);background:rgba(247,176,66,.3)}
+@keyframes filPlateau{from{opacity:0;transform:translateY(-50%) translateX(12px) scale(.8)}to{opacity:1;transform:translateY(-50%) translateX(0) scale(1)}}
+.fil-emoji-vole{position:fixed;z-index:96;pointer-events:none;font-size:32px;line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+.fil-av-reaction{position:absolute;right:-8px;top:-8px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#FFFDF9;border:2px solid #F7B042;font-size:14px;font-style:normal;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:filBadge .3s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes filBadge{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+.fil-squelette{position:absolute;inset:0;z-index:0;background:linear-gradient(100deg,#1e0713 30%,#2d0f1f 50%,#1e0713 70%);background-size:200% 100%;animation:filSquelette 1.4s linear infinite;pointer-events:none}
+@keyframes filSquelette{from{background-position:200% 0}to{background-position:-200% 0}}
+.fil-nouvelles{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 54px);transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;background:#FFFDF9;color:#2B1B22;border:1px solid #E6D6CC;box-shadow:0 12px 30px rgba(20,4,12,.35);font:700 13px Nunito,sans-serif;white-space:nowrap;animation:filDescend .3s ease-out}
+.fil-nouvelles>i{width:8px;height:8px;border-radius:50%;background:#E8873A;animation:filPoint 1.2s ease-in-out infinite}
+.fil-nouvelles button{border:0;border-radius:999px;background:#4A0E2E;color:#FFF9F3;font:800 12px Nunito,sans-serif;padding:8px 14px;cursor:pointer}
+@keyframes filDescend{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes filPoint{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.6);opacity:.6}}
+.fil-info-lien{border:0;background:none;padding:0;color:#4A0E2E;font:800 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer}
+.fil-cadeau-recu{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;color:#FFF9F3;animation:monte .5s .3s both}
+.fil-cadeau-recu small{font:700 14px Nunito,sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.5);animation:none}
+.fil-cadeau-recu .fil-cadeau-gain{color:#F7B042;font:800 24px Nunito,sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
+.fil-cadeau-recu .fil-cadeau-solde{color:rgba(255,249,243,.85);font-variant-numeric:tabular-nums}
+.fil-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.fil-rail-n.saute,.fil-rail button.fleur.on svg,.fil-coeur-etagere i,.fil-reactions,.fil-squelette,.fil-nouvelles,.fil-nouvelles>i,.fil-av-reaction,.fil-cadeau-recu{animation:none}}
 .fil-cadeaux{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
 .fil-cadeau{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 7px;border-radius:999px;background:rgba(255,249,243,.94);color:#4A0E2E;font:800 12px/1.3 Nunito,sans-serif;text-shadow:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fil-cadeau i{font-style:normal;font-size:15px;line-height:1}

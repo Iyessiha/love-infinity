@@ -15,8 +15,8 @@ export function SonsReglage() {
   };
   return (
     <section className="card col" style={{ gap: 10 }}>
-      <h2 style={{ fontSize: 18 }}>Sons</h2>
-      <p className="small" style={{ margin: 0 }}>Un son pour un nouveau message ou un nouveau match, quand l’application est ouverte.</p>
+      <h2 style={{ fontSize: 18 }}>Sons et vibrations</h2>
+      <p className="small" style={{ margin: 0 }}>Un son pour un nouveau message ou un nouveau match, et sur le Fil quand tu poses une fleur, tu envoies un cadeau ou tu en reçois. Avec une courte vibration sur les téléphones qui le permettent.</p>
       <button className={`cta ${on ? 'or' : 'ghost'}`} style={{ height: 50 }} onClick={basculer} aria-pressed={on}>{on ? 'Activés' : 'Coupés'}</button>
     </section>
   );
