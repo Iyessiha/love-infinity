@@ -65,7 +65,7 @@ export async function Home({ lang }: { lang: Lang }) {
               <ul className="lp2-garanties">
                 <li><Check size={15} /> {t('80 % des cadeaux reçus, pour toi', '80 % of gifts received, yours')}</li>
                 <li><Check size={15} /> {t('Retrait Mobile Money dès 10 000 FCFA', 'Mobile Money withdrawal from 10,000 FCFA')}</li>
-                <li><Check size={15} /> {t('Gratuit, sans carte bancaire', 'Free, no card needed')}</li>
+                <li><Check size={15} /> {t('Inscription gratuite, sans carte bancaire', 'Free to join, no card needed')}</li>
                 <li><Check size={15} /> {t('5 likes par jour offerts', '5 likes a day, on us')}</li>
               </ul>
             </div>
@@ -181,6 +181,7 @@ export async function Home({ lang }: { lang: Lang }) {
             <li><span><ShieldIcon size={20} /></span><b>{t('Rien n’est dû', 'Nothing owed')}</b><small>{t('Un cadeau achète de la visibilité, pas une réponse. Si ton like n’est pas ouvert sous 72 h, tu es remboursé à 100 %, automatiquement.', 'A gift buys visibility, not a reply. If your like isn’t opened within 72 h, you get 100 % back, automatically.')}</small></li>
           </ul>
           <p className="cd-transparence">{t('Clair pour tout le monde : la plateforme conserve 20 % de chaque cadeau pour l’héberger, le sécuriser et verser les retraits. Plafonds : 5 cadeaux et 1 000 000 FCFA par jour et par membre, un seul cadeau par profil et par semaine ; les cadeaux Prestige (dès 75 000 FCFA) sont réservés aux profils certifiés. Chaque mouvement figure dans ton portefeuille, au FCFA près.', 'Clear for everyone: the platform keeps 20 % of each gift to host, secure and pay out withdrawals. Caps: 5 gifts and 1,000,000 FCFA per day per member, one gift per profile per week; Prestige gifts (from 75,000 FCFA) are reserved for certified profiles. Every movement shows in your wallet, to the FCFA.')}</p>
+          <p className="cd-transparence">{t('Les cadeaux restent facultatifs : tu peux matcher, discuter et construire une vraie relation sans jamais en envoyer ni en recevoir. Et comme toujours, ne verse jamais d’argent en dehors du portefeuille loveinfinity à une personne rencontrée ici.', 'Gifts stay entirely optional: you can match, chat and build a real relationship without ever sending or receiving one. And as always, never send money outside the loveinfinity wallet to someone you met here.')}</p>
           <div className="lp-actions"><Link href="/inscription" className="lp-btn or">{t('Je crée mon profil', 'Create my profile')}</Link></div>
         </div>
       </section>
@@ -188,7 +189,7 @@ export async function Home({ lang }: { lang: Lang }) {
       <section className="pf-section" aria-labelledby="pf1">
         <div className="lp-wrap">
           <h2 id="pf1" className="lp2-h2">{t('Des profils de partout, qui te ressemblent', 'Profiles from everywhere, people like you')}</h2>
-          <p className="lp-intro">{t('Fais défiler, like, et écris : chaque personne a passé la vérification avant d’apparaître.', 'Swipe, like and write: everyone passed verification before appearing.')}</p>
+          <p className="lp-intro">{t('Un aperçu du style de profils que tu croiseras une fois inscrit(e) : chaque membre réel passe par la même vérification avant d’apparaître.', 'A preview of the kind of profiles you’ll meet once you join: every real member goes through the same verification before appearing.')}</p>
         </div>
         <ProfilRail className="pf-rail" ariaLabel={t('Exemples de profils', 'Example profiles')}>
           {MEDIA.profils.map((m) => (
@@ -218,7 +219,7 @@ export async function Home({ lang }: { lang: Lang }) {
           ))}
         </ProfilRail>
         <div className="lp-wrap">
-          <p className="pf-note">{t('Exemples de profils : photos d’illustration, prénoms fictifs. Tu rencontres des gens d’Afrique, d’Europe et d’ailleurs.', 'Example profiles: illustration photos, fictional first names. Meet people from Africa, Europe and beyond.')}</p>
+          <p className="pf-note">{t('Ci-dessus : photos et prénoms d’illustration, pour montrer le style de l’app — pas des membres inscrits. Une fois sur loveinfinity, tu rencontres de vraies personnes d’Afrique, d’Europe et d’ailleurs, vérifiées une par une.', 'Above: illustration photos and first names, to show the app’s style — not actual members. Once on loveinfinity, you meet real people from Africa, Europe and beyond, verified one by one.')}</p>
           <div className="lp-actions" style={{ marginTop: 18 }}>
             <Link href="/inscription" className="lp-btn or">{t('Créer mon profil gratuit', 'Create my free profile')}</Link>
           </div>
