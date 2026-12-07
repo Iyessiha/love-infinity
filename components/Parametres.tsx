@@ -9,9 +9,15 @@ import { NotifReglages } from '@/components/NotifReglages';
 import { SonsReglage } from '@/components/SonsReglage';
 import { InstallReglage } from '@/components/InstallReglage';
 import { EVT_PRESENCE } from '@/components/PresenceApp';
+import { formatXof } from '@/lib/cadeaux';
+import { SITE } from '@/lib/site';
 import '@/app/membre.css';
 
-export function Parametres({ email, pause: pause0, anon: anon0, presence: presence0, premium }: { email: string; pause: boolean; anon: boolean; presence: boolean; premium: boolean }) {
+export function Parametres({ email, pause: pause0, anon: anon0, presence: presence0, premium, solde }: {
+  email: string; pause: boolean; anon: boolean; presence: boolean; premium: boolean;
+  /** Ce qui reste sur mon portefeuille (FCFA) : crédits, gains, retrait en cours — avertissement avant suppression. */
+  solde?: { credits: number; gains: number; attente: number } | null;
+}) {
   const t = useT();
   const router = useRouter();
   const [pause, setPause] = useState(pause0);
@@ -95,6 +101,17 @@ export function Parametres({ email, pause: pause0, anon: anon0, presence: presen
       <section className="reglage danger">
         <h2>{t('set.deleteT')}</h2>
         <p>{t('set.deleteP')}</p>
+        {solde && (solde.credits > 0 || solde.gains > 0 || solde.attente > 0) && (
+          <div className="alert" role="alert">
+            <p>
+              {t('set.deleteSolde', { credits: formatXof(solde.credits), gains: formatXof(solde.gains), attente: solde.attente > 0 ? t('set.deleteSoldeAttente', { x: formatXof(solde.attente) }) : '' })}
+            </p>
+            <p style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
+              <Link href="/moi/portefeuille">{t('set.deleteSoldeLink')}</Link>
+              <a href={`mailto:${SITE.contact}`}>{t('set.deleteSoldeMail')}</a>
+            </p>
+          </div>
+        )}
         <label className="small" style={{ fontWeight: 800 }} htmlFor="del">{t('set.deleteAsk')}</label>
         <input id="del" className="zone" style={{ minHeight: 48, height: 48 }} value={mot} onChange={(e) => setMot(e.target.value)} autoComplete="off" />
         {err && <div className="erreur" role="alert">{err}</div>}

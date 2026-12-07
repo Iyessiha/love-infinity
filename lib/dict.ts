@@ -385,6 +385,10 @@ export const D: Record<string, [string, string]> = {
   'set.deleteGo': ['Supprimer définitivement', 'Delete permanently'],
   'set.deleting': ['Suppression…', 'Deleting…'],
   'set.deleteErr': ['La suppression a échoué. Réessaie ou écris-nous.', 'Deletion failed. Try again or write to us.'],
+  'set.deleteSolde': ['Il te reste {credits} FCFA de crédits et {gains} FCFA de gains.{attente} Ils ne sont pas versés automatiquement à la suppression du compte : retire-les avant, ou écris-nous sous 30 jours pour les récupérer.', 'You still have {credits} FCFA of credits and {gains} FCFA of earnings.{attente} They are not paid out automatically when the account is deleted: withdraw them first, or write to us within 30 days to get them back.'],
+  'set.deleteSoldeAttente': [' Un retrait de {x} FCFA est en cours.', ' A withdrawal of {x} FCFA is in progress.'],
+  'set.deleteSoldeLink': ['Voir mon portefeuille', 'See my wallet'],
+  'set.deleteSoldeMail': ['Écrire au support', 'Write to support'],
 
   // Connexion / inscription
   'auth.welcome': ['Content de te revoir', 'Welcome back'],

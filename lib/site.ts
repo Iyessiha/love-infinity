@@ -35,7 +35,7 @@ export const FAQ: Record<Lang, { groupe: string; items: QR[] }[]> = {
       { q: 'Quel âge faut-il avoir ?', r: 'Il faut avoir 18 ans révolus. Un compte dont le titulaire est mineur est supprimé.' },
       { q: 'Dans quels pays loveinfinity est-il disponible ?', r: 'Dans tous les pays. loveinfinity s’adresse aux Africains d’Afrique et de la diaspora : tu indiques ton pays et ta ville à l’inscription, et tu peux filtrer les profils par pays dans Découvrir.' },
       { q: 'Dans quelles langues est le service ?', r: 'En français et en anglais. Tu peux changer de langue à tout moment.' },
-      { q: 'Comment supprimer mon compte ?', r: 'Va dans Moi, puis Réglages, puis « Supprimer mon compte ». Ton profil, tes photos, tes matchs et tes messages sont effacés. Tu peux aussi nous écrire à contact@loveinfinity.app.' },
+      { q: 'Comment supprimer mon compte ?', r: 'Va dans Moi, puis Réglages, puis « Supprimer mon compte ». Ton profil, tes photos, tes matchs et tes messages sont effacés. Si tu as des crédits ou des gains, retire-les avant ou écris-nous sous 30 jours : nous te les remboursons après vérification. Tu peux aussi nous écrire à contact@loveinfinity.app.' },
     ] },
     { groupe: 'Abonnement', items: [
       { q: 'Que puis-je faire gratuitement ?', r: 'T’inscrire, te faire vérifier, découvrir des profils avec 5 likes par jour et recevoir tes matchs.' },
@@ -64,7 +64,7 @@ export const FAQ: Record<Lang, { groupe: string; items: QR[] }[]> = {
       { q: 'How old do I need to be?', r: 'You must be 18 or older. An account held by a minor is deleted.' },
       { q: 'In which countries is loveinfinity available?', r: 'In every country. loveinfinity is for Africans on the continent and in the diaspora: you choose your country and city when you sign up, and you can filter profiles by country in Discover.' },
       { q: 'Which languages does the service support?', r: 'French and English. You can switch language at any time.' },
-      { q: 'How do I delete my account?', r: 'Go to Me, then Settings, then “Delete my account”. Your profile, photos, matches and messages are erased. You can also write to contact@loveinfinity.app.' },
+      { q: 'How do I delete my account?', r: 'Go to Me, then Settings, then “Delete my account”. Your profile, photos, matches and messages are erased. If you have credits or earnings, withdraw them first or write to us within 30 days: we refund them after checking. You can also write to contact@loveinfinity.app.' },
     ] },
     { groupe: 'Subscription', items: [
       { q: 'What can I do for free?', r: 'Sign up, get verified, discover profiles with 5 likes per day and receive your matches.' },

@@ -17,6 +17,7 @@ export function Remboursement({ lang }: { lang: Lang }) {
         <li>{t('Un double paiement pour la même période.', 'A double payment for the same period.')}</li>
         <li>{t('Une erreur de montant de notre part.', 'An amount error on our side.')}</li>
         <li>{t('Un like envoyé avec un cadeau depuis un profil ou depuis Découvrir que la personne n’ouvre pas sous 72 h : remboursement automatique et intégral sur ton portefeuille de crédits (sauf si le destinataire a déjà retiré le montant).', 'A like sent with a gift from a profile or from Discover that the person does not open within 72 h: automatic refund in full to your credits wallet (unless the recipient has already withdrawn the amount).')}</li>
+        <li>{t('Les crédits, gains ou retrait en cours qui restaient sur un compte que tu as supprimé : sur demande par email dans les 30 jours, après vérification de ton identité, par Mobile Money (ou USDT). Rien n’est versé automatiquement à la suppression.', 'Credits, earnings or a withdrawal in progress left on an account you deleted: on request by email within 30 days, after checking your identity, by Mobile Money (or USDT). Nothing is paid out automatically on deletion.')}</li>
         <li>{t('Une panne prolongée du service, imputable à nous, qui t’a empêché(e) d’utiliser ton abonnement : nous prolongeons ton abonnement ou nous remboursons la période concernée.', 'A prolonged outage of the service, caused by us, that prevented you from using your subscription: we extend your subscription or refund the period concerned.')}</li>
       </ul>
 
@@ -25,7 +26,7 @@ export function Remboursement({ lang }: { lang: Lang }) {
         <li>{t('La période en cours quand tu supprimes ton compte ou que tu n’utilises plus le service.', 'The current period when you delete your account or stop using the service.')}</li>
         <li>{t('Un compte suspendu ou supprimé pour manquement aux conditions d’utilisation.', 'An account suspended or deleted for breaching the terms of use.')}</li>
         <li>{t('Un changement d’avis après activation de l’abonnement, sauf si la loi de ton pays te donne un droit de rétractation.', 'A change of mind after the subscription has activated, unless the law of your country gives you a right of withdrawal.')}</li>
-        <li>{t('Un cadeau déjà ouvert par son destinataire, ou les crédits restants quand ton compte est supprimé (par toi ou pour manquement), sauf si la loi de ton pays en dispose autrement.', 'A gift already opened by its recipient, or the credits left when your account is deleted (by you or for a breach), unless the law of your country says otherwise.')}</li>
+        <li>{t('Un cadeau déjà ouvert par son destinataire, sauf si la loi de ton pays en dispose autrement.', 'A gift already opened by its recipient, unless the law of your country says otherwise.')}</li>
       </ul>
       <p>{t('Ces règles ne limitent pas les droits que la loi de ton pays peut te reconnaître en tant que consommateur.', 'These rules do not limit the rights that the law of your country may grant you as a consumer.')}</p>
 
