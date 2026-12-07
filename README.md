@@ -25,10 +25,14 @@ Variables : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABA
 
 Les migrations sont dans `supabase/migrations`. La première (`0001_socle.sql`) crée les profils, la liste des emails jetables, les numéros uniques, les tentatives d'inscription et la liste d'attente.
 
-## Cadeaux virtuels (migrations 0057 à 0060)
+## Cadeaux virtuels (migrations 0057 à 0060, 0071)
 
 Les cadeaux offerts sur le Fil sont des stickers 3D (WebP détourés) servis depuis `public/cadeaux/<code>-640.webp` (sélecteur, effet d'envoi) et `<code>-192.webp` (pastilles sur les publications, historique du portefeuille, push, admin). Le `code` de `cadeaux_catalogue` est la clé ; sans visuel, l'emoji de repli de `lib/cadeaux.ts` s'affiche. Pour ajouter un visuel : déposer le PNG source (fond blanc, sujet centré) dans `design/cadeaux/src/` (dossier ignoré par Git), puis `node scripts/cadeaux-images.mjs <code>` — détourage par flood-fill, recadrage carré, export 640 et 192 px.
-Les prix sont des multiples de 50 FCFA (50 à 50 000). Le sélecteur classe les cadeaux par valeur en quatre paliers (`lib/cadeaux.ts` : petit < 1 000, moyen, grand ≥ 5 000, exceptionnel ≥ 20 000) ; les tuiles des paliers grand et exceptionnel sont animées, et l'ampleur de l'effet d'envoi suit le palier.
+Les prix sont des multiples de 50 FCFA (50 à 500 000). Le sélecteur classe les cadeaux par valeur en cinq paliers (`lib/cadeaux.ts` : petit < 1 000, moyen, grand ≥ 5 000, exceptionnel ≥ 20 000, prestige ≥ 75 000) ; les tuiles des paliers grand, exceptionnel et prestige sont animées, et l'ampleur de l'effet d'envoi suit le palier.
+
+### Palier Prestige, jusqu'à 500 000 FCFA (migration 0071)
+
+Six cadeaux de 75 000 à 500 000 FCFA (💎 Diamant · 🐘 Éléphant d'or · 💍 Bague de diamants · 🚗 Voiture de luxe · ✈️ Jet privé · 🏰 Château), même style de sticker. Règles : **plafond anti-fraude quotidien relevé à 1 000 000 FCFA** (5 cadeaux/jour et part plateforme 20 % inchangés ; paramètre `cadeau_plafond_xof_jour`) ; **profil certifié requis** (niveau 3, pièce d'identité validée — `cadeau_prestige_min_xof` = 75 000, `cadeau_prestige_niveau` = 3) : `envoyer_cadeau` lève `certification_requise` avant tout débit (via `aimer_avec_cadeau`, le like est annulé du même coup), et le sélecteur verrouille les tuiles Prestige (🔒 « Certifié requis ») quand le profil ne l'est pas (`verifie` / `certifie` transmis par le Fil, Découvrir, les conversations et la fiche membre). Mise en avant d'un like avec cadeau Prestige : 14 jours. Les recharges proposées vont jusqu'à 500 000 FCFA (`MONTANTS_RECHARGE`).
 
 ### Cadeau d'attention (migration 0061)
 

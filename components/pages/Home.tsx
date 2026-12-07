@@ -11,13 +11,16 @@ import { ProfilRail } from '@/components/ProfilRail';
 import { MEDIA } from '@/lib/media';
 import { StickyCta } from '@/components/StickyCta';
 
-/** Les 14 stickers du catalogue (public/cadeaux/<code>-192.webp), du plus petit au plus grand : l'aperçu de la section cadeaux. Mêmes noms et prix que l'app. */
+/** Les 20 stickers du catalogue (public/cadeaux/<code>-192.webp), du plus petit au plus grand : l'aperçu de la section cadeaux. Mêmes noms et prix que l'app. */
 const CATALOGUE: { code: string; fr: string; en: string; prix: number }[] = [
   { code: 'etoile', fr: 'Étoile', en: 'Star', prix: 50 }, { code: 'cerises', fr: 'Cerises', en: 'Cherries', prix: 100 }, { code: 'ourson', fr: 'Ourson', en: 'Teddy bear', prix: 250 },
   { code: 'rose', fr: 'Rose', en: 'Rose', prix: 500 }, { code: 'coeur', fr: 'Cœur', en: 'Heart', prix: 1000 }, { code: 'papillon', fr: 'Papillon', en: 'Butterfly', prix: 1500 },
   { code: 'bouquet', fr: 'Bouquet', en: 'Bouquet', prix: 2000 }, { code: 'renard', fr: 'Renard', en: 'Fox', prix: 3000 }, { code: 'parfum', fr: 'Parfum', en: 'Perfume', prix: 5000 },
   { code: 'couronne', fr: 'Couronne', en: 'Crown', prix: 7500 }, { code: 'baleine', fr: 'Baleine galactique', en: 'Galactic whale', prix: 10000 }, { code: 'dragon', fr: 'Dragon galactique', en: 'Galactic dragon', prix: 20000 },
   { code: 'phenix', fr: 'Phénix', en: 'Phoenix', prix: 30000 }, { code: 'licorne', fr: 'Licorne galactique', en: 'Galactic unicorn', prix: 50000 },
+  { code: 'diamant', fr: 'Diamant', en: 'Diamond', prix: 75000 }, { code: 'elephant', fr: 'Éléphant d’or', en: 'Golden elephant', prix: 100000 },
+  { code: 'bague', fr: 'Bague de diamants', en: 'Diamond ring', prix: 150000 }, { code: 'voiture', fr: 'Voiture de luxe', en: 'Luxury car', prix: 200000 },
+  { code: 'jet', fr: 'Jet privé', en: 'Private jet', prix: 300000 }, { code: 'chateau', fr: 'Château', en: 'Castle', prix: 500000 },
 ];
 
 export async function Home({ lang }: { lang: Lang }) {
@@ -152,9 +155,9 @@ export async function Home({ lang }: { lang: Lang }) {
 
       <section className="cd-section" id="cadeaux" aria-labelledby="cd1">
         <div className="lp-wrap">
-          <span className="cd-pastille"><GiftIcon size={14} /> {t('Catalogue · 14 cadeaux illustrés, de 50 à 50 000 FCFA', 'Catalogue · 14 illustrated gifts, 50 to 50,000 FCFA')}</span>
+          <span className="cd-pastille"><GiftIcon size={14} /> {t('Catalogue · 20 cadeaux illustrés, de 50 à 500 000 FCFA', 'Catalogue · 20 illustrated gifts, 50 to 500,000 FCFA')}</span>
           <h2 id="cd1" className="lp2-h2">{t('Ici, séduire a de la valeur', 'Here, courting has value')}</h2>
-          <p className="lp-intro">{t('Un like peut venir avec un cadeau : de 50 à 50 000 FCFA, payé par Mobile Money, il se transforme en revenu pour la personne qui le reçoit. Visibilité pour l’un, revenu pour l’autre — et jamais une réponse due.', 'A like can come with a gift: 50 to 50,000 FCFA, paid via Mobile Money, it turns into income for the person who receives it. Visibility for one, income for the other — and never a reply owed.')}</p>
+          <p className="lp-intro">{t('Un like peut venir avec un cadeau : de 50 à 500 000 FCFA, payé par Mobile Money, il se transforme en revenu pour la personne qui le reçoit. Visibilité pour l’un, revenu pour l’autre — et jamais une réponse due.', 'A like can come with a gift: 50 to 50,000 FCFA, paid via Mobile Money, it turns into income for the person who receives it. Visibility for one, income for the other — and never a reply owed.')}</p>
           <div className="cd-vitrine" role="group" aria-label={t('Les cadeaux du catalogue, en aperçu', 'The gift catalogue, a preview')}>
             <div className="cd-vitrine-masque">
               <ul className="cd-rail">
@@ -293,9 +296,9 @@ export async function Home({ lang }: { lang: Lang }) {
             <article className="b g">
               <div className="lp2-cadeau-txt">
                 <h3>{t('Un cadeau qui a de la valeur — pour les deux', 'A gift that carries value — for both')}</h3>
-                <p>{t('Accroche un sticker à ton like, de 50 à 50 000 FCFA : il passe en tête de sa file, et la personne reçoit 80 % du montant, à retirer par Mobile Money. Un cadeau met en avant, il n’achète rien : la réponse reste libre.', 'Attach a sticker to your like, from 50 to 50,000 FCFA: it goes to the top of their list, and they receive 80 % of the amount, withdrawable via Mobile Money. A gift puts you forward; it buys nothing: the reply stays free.')}</p>
+                <p>{t('Accroche un sticker à ton like, de 50 à 500 000 FCFA : il passe en tête de sa file, et la personne reçoit 80 % du montant, à retirer par Mobile Money. Un cadeau met en avant, il n’achète rien : la réponse reste libre.', 'Attach a sticker to your like, from 50 to 50,000 FCFA: it goes to the top of their list, and they receive 80 % of the amount, withdrawable via Mobile Money. A gift puts you forward; it buys nothing: the reply stays free.')}</p>
                 <ul className="lp2-cadeau-faits">
-                  <li><b>50 → 50 000</b><small>{t('FCFA, payé par Mobile Money', 'FCFA, paid via Mobile Money')}</small></li>
+                  <li><b>50 → 500 000</b><small>{t('FCFA, payé par Mobile Money', 'FCFA, paid via Mobile Money')}</small></li>
                   <li><b>80 %</b><small>{t('pour la personne qui reçoit', 'to the person who receives it')}</small></li>
                   <li><b>72 h</b><small>{t('non ouvert → remboursé à 100 %', 'unopened → 100 % refunded')}</small></li>
                 </ul>

@@ -17,10 +17,12 @@ import type { CadeauCatalogue } from '@/lib/cadeaux';
  * Solde insuffisant : le bouton devient « Recharger » et ouvre la feuille de recharge sur place (aucun envoi refusé).
  * Si l'envoi est malgré tout refusé, rien n'est envoyé et la feuille reste ouverte (l'erreur s'affiche).
  */
-export function FeuilleCadeau({ prenom, envoi, erreur, sansBalance = false, onClose, onEnvoyer, contexte = 'like' }: {
+export function FeuilleCadeau({ prenom, envoi, erreur, sansBalance = false, onClose, onEnvoyer, contexte = 'like', verifie = true }: {
   prenom: string;
   envoi: boolean;
   erreur?: string;
+  /** Profil certifié (pièce d'identité validée) : sinon les cadeaux Prestige sont verrouillés dans la grille. */
+  verifie?: boolean;
   /** L'envoi a été refusé pour solde insuffisant (code serveur) : la recharge est proposée dans l'alerte. */
   sansBalance?: boolean;
   onClose: () => void;
@@ -63,7 +65,7 @@ export function FeuilleCadeau({ prenom, envoi, erreur, sansBalance = false, onCl
             <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={onClose}><XIcon size={18} /></button>
           </div>
           <p>{t(cleExplain, { name: prenom })}</p>
-          <SelecteurCadeau catalogue={catalogue} choisi={choisi} onChoisir={setChoisi} />
+          <SelecteurCadeau catalogue={catalogue} choisi={choisi} onChoisir={setChoisi} verifie={verifie} />
           <div className="fil-champ-wrap">
             <textarea
               value={message}

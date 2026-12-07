@@ -44,7 +44,7 @@ export default async function CadeauxAdmin({ searchParams }: { searchParams: Pro
   const db = supabaseAdmin();
   const [{ data: catalogue }, { data: params }, { data: stats }] = await Promise.all([
     db.from('cadeaux_catalogue').select('*').order('prix_xof').order('code'),
-    db.from('parametres').select('cle,valeur').in('cle', ['cadeau_part_pct', 'cadeau_limite_jour', 'cadeau_plafond_xof_jour']),
+    db.from('parametres').select('cle,valeur').in('cle', ['cadeau_part_pct', 'cadeau_limite_jour', 'cadeau_plafond_xof_jour', 'cadeau_prestige_min_xof', 'cadeau_prestige_niveau']),
     db.rpc('admin_stats'),
   ]);
   const param = Object.fromEntries((params ?? []).map((p) => [p.cle, p.valeur])) as Record<string, number>;
@@ -57,6 +57,7 @@ export default async function CadeauxAdmin({ searchParams }: { searchParams: Pro
         <h1>Cadeaux virtuels</h1>
         <p className="lede">
           Part plateforme <b>{pct} %</b> · limites anti-fraude : <b>{param.cadeau_limite_jour ?? 5}</b> cadeaux et <b>{fcfa(param.cadeau_plafond_xof_jour ?? 10000)}</b> par membre et par 24 h.
+          {' '}Palier Prestige : dès <b>{fcfa(param.cadeau_prestige_min_xof ?? 75000)}</b>, profil certifié (niveau <b>{param.cadeau_prestige_niveau ?? 3}</b>) requis.
           {' '}{nombre(k.cadeaux_30j ?? 0)} cadeau(x) envoyé(s) sur 30 j · parts plateforme encaissées : <b>{fcfa(k.parts_plateforme_xof ?? 0)}</b>.
           Pour modifier un pourcentage ou une limite, mets à jour la table <code>parametres</code> (clés <code>cadeau_*</code>).
         </p>

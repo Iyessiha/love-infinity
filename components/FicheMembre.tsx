@@ -26,8 +26,8 @@ export function FicheMembre({
   c, premium, commun, lien, matchId, publications, moi,
 }: {
   c: Carte; premium: boolean; commun?: MonProfilAffinite; lien: LienMembre; matchId?: string | null; publications?: PublicationFiche[];
-  /** Mon prénom et ma photo : l'écran « C'est un match » (sinon un simple avis). */
-  moi?: { prenom: string; photo: string | null };
+  /** Mon prénom, ma photo et mon niveau de vérification : l'écran « C'est un match » et le verrouillage des cadeaux Prestige. */
+  moi?: { prenom: string; photo: string | null; niveau?: number };
 }) {
   const router = useRouter();
   const t = useT();
@@ -106,6 +106,7 @@ export function FicheMembre({
             : code === 'limite_cadeaux' || code === 'plafond_atteint' ? 'fil.giftLimit'
             : code === 'cadeau_deja_envoye' ? 'pile.giftDeja'
             : code === 'contact_interdit' ? 'fil.postContact'
+            : code === 'certification_requise' ? 'fil.giftVerif'
             : 'fil.giftErr';
           setCadeauErr({ message: t(cle), code: code === 'solde_insuffisant' ? code : undefined });
           return;
@@ -160,6 +161,7 @@ export function FicheMembre({
         <FeuilleCadeau
           prenom={c.prenom}
           envoi={occupe}
+          verifie={(moi?.niveau ?? 3) >= 3}
           erreur={cadeauErr?.message}
           sansBalance={cadeauErr?.code === 'solde_insuffisant'}
           onClose={() => { setCadeauOuvert(false); setCadeauErr(undefined); }}

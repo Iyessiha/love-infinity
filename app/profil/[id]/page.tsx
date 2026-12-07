@@ -29,7 +29,7 @@ export default async function PageProfilMembre({ params }: { params: Promise<{ i
     adm.from('profiles').select('id,prenom,ville,pays,account_status,verification_level').eq('id', id).maybeSingle(),
     adm.from('blocks').select('blocker').or(`and(blocker.eq.${user.id},blocked.eq.${id}),and(blocker.eq.${id},blocked.eq.${user.id})`).maybeSingle(),
     adm.rpc('est_premium', { p_user: user.id }),
-    supabase.from('profiles').select('prenom,ville,pays,intention,enfants,interets,langues').eq('id', user.id).maybeSingle(),
+    supabase.from('profiles').select('prenom,ville,pays,intention,enfants,interets,langues,verification_level').eq('id', user.id).maybeSingle(),
     enrichirProfils([user.id], supabase),
     adm.from('swipes').select('action').eq('from_user', user.id).eq('to_user', id).maybeSingle(),
     adm.from('matches').select('id').eq('user_a', [user.id, id].sort()[0]).eq('user_b', [user.id, id].sort()[1]).maybeSingle(),
@@ -60,7 +60,7 @@ export default async function PageProfilMembre({ params }: { params: Promise<{ i
       lien={lien}
       matchId={match?.id ?? null}
       publications={publications}
-      moi={moiProfil?.prenom ? { prenom: moiProfil.prenom, photo: maPhoto } : undefined}
+      moi={moiProfil?.prenom ? { prenom: moiProfil.prenom, photo: maPhoto, niveau: moiProfil.verification_level ?? 0 } : undefined}
       commun={{
         ville: moiProfil?.ville ?? null,
         pays: moiProfil?.pays ?? null,

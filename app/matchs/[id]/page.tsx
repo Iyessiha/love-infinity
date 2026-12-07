@@ -17,7 +17,7 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
   const t = await getT();
 
   const [{ data: pr }, { data: abo }, { data: matchs }, { data: msgs }] = await Promise.all([
-    supabase.from('profiles').select('theme,interets,langues').eq('id', user.id).maybeSingle(),
+    supabase.from('profiles').select('theme,interets,langues,verification_level').eq('id', user.id).maybeSingle(),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
     supabase.rpc('mes_matchs'),
     supabase.from('messages').select(MSG_COLS).eq('match_id', id).order('created_at', { ascending: true }).limit(200),
@@ -50,6 +50,7 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
           depuis={t.date(m.cree_le)}
           premium={premium}
           traduction={Boolean(process.env.DEEPL_API_KEY || process.env.ANTHROPIC_API_KEY)}
+          certifie={(pr?.verification_level ?? 0) >= 3}
           profilAutre={profilAutre}
           commun={{
             interets: (pr?.interets as string[] | null) ?? [],

@@ -68,7 +68,7 @@ const ECLATS = Array.from({ length: 10 }, (_, i) => {
 const DELAI_REACTIONS = 180;
 /** Étincelles de l'overlay (positions déterministes) ; le nombre affiché dépend du palier. */
 const ETINCELLES = Array.from({ length: 22 }, (_, i) => ({ left: 6 + ((i * 37) % 88), top: 8 + ((i * 53) % 76), delay: (i * 83) % 800, size: 6 + (i % 4) * 3 }));
-const NB_ETINCELLES: Record<Palier, number> = { petit: 6, moyen: 10, grand: 14, xl: 22 };
+const NB_ETINCELLES: Record<Palier, number> = { petit: 6, moyen: 10, grand: 14, xl: 22, prestige: 22 };
 
 const MOTIFS = ['contenu_inapproprie', 'harcelement', 'faux_profil', 'arnaque', 'mineur'] as const;
 const CLE: Record<string, string> = { contenu_inapproprie: 'fil.r.contenu', harcelement: 'fil.r.harc', faux_profil: 'fil.r.faux', arnaque: 'fil.r.arnaque', mineur: 'fil.r.mineur' };
@@ -118,6 +118,7 @@ export function Fil({
   debut,
   post,
   peutEcrire = true,
+  certifie = true,
   solde = null,
   codeParrain,
   maVille = null,
@@ -129,6 +130,8 @@ export function Fil({
   /** Ouvre le Fil directement sur cette publication (depuis « Mes publications »). */
   post?: string;
   peutEcrire?: boolean;
+  /** Profil certifié (niveau 3) : sinon les cadeaux Prestige sont verrouillés dans le sélecteur. */
+  certifie?: boolean;
   /** Solde du portefeuille (FCFA), affiché dans le sélecteur de cadeaux ; `null` si inconnu. */
   solde?: number | null;
   /** Code d'invitation personnel du membre connecté (lib/parrainage) : le bouton « Partager » en fait un lien d'inscription. */
@@ -217,6 +220,7 @@ export function Fil({
       trop_rapide: t('fil.tooFast'),
       compte_inactif: t('c.actionErr'),
       bloque: t('c.actionErr'),
+      certification_requise: t('fil.giftVerif'),
     };
     return m[code] ?? fallback;
   };
@@ -1070,7 +1074,7 @@ export function Fil({
         <>
           {cadeauPop && (
             <div className={`fil-cadeau-pop ${cadeauPop.palier}`} aria-hidden="true">
-              {cadeauPop.palier === 'xl' && <span className="fil-cadeau-rays" />}
+              {(cadeauPop.palier === 'xl' || cadeauPop.palier === 'prestige') && <span className="fil-cadeau-rays" />}
               {cadeauPop.palier === 'petit' ? null : <span className="fil-cadeau-halo" />}
               {ETINCELLES.slice(0, NB_ETINCELLES[cadeauPop.palier]).map((e, i) => (
                 <i key={i} style={{ left: `${e.left}%`, top: `${e.top}%`, width: e.size, height: e.size, animationDelay: `${e.delay}ms` }} />
@@ -1272,7 +1276,7 @@ export function Fil({
                   <h2>{t('fil.giftTitle', { name: cadeauCible.prenom })}</h2>
                   <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={() => setCadeauCible(null)}><XIcon size={18} /></button>
                 </div>
-                <SelecteurCadeau catalogue={cadeauCatalogue} choisi={cadeauChoisi} onChoisir={setCadeauChoisi} />
+                <SelecteurCadeau catalogue={cadeauCatalogue} choisi={cadeauChoisi} onChoisir={setCadeauChoisi} verifie={certifie} />
                 <div className="fil-champ-wrap">
                   <textarea
                     value={cadeauMsg}

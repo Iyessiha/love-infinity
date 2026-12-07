@@ -1532,6 +1532,9 @@ D['fil.tier.petit'] = ['Petites attentions', 'Little touches'];
 D['fil.tier.moyen'] = ['Beaux gestes', 'Lovely gestures'];
 D['fil.tier.grand'] = ['Grands gestes', 'Grand gestures'];
 D['fil.tier.xl'] = ['Exceptionnels', 'Exceptional'];
+D['fil.tier.prestige'] = ['Prestige', 'Prestige'];
+D['fil.giftVerif'] = ['Les cadeaux Prestige sont réservés aux profils certifiés (pièce d’identité validée).', 'Prestige gifts are for verified profiles (ID checked).'];
+D['fil.giftLocked'] = ['Certifié requis', 'Verified only'];
 
 // Portefeuille (cadeaux, recharges, retraits)
 D['me.wallet'] = ['Mon portefeuille', 'My wallet'];

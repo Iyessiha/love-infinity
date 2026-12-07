@@ -1,17 +1,21 @@
 'use client';
 import { Fragment } from 'react';
 import { useT } from '@/components/I18n';
+import { LockIcon } from '@/components/Icons';
 import { iconeCadeau, imageCadeau, PALIERS_ANIMES, palierCadeau, type CadeauCatalogue } from '@/lib/cadeaux';
 import { useMontant } from '@/components/Devise';
 
 /**
- * Grille des stickers du catalogue, triés par prix et regroupés par palier (petites attentions → exceptionnels).
- * Partagée par le Fil (cadeau sur une publication) et Découvrir (cadeau d'attention joint à un like).
+ * Grille des stickers du catalogue, triés par prix et regroupés par palier (petites attentions → prestige).
+ * Partagée par le Fil (cadeau sur une publication), Découvrir (cadeau d'attention joint à un like) et les conversations.
+ * `verifie = false` (profil non certifié) : les tuiles Prestige sont verrouillées (🔒 « Certifié requis ») — la base
+ * refuse de toute façon (`certification_requise`).
  */
-export function SelecteurCadeau({ catalogue, choisi, onChoisir }: {
+export function SelecteurCadeau({ catalogue, choisi, onChoisir, verifie = true }: {
   catalogue: CadeauCatalogue[] | null;
   choisi: string | null;
   onChoisir: (id: string) => void;
+  verifie?: boolean;
 }) {
   const t = useT();
   const montant = useMontant();
@@ -22,21 +26,26 @@ export function SelecteurCadeau({ catalogue, choisi, onChoisir }: {
         const palier = palierCadeau(c.prix_xof);
         const nouveauPalier = i === 0 || palierCadeau(trie[i - 1].prix_xof) !== palier;
         const illustation = imageCadeau(c.icone, 640);
+        const verrou = palier === 'prestige' && !verifie;
         return (
           <Fragment key={c.id}>
             {nouveauPalier && <h3 className="fil-cadeau-palier">{t(`fil.tier.${palier}`)}</h3>}
             <button
               type="button"
-              className={`fil-cadeau-choix${palier === 'grand' || palier === 'xl' ? ' grand' : ''}${palier === 'xl' ? ' xl' : ''}${PALIERS_ANIMES.includes(palier) ? ' anim' : ''}${choisi === c.id ? ' on' : ''}`}
+              className={`fil-cadeau-choix${palier === 'grand' || palier === 'xl' || palier === 'prestige' ? ' grand' : ''}${palier === 'xl' || palier === 'prestige' ? ' xl' : ''}${palier === 'prestige' ? ' prestige' : ''}${PALIERS_ANIMES.includes(palier) && !verrou ? ' anim' : ''}${verrou ? ' verrou' : ''}${choisi === c.id ? ' on' : ''}`}
               aria-pressed={choisi === c.id}
-              onClick={() => onChoisir(c.id)}
+              aria-disabled={verrou || undefined}
+              title={verrou ? t('fil.giftVerif') : undefined}
+              onClick={() => { if (!verrou) onChoisir(c.id); }}
             >
               {illustation
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={illustation} alt="" width={76} height={76} loading="lazy" style={{ animationDelay: `${(i % 3) * -0.85}s` }} />
                 : <i aria-hidden="true">{iconeCadeau(c.icone)}</i>}
               <b>{c.nom}</b>
-              <small>{montant(c.prix_xof)}</small>
+              {verrou
+                ? <small className="fil-cadeau-verrou"><LockIcon size={11} /> {t('fil.giftLocked')}</small>
+                : <small>{montant(c.prix_xof)}</small>}
             </button>
           </Fragment>
         );
