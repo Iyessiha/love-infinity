@@ -9,7 +9,7 @@ import { SwitchFil } from '@/components/SwitchFil';
 import { SelecteurCadeau } from '@/components/SelecteurCadeau';
 import { FeuilleRecharge } from '@/components/FeuilleRecharge';
 import { useMontant } from '@/components/Devise';
-import { catalogueEnMemoire, chargerCatalogue, fixerSolde, rafraichirSolde, soldeEnMemoire, useSolde } from '@/lib/portefeuilleClient';
+import { catalogueEnMemoire, chargerCatalogue, fixerGains, fixerSolde, gainsEnMemoire, rafraichirGains, soldeEnMemoire, useSolde } from '@/lib/portefeuilleClient';
 import { PublierFil } from '@/components/PublierFil';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { jouer, vibrer } from '@/components/SonsApp';
@@ -197,6 +197,9 @@ export function Fil({
   // (lib/portefeuilleClient) — décrémenté dès qu'un cadeau part, ici ou ailleurs.
   const soldeLocal = useSolde();
   useEffect(() => { if (solde !== null && soldeEnMemoire() === null) fixerSolde(solde); }, [solde]);
+  // Les gains (cadeaux reçus) ne sont pas passés par le serveur : une lecture discrète à l'ouverture, pour que le montant
+  // « d'avant » soit connu quand le premier cadeau arrive.
+  useEffect(() => { void rafraichirGains(); }, []);
   // Vues de mes publications (compteur pour tous, prénoms pour les abonnés — même règle que les stories).
   const [vues, setVues] = useState<Record<string, { nb: number; noms: { id: string; prenom: string }[] }>>({});
   const [vuesPour, setVuesPour] = useState<ItemFil | null>(null);
@@ -235,8 +238,8 @@ export function Fil({
   // Valeurs les plus récentes pour les callbacks Realtime (fermures créées une seule fois).
   const dernier = useRef({ visibles: [] as Entree[], actif: 0, items: [] as ItemFil[] });
   dernier.current = { visibles, actif, items };
-  // Solde connu juste avant la dernière modification reçue en direct (pour faire rouler le solde à l'arrivée d'un cadeau).
-  const soldeAvant = useRef<number | null>(null);
+  // Gains d'avant le cadeau reçu (Realtime crédite `gains_xof` dans la même transaction que la ligne `cadeaux`).
+  const gainsAvant = useRef<number | null>(null);
 
   useEffect(() => {
     const el = conteneur.current;
@@ -351,10 +354,12 @@ export function Fil({
           void recevoirCadeau(c);
         })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'portefeuilles', filter: `user_id=eq.${moi}` }, (p) => {
-          const w = p.new as { solde_xof: number | null };
-          if (typeof w.solde_xof !== 'number') return;
-          soldeAvant.current = soldeEnMemoire();
-          fixerSolde(w.solde_xof);
+          const w = p.new as { solde_xof: number | null; gains_xof: number | null };
+          // Crédits (un cadeau part) et gains (un cadeau arrive) vivent dans la même ligne : on suit les deux.
+          if (typeof w.solde_xof === 'number') fixerSolde(w.solde_xof);
+          if (typeof w.gains_xof !== 'number') return;
+          gainsAvant.current = gainsEnMemoire();
+          fixerGains(w.gains_xof);
         })
         .subscribe();
     })();
@@ -596,10 +601,10 @@ export function Fil({
     jouer('gain');
     vibrer(25);
     const { visibles: v, actif: i } = dernier.current;
-    // Solde d'avant le cadeau : la base crédite le portefeuille dans la même transaction (événement `portefeuilles`
-    // reçu juste avant ou juste après). On reconnaît le crédit à son montant, sinon on part du solde connu.
-    const actuel = soldeEnMemoire();
-    const precedent = soldeAvant.current;
+    // Gains d'avant le cadeau : la base crédite le portefeuille Gains dans la même transaction (événement
+    // `portefeuilles` reçu juste avant ou juste après). On reconnaît le crédit à son montant, sinon on part du montant connu.
+    const actuel = gainsEnMemoire();
+    const precedent = gainsAvant.current;
     const avant = actuel === null || precedent === null ? null : actuel - precedent === c.net_destinataire_xof ? precedent : actuel;
     // Les deux appels possibles (« post » du Fil, « story » de l'anneau) passent par la même fonction, qui rend prénom et cadeau.
     const { data: liste } = await supabaseBrowser().rpc('cadeaux_cible', { p_cible_type: c.cible_type, p_cible_id: c.cible_id });
@@ -621,8 +626,8 @@ export function Fil({
     } else {
       setInfo({ msg: t('fil.giftReceivedToast', { name: de, gift: nom, x: montant(c.net_destinataire_xof) }), aller: c.cible_id });
     }
-    // Le solde exact arrive par l'événement `portefeuilles` ; on le relit aussi (silencieux) au cas où l'événement manque.
-    void rafraichirSolde();
+    // Le montant exact arrive par l'événement `portefeuilles` ; on le relit aussi (silencieux) au cas où l'événement manque.
+    void rafraichirGains();
   }
 
   async function chargerVues(it: ItemFil) {
@@ -811,7 +816,6 @@ export function Fil({
   return (
     <div className="fil-cadre">
       <div className="fil-haut">
-        {visibles.length > 1 && <span className="fil-compteur">{actif + 1} / {visibles.length}</span>}
         <SwitchFil actif="fil" surFonce />
         <PublierFil ouvertExterne={publierOuvert} onFermerExterne={() => { setPublierOuvert(false); setPrefill(null); }} prefill={prefill} />
       </div>

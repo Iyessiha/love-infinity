@@ -251,18 +251,12 @@ export const D: Record<string, [string, string]> = {
   'moi.tabsAria': ['Sections du profil', 'Profile sections'],
   'moi.tabProfil': ['Profil', 'Profile'],
   'moi.tabVisibilite': ['Visibilité', 'Visibility'],
-  'moi.tabGains': ['Gains', 'Earnings'],
+  'moi.tabGains': ['Parrainage', 'Referrals'],
   'moi.quick': ['Actions du profil', 'Profile actions'],
   'moi.secApp': ['L’application', 'The app'],
   'moi.menu': ['Menu de l’application', 'App menu'],
-  'moi.gainsIntro': ['Tout ce que tu gagnes : 80 % des cadeaux reçus (FCFA), tes filleuls ambassadeur (FCFA), tes amis invités (jours d’Essentiel offerts).', 'Everything you earn: 80 % of gifts received (FCFA), your ambassador referrals (FCFA), your invited friends (free Essential days).'],
-  'me.pwRecharged': ['Rechargé', 'Topped up'],
-  'me.pwReceived': ['Reçu (cadeaux)', 'Received (gifts)'],
-  'me.gainsGo': ['Voir mon portefeuille', 'Open my wallet'],
-  'me.gainsPending': ['Retrait en cours : {x}. Versé sous {d} jours après validation.', 'Withdrawal in progress: {x}. Paid within {d} days of approval.'],
-  'me.gainsToGo': ['Encore {x} et tu atteins le minimum de retrait ({min}).', '{x} more and you reach the withdrawal minimum ({min}).'],
-  'me.gainsReady': ['Tu peux retirer {x} par Mobile Money.', 'You can withdraw {x} via Mobile Money.'],
-  'me.trustWithdraw': ['Le niveau 3 (identité vérifiée) est requis pour retirer tes gains.', 'Level 3 (verified ID) is required to withdraw your earnings.'],
+  'moi.gainsIntro': ['Fais connaître loveinfinity, c’est récompensé : le programme Ambassadeur (50 FCFA par inscription vérifiée + 5 % sur le premier abonnement de tes filleuls) et le parrainage (7 jours d’Essentiel offerts par ami validé).', 'Spread the word about loveinfinity and get rewarded: the Ambassador programme (50 FCFA per verified signup + 5 % on your referrals’ first subscription) and referrals (7 free Essential days per validated friend).'],
+  'me.gainsLink': ['{x} de cadeaux reçus, à retirer par Mobile Money.', '{x} from gifts received, withdrawable via Mobile Money.'],
   'me.editShort': ['Modifier', 'Edit'],
   'me.previewShort': ['Aperçu', 'Preview'],
   'me.postsShort': ['Publications', 'Posts'],
@@ -1132,6 +1126,7 @@ D['tr.err'] = ['Traduction indisponible pour le moment.', 'Translation unavailab
 D['nav.feed'] = ['Fil', 'Feed'];
 D['fil.del'] = ['Supprimer (touche encore pour confirmer)', 'Delete (tap again to confirm)'];
 D['fil.post'] = ['Publier sur le Fil', 'Post to the feed'];
+D['fil.postShort'] = ['Publier', 'Post'];
 D['fil.postTitle'] = ['Publier sur le Fil', 'Post to the feed'];
 // Bouton « Partager » du Fil : lien d'invitation personnel + pitch de l'app (partage natif, sinon lien copié)
 D['fil.share'] = ['Partager', 'Share'];
@@ -1427,7 +1422,7 @@ D['fil.giftsN.n'] = ['{n} cadeaux', '{n} gifts'];
 // Cadeau reçu en direct sur le Fil (Realtime) : grand effet sur la publication à l'écran, sinon toast.
 D['fil.giftReceivedToast'] = ['{name} t’a envoyé {gift} · +{x}', '{name} sent you {gift} · +{x}'];
 D['fil.giftReceivedFrom'] = ['de {name}', 'from {name}'];
-D['fil.walletNow'] = ['Ton solde : {x}', 'Your balance: {x}'];
+D['fil.walletNow'] = ['Tes gains : {x}', 'Your earnings: {x}'];
 D['fil.someone'] = ['Quelqu’un', 'Someone'];
 // Pastille « N nouvelles publications » en haut du Fil.
 D['fil.newPosts.1'] = ['1 nouvelle publication', '1 new post'];
@@ -1523,6 +1518,16 @@ D['fil.tier.xl'] = ['Exceptionnels', 'Exceptional'];
 D['me.wallet'] = ['Mon portefeuille', 'My wallet'];
 D['pw.title'] = ['Mon portefeuille', 'My wallet'];
 D['pw.balance'] = ['Solde disponible', 'Available balance'];
+D['pw.creditsShort'] = ['Crédits', 'Credits'];
+D['pw.gainsShort'] = ['Gains (cadeaux)', 'Earnings (gifts)'];
+D['pw.walletGains'] = ['Portefeuille Gains', 'Earnings wallet'];
+D['pw.creditsHint'] = ['Pour offrir des cadeaux', 'To send gifts'];
+D['pw.gainsHint'] = ['Cadeaux reçus (80 %) · retirable par Mobile Money', 'Gifts received (80 %) · withdrawable via Mobile Money'];
+D['pw.gainsHintPending'] = ['Retrait en cours : {x}', 'Withdrawal in progress: {x}'];
+D['pw.available'] = ['Disponibles', 'Available'];
+D['pw.underMin'] = ['Encore {x} et tu atteins le minimum de retrait ({min}).', '{x} more and you reach the withdrawal minimum ({min}).'];
+D['pw.afterCredits'] = ['Crédits : {x}', 'Credits: {x}'];
+D['pw.afterGains'] = ['Gains : {x}', 'Earnings: {x}'];
 D['pw.pending'] = ['En attente de retrait', 'Pending withdrawal'];
 D['pw.recharged'] = ['Total rechargé', 'Total topped up'];
 D['pw.received'] = ['Total reçu (cadeaux)', 'Total received (gifts)'];
@@ -1547,14 +1552,14 @@ D['pw.history'] = ['Historique', 'History'];
 D['pw.creditsT'] = ['Mes recharges', 'My top-ups'];
 D['pw.creditsP'] = ['L’argent que tu mets sur ton compte pour offrir des cadeaux.', 'The money you add to your account to send gifts.'];
 D['pw.gainsT'] = ['Mes gains', 'My earnings'];
-D['pw.gainsP'] = ['80 % de chaque cadeau reçu. Retirable par Mobile Money, une fois ton identité certifiée.', '80 % of every gift you receive. Withdrawable via Mobile Money once your identity is certified.'];
+D['pw.gainsP'] = ['80 % de chaque cadeau reçu arrive ici (jamais dans tes crédits). Retirable par Mobile Money, une fois ton identité certifiée.', '80 % of every gift you receive lands here (never in your credits). Withdrawable via Mobile Money once your identity is certified.'];
 D['pw.withdrawable'] = ['Retirable', 'Withdrawable'];
 D['pw.lastRecharges'] = ['Dernières recharges', 'Recent top-ups'];
 D['pw.lastRetraits'] = ['Derniers retraits', 'Recent withdrawals'];
 D['pw.none'] = ['Aucune pour l’instant.', 'None yet.'];
 D['pw.offer'] = ['Ce que tu peux offrir', 'What you can send'];
 D['pw.giftsReceived'] = ['Derniers cadeaux reçus', 'Latest gifts received'];
-D['pw.giftsReceivedEmpty'] = ['Dès qu’on t’envoie un cadeau, il apparaît ici — et 80 % de sa valeur arrive sur ton solde.', 'As soon as someone sends you a gift, it shows up here — and 80 % of its value lands in your balance.'];
+D['pw.giftsReceivedEmpty'] = ['Dès qu’on t’envoie un cadeau, il apparaît ici — et 80 % de sa valeur arrive sur ton portefeuille Gains.', 'As soon as someone sends you a gift, it shows up here — and 80 % of its value lands in your earnings wallet.'];
 D['pw.rs.pending'] = ['En cours', 'Pending'];
 D['pw.rs.paid'] = ['Crédité', 'Credited'];
 D['pw.rs.failed'] = ['Échoué', 'Failed'];
@@ -1567,10 +1572,10 @@ D['pw.f.retrait'] = ['Retraits', 'Withdrawals'];
 D['pw.ambT'] = ['Programme ambassadeur', 'Ambassador programme'];
 D['pw.ambDispo'] = ['{x} disponibles à retirer', '{x} available to withdraw'];
 D['pw.empty'] = ['Aucun mouvement pour l’instant.', 'No activity yet.'];
-D['pw.how'] = ['Comment ça marche : recharge ton portefeuille, offre des cadeaux 🌹 sur le Fil — le destinataire reçoit 80 % du montant — et retire tes gains une fois ton identité certifiée.', 'How it works: top up your wallet, send gifts 🌹 on the feed — the recipient gets 80% of the price — and withdraw your earnings once your identity is certified.'];
+D['pw.how'] = ['Comment ça marche : recharge ton portefeuille, offre des cadeaux 🌹 sur le Fil — le destinataire reçoit 80 % du montant sur son portefeuille Gains — et retire tes propres gains une fois ton identité certifiée. Les crédits ne se retirent pas.', 'How it works: top up your wallet, send gifts 🌹 on the feed — the recipient gets 80 % of the price on their earnings wallet — and withdraw your own earnings once your identity is certified. Credits cannot be withdrawn.'];
 D['pw.payOk'] = ['Paiement confirmé : ton solde est crédité (quelques secondes au plus).', 'Payment confirmed: your balance is credited (a few seconds at most).'];
 D['pw.payKo'] = ['Le paiement n’a pas abouti. Réessaie si tu le souhaites.', 'The payment did not go through. Try again if you wish.'];
-D['pw.err.solde_insuffisant'] = ['Solde insuffisant pour ce retrait.', 'Not enough balance for this withdrawal.'];
+D['pw.err.solde_insuffisant'] = ['Gains insuffisants pour ce retrait.', 'Not enough earnings for this withdrawal.'];
 D['pw.err.montant_minimum'] = ['Le montant est inférieur au minimum autorisé.', 'The amount is below the minimum.'];
 D['pw.err.verification_insuffisante'] = ['Identité non certifiée : niveau 3 requis pour retirer.', 'Identity not certified: level 3 is required to withdraw.'];
 D['pw.err.retrait_en_cours'] = ['Un retrait est déjà en attente.', 'A withdrawal is already pending.'];
