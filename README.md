@@ -144,3 +144,5 @@ Après connexion, un administrateur arrive automatiquement sur `/admin` (tableau
 2. Déclare le webhook `<SITE>/api/paiement/webhook` (événements `payment.*`), copie le secret `whsec_…` dans `GENIUSPAY_WEBHOOK_SECRET` (il n'est affiché qu'une fois).
 3. Teste un achat en sandbox, puis remplace par les clés `live`.
 Les prix sont dans la table `plans` (modifiables sans redéployer). L'abonnement s'active uniquement par le webhook signé, après vérification du montant.
+
+**Recharges du portefeuille** : montants fixes `MONTANTS_RECHARGE` (`lib/cadeaux.ts`, 1 000 → 500 000 FCFA), imposés par `/api/paiement/creer`. Plafond GeniusPay **par transaction : 1 000 000 FCFA** (vérifié le 7 décembre 2026, `PLAFOND_TRANSACTION_XOF`) : 200 000 et 500 000 passent en une transaction ; tout nouveau montant doit rester sous ce plafond. Le plafond journalier de cadeaux (1 000 000) tient donc en une recharge de 500 000 + une autre, jamais plus de deux transactions.
