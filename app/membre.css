@@ -1,7 +1,7 @@
 /* loveinfinity — espace membre (découverte, likes, matchs, moi) */
 .mb{--prune:#4A0E2E;--prune2:#33081F;--or:#E8873A;--creme:#FBF6EE;--txt:#2B1B22;--mute:#5E4A53;--ligne:#E6D6CC;
   width:100%;max-width:480px;min-height:100dvh;margin:0 auto;box-sizing:border-box;background:var(--creme);color:var(--txt);
-  font-family:Nunito,system-ui,sans-serif;display:flex;flex-direction:column;padding:14px 16px calc(72px + env(safe-area-inset-bottom));gap:12px;position:relative}
+  font-family:Nunito,system-ui,sans-serif;display:flex;flex-direction:column;padding:14px 16px calc(82px + env(safe-area-inset-bottom));gap:12px;position:relative}
 .mb *{box-sizing:border-box}
 .mb h1{font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:1.15;color:var(--prune);margin:0;font-weight:700}
 .mb h2{font-family:'Playfair Display',Georgia,serif;font-size:20px;color:var(--prune);margin:0;font-weight:700}
@@ -352,7 +352,7 @@
 .ed-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ed-photos div{aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#EFE3DA}
 .ed-photos img{width:100%;height:100%;object-fit:cover;display:block}
-.ed-barre{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;padding-top:6px}
+.ed-barre{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom));z-index:5;padding-top:6px}
 .ok-msg{background:#EAF5EE;border:1px solid #BFE0CC;color:#1F6B41;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700}
 
 /* Jauge de profil */
@@ -1175,7 +1175,7 @@
 .ed-pro button.chip.on{color:#1A0716}
 .ed-pro .cta.ghost{background:rgba(255,255,255,.04);border:1px solid rgba(232,135,58,.5);color:#F0A35E}
 .ed-pro .ed-barre .cta{background:linear-gradient(135deg,#E8873A,#F0A35E);color:#1A0716;box-shadow:0 12px 30px -12px rgba(232,135,58,.8)}
-.ed-pro .ed-barre{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5}
+.ed-pro .ed-barre{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom));z-index:5}
 .ed-pro .ok-msg{color:#9FE3B8}
 .ed-pro .erreur{color:#FFB4AB}
 .ed-pro .ed-compte{color:#8F7A83}
@@ -1911,9 +1911,10 @@ a.cloche-item:hover{border-color:var(--prune)}
 .moi-menu-tete{display:flex;align-items:center;gap:10px}
 .moi-menu-tete h2{flex:1;margin:0}
 
-/* Barre du bas plus compacte : 46 px de haut au lieu de 54, icônes 30 px au lieu de 36, libellés 10,5 px, marge
-   basse 6 px — les pages réservent 72 px (voir .mb et BarreMembre). */
-.nav{padding:0 10px calc(6px + env(safe-area-inset-bottom))}
+/* Barre du bas plus compacte : 46 px de haut au lieu de 54, icônes 30 px au lieu de 36, libellés 10,5 px. Remontée
+   de 16 px au-dessus du bord (zone de gestes du téléphone, pouce qui force) — les pages réservent 82 px (.mb,
+   BarreMembre, barres collantes des éditeurs). */
+.nav{padding:0 10px calc(16px + env(safe-area-inset-bottom))}
 .nav-in{max-width:400px;padding:5px 6px}
 .nav a{min-height:46px;padding:4px 0;gap:1px;font-size:10.5px;line-height:1.15}
 .nav a svg,.nav a img.nav-mark{width:30px;height:30px;padding:6px;border-radius:10px}
