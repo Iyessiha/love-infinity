@@ -1442,6 +1442,7 @@ D['fil.giftsN.1'] = ['{n} cadeau', '{n} gift'];
 D['fil.giftsN.n'] = ['{n} cadeaux', '{n} gifts'];
 // Cadeau reçu en direct sur le Fil (Realtime) : grand effet sur la publication à l'écran, sinon toast.
 D['fil.giftReceivedToast'] = ['{name} t’a envoyé {gift} · +{x}', '{name} sent you {gift} · +{x}'];
+D['fil.giftReceivedLine'] = ['{name} t’a envoyé {gift}', '{name} sent you {gift}'];
 D['fil.giftReceivedFrom'] = ['de {name}', 'from {name}'];
 D['fil.walletNow'] = ['Tes gains : {x}', 'Your earnings: {x}'];
 D['fil.someone'] = ['Quelqu’un', 'Someone'];
