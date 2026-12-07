@@ -1015,9 +1015,6 @@ export function Fil({
                       <MsgIcon size={24} />
                       <RailN n={cpt(e.it).commentaires} />
                     </button>
-                    <button type="button" aria-label={t('fil.share')} title={t('fil.share')} onClick={() => void partager(e.it)}>
-                      <ShareIcon size={22} />
-                    </button>
                     <button
                       type="button"
                       aria-label={t('fil.write')}
