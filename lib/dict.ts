@@ -9,6 +9,7 @@ export const D: Record<string, [string, string]> = {
   'c.save': ['Enregistrer', 'Save'],
   'c.optional': ['facultatif', 'optional'],
   'c.netErr': ['Connexion impossible. Réessaie.', 'Can’t connect. Try again.'],
+  'c.loading': ['Chargement…', 'Loading…'],
   'c.actionErr': ['Action impossible. Réessaie.', 'Couldn’t do that. Try again.'],
   'c.reportLimit': ['Limite de signalements atteinte pour aujourd’hui.', 'You’ve reached today’s report limit.'],
   'lang.label': ['Langue', 'Language'],
@@ -1419,6 +1420,31 @@ D['fil.someone'] = ['Quelqu’un', 'Someone'];
 D['fil.newPosts.1'] = ['1 nouvelle publication', '1 new post'];
 D['fil.newPosts.n'] = ['{n} nouvelles publications', '{n} new posts'];
 D['fil.see'] = ['Voir', 'See'];
+// Lot B : onglets du Fil, carte « Aujourd'hui » (sondage express, défi du jour, top de la semaine), Fil vide avec idées.
+D['fil.tabs'] = ['Tri du Fil', 'Feed order'];
+D['fil.tabPourtoi'] = ['Pour toi', 'For you'];
+D['fil.tabPres'] = ['Près de moi', 'Near me'];
+D['fil.tabNouveautes'] = ['Nouveautés', 'New faces'];
+D['fil.tabNouveautesHint'] = ['Membres inscrits depuis moins de 14 jours', 'Members who joined in the last 14 days'];
+D['fil.tabVidePres'] = ['Personne près de toi pour l’instant', 'No one near you yet'];
+D['fil.tabVidePresText'] = ['Dès qu’un membre de ta ville ou de ton pays publie, sa publication arrive ici.', 'As soon as a member from your town or country posts, it shows up here.'];
+D['fil.tabVideNouveautes'] = ['Aucun nouveau membre ces 14 jours', 'No new members in the last 14 days'];
+D['fil.tabVideNouveautesText'] = ['Les nouveaux inscrits apparaissent ici pendant deux semaines.', 'New members show up here for two weeks.'];
+D['fil.tabVideCta'] = ['Voir « Pour toi »', 'See “For you”'];
+D['fil.emptyIdeas'] = ['Idées pour te lancer', 'Ideas to get started'];
+D['fil.emptyIdeasHint'] = ['Touche une idée : la phrase est déjà commencée, tu n’as qu’à la finir.', 'Tap an idea — the sentence is started, just finish it.'];
+D['fil.auj'] = ['Aujourd’hui', 'Today'];
+D['fil.sondage'] = ['Sondage express', 'Quick poll'];
+D['fil.sondageHint'] = ['Un tap pour voter, puis tu vois les résultats.', 'One tap to vote, then you see the results.'];
+D['fil.sondageN.1'] = ['{n} réponse', '{n} answer'];
+D['fil.sondageN.n'] = ['{n} réponses', '{n} answers'];
+D['fil.defi'] = ['Défi du jour', 'Daily challenge'];
+D['fil.defiGo'] = ['Participer', 'Join in'];
+D['fil.defiHint'] = ['Réponds en une phrase : ça se publie sur ton profil.', 'Answer in one line — it posts to your profile.'];
+D['fil.top'] = ['Top de la semaine', 'Top of the week'];
+D['fil.topHint'] = ['Parmi les publications affichées : fleurs et cadeaux reçus.', 'Among the posts shown: flowers and gifts received.'];
+D['fil.topVide'] = ['Pas encore de fleur cette semaine.', 'No flowers yet this week.'];
+D['fil.seePost'] = ['Voir la publication de {name}', 'See {name}’s post'];
 // Réactions rapides sur la fleur (appui maintenu + glissé).
 D['fil.reactHint'] = ['Appuie sur la fleur et glisse vers un emoji', 'Press the flower and slide to an emoji'];
 D['fil.reactSlide'] = ['Glisse vers un emoji', 'Slide to an emoji'];

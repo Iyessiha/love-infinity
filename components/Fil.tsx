@@ -13,6 +13,8 @@ import { catalogueEnMemoire, chargerCatalogue, fixerSolde, rafraichirSolde, sold
 import { PublierFil } from '@/components/PublierFil';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { jouer, vibrer } from '@/components/SonsApp';
+import { Aujourdhui, type TopLigne } from '@/components/Aujourdhui';
+import { ideesDuJour, type Defi } from '@/lib/aujourdhui';
 import {
   Check, ChevronRight, CompassIcon, EyeIcon, FlagIcon, FlowerIcon, HeartIcon, MsgIcon, PinIcon,
   PlayIcon, SendIcon, ShareIcon, ShieldIcon, SparklesIcon, TrashIcon,
@@ -39,9 +41,16 @@ export type ItemFil = StoryItem & {
   jai_like?: boolean;
   /** Cadeaux déjà offerts sur cette publication : [id, prenom, icone, nom]. */
   cadeaux?: { id: string; de_prenom: string; icone: string; nom: string; est_moi: boolean }[];
+  /** Date d'inscription de l'auteur (onglet « Nouveautés » : membres inscrits depuis moins de 14 jours). */
+  inscrit_le?: string | null;
 };
 export type Annonce = { id: string; annonceur: string; titre: string; texte: string | null; media_url: string; media_kind: 'photo' | 'video'; lien: string; cta: string };
-type Entree = { type: 'story'; it: ItemFil } | { type: 'pub'; a: Annonce };
+type Entree = { type: 'story'; it: ItemFil } | { type: 'pub'; a: Annonce } | { type: 'auj' };
+type Onglet = 'pourtoi' | 'pres' | 'nouveautes';
+const QUATORZE_JOURS = 14 * 86400000;
+const MEME_VILLE = 0;
+const MEME_PAYS = 1;
+const AILLEURS = 2;
 type Commentaire = { id: string; user_id: string; prenom: string; texte: string; created_at: string; est_moi: boolean };
 /** Cible d'un signalement depuis le Fil : la publication ou un commentaire. */
 type Signal = { cible_type: 'post' | 'commentaire'; cible_id: string; user_id: string; prenom: string };
@@ -111,6 +120,8 @@ export function Fil({
   peutEcrire = true,
   solde = null,
   codeParrain,
+  maVille = null,
+  monPays = null,
 }: {
   items: ItemFil[];
   annonces: Annonce[];
@@ -122,15 +133,36 @@ export function Fil({
   solde?: number | null;
   /** Code d'invitation personnel du membre connecté (lib/parrainage) : le bouton « Partager » en fait un lien d'inscription. */
   codeParrain?: string;
+  /** Ma ville et mon pays (onglet « Près de moi » : mêmes ville, puis même pays, puis le reste). */
+  maVille?: string | null;
+  monPays?: string | null;
 }) {
   const t = useT();
   const montant = useMontant();
   const enLigne = usePresenceEnLigne();
+  const [onglet, setOnglet] = useState<Onglet>('pourtoi');
+  const [prefill, setPrefill] = useState<{ texte: string } | null>(null);
+  // Les trois onglets trient ou filtrent les publications déjà chargées (aucune requête supplémentaire) :
+  // « Pour toi » = ordre du serveur (plus récentes d'abord) ; « Près de moi » = ma ville, puis mon pays, puis le reste ;
+  // « Nouveautés » = membres inscrits depuis moins de 14 jours, les plus récents d'abord.
+  const norm = (x: string | null | undefined) => (x ?? '').trim().toLowerCase();
+  const maVilleN = norm(maVille);
+  const monPaysN = norm(monPays);
+  const tries: ItemFil[] = onglet === 'pres'
+    ? items.map((it) => ({ it, r: norm(it.ville) && norm(it.ville) === maVilleN ? MEME_VILLE : norm(it.pays) && norm(it.pays) === monPaysN ? MEME_PAYS : AILLEURS }))
+      .sort((a, b) => a.r - b.r).map((x) => x.it)
+    : onglet === 'nouveautes'
+      ? items.filter((it) => !it.est_moi && it.inscrit_le && Date.now() - +new Date(it.inscrit_le) < QUATORZE_JOURS)
+        .sort((a, b) => +new Date(b.inscrit_le ?? 0) - +new Date(a.inscrit_le ?? 0))
+      : items;
   const entrees: Entree[] = [];
-  items.forEach((it, i) => {
+  tries.forEach((it, i) => {
     entrees.push({ type: 'story', it });
     if (annonces.length && (i + 1) % PAS_PUB === 0) entrees.push({ type: 'pub', a: annonces[Math.floor(i / PAS_PUB) % annonces.length] });
   });
+  // La carte « Aujourd'hui » (sondage, défi, top) s'insère après la première publication, une seule fois, sur « Pour toi »
+  // et jamais quand on arrive directement sur une publication précise.
+  if (onglet === 'pourtoi' && tries.length >= 2 && !debut && !post) entrees.splice(1, 0, { type: 'auj' });
 
   const conteneur = useRef<HTMLDivElement>(null);
   const [actif, setActif] = useState(0);
@@ -185,7 +217,7 @@ export function Fil({
     };
     return m[code] ?? fallback;
   };
-  const visibles = entrees.filter((e) => e.type === 'pub' || !cache.has(e.it.user_id));
+  const visibles = entrees.filter((e) => e.type !== 'story' || !cache.has(e.it.user_id));
   const router = useRouter();
   const [suppr, setSuppr] = useState<string | null>(null);
   const vus = useRef<Set<string>>(new Set());
@@ -219,7 +251,7 @@ export function Fil({
     }, { root: el, threshold: [0.65] });
     el.querySelectorAll('[data-i]').forEach((n) => obs.observe(n));
     return () => obs.disconnect();
-  }, [visibles.length]);
+  }, [visibles.length, onglet]);
 
   // Médias déjà en cache (aucun événement `load` ne partira) : pas de squelette sur une image déjà là.
   useEffect(() => {
@@ -228,7 +260,7 @@ export function Fil({
       const pret = 'complete' in el ? el.complete : el.readyState >= 2;
       if (id && pret) marquerCharge(id);
     });
-  }, [visibles.length]);
+  }, [visibles.length, onglet]);
 
   // Arrivée depuis un anneau de story : ouvre le Fil sur la première publication de cet auteur.
   useEffect(() => {
@@ -247,7 +279,7 @@ export function Fil({
       else v.pause();
     });
     const e = visibles[actif];
-    if (!e || vus.current.has(e.type === 'story' ? e.it.id : e.a.id)) return;
+    if (!e || e.type === 'auj' || vus.current.has(e.type === 'story' ? e.it.id : e.a.id)) return;
     const sb = supabaseBrowser();
     if (e.type === 'story') {
       vus.current.add(e.it.id);
@@ -257,7 +289,7 @@ export function Fil({
       void sb.rpc('compter_annonce', { p_id: e.a.id, p_type: 'vue' }).then(() => undefined);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [actif, muet, enPause]);
+  }, [actif, muet, enPause, onglet]);
 
   useEffect(() => {
     // Compteurs de mes publications chargés d'emblée, puis rafraîchis quand l'une d'elles passe à l'écran.
@@ -268,7 +300,7 @@ export function Fil({
     const e = visibles[actif];
     if (e?.type === 'story' && e.it.est_moi) void chargerVues(e.it);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [actif]);
+  }, [actif, onglet]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -288,7 +320,7 @@ export function Fil({
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [actif, visibles.length]);
+  }, [actif, visibles.length, onglet]);
 
   // Direct (Realtime, migration 0067) : nouvelles publications → pastille en haut ; cadeau reçu → il atterrit sur la
   // publication et le solde roule ; portefeuille modifié → solde partout. La base ne renvoie que ce que le membre a le
@@ -506,6 +538,39 @@ export function Fil({
     setTimeout(() => setRecuSur((r) => (r && r.id === id ? null : r)), 1300);
   }
 
+  /** Change d'onglet : on remonte en haut (la carte « Aujourd'hui » et les pubs suivent le nouvel ordre). */
+  function changerOnglet(o: Onglet) {
+    if (o === onglet) return;
+    setOnglet(o);
+    setActif(0);
+    setEnPause(false);
+    setNouvelles(0);
+    dernierTap.current = { id: '', ts: 0 };
+    conteneur.current?.scrollTo({ top: 0 });
+  }
+
+  /** Défi du jour ou idée du Fil vide : le composeur s'ouvre en mode texte avec la phrase déjà commencée. */
+  function participer(defi: Defi) {
+    setPrefill({ texte: defi.amorce[t.lang === 'en' ? 1 : 0] });
+    setPublierOuvert(true);
+  }
+
+  /** Top de la semaine sur les publications affichées : fleurs + 3 × cadeaux (un cadeau pèse plus lourd), mes posts exclus. */
+  const top: TopLigne[] = items
+    .filter((it) => !it.est_moi)
+    .map((it) => ({ id: it.id, prenom: it.prenom, age: it.age, avatar: it.avatar, likes: cpt(it).likes, cadeaux: cadeauxDe(it).length }))
+    .filter((x) => x.likes + x.cadeaux > 0)
+    .sort((a, b) => (b.likes + 3 * b.cadeaux) - (a.likes + 3 * a.cadeaux))
+    .slice(0, 3);
+  const idees = ideesDuJour();
+  const onglets = items.length > 1 ? (
+    <div className="fil-onglets" role="tablist" aria-label={t('fil.tabs')}>
+      <button type="button" role="tab" aria-selected={onglet === 'pourtoi'} className={onglet === 'pourtoi' ? 'on' : ''} onClick={() => changerOnglet('pourtoi')}>{t('fil.tabPourtoi')}</button>
+      <button type="button" role="tab" aria-selected={onglet === 'pres'} className={onglet === 'pres' ? 'on' : ''} onClick={() => changerOnglet('pres')}>{t('fil.tabPres')}</button>
+      <button type="button" role="tab" aria-selected={onglet === 'nouveautes'} className={onglet === 'nouveautes' ? 'on' : ''} title={t('fil.tabNouveautesHint')} onClick={() => changerOnglet('nouveautes')}>{t('fil.tabNouveautes')}</button>
+    </div>
+  ) : null;
+
   /** Pastille « N nouvelles publications » : on recharge la liste et on remonte tout en haut. */
   function voirNouvelles() {
     setNouvelles(0);
@@ -672,12 +737,40 @@ export function Fil({
     setInfo({ msg: t('fil.reported') });
   }
 
+  if (!visibles.length && items.length > 0) {
+    // Onglet vide (« Près de moi » ou « Nouveautés » sans résultat) : on le dit et on propose « Pour toi ».
+    return (
+      <div className="fil-cadre">
+        <div className="fil-haut">
+          <SwitchFil actif="fil" surFonce />
+          <PublierFil ouvertExterne={publierOuvert} onFermerExterne={() => { setPublierOuvert(false); setPrefill(null); }} prefill={prefill} />
+        </div>
+        {onglets}
+        <div className="fil-vide">
+          <div className="fil-vide-carte">
+            <span className="fil-vide-ico" aria-hidden="true"><CompassIcon size={28} /></span>
+            <h1>{onglet === 'pres' ? t('fil.tabVidePres') : t('fil.tabVideNouveautes')}</h1>
+            <p>{onglet === 'pres' ? t('fil.tabVidePresText') : t('fil.tabVideNouveautesText')}</p>
+            <div className="fil-vide-actions">
+              <button type="button" className="fil-cta-or" onClick={() => changerOnglet('pourtoi')}>
+                {t('fil.tabVideCta')}
+              </button>
+              <Link className="fil-cta-ghost" href="/decouvrir">
+                <CompassIcon size={18} /> {t('fil.emptyExplore')}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!visibles.length) {
     return (
       <div className="fil-cadre">
         <div className="fil-haut">
           <SwitchFil actif="fil" surFonce />
-          <PublierFil ouvertExterne={publierOuvert} onFermerExterne={() => setPublierOuvert(false)} />
+          <PublierFil ouvertExterne={publierOuvert} onFermerExterne={() => { setPublierOuvert(false); setPrefill(null); }} prefill={prefill} />
         </div>
         <div className="fil-vide">
           <div className="fil-vide-carte">
@@ -688,6 +781,18 @@ export function Fil({
               <span><ShieldIcon size={13} /> {t('fil.tagVerif')}</span>
               <span>{t('fil.tagMedia')}</span>
               <span>{t('fil.tagTexte')}</span>
+            </div>
+            {/* Idées pour se lancer : la phrase est déjà commencée dans le composeur. */}
+            <div className="fil-idees">
+              <small className="fil-idees-titre">{t('fil.emptyIdeas')}</small>
+              <div className="fil-idees-liste">
+                {idees.map((d) => (
+                  <button key={d.emoji} type="button" className="fil-idee" onClick={() => participer(d)}>
+                    <i aria-hidden="true">{d.emoji}</i> {d.titre[t.lang === 'en' ? 1 : 0]}
+                  </button>
+                ))}
+              </div>
+              <small className="fil-idees-hint">{t('fil.emptyIdeasHint')}</small>
             </div>
             <div className="fil-vide-actions">
               <button type="button" className="fil-cta-or" onClick={() => setPublierOuvert(true)}>
@@ -708,14 +813,15 @@ export function Fil({
       <div className="fil-haut">
         {visibles.length > 1 && <span className="fil-compteur">{actif + 1} / {visibles.length}</span>}
         <SwitchFil actif="fil" surFonce />
-        <PublierFil ouvertExterne={publierOuvert} onFermerExterne={() => setPublierOuvert(false)} />
+        <PublierFil ouvertExterne={publierOuvert} onFermerExterne={() => { setPublierOuvert(false); setPrefill(null); }} prefill={prefill} />
       </div>
+      {onglets}
 
       <div className="fil" ref={conteneur}>
         {visibles.map((e, i) => (
           <section
-            key={e.type === 'story' ? e.it.id : `${e.a.id}-${i}`}
-            className="fil-item"
+            key={e.type === 'story' ? e.it.id : e.type === 'auj' ? 'auj' : `${e.a.id}-${i}`}
+            className={e.type === 'auj' ? 'fil-item fil-auj' : 'fil-item'}
             data-i={i}
             data-id={e.type === 'story' ? e.it.id : undefined}
             onClick={e.type === 'story' ? (ev) => toucherScene(e.it, ev) : undefined}
@@ -923,6 +1029,8 @@ export function Fil({
                   </div>
                 )}
               </>
+            ) : e.type === 'auj' ? (
+              <Aujourdhui actif={i === actif} top={top} onParticiper={participer} onOuvrir={allerA} />
             ) : (
               <>
                 {e.a.media_kind === 'video' ? (
