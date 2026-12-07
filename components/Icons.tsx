@@ -58,6 +58,8 @@ export const GiftIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={s
 export const PlusIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 5v14M5 12h14" /></svg>;
 /** Flèche vers le haut : retrait (l'argent sort du portefeuille). */
 export const ArrowUpIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 19V5M5 12l7-7 7 7" /></svg>;
+/** Partager : une flèche sort d'un cadre (partage natif, iOS comme Android). */
+export const ShareIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>;
 /** Flèche vers le bas : argent qui entre (gain, recharge confirmée). */
 export const ArrowDownIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 5v14M5 12l7 7 7-7" /></svg>;
 /** Mégaphone : programme ambassadeur. */

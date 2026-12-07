@@ -14,7 +14,7 @@ import { PublierFil } from '@/components/PublierFil';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import {
   Check, ChevronRight, CompassIcon, EyeIcon, FlagIcon, FlowerIcon, HeartIcon, MsgIcon, PinIcon,
-  PlayIcon, SendIcon, ShieldIcon, SparklesIcon, TrashIcon,
+  PlayIcon, SendIcon, ShareIcon, ShieldIcon, SparklesIcon, TrashIcon,
   VolumeIcon, VolumeOffIcon, WalletIcon, XIcon, GiftIcon,
 } from '@/components/Icons';
 import { lieu } from '@/lib/pays';
@@ -71,6 +71,7 @@ export function Fil({
   post,
   peutEcrire = true,
   solde = null,
+  codeParrain,
 }: {
   items: ItemFil[];
   annonces: Annonce[];
@@ -80,6 +81,8 @@ export function Fil({
   peutEcrire?: boolean;
   /** Solde du portefeuille (FCFA), affiché dans le sélecteur de cadeaux ; `null` si inconnu. */
   solde?: number | null;
+  /** Code d'invitation personnel du membre connecté (lib/parrainage) : le bouton « Partager » en fait un lien d'inscription. */
+  codeParrain?: string;
 }) {
   const t = useT();
   const montant = useMontant();
@@ -221,6 +224,32 @@ export function Fil({
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [actif, visibles.length]);
+
+  /**
+   * Partager : le lien d'invitation personnel du membre (/inscription?ref=CODE → parrainage, 50 FCFA par inscription
+   * vérifiée pour un ambassadeur), avec le pitch de l'app. Partage natif quand l'appareil le propose (WhatsApp, statut…),
+   * sinon le lien est copié. Sur ses propres publications photo, la photo voyage avec (Web Share Level 2).
+   */
+  async function partager(it: ItemFil) {
+    const url = `${window.location.origin}/inscription${codeParrain ? `?ref=${encodeURIComponent(codeParrain)}` : ''}`;
+    const texte = t('fil.shareText');
+    const donnees: ShareData = { title: 'loveinfinity', text: texte, url };
+    if (it.est_moi && it.kind === 'photo' && it.url && typeof navigator.canShare === 'function') {
+      try {
+        const blob = await (await fetch(it.url)).blob();
+        const fichier = new File([blob], 'loveinfinity.jpg', { type: blob.type || 'image/jpeg' });
+        if (navigator.canShare({ files: [fichier] })) donnees.files = [fichier];
+      } catch { /* sans la photo : texte et lien suffisent */ }
+    }
+    if (typeof navigator.share === 'function') {
+      try { await navigator.share(donnees); return; }
+      catch (e) { if ((e as DOMException)?.name === 'AbortError') return; } // partage annulé : rien à dire
+    }
+    try {
+      await navigator.clipboard.writeText(`${texte} ${url}`);
+      setInfo({ msg: t('fil.shareCopied') });
+    } catch { setInfo({ msg: url }); }
+  }
 
   async function supprimer(it: ItemFil) {
     if (suppr !== it.id) { setSuppr(it.id); return; }
@@ -542,6 +571,9 @@ export function Fil({
                       <MsgIcon size={24} />
                       <RailN n={cpt(e.it).commentaires} />
                     </button>
+                    <button type="button" aria-label={t('fil.share')} title={t('fil.share')} onClick={() => void partager(e.it)}>
+                      <ShareIcon size={22} />
+                    </button>
                     {e.it.kind === 'video' && (
                       <button type="button" aria-label={muet ? t('fil.unmute') : t('fil.mute')} onClick={() => setMuet((m) => !m)}>
                         {muet ? <VolumeOffIcon size={22} /> : <VolumeIcon size={22} />}
@@ -578,6 +610,9 @@ export function Fil({
                     >
                       <MsgIcon size={24} />
                       <RailN n={cpt(e.it).commentaires} />
+                    </button>
+                    <button type="button" aria-label={t('fil.share')} title={t('fil.share')} onClick={() => void partager(e.it)}>
+                      <ShareIcon size={22} />
                     </button>
                     <button
                       type="button"

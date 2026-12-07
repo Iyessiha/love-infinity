@@ -6,6 +6,7 @@ import { urlsPhotos } from '@/lib/photos';
 import { MemberNav } from '@/components/MemberNav';
 import { Fil, type ItemFil, type Annonce } from '@/components/Fil';
 import '@/app/membre.css';
+import { codeParrainDe } from '@/lib/parrainage';
 
 export const dynamic = 'force-dynamic';
 
@@ -104,6 +105,7 @@ export default async function PageFil({ searchParams }: { searchParams: Promise<
           post={p && /^[0-9a-f-]{36}$/i.test(p) ? p : undefined}
           peutEcrire={(moi?.verification_level ?? 0) >= 2}
           solde={portefeuille?.solde_xof ?? null}
+          codeParrain={codeParrainDe(user.id)}
         />
       </main>
       <MemberNav actif="decouvrir" />

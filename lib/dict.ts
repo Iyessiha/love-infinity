@@ -1117,6 +1117,10 @@ D['nav.feed'] = ['Fil', 'Feed'];
 D['fil.del'] = ['Supprimer (touche encore pour confirmer)', 'Delete (tap again to confirm)'];
 D['fil.post'] = ['Publier sur le Fil', 'Post to the feed'];
 D['fil.postTitle'] = ['Publier sur le Fil', 'Post to the feed'];
+// Bouton « Partager » du Fil : lien d'invitation personnel + pitch de l'app (partage natif, sinon lien copié)
+D['fil.share'] = ['Partager', 'Share'];
+D['fil.shareText'] = ['Du vrai. Et ça rapporte. — Des profils vérifiés un par un, pas de faux comptes ; 80 % des cadeaux reçus vont sur ton portefeuille, retirables en Mobile Money. Rejoins-moi sur loveinfinity :', 'Real people. And it pays. — Profiles verified one by one, no fake accounts; 80 % of the gifts you receive land in your wallet, withdrawable via Mobile Money. Join me on loveinfinity:'];
+D['fil.shareCopied'] = ['Lien d’invitation copié : colle-le où tu veux.', 'Invite link copied: paste it anywhere.'];
 D['fil.postHint'] = ['Photo ou vidéo de 60 secondes max (au-delà, on publie les 60 premières), visible 7 jours sur le Fil (contrairement à une story de 24 h).', 'Photo or video up to 60 seconds (beyond that, the first 60 are posted), visible for 7 days on the feed (unlike a 24-hour story).'];
 D['fil.postFile'] = ['▣ Choisir une photo ou une vidéo', '▣ Choose a photo or video'];
 D['fil.postCaption'] = ['Légende (facultatif, 150 caractères)', 'Caption (optional, 150 characters)'];
