@@ -1152,6 +1152,16 @@
 .fil-cadeau-choix.on{border-color:#4A0E2E;background:#FFF3E3;box-shadow:0 0 0 3px rgba(247,176,66,.5)}
 .fil-cadeau-choix.grand.on{box-shadow:0 0 0 3px rgba(247,176,66,.75),0 10px 24px -12px rgba(232,135,58,.7)}
 .fil-feuille-in .alert a{color:#4A0E2E;font-weight:800;text-decoration:underline;margin-left:6px}
+/* Limites du jour sous le solde (feuille cadeau, compositeur du Fil) ; rouge quand une limite est atteinte. */
+.fil-quota{display:flex;align-items:center;gap:6px;margin:0;font:700 13px/1.35 Nunito,sans-serif;color:var(--mute)}
+.fil-quota svg{flex:none;color:var(--or)}
+.fil-quota.epuise,.fil-quota.epuise svg{color:#B3261E}
+/* Tap sur une tuile Prestige verrouillée : l'explication s'ouvre sous la tuile, avec le lien vers la vérification. */
+.fil-cadeau-verrou-info{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:2px 0 6px;padding:10px 12px;border-radius:14px;background:#FFF6E6;border:1px solid #EBC79E;color:#5E4A53;font-size:13px;line-height:1.4;animation:fond .2s}
+.fil-cadeau-verrou-info>svg{flex:none;color:#A8741A}
+.fil-cadeau-verrou-info>span{flex:1 1 180px}
+.fil-cadeau-verrou-info>a{flex:none;color:#4A0E2E;font-weight:800;white-space:nowrap}
+.fil-cadeau-verrou-info>button{flex:none;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:50%;background:rgba(74,14,46,.08);color:#4A0E2E;cursor:pointer}
 
 /* Fil : effet d'envoi d'un cadeau (halo doré, étincelles, illustration en grand ; plein écran pour les gros cadeaux) */
 .fil-cadeau-pop{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(74,14,46,.55),rgba(24,4,15,.35) 55%,transparent 78%);animation:fond .25s}

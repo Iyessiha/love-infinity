@@ -71,6 +71,37 @@ export function useSolde(): number | null {
   return s;
 }
 
+/**
+ * Consommation de cadeaux du membre sur la fenêtre glissante de 24 h (même règle que `envoyer_cadeau`) et limites du
+ * catalogue : `nb` cadeaux envoyés, `xof` dépensés, `limite` (nb max) et `plafond` (FCFA max). Sert à la feuille cadeau
+ * (« encore X cadeaux · Y FCFA sur 24 h »). Null avant la première lecture ou si la lecture échoue (rien d'affiché).
+ */
+export type QuotaCadeaux = { nb: number; xof: number; limite: number; plafond: number };
+let quota: QuotaCadeaux | null = null;
+let quotaEnCours: Promise<QuotaCadeaux | null> | null = null;
+const quotaEcouteurs = new Set<() => void>();
+const abonnerQuota = (f: () => void) => { quotaEcouteurs.add(f); return () => { quotaEcouteurs.delete(f); }; };
+export const quotaEnMemoire = () => quota;
+/** Relit la consommation (RPC `ma_consommation_cadeaux`) ; silencieuse en cas d'échec. */
+export function rafraichirQuota(): Promise<QuotaCadeaux | null> {
+  if (quotaEnCours) return quotaEnCours;
+  const promesse = Promise.resolve(supabaseBrowser().rpc('ma_consommation_cadeaux'))
+    .then(({ data, error }) => {
+      const d = data as Record<string, unknown> | null;
+      const n = error || !d ? null : { nb: Number(d.nb ?? 0), xof: Number(d.xof ?? 0), limite: Number(d.limite ?? 5), plafond: Number(d.plafond ?? 1000000) };
+      if (n) { quota = n; quotaEcouteurs.forEach((f) => f()); }
+      return n ?? quota;
+    }, () => quota);
+  quotaEnCours = promesse;
+  void promesse.then(() => undefined, () => undefined).then(() => { quotaEnCours = null; });
+  return promesse;
+}
+export function useQuotaCadeaux(): QuotaCadeaux | null {
+  const q = useSyncExternalStore(abonnerQuota, () => quota, () => null);
+  useEffect(() => { void rafraichirQuota(); }, []);
+  return q;
+}
+
 /** Gains (cadeaux reçus, retirables). */
 export const gainsEnMemoire = gains.lire;
 export const fixerGains = gains.fixer;

@@ -8,6 +8,7 @@ import { useT } from '@/components/I18n';
 import { SwitchFil } from '@/components/SwitchFil';
 import { SelecteurCadeau } from '@/components/SelecteurCadeau';
 import { CadeauPop, type EtatCadeauPop } from '@/components/CadeauPop';
+import { QuotaCadeau } from '@/components/QuotaCadeau';
 import { FeuilleRecharge } from '@/components/FeuilleRecharge';
 import { useMontant } from '@/components/Devise';
 import { catalogueEnMemoire, chargerCatalogue, fixerGains, fixerSolde, gainsEnMemoire, rafraichirGains, soldeEnMemoire, useSolde } from '@/lib/portefeuilleClient';
@@ -1259,6 +1260,7 @@ export function Fil({
                     {' '}· {prixChoisi > soldeLocal ? <button type="button" className="lien-bouton" onClick={() => setRecharge(true)}>{t('rc.short', { x: montant(prixChoisi - soldeLocal) })}</button> : <Link href="/moi/portefeuille">{t('fil.giftOk')}</Link>}
                   </p>
                 )}
+                <QuotaCadeau />
                 <p>{t('fil.giftNote', { name: cadeauCible.prenom })}</p>
                 <div className="fil-comp-actions">
                   <button type="button" className="annule" onClick={() => setCadeauCible(null)}>{t('fil.cancel')}</button>
