@@ -880,14 +880,15 @@
 .fil-legende{font:600 15px/1.4 Nunito,sans-serif;color:#FFF9F3;overflow-wrap:anywhere;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .fil-ecrire{margin-top:6px;border:0;background:linear-gradient(135deg,#F7B042,#E8873A);color:#1F0B14;font:800 15px Nunito,sans-serif;padding:11px 22px;border-radius:24px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 
-.fil-rail{position:absolute;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:12px;align-items:center}
+.fil-rail{position:absolute;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:13px;align-items:center}
 @media (min-width:540px){.fil-rail{bottom:24px}}
-.fil-rail button{width:48px;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.18);background:rgba(24,6,16,.52);color:#FFF9F3;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .15s ease,background .2s ease,color .2s ease}
-.fil-rail button:hover{background:rgba(44,12,30,.72)}
-.fil-rail button:active{transform:scale(.92)}
-.fil-rail button.on{color:#F7B042;border-color:rgba(247,176,66,.55);background:rgba(74,14,46,.72)}
-.fil-rail button.danger.on{background:#B3261E;border-color:#F2B8B5;color:#fff}
-.fil-rail button.fleur.on{color:#FF9EC0;border-color:rgba(255,158,192,.6);background:rgba(74,14,46,.72)}
+.fil-rail button{width:48px;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(24,6,16,.6) 45%);color:#FFF9F3;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 18px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .18s cubic-bezier(.2,.9,.3,1.3),background .22s ease,color .22s ease,box-shadow .22s ease,border-color .22s ease}
+.fil-rail button svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.fil-rail button:hover{background:linear-gradient(155deg,rgba(255,255,255,.22),rgba(44,12,30,.78) 45%);border-color:rgba(255,255,255,.32);transform:translateY(-2px) scale(1.05);box-shadow:0 12px 22px -10px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.18)}
+.fil-rail button:active{transform:scale(.9)}
+.fil-rail button.on{color:#F7B042;border-color:rgba(247,176,66,.6);background:linear-gradient(155deg,rgba(247,176,66,.22),rgba(74,14,46,.78) 45%);box-shadow:0 10px 20px -10px rgba(247,176,66,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.fil-rail button.danger.on{background:linear-gradient(155deg,rgba(255,255,255,.18),#B3261E 55%);border-color:#F2B8B5;color:#fff}
+.fil-rail button.fleur.on{color:#FF9EC0;border-color:rgba(255,158,192,.65);background:linear-gradient(155deg,rgba(255,158,192,.22),rgba(74,14,46,.78) 45%);box-shadow:0 10px 20px -10px rgba(255,158,192,.4),inset 0 1px 0 rgba(255,255,255,.18)}
 .fil-rail-stat.fleur{color:#FF9EC0}
 
 .fil-sponsor{position:absolute;top:64px;left:16px;z-index:3;background:rgba(255,249,243,.92);color:#4A0E2E;font:800 12px Nunito,sans-serif;padding:4px 11px;border-radius:999px}
@@ -999,8 +1000,8 @@
 
 /* Fil : compteurs du rail (likes, commentaires, cadeaux) et cadeaux reçus sur une publication */
 .fil-rail button,.fil-rail-stat{position:relative}
-.fil-rail-stat{width:48px;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.18);background:rgba(24,6,16,.52);color:#F7B042;display:grid;place-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.fil-rail-n{position:absolute;right:-5px;bottom:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold,#F7B042);color:#4A0E2E;border:2px solid rgba(24,6,16,.75);font:800 11px/16px Nunito,sans-serif;text-align:center;letter-spacing:0}
+.fil-rail-stat{width:48px;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(24,6,16,.6) 45%);color:#F7B042;display:grid;place-items:center;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 18px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+.fil-rail-n{position:absolute;right:-5px;bottom:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:linear-gradient(135deg,#FFC773,var(--gold,#F7B042));color:#4A0E2E;border:2px solid rgba(24,6,16,.75);box-shadow:0 2px 6px -1px rgba(0,0,0,.5);font:800 11px/16px Nunito,sans-serif;text-align:center;letter-spacing:0}
 
 /* Fil vivant : compteurs qui sautent, cœur qui éclate (double-tap), réactions rapides sur la fleur, squelette de
    chargement, pastille « N nouvelles publications », cadeau reçu en direct. Léger : animations CSS courtes, une seule
