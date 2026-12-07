@@ -17,6 +17,7 @@ export function ReglesCommunaute({ lang }: { lang: Lang }) {
       <ul>
         <li>{t('Aucun harcèlement, menace, insulte, propos haineux ou discriminatoire.', 'No harassment, threats, insults, hateful or discriminatory speech.')}</li>
         <li>{t('Un « non » ou un silence se respecte. N’insiste pas après un refus.', 'A “no” or a silence is to be respected. Do not insist after a refusal.')}</li>
+        <li>{t('Un cadeau met en avant, il n’achète rien. Demander des cadeaux, ou conditionner une réponse ou une rencontre à un cadeau, est interdit.', 'A gift puts you forward, it buys nothing. Asking for gifts, or making a reply or a date conditional on a gift, is prohibited.')}</li>
         <li>{t('Pas de contenu sexuellement explicite, violent ou choquant, y compris dans les photos, les stories et le Fil.', 'No sexually explicit, violent or shocking content, including in photos, stories and the Fil.')}</li>
       </ul>
 

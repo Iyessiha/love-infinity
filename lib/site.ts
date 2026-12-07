@@ -7,7 +7,7 @@ export const SITE = {
   gerante: 'Yessiha Ilboudo',
   siege: ['1209 Mountain Road PL NE, STE R', 'Albuquerque, NM 87110', 'United States'],
   depot: '3213688',
-  maj: { fr: '28 novembre 2026', en: 'November 28, 2026' },
+  maj: { fr: '7 décembre 2026', en: 'December 7, 2026' },
   reseaux: {
     youtube: 'https://www.youtube.com/channel/UChNE3tvkL6qruHGMuXat6Xg',
     facebook: 'https://www.facebook.com/loveinfinityapp',
@@ -42,6 +42,12 @@ export const FAQ: Record<Lang, { groupe: string; items: QR[] }[]> = {
       { q: 'Comment je paie ?', r: 'Par Mobile Money (Wave, Orange Money, MTN, Moov) ou par carte, sur la page de paiement sécurisée de notre partenaire GeniusPay. Tu peux payer depuis n’importe quel pays : Mobile Money en Afrique de l’Ouest, carte bancaire partout. Les prix sont en FCFA. Nous ne voyons jamais ton code secret ni ton numéro de carte.' },
       { q: 'L’abonnement se renouvelle-t-il tout seul ?', r: 'Non. Tu paies une période et tu choisis de renouveler. Si tu renouvelles avant la fin, les jours restants sont conservés.' },
     ] },
+    { groupe: 'Cadeaux et portefeuille', items: [
+      { q: 'Comment fonctionne un cadeau ?', r: 'Tu recharges d’abord ton portefeuille (1 000 à 500 000 FCFA, par Mobile Money ou carte), puis tu offres un sticker avec ton like, sur une publication ou dans une conversation. Le catalogue va de 50 à 500 000 FCFA. Un cadeau met ton like en tête de sa file : il donne de la visibilité, jamais une réponse due.' },
+      { q: 'Que reçoit la personne ?', r: '80 % du montant, sur son portefeuille de gains. Elle le retire par Mobile Money (Wave, Orange Money, MTN MoMo, Moov) ou en USDT dès 10 000 FCFA, une fois son identité certifiée, après un délai de sécurité de 7 jours. Les 20 % restants paient l’hébergement, la sécurisation et le versement des retraits.' },
+      { q: 'Suis-je remboursé si mon cadeau n’est pas vu ?', r: 'Oui pour un like avec cadeau envoyé depuis un profil ou depuis Découvrir : si la personne ne l’ouvre pas sous 72 h, tu es remboursé à 100 % sur ton portefeuille, automatiquement. Un cadeau offert sur une publication ou en conversation est remis aussitôt.' },
+      { q: 'Y a-t-il des limites ?', r: 'Oui : 5 cadeaux et 1 000 000 FCFA par jour et par membre, un seul cadeau par profil et par semaine. Les cadeaux Prestige (à partir de 75 000 FCFA) sont réservés aux profils certifiés (pièce d’identité validée).' },
+    ] },
   ],
   en: [
     { groupe: 'Verification', items: [
@@ -64,6 +70,12 @@ export const FAQ: Record<Lang, { groupe: string; items: QR[] }[]> = {
       { q: 'What can I do for free?', r: 'Sign up, get verified, discover profiles with 5 likes per day and receive your matches.' },
       { q: 'How do I pay?', r: 'With Mobile Money (Wave, Orange Money, MTN, Moov) or by card, on the secure payment page of our partner GeniusPay. You can pay from any country: Mobile Money in West Africa, bank card everywhere. Prices are in FCFA. We never see your PIN or your card number.' },
       { q: 'Does the subscription renew automatically?', r: 'No. You pay for a period and choose whether to renew. If you renew before it ends, your remaining days are kept.' },
+    ] },
+    { groupe: 'Gifts and wallet', items: [
+      { q: 'How does a gift work?', r: 'You first top up your wallet (1,000 to 500,000 FCFA, by Mobile Money or card), then attach a sticker to your like, to a post or in a chat. The catalogue ranges from 50 to 500,000 FCFA. A gift puts your like at the top of their list: it buys visibility, never a reply owed.' },
+      { q: 'What does the other person receive?', r: '80 % of the amount, on their gains wallet. They withdraw it via Mobile Money (Wave, Orange Money, MTN MoMo, Moov) or in USDT from 10,000 FCFA, once their identity is certified, after a 7-day security delay. The remaining 20 % pay for hosting, security and payouts.' },
+      { q: 'Am I refunded if my gift is not seen?', r: 'Yes for a like with a gift sent from a profile or from Discover: if the person does not open it within 72 h, you get 100 % back on your wallet, automatically. A gift given on a post or in a chat is delivered straight away.' },
+      { q: 'Are there limits?', r: 'Yes: 5 gifts and 1,000,000 FCFA per day per member, one gift per profile per week. Prestige gifts (from 75,000 FCFA) are reserved for certified profiles (ID checked).' },
     ] },
   ],
 };
