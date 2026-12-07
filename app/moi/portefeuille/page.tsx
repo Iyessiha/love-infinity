@@ -8,14 +8,15 @@ import '@/app/membre.css';
 
 export const dynamic = 'force-dynamic';
 
-/** Portefeuille : lecture seule (RLS propriétaire). Toutes les écritures passent par des RPC ou le webhook signé. */
+/** Portefeuille : lecture seule (RLS propriétaire). Toutes les écritures passent par des RPC ou le webhook signé.
+ *  solde_xof = crédits (recharges, pour offrir) · gains_xof = gains (cadeaux reçus, pour retirer). */
 export default async function PagePortefeuille({ searchParams }: { searchParams: Promise<{ paiement?: string }> }) {
   const { paiement } = await searchParams;
   const t = await getT();
   const { supabase, user } = await requireComplet();
   const [{ data: p }, { data: pw }, { data: params }, { data: retraits }, { data: mouvements }, { data: recharges }, { data: amb }, { data: ambGains }, { data: ambRetraits }] = await Promise.all([
     supabase.from('profiles').select('pays,verification_level').eq('id', user.id).maybeSingle(),
-    supabase.from('portefeuilles').select('solde_xof,en_attente_retrait_xof,total_recharge_xof,total_recu_xof').eq('user_id', user.id).maybeSingle(),
+    supabase.from('portefeuilles').select('solde_xof,gains_xof,en_attente_retrait_xof,total_recharge_xof,total_recu_xof').eq('user_id', user.id).maybeSingle(),
     supabase.rpc('parametres_membres'),
     supabase.from('retraits').select('id,montant_xof,methode,coordonnees,statut,echeance_le,traite_le,motif_refus,cree_le').eq('user_id', user.id).order('cree_le', { ascending: false }).limit(10),
     supabase.from('portefeuille_mouvements').select('type,montant_xof,solde_apres_xof,libelle,cree_le,cadeau_id').eq('user_id', user.id).order('cree_le', { ascending: false }).limit(50),
@@ -55,6 +56,7 @@ export default async function PagePortefeuille({ searchParams }: { searchParams:
 
         <Portefeuille
           solde={pw?.solde_xof ?? 0}
+          gains={pw?.gains_xof ?? 0}
           enAttente={pw?.en_attente_retrait_xof ?? 0}
           totalRecharge={pw?.total_recharge_xof ?? 0}
           totalRecu={pw?.total_recu_xof ?? 0}

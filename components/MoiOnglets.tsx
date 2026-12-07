@@ -5,7 +5,7 @@ import { useT } from '@/components/I18n';
 export type OngletMoi = { id: string; label: string; icone: ReactNode; contenu: ReactNode };
 
 /**
- * Onglets de « Mon profil » : Profil · Visibilité · Gains. Barre collante en haut quand on fait défiler, une seule
+ * Onglets de « Mon profil » : Profil · Visibilité · Parrainage (ambassadeur, amis invités ; les cadeaux reçus sont sur le portefeuille Gains). Barre collante en haut quand on fait défiler, une seule
  * section affichée à la fois. L'onglet ouvert se lit et s'écrit dans l'URL (#gains) : un lien depuis une autre page
  * arrive sur la bonne section, un rechargement garde l'onglet. Flèches gauche/droite pour changer d'onglet au clavier.
  */

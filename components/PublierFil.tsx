@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
-import { ImageIcon, XIcon } from '@/components/Icons';
+import { ImageIcon, PlusIcon, XIcon } from '@/components/Icons';
 import { reduire } from '@/components/Stories';
 import { MAX_VIDEO, extVideo, preparerVideo } from '@/lib/video';
 
@@ -145,7 +145,10 @@ export function PublierFil({
 
   return (
     <>
-      <button type="button" className="fil-plus" aria-label={t('fil.post')} onClick={() => setOuvertLocal(true)}>+</button>
+      <button type="button" className="fil-plus" aria-label={t('fil.post')} onClick={() => setOuvertLocal(true)}>
+        <PlusIcon size={22} />
+        <span className="fil-plus-txt">{t('fil.postShort')}</span>
+      </button>
       {ouvert && typeof document !== 'undefined' && createPortal(
         <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t('fil.postTitle')} onClick={fermer}>
           <div className="fil-feuille-in fil-composer" onClick={(e) => e.stopPropagation()}>

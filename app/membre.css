@@ -915,16 +915,19 @@
 
 /* Barre supérieure du Fil */
 .sw-fil{display:inline-flex;background:#F2E8E0;border-radius:22px;padding:3px;gap:2px}
-.sw-fil a{padding:8px 16px;border-radius:19px;font:800 15px Nunito,sans-serif;color:#5E4A53;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+/* En-tête du Fil : deux pilules du même verre (même hauteur 44 px, même état actif crème), alignées au centre —
+   rangée 1 « Découvrir · Fil » + bouton « + Publier » à droite, rangée 2 « Pour toi · Près · Nouveautés ». */
+.sw-fil a{padding:0 16px;border-radius:19px;font:800 15px Nunito,sans-serif;color:#5E4A53;text-decoration:none;min-height:36px;display:inline-flex;align-items:center;transition:background .18s ease,color .18s ease}
 .sw-fil a.on{background:#4A0E2E;color:#fff}
-.sw-fil.fonce{background:rgba(24,6,16,.52);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.sw-fil.fonce a{color:rgba(255,249,243,.86)}
-.sw-fil.fonce a.on{background:#FFFDF9;color:#4A0E2E}
-.fil-haut{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;z-index:5;min-height:42px;display:flex;align-items:center;justify-content:center;padding:0 14px;pointer-events:none}
+.sw-fil.fonce{background:rgba(24,6,16,.5);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 24px -14px rgba(0,0,0,.65)}
+.sw-fil.fonce a{color:rgba(255,249,243,.82)}
+.sw-fil.fonce a.on{background:#FFFDF9;color:#4A0E2E;box-shadow:0 2px 10px -4px rgba(0,0,0,.55)}
+.fil-haut{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;z-index:5;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 14px;pointer-events:none}
 .fil-haut .sw-fil{pointer-events:auto}
-.fil-compteur{position:absolute;left:14px;top:50%;transform:translateY(-50%);padding:5px 11px;border-radius:999px;background:rgba(24,6,16,.52);border:1px solid rgba(255,255,255,.16);color:#FFF9F3;font:800 12px/1 Nunito,sans-serif;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.fil-plus{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:auto;width:42px;height:42px;border-radius:21px;border:0;background:linear-gradient(135deg,#F7B042,#E8873A);color:#1F0B14;font:800 26px/1 Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0 0 2px;box-shadow:0 8px 20px -8px rgba(232,135,58,.85);transition:transform .15s ease}
+.fil-plus{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:auto;box-sizing:border-box;height:44px;min-width:44px;padding:0 11px;border-radius:22px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(135deg,#F7B042,#E8873A);color:#1F0B14;font:800 14px Nunito,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 22px -10px rgba(232,135,58,.85);transition:transform .15s ease}
+.fil-plus-txt{display:none}
 .fil-plus:active{transform:translateY(-50%) scale(.93)}
+@media (min-width:420px){.fil-plus{padding:0 15px 0 12px}.fil-plus-txt{display:inline}}
 
 /* Guide « Découvrir l'app » : feuille bienvenue (6 cartes + parcours en 8 étapes) et carte « Ton parcours » de /moi */
 .guide-feuille .guide-sous-titre{font:800 12px/1.2 Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4A0E2E;margin:8px 0 2px}
@@ -1036,10 +1039,10 @@
 
 /* Onglets du Fil (« Pour toi / Près de moi / Nouveautés »), carte « Aujourd'hui » (sondage express, défi du jour,
    top de la semaine) et idées du Fil vide. Même verre fumé que le sélecteur Découvrir / Fil. */
-.fil-onglets{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 50px);left:50%;transform:translateX(-50%);z-index:5;display:inline-flex;gap:2px;padding:3px;border-radius:18px;background:rgba(24,6,16,.52);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.fil-onglets button{min-height:32px;padding:6px 12px;border-radius:15px;border:0;background:transparent;color:rgba(255,249,243,.86);font:800 13px Nunito,sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease}
-.fil-onglets button.on{background:#F7B042;color:#1F0B14}
-.fil-auj{overflow-y:auto;scrollbar-width:none;background:radial-gradient(120% 75% at 50% 18%,#5E153A 0%,#260819 56%,#13030C 100%);padding:calc(max(12px,env(safe-area-inset-top)) + 96px) 18px calc(100px + env(safe-area-inset-bottom))}
+.fil-onglets{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 50px);left:50%;transform:translateX(-50%);z-index:5;display:inline-flex;gap:2px;padding:3px;border-radius:22px;background:rgba(24,6,16,.5);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 24px -14px rgba(0,0,0,.65)}
+.fil-onglets button{min-height:36px;padding:0 14px;border-radius:19px;border:0;background:transparent;color:rgba(255,249,243,.82);font:800 14px Nunito,sans-serif;cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease}
+.fil-onglets button.on{background:#FFFDF9;color:#4A0E2E;box-shadow:0 2px 10px -4px rgba(0,0,0,.55)}
+.fil-auj{overflow-y:auto;scrollbar-width:none;background:radial-gradient(120% 75% at 50% 18%,#5E153A 0%,#260819 56%,#13030C 100%);padding:calc(max(12px,env(safe-area-inset-top)) + 104px) 18px calc(100px + env(safe-area-inset-bottom))}
 .fil-auj::-webkit-scrollbar{display:none}
 .auj{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px;margin:0 auto}
 .auj-tete{display:flex;align-items:center;gap:8px;color:#F7B042;font:800 12px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.08em}
@@ -1707,21 +1710,20 @@ body:has(.nav) main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .mm-chev{flex:none;color:#B9A6AE}
 .mm-deco{color:#A32626}
 .mm-deco .mm-ico{background:#FBE9E9;color:#A32626}
-/* « Gains » sur /moi : les gains venus des cadeaux en tête de section (mêmes chiffres que « Mes gains » du
-   portefeuille), progression vers le minimum de retrait, et les deux totaux sous le solde de la carte portefeuille. */
-.moi-pw-detail{display:block;margin-top:2px;font:700 11.5px/1.3 Nunito,sans-serif;color:rgba(255,249,243,.72)}
+/* /moi : carte portefeuille à deux lignes (crédits · gains) et, dans l'onglet Parrainage, le rappel vers le portefeuille Gains. */
+.moi-pw-txt .moi-pw-ligne{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}
+.moi-pw-txt .moi-pw-ligne>span{font:800 10.5px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,249,243,.62)}
+.moi-pw-txt .moi-pw-ligne b{font-size:18px;line-height:1.15;white-space:nowrap}
+.moi-pw-ligne.gains>span{color:#F7B042}
 .moi-gains-intro{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}
-.moi-gains{gap:10px;border:2px solid #F7B042;background:linear-gradient(160deg,#FFF6EC,#FFFFFF)}
-.moi-gains h2{font-size:18px}
-.moi-gains .row svg{color:#B35A12}
-.moi-gains-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.moi-gains-kpi>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:rgba(74,14,46,.05)}
-.moi-gains-kpi small{font:800 11px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
-.moi-gains-kpi b{font:700 20px/1.1 'Playfair Display',Georgia,serif;color:var(--prune)}
-.moi-gains-barre{height:6px;border-radius:3px;background:rgba(74,14,46,.1);overflow:hidden}
-.moi-gains-barre i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#E8873A,#F7B042)}
-.moi-gains-note{margin:0;font-weight:700}
-.moi-gains-cta{height:48px;font-size:15px}
+.moi-gains-lien{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1.5px solid #E6D6CC;background:#fff;color:var(--txt);text-decoration:none;transition:border-color .15s ease,transform .15s ease}
+.moi-gains-lien:hover{border-color:#F7B042}
+.moi-gains-lien:active{transform:scale(.99)}
+.moi-gains-lien-ico{flex:none;width:40px;height:40px;border-radius:20px;background:linear-gradient(145deg,#FFF1DC,#FFE1B8);color:#B35A12;display:grid;place-items:center}
+.moi-gains-lien-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.moi-gains-lien-txt b{font:800 14px Nunito,sans-serif;color:var(--prune)}
+.moi-gains-lien-txt small{font-size:12.5px;line-height:1.35;color:var(--mute)}
+.moi-gains-lien>svg{flex:none;color:#8A7079}
 .ref-carte { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .ref-haut { display: flex; flex-direction: column; gap: 4px; }
 .ref-badge {
@@ -1794,15 +1796,18 @@ button.pub-stat:hover,button.pub-stat.on{border-color:var(--or)}
 @media (max-width:400px){.pub-carte{grid-template-columns:76px 1fr}.pub-vignette{width:76px}.pub-sommaire{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* Portefeuille (/moi/portefeuille) : solde, deux compartiments (recharges | gains), historique filtrable */
-.pw-solde{display:flex;flex-direction:column;gap:10px;border-radius:26px;padding:22px 22px 20px;background:linear-gradient(135deg,#2B0718 0%,#5A1335 55%,#7A1C48 100%);color:#FBF6EE;position:relative;overflow:hidden;margin:0 0 16px;box-shadow:0 24px 48px -28px rgba(43,7,24,.75)}
+.pw-solde{display:flex;flex-direction:column;gap:14px;border-radius:26px;padding:20px 20px 18px;background:linear-gradient(135deg,#2B0718 0%,#5A1335 55%,#7A1C48 100%);color:#FBF6EE;position:relative;overflow:hidden;margin:0 0 16px;box-shadow:0 24px 48px -28px rgba(43,7,24,.75)}
 .pw-solde::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 100% 0%,rgba(247,176,66,.28),transparent 55%),radial-gradient(80% 60% at 0% 100%,rgba(232,135,58,.22),transparent 60%);pointer-events:none}
 .pw-solde::after{content:"";position:absolute;right:-36px;top:-46px;width:160px;height:160px;border-radius:50%;border:1.5px solid rgba(255,249,243,.14)}
 .pw-solde-l{display:inline-flex;align-items:center;gap:8px;font:800 12px Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#F7B042;position:relative;z-index:1}
-.pw-solde>b{font:700 40px/1.05 'Playfair Display',Georgia,serif;color:#FFF9F3;letter-spacing:.3px;font-variant-numeric:tabular-nums;position:relative;z-index:1}
-.pw-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px;position:relative;z-index:1}
-.pw-stats>div{display:flex;flex-direction:column;gap:3px;padding:10px 11px;border-radius:14px;background:rgba(255,249,243,.1);border:1px solid rgba(255,249,243,.14)}
-.pw-stats small{font-size:11px;line-height:1.2;color:rgba(255,249,243,.78);font-weight:700}
-.pw-stats span{font:800 14px Nunito,sans-serif;color:#FFF9F3;font-variant-numeric:tabular-nums}
+/* Deux portefeuilles côte à côte : crédits (pour offrir) · gains (pour retirer). */
+.pw-soldes{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;position:relative;z-index:1}
+.pw-soldes>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pw-soldes>div+div{padding-left:14px;border-left:1px solid rgba(255,249,243,.16)}
+.pw-soldes small{display:inline-flex;align-items:center;gap:5px;font:800 11px Nunito,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,249,243,.72)}
+.pw-soldes>div+div small{color:#F7B042}
+.pw-soldes b{font:700 27px/1.1 'Playfair Display',Georgia,serif;color:#FFF9F3;letter-spacing:.2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pw-soldes span{font:700 11.5px/1.35 Nunito,sans-serif;color:rgba(255,249,243,.74)}
 /* Deux compartiments : recharges (crédits) à gauche, gains à droite ; empilés sur mobile */
 .pw-deux{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 16px}
 .pw-compartiment{display:flex;flex-direction:column;gap:12px;background:#fff;border:1.5px solid #E6D6CC;border-radius:24px;padding:18px 18px 16px;position:relative;overflow:hidden}
@@ -1820,6 +1825,8 @@ button.pub-stat:hover,button.pub-stat.on{border-color:var(--or)}
 .pw-kpi.deux>div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:#F2FAF5;border:1px solid #CDE8D8}
 .pw-kpi small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8A7079}
 .pw-kpi.deux small{color:#2F7D4F}
+.pw-kpi.deux.credits>div{background:#FFF6EC;border-color:#F3DCC4}
+.pw-kpi.deux.credits small{color:#B35A12}
 .pw-kpi b{font:700 22px/1.1 'Playfair Display',Georgia,serif;color:#4A0E2E;font-variant-numeric:tabular-nums}
 .pw-montants{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pw-montant{height:50px;border-radius:14px;border:1.5px solid #E6D6CC;background:#FBF6EE;color:#4A0E2E;font:800 14px Nunito,sans-serif;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
@@ -1893,7 +1900,7 @@ button.pub-stat:hover,button.pub-stat.on{border-color:var(--or)}
 .pw-pill.cancelled,.pw-pill.expired{background:#EFE9E6;color:#5E4A53;border-color:#DED3CD}
 .pw-how{color:#6E5A63;margin:4px 0 0}
 @media (min-width:760px){.pw-deux{grid-template-columns:1fr 1fr}.pw-compartiment{padding:20px}}
-@media (max-width:380px){.pw-stats{grid-template-columns:1fr 1fr}.pw-stats>div:last-child{grid-column:1/-1}.pw-montants{grid-template-columns:1fr 1fr}.pw-solde>b{font-size:34px}}
+@media (max-width:380px){.pw-montants{grid-template-columns:1fr 1fr}.pw-soldes b{font-size:23px}}
 @media (prefers-reduced-motion:reduce){.pw-compartiment,.pw-montant,.pw-filtres button{transition:none}}
 
 /* ===== Cloche de notifications (en-tête de Messages) ===== */
