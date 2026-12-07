@@ -1707,6 +1707,21 @@ body:has(.nav) main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .mm-chev{flex:none;color:#B9A6AE}
 .mm-deco{color:#A32626}
 .mm-deco .mm-ico{background:#FBE9E9;color:#A32626}
+/* « Gains » sur /moi : les gains venus des cadeaux en tête de section (mêmes chiffres que « Mes gains » du
+   portefeuille), progression vers le minimum de retrait, et les deux totaux sous le solde de la carte portefeuille. */
+.moi-pw-detail{display:block;margin-top:2px;font:700 11.5px/1.3 Nunito,sans-serif;color:rgba(255,249,243,.72)}
+.moi-gains-intro{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}
+.moi-gains{gap:10px;border:2px solid #F7B042;background:linear-gradient(160deg,#FFF6EC,#FFFFFF)}
+.moi-gains h2{font-size:18px}
+.moi-gains .row svg{color:#B35A12}
+.moi-gains-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.moi-gains-kpi>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:rgba(74,14,46,.05)}
+.moi-gains-kpi small{font:800 11px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.moi-gains-kpi b{font:700 20px/1.1 'Playfair Display',Georgia,serif;color:var(--prune)}
+.moi-gains-barre{height:6px;border-radius:3px;background:rgba(74,14,46,.1);overflow:hidden}
+.moi-gains-barre i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#E8873A,#F7B042)}
+.moi-gains-note{margin:0;font-weight:700}
+.moi-gains-cta{height:48px;font-size:15px}
 .ref-carte { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .ref-haut { display: flex; flex-direction: column; gap: 4px; }
 .ref-badge {

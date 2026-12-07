@@ -11,9 +11,10 @@ import { CarteAmbassadeur, type AmbassadeurInfo } from '@/components/CarteAmbass
 import { codeParrainDe } from '@/lib/parrainage';
 import { Montant } from '@/components/Devise';
 import { lireTarifs } from '@/lib/tarifs';
+import { EUR_FCFA, USD_FCFA } from '@/lib/devises';
 import { MemberNav } from '@/components/MemberNav';
 import { PaiementBandeau } from '@/components/PaiementBandeau';
-import { CompassIcon, CrownIcon, ShieldIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, CardIcon, EditIcon, WalletIcon, ImageIcon, EyeIcon } from '@/components/Icons';
+import { CompassIcon, CrownIcon, ShieldIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, CardIcon, EditIcon, WalletIcon, ImageIcon, EyeIcon, GiftIcon } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
@@ -27,8 +28,8 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
   const { paiement } = await searchParams;
   const { supabase, user } = await requireComplet();
   const t = await getT();
-  const [{ data: p }, { data: photos }, { data: abo }, { data: restants }, { data: likes }, { data: matchs }, { data: boost }, { data: cadeauAnniv }, { data: portefeuille }] = await Promise.all([
-    supabase.from('profiles').select('prenom,birth_date,ville,pays,bio,intention,profession,verification_level,account_status,taille_cm,etudes,situation_pro,langues,interets,theme').eq('id', user.id).single(),
+  const [{ data: p }, { data: photos }, { data: abo }, { data: restants }, { data: likes }, { data: matchs }, { data: boost }, { data: cadeauAnniv }, { data: portefeuille }, { data: regles }] = await Promise.all([
+    supabase.from('profiles').select('prenom,birth_date,ville,pays,bio,intention,profession,verification_level,account_status,taille_cm,etudes,situation_pro,langues,interets,theme,devise').eq('id', user.id).single(),
     supabase.from('profile_photos').select('path').eq('user_id', user.id).order('position'),
     supabase.from('subscriptions').select('plan,expires_at').eq('user_id', user.id).maybeSingle(),
     supabase.rpc('likes_restants'),
@@ -37,7 +38,9 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
     supabase.rpc('etat_boost'),
     supabase.rpc('etat_cadeau_anniversaire'),
     // Solde du portefeuille (RLS propriétaire) : carte visible dès l'ouverture de « Moi ».
-    supabase.from('portefeuilles').select('solde_xof').eq('user_id', user.id).maybeSingle(),
+    supabase.from('portefeuilles').select('solde_xof,total_recu_xof,total_recharge_xof,en_attente_retrait_xof').eq('user_id', user.id).maybeSingle(),
+    // Règles de retrait (minimum, délai, niveau requis) : affichées dans la carte « Mes gains ».
+    supabase.rpc('parametres_membres'),
   ]);
   // Cadeau d'anniversaire (jour J ou J+1) : absent tant que la migration 0054 n'est pas appliquée.
   const ligneCadeau = (cadeauAnniv ?? [])[0] as { jour_anniversaire: boolean; disponible: boolean; actif_jusqua: string | null } | undefined;
@@ -102,6 +105,30 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
   ].filter((x): x is Manque => x !== null).sort((a, b) => b.pts - a.pts).slice(0, 3);
   const R = 26, C = 2 * Math.PI * R;
   const plan = actif ? (abo?.plan === 'premium' ? t('me.premium') : t('me.essential')) : t('me.free');
+  // Portefeuille : solde disponible (recharges + gains), total reçu des cadeaux, retrait en cours ; règles de retrait.
+  const solde = portefeuille?.solde_xof ?? 0;
+  const totalRecu = portefeuille?.total_recu_xof ?? 0;
+  const totalRecharge = portefeuille?.total_recharge_xof ?? 0;
+  const enAttente = portefeuille?.en_attente_retrait_xof ?? 0;
+  const r = (regles ?? { retrait_min_xof: 10000, retrait_delai_jours: 7, retrait_niveau: 3 }) as { retrait_min_xof: number; retrait_delai_jours: number; retrait_niveau: number };
+  const minRetrait = r.retrait_min_xof || 10000;
+  const certifie = niveau >= (r.retrait_niveau || 3);
+  // Montant en texte (pour les phrases) dans la devise d'affichage du membre ; les chiffres isolés passent par <Montant>.
+  const dev = (p?.devise ?? 'XOF') as 'XOF' | 'EUR' | 'USD';
+  const loc = t.lang === 'en' ? 'en-GB' : 'fr-FR';
+  const xof = (n: number) => dev === 'EUR' ? `${(n / EUR_FCFA).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`
+    : dev === 'USD' ? `${(n / USD_FCFA).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`
+    : `${Math.round(n).toLocaleString(loc)} FCFA`;
+  const M = ({ n }: { n: number }) => <Montant xof={n} loc={t.lang} />;
+  const progression = Math.min(100, Math.round((solde / minRetrait) * 100));
+  // Ce que dit la carte « Mes gains » selon la situation : retrait en cours, identité à certifier, minimum pas atteint, ou prêt à retirer.
+  const lienGains = enAttente > 0 || certifie ? '/moi/portefeuille#pw-gains' : niveau === 2 ? '/verification/document' : '/verification';
+  const statutGains = enAttente > 0
+    ? t('me.gainsPending', { x: xof(enAttente), d: r.retrait_delai_jours || 7 })
+    : !certifie ? t('pw.withdrawVerifyText')
+    : solde < minRetrait ? t('me.gainsToGo', { x: xof(minRetrait - solde), min: xof(minRetrait) })
+    : t('me.gainsReady', { x: xof(solde) });
+  const ctaGains = !certifie ? t('pw.withdrawVerify') : enAttente > 0 || solde < minRetrait ? t('me.gainsGo') : t('pw.withdraw');
 
   return (
     <>
@@ -167,7 +194,8 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
           <span className="moi-pw-ico" aria-hidden="true"><WalletIcon size={22} /></span>
           <span className="moi-pw-txt">
             <small>{t('me.wallet')}</small>
-            <b><Montant xof={portefeuille?.solde_xof ?? 0} loc={t.lang} /></b>
+            <b><M n={solde} /></b>
+            <span className="moi-pw-detail">{t('me.pwRecharged')} <M n={totalRecharge} /> · {t('me.pwReceived')} <M n={totalRecu} /></span>
           </span>
           <span className="moi-pw-cta">{t('pw.topup')}</span>
         </Link>
@@ -226,8 +254,21 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
               icone: <WalletIcon size={16} />,
               contenu: (
                 <>
-                  <CarteParrainage code={codeParrain} valides={parrainValides} enAttente={parrainAttente} />
+                  <p className="moi-gains-intro">{t('moi.gainsIntro')}</p>
+                  {/* Les gains venus des cadeaux (80 % de chaque cadeau reçu) : mêmes chiffres que « Mes gains » du portefeuille. */}
+                  <section className="card col moi-gains" aria-label={t('pw.gainsT')}>
+                    <div className="row"><h2>{t('pw.gainsT')}</h2><span className="sp" /><GiftIcon size={22} /></div>
+                    <p className="small moi-gains-intro">{t('pw.gainsP')}</p>
+                    <div className="moi-gains-kpi">
+                      <div><small>{t('pw.received')}</small><b><M n={totalRecu} /></b></div>
+                      <div><small>{t('pw.withdrawable')}</small><b><M n={solde} /></b></div>
+                    </div>
+                    <div className="moi-gains-barre" aria-hidden="true"><i style={{ width: `${progression}%` }} /></div>
+                    <p className="small moi-gains-note">{statutGains}</p>
+                    <Link className="cta moi-gains-cta" href={lienGains}>{ctaGains}</Link>
+                  </section>
                   <CarteAmbassadeur info={ambInfo} niveau={niveau} />
+                  <CarteParrainage code={codeParrain} valides={parrainValides} enAttente={parrainAttente} />
                   <section className="card col moi-confiance" aria-label={t('me.trust')}>
                     <div className="row"><h2>{t('me.trust')}</h2><span className="sp" /><span className="small">{t(`me.st.${p?.account_status ?? 'pending'}`)}</span></div>
                     <div className="niveaux">
