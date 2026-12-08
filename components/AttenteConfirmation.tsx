@@ -51,11 +51,7 @@ export function AttenteConfirmation() {
 
   return (
     <div className="at">
-      <div className="at-env" aria-hidden="true">
-        <div className="at-env-corp" />
-        <div className="at-env-couvercle" />
-        <span className="at-env-rond" />
-      </div>
+      <img className="at-env" src="/illus/email.webp" alt="" width={320} height={320} decoding="async" />
       <p className="sub" role="status" style={{ textAlign: 'center', margin: 0 }}>{etat === 'ok' ? t('ce.checked') : t('ce.wait')}</p>
       <button type="button" className="btn ghost at-btn" disabled={etat === 'verif' || etat === 'ok'} onClick={() => void verifier(true)}>
         {etat === 'verif' ? t('ce.checking') : t('ce.checkedManually')}
