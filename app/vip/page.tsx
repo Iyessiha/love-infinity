@@ -2,6 +2,7 @@ import { Logo } from '@/components/Logo';
 import { CrownIcon } from '@/components/Icons';
 import { VipGrille, type VipCarte } from '@/components/VipGrille';
 import { MemberNav } from '@/components/MemberNav';
+import { Tutoriel } from '@/components/Tutoriel';
 import { requireComplet } from '@/lib/auth';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
@@ -70,6 +71,7 @@ export default async function Vip() {
           }}
         />
       </main>
+      <Tutoriel />
       <MemberNav actif="vip" />
     </>
   );

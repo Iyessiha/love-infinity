@@ -178,7 +178,7 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
           premium={premium}
           boost={(boostEtat ?? [])[0] ?? undefined}
         />
-        {(!moiProfil?.tuto_vu || sp.tuto === '1') && <Tutoriel />}
+        <Tutoriel demarrer={!moiProfil?.tuto_vu} relancer={sp.tuto === '1'} />
       </main>
       <MemberNav actif="decouvrir" />
     </>

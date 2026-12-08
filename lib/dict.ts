@@ -1094,6 +1094,11 @@ D['tu.sMatchsT'] = ['Messages', 'Messages'];
 D['tu.sMatchsP'] = ['Tes matchs et tes conversations. Une pastille t’indique les messages non lus.', 'Your matches and conversations. A badge shows unread messages.'];
 D['tu.sMoiT'] = ['Moi', 'Me'];
 D['tu.sMoiP'] = ['Ton profil, ton abonnement et tes réglages. Complète ton profil pour recevoir plus de likes.', 'Your profile, subscription and settings. Complete your profile to get more likes.'];
+D['tu.sFilBasculeT'] = ['Le Fil', 'The Feed'];
+D['tu.sFilBasculeP'] = ['Découvrir, ce sont les cartes. Le Fil, ce sont les photos et vidéos des membres. Touche Fil pour l’ouvrir.', 'Discover is the cards. The Feed is members’ photos and videos. Tap Feed to open it.'];
+D['tu.sFilT'] = ['Ton Fil', 'Your feed'];
+D['tu.sFilP'] = ['Fais défiler les posts du haut vers le bas. Un geste pour aimer, un autre pour écrire.', 'Scroll posts top to bottom. One tap to like, one to write.'];
+D['tu.clic'] = ['Touche l’élément en surbrillance pour y aller.', 'Tap the highlighted item to go there.'];
 
 // Sorties (rendez-vous)
 D['so.btn'] = ['Proposer une sortie', 'Suggest an outing'];
