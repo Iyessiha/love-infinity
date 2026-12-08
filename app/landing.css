@@ -228,7 +228,8 @@
 .lp2-sous{font-size:clamp(17px,2vw,21px);color:#EBDDD3;max-width:44ch;margin-top:24px}
 .lp2-garanties{list-style:none;margin:30px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14.5px;font-weight:700;color:#E6D3CC}
 .lp2-garanties svg{color:var(--or)}
-.lp2-scene{position:relative;display:flex;justify-content:center;padding:20px 0}
+.lp2-scene{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0}
+.lp2-scene-note{margin:14px 0 0;font-size:12px;font-weight:700;letter-spacing:.2px;color:rgba(235,221,211,.65);text-align:center}
 .lp2-tel{width:min(300px,72vw);aspect-ratio:9/18.4;background:#150610;border-radius:46px;padding:10px;box-shadow:0 50px 90px -30px rgba(0,0,0,.7),inset 0 0 0 2px #3A1228;transform:rotate(3deg)}
 .lp2-ecran{height:100%;background:var(--creme);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;padding:12px 12px 14px;gap:10px;color:var(--encre)}
 .lp2-haut{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 0}
