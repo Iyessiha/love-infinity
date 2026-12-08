@@ -17,7 +17,8 @@ export function LikesOnglets({ likes, envoyes, premium, moi, upsell }: {
   moi?: { prenom: string; photo: string | null; interets?: string[]; langues?: string[] };
 }) {
   const t = useT();
-  const [onglet, setOnglet] = useState<'recus' | 'envoyes'>('recus');
+  // Rien de reçu mais des likes envoyés : on ouvre directement sur « Envoyés » (sinon l'écran semble vide).
+  const [onglet, setOnglet] = useState<'recus' | 'envoyes'>(() => (likes.length === 0 && envoyes.length > 0 ? 'envoyes' : 'recus'));
   const recus = onglet === 'recus';
   return (
     <>
