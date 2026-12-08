@@ -65,13 +65,13 @@ export function FeuilleCadeau({ prenom, envoi, erreur, sansBalance = false, onCl
             <h2>{t(cleTitre, { name: prenom })}</h2>
             <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={onClose}><XIcon size={18} /></button>
           </div>
-          <p>{t(cleExplain, { name: prenom })}</p>
+          <p className="fil-cadeau-explain">{t(cleExplain, { name: prenom })}</p>
           <SelecteurCadeau catalogue={catalogue} choisi={choisi} onChoisir={setChoisi} verifie={verifie} />
           <div className="fil-champ-wrap">
             <textarea
               value={message}
               maxLength={120}
-              rows={2}
+              rows={1}
               placeholder={t('fil.giftPh')}
               aria-label={t('fil.giftPh')}
               onChange={(ev) => setMessage(ev.target.value)}
@@ -97,7 +97,7 @@ export function FeuilleCadeau({ prenom, envoi, erreur, sansBalance = false, onCl
             </p>
           )}
           <QuotaCadeau />
-          {contexte === 'like' && <p>{t('pile.giftNote', { name: prenom })}</p>}
+          {contexte === 'like' && <p className="fil-cadeau-explain">{t('pile.giftNote', { name: prenom })}</p>}
           <div className="fil-comp-actions">
             <button type="button" className="annule" onClick={onClose}>{t('fil.cancel')}</button>
             {soldeCourt

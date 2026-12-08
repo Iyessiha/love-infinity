@@ -1253,7 +1253,7 @@ export function Fil({
 
           {cadeauCible && (
             <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t('fil.gift')} onClick={() => setCadeauCible(null)}>
-              <div className="fil-feuille-in" onClick={(ev) => ev.stopPropagation()}>
+              <div className="fil-feuille-in fil-feuille-cadeau" onClick={(ev) => ev.stopPropagation()}>
                 <div className="fil-comp-tete">
                   <h2>{t('fil.giftTitle', { name: cadeauCible.prenom })}</h2>
                   <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={() => setCadeauCible(null)}><XIcon size={18} /></button>
@@ -1263,7 +1263,7 @@ export function Fil({
                   <textarea
                     value={cadeauMsg}
                     maxLength={120}
-                    rows={2}
+                    rows={1}
                     placeholder={t('fil.giftPh')}
                     aria-label={t('fil.giftPh')}
                     onChange={(ev) => setCadeauMsg(ev.target.value)}
@@ -1288,7 +1288,7 @@ export function Fil({
                   </p>
                 )}
                 <QuotaCadeau />
-                <p>{t('fil.giftNote', { name: cadeauCible.prenom })}</p>
+                <p className="fil-cadeau-explain">{t('fil.giftNote', { name: cadeauCible.prenom })}</p>
                 <div className="fil-comp-actions">
                   <button type="button" className="annule" onClick={() => setCadeauCible(null)}>{t('fil.cancel')}</button>
                   {prixChoisi > (soldeLocal ?? 0) && soldeLocal !== null
