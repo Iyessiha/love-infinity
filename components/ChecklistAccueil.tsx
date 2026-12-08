@@ -1,0 +1,97 @@
+'use client';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Check, LockIcon } from '@/components/Icons';
+import { useT } from '@/components/I18n';
+import { chargeBrouillon, datePourAge, effaceBrouillon } from '@/lib/funnel';
+import '@/app/accueil/accueil.css';
+
+export type ItemAccueil = {
+  id: string;
+  etat: 'fait' | 'cours' | 'afaire' | 'verrou';
+  href: string;
+  titre: string;
+  texte: string;
+};
+
+/**
+ * Checklist d'accueil. Au montage, les réponses données pendant l'inscription (brouillon du navigateur, compte créé)
+ * sont reportées dans le profil une seule fois, puis le brouillon est effacé. Sans session ou sans brouillon : rien.
+ */
+export function ChecklistAccueil({ items }: { items: ItemAccueil[] }) {
+  const t = useT();
+  const router = useRouter();
+  const [applique, setApplique] = useState(false);
+
+  useEffect(() => {
+    const b = chargeBrouillon();
+    if (!b.compte) return;
+    const corps: Record<string, unknown> = {};
+    if (b.prenom) corps.prenom = b.prenom;
+    if (b.age) corps.birth_date = datePourAge(b.age);
+    if (b.ville) corps.ville = b.ville;
+    if (b.pays) corps.pays = b.pays;
+    if (b.genre) corps.genre = b.genre;
+    if (b.recherche) corps.recherche = b.recherche;
+    if (b.intention) corps.intention = b.intention;
+    if (b.qualites?.length) corps.qualites = b.qualites;
+    if (b.ageMin) corps.recherche_age_min = b.ageMin;
+    if (b.rire) corps.rire = b.rire;
+    if (Object.keys(corps).length === 0) { effaceBrouillon(); return; }
+
+    let actif = true;
+    fetch('/api/profile/funnel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
+      .then((r) => r.json())
+      .then((j: { ok?: boolean }) => {
+        if (!actif || !j.ok) return;
+        effaceBrouillon();
+        setApplique(true);
+        router.refresh();
+      })
+      .catch(() => { /* réseau : le brouillon reste, on réessayera à la prochaine visite */ });
+    return () => { actif = false; };
+  }, [router]);
+
+  const faits = items.filter((i) => i.etat === 'fait').length;
+  const toutFait = faits === items.length;
+  const prochain = items.find((i) => i.etat === 'afaire') ?? items.find((i) => i.etat === 'cours');
+
+  return (
+    <section className="acc-liste" aria-labelledby="acc-t">
+      <h2 id="acc-t" className="acc-titre">{t('ac.progress', { n: faits })}</h2>
+      <div className="acc-barre" role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={faits}
+        aria-label={t('ac.progress', { n: faits })}>
+        <i style={{ width: `${Math.round((faits / items.length) * 100)}%` }} />
+      </div>
+      {applique && <p className="acc-applique" role="status">{t('ac.applied')}</p>}
+      <ol className="acc-items">
+        {items.map((it, i) => {
+          const pastille = it.etat === 'fait' ? <Check size={16} /> : it.etat === 'cours' ? '…' : it.etat === 'verrou' ? <LockIcon size={14} /> : String(i + 1);
+          const texte = (<><b>{it.titre}</b><span>{it.texte}</span></>);
+          const suivant = prochain?.id === it.id;
+          return (
+            <li key={it.id} className={`acc-item ${it.etat}${suivant ? ' suivant' : ''}`} aria-current={suivant ? 'step' : undefined}>
+              <span className="acc-pastille" aria-hidden="true">{pastille}</span>
+              {it.etat === 'verrou' ? (
+                <div className="acc-texte">{texte}<span className="acc-apres">{t('ac.after')}</span></div>
+              ) : (
+                <Link className="acc-lien" href={it.href}>
+                  <span className="acc-texte">{texte}</span>
+                  <span className="acc-cta">{it.etat === 'fait' ? t('ac.review') : it.etat === 'cours' ? t('ac.3.cours') : t('fu.next')}</span>
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {toutFait && (
+        <div className="acc-fini" role="status">
+          <b>{t('ac.done.t')}</b>
+          <p className="small">{t('ac.done.p')}</p>
+          <Link className="btn gold" href="/decouvrir">{t('vf.discover')}</Link>
+        </div>
+      )}
+    </section>
+  );
+}
