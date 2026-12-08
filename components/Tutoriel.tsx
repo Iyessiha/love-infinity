@@ -128,6 +128,7 @@ export function Tutoriel({ demarrer = false, relancer = false }: { demarrer?: bo
     <div className="tr-pied">
       <span className="small">{i + 1} / {total}</span>
       <span className="sp" />
+      {!dernier && <button type="button" className="tuto-passer" onClick={finir}>{t('tu.skip')}</button>}
       <button type="button" className="tr-suivant" onClick={suivant}>{dernier ? t('tu.start') : t('tu.next')}</button>
     </div>
   );
