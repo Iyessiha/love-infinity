@@ -13,6 +13,7 @@ import { Montant } from '@/components/Devise';
 import { lireTarifs } from '@/lib/tarifs';
 import { EUR_FCFA, USD_FCFA } from '@/lib/devises';
 import { MemberNav } from '@/components/MemberNav';
+import { Tutoriel } from '@/components/Tutoriel';
 import { PaiementBandeau } from '@/components/PaiementBandeau';
 import { ChevronRight, CompassIcon, CrownIcon, ShieldIcon, UserIcon, LockIcon, FlagIcon, SettingsIcon, CardIcon, EditIcon, WalletIcon, ImageIcon, EyeIcon, GiftIcon, MegaphoneIcon } from '@/components/Icons';
 import { requireComplet } from '@/lib/auth';
@@ -274,6 +275,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
 
         {/* Le menu de l'app (Paramètres, Sécurité, Aide, tutoriel, déconnexion) est dans la feuille ouverte par la roue dentée de l'en-tête. */}
       </main>
+      <Tutoriel />
       <MemberNav actif="moi" />
     </>
   );

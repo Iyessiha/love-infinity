@@ -2,6 +2,7 @@ import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { LikesGrille, type LikeRecu } from '@/components/LikesGrille';
 import { MemberNav } from '@/components/MemberNav';
+import { Tutoriel } from '@/components/Tutoriel';
 import { CrownIcon, GiftIcon, MsgIcon } from '@/components/Icons';
 import { requireActif } from '@/lib/auth';
 import { chargerCartesProfils } from '@/lib/enrichir';
@@ -153,6 +154,7 @@ export default async function Likes() {
           </>
         )}
       </main>
+      <Tutoriel />
       <MemberNav actif="likes" />
     </>
   );
