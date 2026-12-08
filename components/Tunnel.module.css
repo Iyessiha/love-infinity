@@ -224,6 +224,19 @@
   border-radius: 14px;
 }
 
+.repli {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f6ebe4, #e9cbd8);
+  color: #4a0e2e;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 32px;
+  font-weight: 700;
+}
+
 .fin {
   display: flex;
   flex-direction: column;

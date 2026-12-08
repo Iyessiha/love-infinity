@@ -81,6 +81,8 @@ export function Tunnel() {
   const [envoi, setEnvoi] = useState(false);
   const [lienInvalide, setLienInvalide] = useState(false);
   const onToken = useCallback((x: string) => setToken(x), []);
+  // Photos d'illustration qui ne chargent pas : on affiche une initiale au lieu d'une image cassée.
+  const [illusCassees, setIllusCassees] = useState<Record<string, boolean>>({});
 
   // Restaure le brouillon et le parrainage. Tout est dans un try : le navigateur peut bloquer localStorage.
   useEffect(() => {
@@ -343,8 +345,19 @@ export function Tunnel() {
             <div className={s.illus}>
               {illustrations.map((m) => (
                 <figure key={m.nom}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`https://images.unsplash.com/${m.id}?auto=format&fit=crop&crop=faces,top&w=240&h=300&q=70`} alt="" width={120} height={150} loading="lazy" />
+                  {illusCassees[m.nom] ? (
+                    <span className={s.repli} aria-hidden="true">{m.nom.charAt(0)}</span>
+                  ) : (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={`https://images.unsplash.com/${m.id}?auto=format&fit=crop&crop=faces,top&w=240&h=300&q=70`}
+                      alt=""
+                      width={120}
+                      height={150}
+                      loading="lazy"
+                      onError={() => setIllusCassees((v) => ({ ...v, [m.nom]: true }))}
+                    />
+                  )}
                   <figcaption>{m.nom}, {m.age}</figcaption>
                 </figure>
               ))}
