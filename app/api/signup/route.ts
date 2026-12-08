@@ -13,6 +13,18 @@ const Body = z.object({
   website: z.string().optional(), // piège à robots : doit rester vide
   startedAt: z.number(), // heure d'ouverture du formulaire (ms)
   captchaToken: z.string().optional(),
+  // Réponses du tunnel d'inscription : bornées, rangées dans les métadonnées de l'utilisateur (aucune donnée sensible).
+  intake: z
+    .object({
+      intention: z.enum(['serieuse', 'mariage', 'amitie', 'decouverte']).optional(),
+      valeurs: z.array(z.string().max(24)).max(3).optional(),
+      pays: z.string().max(60).optional(),
+      ville: z.string().max(60).optional(),
+      ageMin: z.number().int().min(18).max(99).optional(),
+      ageMax: z.number().int().min(18).max(99).optional(),
+      rire: z.string().max(60).optional(),
+    })
+    .optional(),
 });
 
 const MAX_PAR_HEURE = 5;
@@ -37,7 +49,7 @@ export async function POST(req: Request) {
   }
   const parsed = Body.safeParse(json);
   if (!parsed.success) return reponse(400, 'champs', t('err.signupFields'));
-  const { email, password, website, startedAt, captchaToken } = parsed.data;
+  const { email, password, website, startedAt, captchaToken, intake } = parsed.data;
 
   // 1. Robots : champ piège rempli, ou formulaire envoyé trop vite
   if (website) {
@@ -73,7 +85,7 @@ export async function POST(req: Request) {
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${site}/auth/callback`, captchaToken },
+    options: { emailRedirectTo: `${site}/auth/callback`, captchaToken, data: { intake: intake ?? null } },
   });
 
   if (error) {
