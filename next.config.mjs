@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Par défaut Next limite les Server Actions à 1 Mo : l'upload de photos admin (compte officiel) échouait en 413.
+  // 4,5 Mo est la limite de corps de requête des fonctions Vercel.
+  experimental: {
+    serverActions: { bodySizeLimit: '4.5mb' },
+  },
   async headers() {
     return [
       {
