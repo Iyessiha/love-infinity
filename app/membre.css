@@ -1112,15 +1112,16 @@
 /* Fil : feuille « Offrir un cadeau » */
 /* Sélecteur compact : un onglet par palier, une rangée de 4 tuiles (56 px) à la fois. */
 .fil-cadeaux{display:flex;flex-direction:column;gap:8px}
-.fil-cadeaux-onglets{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px 2px 4px}
-.fil-cadeaux-onglets::-webkit-scrollbar{display:none}
-.fil-cadeaux-onglet{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid #E6D6CC;background:#fff;color:#5E4A53;border-radius:999px;padding:7px 13px;font:800 12px Nunito,sans-serif;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+/* Onglets toujours entièrement visibles : ils passent à la ligne sur écran étroit (jamais de défilement caché). */
+.fil-cadeaux-onglets{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.fil-cadeaux-onglet{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1.5px solid #E6D6CC;background:#fff;color:#5E4A53;border-radius:999px;min-height:32px;padding:6px 10px;font:800 11.5px/1.2 Nunito,sans-serif;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+@media (min-width:420px){.fil-cadeaux-onglet{padding:7px 13px;font-size:12px}}
 .fil-cadeaux-onglet.on{background:#4A0E2E;border-color:#4A0E2E;color:#FBF6EE}
 .fil-cadeaux-onglet.prestige.on{background:linear-gradient(145deg,#F7B042,#E8873A);border-color:#E2B45A;color:#2B1B22}
 .fil-cadeaux-grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;animation:fil-monte-cadeaux .22s ease-out}
 @keyframes fil-monte-cadeaux{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .fil-cadeaux-grille>p{grid-column:1/-1}
-.fil-cadeau-choix{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px 9px;border-radius:14px;border:1.5px solid #E6D6CC;background:#fff;color:#2B1B22;cursor:pointer;min-height:48px;font-family:Nunito,sans-serif;transition:border-color .15s,background .15s,box-shadow .15s,transform .12s}
+.fil-cadeau-choix{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 4px 9px;border-radius:14px;border:1.5px solid #E6D6CC;background:#fff;color:#2B1B22;cursor:pointer;min-height:48px;font-family:Nunito,sans-serif;transition:border-color .15s,background .15s,box-shadow .15s,transform .12s}
 .fil-cadeau-choix:active{transform:scale(.97)}
 .fil-cadeau-choix i{font-style:normal;font-size:24px;line-height:1;height:56px;display:grid;place-items:center}
 .fil-cadeau-choix img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 4px 7px rgba(74,14,46,.2))}
@@ -1165,7 +1166,7 @@
 @keyframes fil-flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes fil-lueur{0%,100%{box-shadow:inset 0 0 0 1px rgba(247,176,66,.35),0 0 10px -8px rgba(247,176,66,.4)}50%{box-shadow:inset 0 0 0 1px rgba(247,176,66,.7),0 0 22px -6px rgba(247,176,66,.85)}}
 @keyframes fil-brillance{0%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}
-.fil-cadeau-choix b{font:800 13px/1.2 Nunito,sans-serif;text-align:center}
+.fil-cadeau-choix b{font:800 12.5px/1.2 Nunito,sans-serif;text-align:center;max-width:100%;hyphens:auto;overflow-wrap:break-word}
 .fil-feuille-cadeau{gap:8px;padding-top:16px}
 .fil-cadeau-explain{font-size:12.5px;line-height:1.4;color:#6E5A63}
 /* Champ message : une ligne qui grandit avec le texte ; sans `field-sizing` (Firefox), deux lignes. */
