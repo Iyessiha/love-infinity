@@ -1548,6 +1548,7 @@ D['fil.tier.moyen'] = ['Beaux gestes', 'Lovely gestures'];
 D['fil.tier.grand'] = ['Grands gestes', 'Grand gestures'];
 D['fil.tier.xl'] = ['Exceptionnels', 'Exceptional'];
 D['fil.tier.prestige'] = ['Prestige', 'Prestige'];
+D['fil.tiers'] = ['Catégories de cadeaux', 'Gift categories'];
 D['fil.giftVerif'] = ['Les cadeaux Prestige sont réservés aux profils certifiés (pièce d’identité validée).', 'Prestige gifts are for verified profiles (ID checked).'];
 D['fil.giftLocked'] = ['Certifié requis', 'Verified only'];
 D['fil.giftVerifCta'] = ['Vérifier mon profil', 'Verify my profile'];
