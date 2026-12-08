@@ -1,32 +1,28 @@
 import Link from 'next/link';
 import { InstallLanding } from '@/components/InstallLanding';
-import { BellIcon, Check, CrownIcon, GiftIcon, HeartIcon, MsgIcon, ShieldIcon, WalletIcon, XIcon, PinIcon } from '@/components/Icons';
+import { BellIcon, Check, GiftIcon, HeartIcon, MsgIcon, ShieldIcon, XIcon, PinIcon } from '@/components/Icons';
 import { SiteFooter, SiteNav } from '@/components/SiteChrome';
-import { Offres } from '@/components/Offres';
 import { href, tr, type Lang } from '@/lib/i18n';
-import { lireTarifs } from '@/lib/tarifs';
 import { HeroVideo } from '@/components/HeroVideo';
 import { HeroTel } from '@/components/HeroTel';
 import { ProfilRail } from '@/components/ProfilRail';
 import { MEDIA } from '@/lib/media';
 import { StickyCta } from '@/components/StickyCta';
-import { PRESTIGE_MIN } from '@/lib/cadeaux';
 
-/** Les 20 stickers du catalogue (public/cadeaux/<code>-192.webp), du plus petit au plus grand : l'aperçu de la section cadeaux. Mêmes noms et prix que l'app. */
-const CATALOGUE: { code: string; fr: string; en: string; prix: number }[] = [
-  { code: 'etoile', fr: 'Étoile', en: 'Star', prix: 50 }, { code: 'cerises', fr: 'Cerises', en: 'Cherries', prix: 100 }, { code: 'ourson', fr: 'Ourson', en: 'Teddy bear', prix: 250 },
-  { code: 'rose', fr: 'Rose', en: 'Rose', prix: 500 }, { code: 'coeur', fr: 'Cœur', en: 'Heart', prix: 1000 }, { code: 'papillon', fr: 'Papillon', en: 'Butterfly', prix: 1500 },
-  { code: 'bouquet', fr: 'Bouquet', en: 'Bouquet', prix: 2000 }, { code: 'renard', fr: 'Renard', en: 'Fox', prix: 3000 }, { code: 'parfum', fr: 'Parfum', en: 'Perfume', prix: 5000 },
-  { code: 'couronne', fr: 'Couronne', en: 'Crown', prix: 7500 }, { code: 'baleine', fr: 'Baleine galactique', en: 'Galactic whale', prix: 10000 }, { code: 'dragon', fr: 'Dragon galactique', en: 'Galactic dragon', prix: 20000 },
-  { code: 'phenix', fr: 'Phénix', en: 'Phoenix', prix: 30000 }, { code: 'licorne', fr: 'Licorne galactique', en: 'Galactic unicorn', prix: 50000 },
-  { code: 'diamant', fr: 'Diamant', en: 'Diamond', prix: 75000 }, { code: 'elephant', fr: 'Éléphant d’or', en: 'Golden elephant', prix: 100000 },
-  { code: 'bague', fr: 'Bague de diamants', en: 'Diamond ring', prix: 150000 }, { code: 'voiture', fr: 'Voiture de luxe', en: 'Luxury car', prix: 200000 },
-  { code: 'jet', fr: 'Jet privé', en: 'Private jet', prix: 300000 }, { code: 'chateau', fr: 'Château', en: 'Castle', prix: 500000 },
+/** Quelques stickers d'ambiance, sans prix : les règles complètes vivent dans Tarifs, pas sur la landing. */
+const STICKERS: { code: string; fr: string; en: string }[] = [
+  { code: 'etoile', fr: 'Étoile', en: 'Star' },
+  { code: 'cerises', fr: 'Cerises', en: 'Cherries' },
+  { code: 'rose', fr: 'Rose', en: 'Rose' },
+  { code: 'coeur', fr: 'Cœur', en: 'Heart' },
+  { code: 'papillon', fr: 'Papillon', en: 'Butterfly' },
+  { code: 'bouquet', fr: 'Bouquet', en: 'Bouquet' },
+  { code: 'renard', fr: 'Renard', en: 'Fox' },
+  { code: 'licorne', fr: 'Licorne galactique', en: 'Galactic unicorn' },
 ];
 
 export async function Home({ lang }: { lang: Lang }) {
   const t = tr(lang);
-  const tarifs = await lireTarifs();
   const niveau = (m: (typeof MEDIA.profils)[number]) => (m.niveau >= 3 ? t('Identité vérifiée', 'Identity verified') : t('Selfie vérifié', 'Selfie verified'));
   const heroProfils = [
     {
@@ -54,18 +50,18 @@ export async function Home({ lang }: { lang: Lang }) {
           <SiteNav lang={lang} path="/" />
           <div className="lp2-hero-grille">
             <div className="lp2-hero-txt">
-              <a href="#cadeaux" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('Retire tes cadeaux reçus en Mobile Money', 'Withdraw the gifts you receive via Mobile Money')}</a>
-              <h1>{t('Du vrai. Et ça rapporte.', 'Real people. And it pays.')}</h1>
-              <p className="lp2-sous">{t('Des profils vérifiés un par un, pas de faux comptes. Et quand tu plais, ça peut aussi rapporter : 80 % de chaque cadeau reçu atterrit sur ton portefeuille, à retirer en Mobile Money.', 'Profiles verified one by one, no fake accounts. And when they like you, it can pay too: 80 % of every gift you receive lands in your wallet, ready to withdraw via Mobile Money.')}</p>
+              <a href="#fil" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('Le Fil : ton quotidien, en photos et vidéos', 'The Feed: your everyday life, in photos and videos')}</a>
+              <h1>{t('Trouve ton amour infini.', 'Find your infinite love.')}</h1>
+              <p className="lp2-sous">{t('Des personnes réelles, vérifiées une à une, pour une relation sérieuse. Et si ton cœur a de la place pour plus que toi, partage-le : ta famille, tes amis, tous ceux qui t’entourent.', 'Real people, verified one by one, for a serious relationship. And if your heart has room for more than yourself, share it: your family, your friends, everyone around you.')}</p>
               <div className="lp-actions">
                 <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
                 <InstallLanding lang={lang} />
                 <Link href={href(lang, '/comment-ca-marche')} className="lp-lien">{t('Voir comment ça marche', 'See how it works')}</Link>
               </div>
               <ul className="lp2-garanties">
-                <li><Check size={15} /> {t('80 % de chaque cadeau, pour toi', '80 % of every gift, yours')}</li>
-                <li><Check size={15} /> {t('Retrait Mobile Money dès 10 000 FCFA', 'Mobile Money withdrawal from 10,000 FCFA')}</li>
-                <li><Check size={15} /> {t('Inscription gratuite, sans carte bancaire', 'Free to join, no card needed')}</li>
+                <li><Check size={15} /> {t('Profils vérifiés à la main', 'Profiles checked by hand')}</li>
+                <li><Check size={15} /> {t('Vie privée protégée', 'Privacy protected')}</li>
+                <li><Check size={15} /> {t('Gratuit pour commencer', 'Free to start')}</li>
                 <li><Check size={15} /> {t('5 likes offerts chaque jour', '5 likes on us, every day')}</li>
               </ul>
             </div>
@@ -133,16 +129,16 @@ export async function Home({ lang }: { lang: Lang }) {
       <section className="cf-bande" aria-label={t('Nos engagements', 'Our commitments')}>
         <div className="lp-wrap">
           <ul>
-            <li><span><ShieldIcon size={18} /></span><div><b>{t('Profils vérifiés par une équipe', 'Profiles verified by a team')}</b><small>{t('Photos et selfie vidéo passés à la loupe ; la pièce d’identité, en option, donne le badge Certifié.', 'Photos and video selfie checked closely; an ID document, optional, earns the Certified badge.')}</small></div></li>
-            <li><span><Check size={18} /></span><div><b>{t('Ta vie privée protégée', 'Your privacy protected')}</b><small>{t('Ton nom et ton numéro ne sortent jamais de chez nous.', 'Your name and number never leave our hands.')}</small></div></li>
-            <li><span><HeartIcon size={18} /></span><div><b>{t('Gratuit pour commencer', 'Free to start')}</b><small>{t('5 likes par jour, sans carte. Jamais de renouvellement surprise.', '5 likes a day, no card. Never a surprise renewal.')}</small></div></li>
+            <li><span><ShieldIcon size={18} /></span><div><b>{t('Des profils vérifiés', 'Verified profiles')}</b><small>{t('Photos et selfie vidéo contrôlés à la main, pour que chacun parle à une vraie personne.', 'Photos and video selfie checked by hand, so everyone talks to a real person.')}</small></div></li>
+            <li><span><Check size={18} /></span><div><b>{t('Ta vie privée protégée', 'Your privacy protected')}</b><small>{t('Ton nom et ton numéro ne sont jamais affichés sur ton profil.', 'Your name and number are never shown on your profile.')}</small></div></li>
+            <li><span><HeartIcon size={18} /></span><div><b>{t('Inscription gratuite', 'Free to join')}</b><small>{t('Sans carte bancaire. Tu commences quand tu veux.', 'No card needed. Start whenever you like.')}</small></div></li>
           </ul>
         </div>
       </section>
 
       <section id="fil" className="fl-section" aria-labelledby="fl1">
         <div className="lp-wrap fl-grille">
-                    <div>
+          <div>
             <h2 id="fl1" className="lp2-h2">{t('Ton Fil, façon TikTok — mais pour de vraies rencontres', 'Your feed, TikTok-style — but for real connections')}</h2>
             <p className="lp-intro">{t('Fais défiler les photos et vidéos des membres, du haut vers le bas. Un geste pour aimer, un autre pour écrire.', 'Scroll through members’ photos and videos, top to bottom. One tap to like, one to write.')}</p>
             <ul className="fl-liste">
@@ -155,35 +151,29 @@ export async function Home({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="cd-section" id="cadeaux" aria-labelledby="cd1">
+      <section className="cd-section" id="gestes" aria-labelledby="cd1">
         <div className="lp-wrap">
-          <span className="cd-pastille"><GiftIcon size={14} /> {t('Catalogue · 20 cadeaux illustrés, de 50 à 500 000 FCFA', 'Catalogue · 20 illustrated gifts, 50 to 500,000 FCFA')}</span>
-          <h2 id="cd1" className="lp2-h2">{t('Ici, séduire a de la valeur', 'Here, courting has value')}</h2>
-          <p className="lp-intro">{t('Un like peut venir avec un cadeau, de 50 à 500 000 FCFA, payé par Mobile Money. Pour toi, de la visibilité. Pour la personne qui le reçoit, un vrai revenu — sans jamais devoir une réponse.', 'A like can come with a gift, from 50 to 500,000 FCFA, paid via Mobile Money. For you, visibility. For the person who receives it, real income — without ever owing a reply.')}</p>
-          <div className="cd-vitrine" role="group" aria-label={t('Les cadeaux du catalogue, en aperçu', 'The gift catalogue, a preview')}>
+          <span className="cd-pastille"><GiftIcon size={14} /> {t('Des gestes qui se remarquent', 'Gestures that get noticed')}</span>
+          <h2 id="cd1" className="lp2-h2">{t('Un petit geste, et on pense à toi', 'A small gesture, and they think of you')}</h2>
+          <p className="lp-intro">{t('Joins un sticker à ton like pour dire ce que tu ressens, sans un mot de trop. Un geste doux, jamais une obligation : tu matches, tu discutes, tu construis, avec ou sans lui.', 'Attach a sticker to your like to say what you feel, without one word too many. A gentle gesture, never an obligation: you match, you chat, you build, with or without it.')}</p>
+          <div className="cd-vitrine" role="group" aria-label={t('Quelques stickers', 'A few stickers')}>
             <div className="cd-vitrine-masque">
               <ul className="cd-rail">
-                {[...CATALOGUE, ...CATALOGUE].map((c, i) => (
-                  <li key={`${c.code}-${i}`} className={`cd-sticker${c.prix >= PRESTIGE_MIN ? ' prestige' : ''}`} aria-hidden={i >= CATALOGUE.length ? true : undefined}>
-                    {c.prix >= PRESTIGE_MIN && <span className="cd-couronne"><CrownIcon size={11} /></span>}
+                {[...STICKERS, ...STICKERS].map((c, i) => (
+                  <li key={`${c.code}-${i}`} className="cd-sticker" aria-hidden={i >= STICKERS.length ? true : undefined}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/cadeaux/${c.code}-192.webp`} alt="" width={76} height={76} loading="lazy" decoding="async" />
                     <b>{lang === 'en' ? c.en : c.fr}</b>
-                    <small>{lang === 'en' ? c.prix.toLocaleString('en-US') : c.prix.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, '\u2009')} FCFA</small>
                   </li>
                 ))}
               </ul>
             </div>
-            <p className="cd-vitrine-note">{t('Un avant-goût du catalogue, du plus petit au plus grand : chacun met en avant, aucun n’achète une réponse. Les six Prestige (dès 75 000 FCFA) sont réservés aux profils certifiés. Les cadeaux reçus arrivent sur ton portefeuille, 80 % pour toi.', 'A taste of the catalogue, from the smallest to the greatest: each one puts you first, none buys a reply. The six Prestige gifts (from 75,000 FCFA) are reserved for certified profiles. Gifts you receive land in your wallet, 80 % yours.')}</p>
           </div>
-          <ul className="cd-grille">
-            <li><span><GiftIcon size={20} /></span><b>{t('Tu offres', 'You give')}</b><small>{t('Ton like passe en tête de sa file, avec ton cadeau et un mot. Tu te démarques des autres — sans jamais forcer une réponse.', 'Your like jumps to the top of their list, with your gift and a word. You stand out from the rest — without ever forcing a reply.')}</small></li>
-            <li><span><WalletIcon size={20} /></span><b>{t('Tu reçois', 'You receive')}</b><small>{t('80 % de chaque cadeau arrive sur ton portefeuille. Tu le retires par Mobile Money (Wave, Orange Money, MTN MoMo, Moov) dès 10 000 FCFA, sous 7 jours, une fois ton identité certifiée.', '80 % of every gift lands in your wallet. Withdraw it via Mobile Money (Wave, Orange Money, MTN MoMo, Moov) from 10,000 FCFA, within 7 days, once your identity is certified.')}</small></li>
-            <li><span><ShieldIcon size={20} /></span><b>{t('Rien n’est dû', 'Nothing owed')}</b><small>{t('Un cadeau achète de la visibilité, jamais une réponse. Like non ouvert sous 72 h : remboursé à 100 %, automatiquement.', 'A gift buys visibility, never a reply. Like not opened within 72 h: 100 % refunded, automatically.')}</small></li>
-          </ul>
-          <p className="cd-transparence">{t('Clair pour tout le monde : la plateforme conserve 20 % de chaque cadeau pour l’héberger, le sécuriser et verser les retraits. Plafonds : 5 cadeaux et 1 000 000 FCFA par jour et par membre, un seul cadeau par profil et par semaine ; les cadeaux Prestige (dès 75 000 FCFA) sont réservés aux profils certifiés. Chaque mouvement figure dans ton portefeuille, au FCFA près.', 'Clear for everyone: the platform keeps 20 % of each gift to host, secure and pay out withdrawals. Caps: 5 gifts and 1,000,000 FCFA per day per member, one gift per profile per week; Prestige gifts (from 75,000 FCFA) are reserved for certified profiles. Every movement shows in your wallet, to the FCFA.')}</p>
-          <p className="cd-transparence">{t('Les cadeaux restent facultatifs : tu matches, tu discutes, tu construis une vraie relation — avec ou sans eux. Et comme toujours : jamais d’argent hors du portefeuille loveinfinity.', 'Gifts stay entirely optional: you match, you chat, you build a real relationship — with or without them. And as always: never money outside the loveinfinity wallet.')}</p>
-          <div className="lp-actions"><Link href="/inscription" className="lp-btn or">{t('Je crée mon profil', 'Create my profile')}</Link></div>
+          <p className="cd-transparence">{t('Les règles des gestes (options, conditions, remboursements) sont détaillées dans Tarifs, avant toute utilisation.', 'The rules for gestures (options, terms, refunds) are detailed in Pricing, before any use.')}</p>
+          <div className="lp-actions">
+            <Link href="/inscription" className="lp-btn or">{t('Je crée mon profil', 'Create my profile')}</Link>
+            <Link href={href(lang, '/tarifs')} className="lp-lien">{t('Voir les règles', 'See the rules')}</Link>
+          </div>
         </div>
       </section>
 
@@ -297,29 +287,6 @@ export async function Home({ lang }: { lang: Lang }) {
                 ))}
               </div>
             </article>
-            <article className="b g">
-              <div className="lp2-cadeau-txt">
-                <h3>{t('Un cadeau qui a de la valeur — pour les deux', 'A gift that carries value — for both')}</h3>
-                <p>{t('Accroche un sticker à ton like, de 50 à 500 000 FCFA : il passe en tête de sa file, et la personne reçoit 80 % du montant, à retirer par Mobile Money. Un cadeau met en avant, il n’achète rien : la réponse reste libre.', 'Attach a sticker to your like, from 50 to 500,000 FCFA: it goes to the top of their list, and they receive 80 % of the amount, withdrawable via Mobile Money. A gift puts you forward; it buys nothing: the reply stays free.')}</p>
-                <ul className="lp2-cadeau-faits">
-                  <li><b>50 → 500 000</b><small>{t('FCFA, payé par Mobile Money', 'FCFA, paid via Mobile Money')}</small></li>
-                  <li><b>80 %</b><small>{t('pour la personne qui reçoit', 'to the person who receives it')}</small></li>
-                  <li><b>72 h</b><small>{t('non ouvert → remboursé à 100 %', 'unopened → 100 % refunded')}</small></li>
-                </ul>
-              </div>
-              <div className="lp2-cadeau-visuel" aria-hidden="true">
-                <figure className="lp2-lk">
-                  <img src={`https://images.unsplash.com/${MEDIA.profils[2].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={180} height={240} loading="lazy" />
-                  <span className="lp2-lk-pill"><img src="/cadeaux/rose-192.webp" alt="" width={20} height={20} /> {t('Rose', 'Rose')} · 500</span>
-                  <figcaption><b>{MEDIA.profils[2].nom}, {MEDIA.profils[2].age}</b><small>{t('« Ton sourire m’a fait craquer 😍 »', '“Your smile got me 😍”')}</small></figcaption>
-                </figure>
-                <div className="lp2-portefeuille">
-                  <span><WalletIcon size={14} /> {t('Ton portefeuille', 'Your wallet')}</span>
-                  <b>+400 FCFA</b>
-                  <small>{t('80 % de la rose · retrait Wave', '80 % of the rose · Wave withdrawal')}</small>
-                </div>
-              </div>
-            </article>
           </div>
         </div>
       </section>
@@ -337,7 +304,7 @@ export async function Home({ lang }: { lang: Lang }) {
               <p className="n"><i aria-hidden="true"><BellIcon size={16} /></i><span><b>loveinfinity · {t('à l’instant', 'now')}</b><small>{t('Awa est en ligne, va lui écrire 💬', 'Awa is online — go say hi 💬')}</small></span></p>
               <p className="a">{t('Ton profil m’a fait sourire. Ta semaine ?', 'Your profile made me smile. How’s your week?')}</p>
               <p className="b">{t('Chargée, mais je cherche un café sympa pour samedi ☕', 'Busy, but I’m looking for a nice café for Saturday ☕')}</p>
-              <p className="g"><img src="/cadeaux/rose-192.webp" alt="" width={44} height={44} loading="lazy" /><span><b>{t('Rose · 500 FCFA', 'Rose · 500 FCFA')}</b><small>{t('« Pour ton sourire 😊 »', '“For your smile 😊”')}</small></span></p>
+              <p className="g"><img src="/cadeaux/rose-192.webp" alt="" width={44} height={44} loading="lazy" /><span><b>{t('Un sticker pour ton sourire', 'A sticker for your smile')}</b><small>{t('« Pour ton sourire 😊 »', '“For your smile 😊”')}</small></span></p>
               <p className="s">{t('📅 Sortie proposée : Café du coin, samedi 16 h', '📅 Outing suggested: Café du coin, Saturday 4 pm')}</p>
             </div>
             <div className="lp-actions" style={{ marginTop: 24 }}><Link href="/inscription" className="lp-btn or">{t('Je crée mon profil', 'Create my profile')}</Link></div>
@@ -345,9 +312,9 @@ export async function Home({ lang }: { lang: Lang }) {
         </div>
         <div className="lp-wrap">
           <ul className="cd-grille mt-atouts">
-            <li><span><MsgIcon size={20} /></span><b>{t('Écris au bon moment', 'Write at the right moment')}</b><small>{t('Dès que l’un de tes matchs se connecte, tu reçois « Awa est en ligne, va lui écrire 💬 ». Un tap ouvre la conversation, au moment où la personne est là.', 'As soon as one of your matches logs in, you get “Awa is online — go say hi 💬”. One tap opens the conversation, while they’re still there.')}</small></li>
-            <li><span><BellIcon size={20} /></span><b>{t('Rien ne se perd, même app fermée', 'Nothing gets lost, even with the app closed')}</b><small>{t('Messages, cadeaux, sorties, matchs qui se connectent : chaque alerte arrive sur ton téléphone et se retrouve dans la cloche 🔔 de Messages. Tu choisis ce que tu veux recevoir.', 'Messages, gifts, outings, matches coming online: every alert reaches your phone and shows up in the 🔔 bell in Messages. You choose what you want to receive.')}</small></li>
-            <li><span><GiftIcon size={20} /></span><b>{t('Un cadeau au cœur de la conversation', 'A gift right in the conversation')}</b><small>{t('Offre un sticker, de 50 à 500 000 FCFA, directement dans la discussion : il s’affiche comme un message, et 80 % du montant arrive sur le portefeuille de l’autre. Un cadeau ne t’achète rien : la réponse reste libre.', 'Send a sticker, from 50 to 500,000 FCFA, right in the chat: it shows as a message, and 80 % of the amount lands in their wallet. A gift buys you nothing: the reply stays free.')}</small></li>
+            <li><span><MsgIcon size={20} /></span><b>{t('Écris au bon moment', 'Write at the right moment')}</b><small>{t('Dès que l’un de tes matchs se connecte, tu reçois une alerte. Un tap ouvre la conversation, au moment où la personne est là.', 'As soon as one of your matches logs in, you get an alert. One tap opens the conversation, while they’re still there.')}</small></li>
+            <li><span><BellIcon size={20} /></span><b>{t('Rien ne se perd, même app fermée', 'Nothing gets lost, even with the app closed')}</b><small>{t('Messages, sorties, matchs qui se connectent : chaque alerte arrive sur ton téléphone et se retrouve dans la cloche 🔔. Tu choisis ce que tu reçois.', 'Messages, outings, matches coming online: every alert reaches your phone and shows up in the 🔔 bell. You choose what you receive.')}</small></li>
+            <li><span><GiftIcon size={20} /></span><b>{t('Un geste dans la conversation', 'A gesture right in the chat')}</b><small>{t('Envoie un sticker directement dans la discussion : un petit mot en image, sans pression. La réponse reste toujours libre.', 'Send a sticker right in the chat: a small word in image form, no pressure. The reply always stays free.')}</small></li>
           </ul>
         </div>
       </section>
@@ -357,7 +324,7 @@ export async function Home({ lang }: { lang: Lang }) {
           <h2 id="d2" className="lp2-h2">{t('Trois étapes, et tu es dedans', 'Three steps and you’re in')}</h2>
           <ol className="lp2-etapes">
             <li><b>1</b><h3>{t('Crée ton profil', 'Create your profile')}</h3><p>{t('Âge, ville, ce que tu cherches : relation sérieuse, mariage, amitié ou découverte.', 'Age, city, what you’re looking for: serious relationship, marriage, friendship or discovery.')}</p></li>
-            <li><b>2</b><h3>{t('Fais-toi vérifier', 'Get verified')}</h3><p>{t('Tes photos et un selfie vidéo débloquent toute l’application. La pièce d’identité, facultative, donne le badge Certifié et 7 jours offerts. Notre équipe contrôle, puis supprime la vidéo et la pièce.', 'Your photos and a video selfie unlock the whole app. An ID, optional, earns the Certified badge and 7 free days. Our team checks, then deletes the video and the ID.')}</p></li>
+            <li><b>2</b><h3>{t('Fais-toi vérifier', 'Get verified')}</h3><p>{t('Tes photos et un selfie vidéo débloquent l’application. Une pièce d’identité, facultative, ajoute le badge Certifié.', 'Your photos and a video selfie unlock the app. An ID, optional, adds the Certified badge.')}</p></li>
             <li><b>3</b><h3>{t('Rencontre', 'Meet')}</h3><p>{t('Fais défiler, like, écris. Quand c’est réciproque, la conversation s’ouvre.', 'Swipe, like, write. When it’s mutual, the conversation opens.')}</p></li>
           </ol>
           <Link href={href(lang, '/securite')} className="lp-lien">{t('Comment nous vérifions', 'How we verify')}</Link>
@@ -366,25 +333,22 @@ export async function Home({ lang }: { lang: Lang }) {
 
       <section className="lp2-section" aria-labelledby="d3">
         <div className="lp-wrap">
-          <h2 id="d3" className="lp2-h2">{t('Gratuit pour commencer. Premium pour te démarquer.', 'Free to start. Premium to stand out.')}</h2>
-          <p className="lp-intro">{t('Mobile Money ou carte. Pas de pièces qui expirent, pas de renouvellement caché.', 'Mobile Money or card. No coins that expire, no hidden renewal.')}</p>
-          <div style={{ marginTop: 40 }}>
-            <Offres lang={lang} plans={tarifs.plans} remises={tarifs.remises}
-              cta={(code) => <Link className={`of-cta${code === 'premium' ? ' or' : ''}`} href="/inscription">{code === 'gratuit' ? t('Commencer gratuitement', 'Start for free') : t('Créer mon compte', 'Create my account')}</Link>} />
+          <h2 id="d3" className="lp2-h2">{t('Commence gratuitement', 'Start for free')}</h2>
+          <p className="lp-intro">{t('Inscription, vérification et découverte des profils sont gratuites. Pour aller plus loin, des options existent : elles sont toutes détaillées dans nos tarifs, avant toute utilisation.', 'Signing up, getting verified and discovering profiles are free. To go further, options exist: all of them are detailed in our pricing, before any use.')}</p>
+          <div className="lp-actions" style={{ marginTop: 28 }}>
+            <Link href="/inscription" className="lp-btn or">{t('Commencer gratuitement', 'Start for free')}</Link>
+            <Link href={href(lang, '/tarifs')} className="lp-lien">{t('Voir les tarifs', 'See the pricing')}</Link>
           </div>
         </div>
       </section>
-
 
       <section className="lp2-section" aria-labelledby="q1">
         <div className="lp-wrap">
           <h2 id="q1" className="lp2-h2">{t('Avant de te lancer', 'Before you start')}</h2>
           <div className="qs-liste">
-            <details><summary>{t('C’est vraiment gratuit ?', 'Is it really free?')}</summary><p>{t('Oui. Le plan Gratuit te donne 5 likes par jour, tous les profils vérifiés, tes matchs et tes messages. Essentiel et Premium sont facultatifs.', 'Yes. The Free plan gives you 5 likes a day, every verified profile, your matches and your messages. Essential and Premium are optional.')}</p></details>
-            <details><summary>{t('Pourquoi dois-je me faire vérifier ?', 'Why do I have to be verified?')}</summary><p>{t('Pour que chacun sache qu’il parle à une vraie personne. Notre équipe contrôle tes photos et ton selfie vidéo, puis supprime la vidéo. La pièce d’identité est facultative : elle donne le badge Certifié, une visibilité prioritaire, 7 jours d’Essentiel offerts, les cadeaux Prestige et le retrait de tes gains, et elle est supprimée après contrôle.', 'So everyone knows they are talking to a real person. Our team checks your photos and video selfie, then deletes the video. The ID is optional: it gives the Certified badge, priority visibility, 7 free days of Essential, Prestige gifts and the withdrawal of your earnings, and is deleted after the check.')}</p></details>
+            <details><summary>{t('C’est vraiment gratuit ?', 'Is it really free?')}</summary><p>{t('Oui, pour t’inscrire, te faire vérifier et découvrir des profils. Les options payantes sont facultatives et détaillées dans nos tarifs.', 'Yes, to sign up, get verified and discover profiles. Paid options are optional and detailed in our pricing.')}</p></details>
+            <details><summary>{t('Pourquoi dois-je me faire vérifier ?', 'Why do I have to be verified?')}</summary><p>{t('Pour que chacun sache qu’il parle à une vraie personne. Notre équipe contrôle tes photos et ton selfie vidéo, puis supprime la vidéo.', 'So everyone knows they are talking to a real person. Our team checks your photos and video selfie, then deletes the video.')}</p></details>
             <details><summary>{t('Mon nom et mon numéro sont-ils visibles ?', 'Are my name and number visible?')}</summary><p>{t('Non. Seul ton prénom apparaît. Ton nom et ton numéro de téléphone restent privés.', 'No. Only your first name appears. Your last name and phone number stay private.')}</p></details>
-            <details><summary>{t('Comment payer un abonnement ?', 'How do I pay for a subscription?')}</summary><p>{t('Par Mobile Money (Wave, Orange Money, MTN, Moov) ou par carte bancaire. Pas de renouvellement automatique : tu choisis 1, 3, 6 ou 12 mois.', 'By Mobile Money (Wave, Orange Money, MTN, Moov) or bank card. No automatic renewal: you choose 1, 3, 6 or 12 months.')}</p></details>
-            <details><summary>{t('Comment fonctionnent les cadeaux ?', 'How do gifts work?')}</summary><p>{t('Tu recharges ton portefeuille (jusqu’à 500 000 FCFA, par Mobile Money ou carte), puis tu offres un sticker avec ton like, sur une publication ou dans une discussion. La personne reçoit 80 % du montant sur son portefeuille, retirable dès 10 000 FCFA une fois certifiée. Un cadeau met en avant, il n’achète rien. Envoyé depuis un profil ou Découvrir, il est remboursé à 100 % si ton like n’est pas ouvert sous 72 h ; envoyé sur une publication ou dans une conversation, il est remis aussitôt et n’est pas remboursable. Les cadeaux Prestige (dès 75 000 FCFA) sont réservés aux profils certifiés.', 'You top up your wallet (up to 500,000 FCFA, by Mobile Money or card), then attach a sticker to your like, to a post or in a chat. The other person receives 80 % of the amount on their wallet, withdrawable from 10,000 FCFA once certified. A gift puts you forward, it buys nothing. Sent from a profile or Discover, it’s refunded in full if your like isn’t opened within 72 h; sent on a post or in a chat, it’s delivered right away and isn’t refundable. Prestige gifts (from 75,000 FCFA) are reserved for certified profiles.')}</p></details>
           </div>
           <div className="lp-actions" style={{ marginTop: 28 }}><Link href={href(lang, '/faq')} className="lp-lien">{t('Voir toutes les questions', 'See all questions')}</Link></div>
         </div>
