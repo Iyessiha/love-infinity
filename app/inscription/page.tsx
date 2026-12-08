@@ -232,6 +232,7 @@ export default function Inscription() {
       );
       case 3: return (
         <>
+          <div className="fu-visuel fu-visuel-m"><img src="/illus/valeurs.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.3.t')}</h1>
           <p className="fu-why">{t('fu.3.why')}</p>
           <Chips options={QUALITES} value={b.qualites ?? []} max={3} onChange={(v: Brouillon['qualites']) => maj({ qualites: v })} />
@@ -261,6 +262,7 @@ export default function Inscription() {
       );
       case 5: return (
         <>
+          <div className="fu-visuel fu-visuel-m"><img src="/illus/rencontre.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.5.t')}</h1>
           <p className="fu-why">{t('fu.5.why')}</p>
           <section className="fu-bloc">
@@ -291,6 +293,7 @@ export default function Inscription() {
       );
       case 6: return (
         <>
+          <div className="fu-visuel fu-visuel-m"><img src="/illus/rire.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.6.t')}</h1>
           <p className="fu-why">{t('fu.6.why')}</p>
           <div className="field">
@@ -335,6 +338,7 @@ export default function Inscription() {
       );
       case 8: return (
         <>
+          <div className="fu-visuel fu-visuel-m"><img src="/illus/boite.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.8.t')}</h1>
           <p className="fu-why">{t('fu.8.why')}</p>
           <p className="fu-why fu-why-2">{t('fu.8.progress')}</p>

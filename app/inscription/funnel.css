@@ -36,6 +36,7 @@
 /* Illustrations (générées, même palette que l'application) : décoratives, légères, servées écran par écran */
 .fu-visuel { display: flex; justify-content: center; margin: 0 auto; width: 100%; }
 .fu-visuel img { display: block; width: 100%; max-width: 290px; height: auto; border-radius: 22px; }
+.fu-visuel-m img { max-width: 148px; border-radius: 24px; }
 .fu-visuel-s img { max-width: 104px; border-radius: 24px; }
 .fu-flotte img { animation: fu-flot 4.5s ease-in-out infinite; }
 

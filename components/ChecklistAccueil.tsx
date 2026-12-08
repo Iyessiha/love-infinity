@@ -7,6 +7,14 @@ import { useT } from '@/components/I18n';
 import { chargeBrouillon, datePourAge, effaceBrouillon } from '@/lib/funnel';
 import '@/app/accueil/accueil.css';
 
+/** Une petite illustration par étape (même palette que le parcours d'inscription). */
+const IMAGE_ETAPPE: Record<string, string> = {
+  telephone: '/illus/etape-telephone.webp',
+  profil: '/illus/etape-profil.webp',
+  verification: '/illus/etape-verification.webp',
+  like: '/illus/etape-like.webp',
+};
+
 export type ItemAccueil = {
   id: string;
   etat: 'fait' | 'cours' | 'afaire' | 'verrou';
@@ -72,7 +80,10 @@ export function ChecklistAccueil({ items }: { items: ItemAccueil[] }) {
           const suivant = prochain?.id === it.id;
           return (
             <li key={it.id} className={`acc-item ${it.etat}${suivant ? ' suivant' : ''}`} aria-current={suivant ? 'step' : undefined}>
-              <span className="acc-pastille" aria-hidden="true">{pastille}</span>
+              <span className="acc-visuel">
+                {IMAGE_ETAPPE[it.id] && <img src={IMAGE_ETAPPE[it.id]} alt="" width={56} height={56} loading="lazy" decoding="async" />}
+                <span className="acc-pastille" aria-hidden="true">{pastille}</span>
+              </span>
               {it.etat === 'verrou' ? (
                 <div className="acc-texte">{texte}<span className="acc-apres">{t('ac.after')}</span></div>
               ) : (

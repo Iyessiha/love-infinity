@@ -8,7 +8,9 @@
 .acc-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .acc-item { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 16px; border: 1px solid #E6D6CC; background: #fff; }
 .acc-item.suivant { border-color: #4A0E2E; box-shadow: inset 0 0 0 1px #4A0E2E; }
-.acc-pastille { width: 28px; height: 28px; border-radius: 14px; flex: none; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; background: #E6D6CC; color: #5E4A53; }
+.acc-visuel { position: relative; width: 56px; height: 56px; flex: none; }
+.acc-visuel img { display: block; width: 56px; height: 56px; border-radius: 16px; }
+.acc-pastille { position: absolute; right: -7px; bottom: -7px; width: 24px; height: 24px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; background: #E6D6CC; color: #5E4A53; border: 2px solid #fff; }
 .acc-item.fait .acc-pastille { background: #236B43; color: #fff; }
 .acc-item.cours .acc-pastille { background: #E8873A; color: #fff; }
 .acc-lien { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; flex: 1; min-height: 28px; color: inherit; text-decoration: none; }
