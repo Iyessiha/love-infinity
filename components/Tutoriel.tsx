@@ -20,7 +20,7 @@ const ETAPES: Etape[] = [
   { id: 'Likes', page: '/likes', sel: '.nav a[href="/likes"]', clic: true },
   { id: 'Vip', page: '/vip', sel: '.nav a[href="/vip"]', clic: true },
   { id: 'Matchs', page: '/matchs', sel: '.nav a[href="/matchs"]', clic: true },
-  { id: 'Moi', page: '/moi', sel: '.nav a[href="/moi"]', clic: true },
+  { id: 'Moi', page: '/moi', sel: '.moi-carte' },
   { id: 'securite', page: '/moi', centre: 'securite' },
 ];
 const CLE = 'li_tour';
