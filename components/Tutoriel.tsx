@@ -15,8 +15,6 @@ const ETAPES: Etape[] = [
   { id: 'Carte', page: '/decouvrir', sel: '.dk-card' },
   { id: 'Actions', page: '/decouvrir', sel: '.dk-actions' },
   { id: 'Reste', page: '/decouvrir', sel: '.dk-reste' },
-  { id: 'FilBascule', page: '/decouvrir', sel: '.sw-fil a[href="/fil"]', clic: true },
-  { id: 'Fil', page: '/fil', sel: '.fil-rail' },
   { id: 'Likes', page: '/likes', sel: '.nav a[href="/likes"]', clic: true },
   { id: 'Vip', page: '/vip', sel: '.nav a[href="/vip"]', clic: true },
   { id: 'Matchs', page: '/matchs', sel: '.nav a[href="/matchs"]', clic: true },

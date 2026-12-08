@@ -4,7 +4,6 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { chargerStories } from '@/lib/stories';
 import { urlsPhotos } from '@/lib/photos';
 import { MemberNav } from '@/components/MemberNav';
-import { Tutoriel } from '@/components/Tutoriel';
 import { Fil, type ItemFil, type Annonce } from '@/components/Fil';
 import '@/app/membre.css';
 import { codeParrainDe } from '@/lib/parrainage';
@@ -114,7 +113,6 @@ export default async function PageFil({ searchParams }: { searchParams: Promise<
           monPays={moi?.pays ?? null}
         />
       </main>
-      <Tutoriel />
       <MemberNav actif="decouvrir" />
     </>
   );
