@@ -1072,6 +1072,10 @@ D['up.essA'] = ['Vois qui t’a liké et like en retour pour matcher tout de sui
 D['up.essB'] = ['Boost chaque semaine : ton profil en tête de la découverte.', 'Weekly boost: your profile at the top of discovery.'];
 D['up.cta'] = ['Voir les offres', 'See plans'];
 D['up.later'] = ['Plus tard', 'Later'];
+D['up.revenir'] = ['Revenir demain', 'Come back tomorrow'];
+D['up.demain'] = ['Tes 5 likes gratuits reviennent demain.', 'Your 5 free likes come back tomorrow.'];
+D['up.fil'] = ['Publier sur le Fil', 'Post on the Feed'];
+D['up.filP'] = ['Gratuit : 3 posts actifs à la fois, visibles 7 jours. Sans toucher à tes likes.', 'Free: 3 active posts at a time, visible for 7 days. Your likes stay untouched.'];
 D['up.tip'] = ['Essentiel : likes illimités', 'Essential: unlimited likes'];
 
 D['tu.sStoriesT'] = ['Les stories', 'Stories'];
