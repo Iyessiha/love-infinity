@@ -1,0 +1,26 @@
+/* Tableau de bord d'accueil : checklist et barre de progression (mêmes couleurs que la page Vérification). */
+.acc { padding-top: 40px; }
+.acc-liste { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.acc-titre { margin: 0; font: 800 15px Nunito, system-ui, sans-serif; color: #4A0E2E; }
+.acc-barre { height: 8px; border-radius: 4px; background: #EFE3DA; overflow: hidden; }
+.acc-barre i { display: block; height: 100%; background: #4A0E2E; transition: width .3s ease-out; }
+.acc-applique { margin: 0; font-size: 13px; color: #1F6B41; background: #E6F3EA; border: 1px solid #9CCBAA; border-radius: 10px; padding: 8px 10px; }
+.acc-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.acc-item { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 16px; border: 1px solid #E6D6CC; background: #fff; }
+.acc-item.suivant { border-color: #4A0E2E; box-shadow: inset 0 0 0 1px #4A0E2E; }
+.acc-pastille { width: 28px; height: 28px; border-radius: 14px; flex: none; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; background: #E6D6CC; color: #5E4A53; }
+.acc-item.fait .acc-pastille { background: #236B43; color: #fff; }
+.acc-item.cours .acc-pastille { background: #E8873A; color: #fff; }
+.acc-lien { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; flex: 1; min-height: 28px; color: inherit; text-decoration: none; }
+.acc-texte { display: flex; flex-direction: column; gap: 3px; }
+.acc-texte b { font-size: 15px; }
+.acc-texte > span { font-size: 13px; color: #5E4A53; line-height: 1.4; }
+.acc-item.verrou .acc-texte { opacity: .75; }
+.acc-apres { font-size: 12px; font-weight: 800; color: #8a3d0a; }
+.acc-cta { flex: none; padding-top: 5px; font-size: 13px; font-weight: 800; color: #4A0E2E; text-decoration: underline; }
+.acc-item.fait .acc-texte b { color: #5E4A53; text-decoration: line-through; }
+.acc-fini { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: linear-gradient(160deg, #FFF6EC, #fff); border: 1px solid rgba(232, 135, 58, .4); }
+.acc-fini b { font-size: 18px; color: #4A0E2E; }
+.acc-fini .small { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { .acc-barre i { transition: none; } }

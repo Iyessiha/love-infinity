@@ -1,0 +1,100 @@
+/* Parcours d'inscription : une question par écran. Transitions courtes (200–300 ms), une seule séquence
+   orchestrée (la carte du profil, écran 7), et rien ne bouge si le système demande moins d'animations. */
+
+.fu { padding-top: 22px; gap: 12px; }
+.fu-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.fu-back { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.fu-step { font-size: 13px; font-weight: 700; color: #5E4A53; font-variant-numeric: tabular-nums; }
+.fu .bar { margin-bottom: 6px; }
+
+.fu-form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.fu-ecran { display: flex; flex-direction: column; gap: 14px; flex: 1; animation: fu-in .25s ease-out both; }
+.fu-ecran h1:focus { outline: none; }
+.fu-ecran .marque-ph { margin: 10px 0 0; }
+.fu-why { font-size: 15px; line-height: 1.45; color: #5E4A53; margin: 0; }
+.fu-why-2 { font-size: 13px; }
+.fu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fu-compte { margin: -4px 0 0; text-align: right; font-variant-numeric: tabular-nums; }
+.fu-lien { background: none; border: 0; padding: 0 4px; font: inherit; font-weight: 800; color: #4A0E2E; text-decoration: underline; cursor: pointer; }
+
+.fu-actions { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 18px 0 4px; background: linear-gradient(to top, #FBF6EE 70%, rgba(251, 246, 238, 0)); }
+.fu-actions .alert { background: #fff; }
+
+.fu-reprise { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: #5E4A53; background: #F6E9EE; border: 1px solid #E6D6CC; border-radius: 12px; padding: 10px 12px; }
+
+/* Écran 1 : points de repère */
+.fu-points { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; font-size: 15px; }
+.fu-points li { display: flex; gap: 10px; align-items: flex-start; color: #2B1B22; }
+.fu-points svg { color: #4A0E2E; flex: none; margin-top: 3px; }
+.fu-lang { margin-top: auto; }
+
+/* Écran 2 : grands choix (titre + une ligne) */
+.fu-choix-liste { display: grid; gap: 10px; }
+.fu-choix { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: left; padding: 16px 18px; border-radius: 16px; border: 1.5px solid #E6D6CC; background: #fff; font: inherit; color: #2B1B22; cursor: pointer; transition: background .2s, border-color .2s; }
+.fu-choix.on { border-color: #4A0E2E; background: #F6E9EE; box-shadow: inset 0 0 0 1px #4A0E2E; }
+.fu-choix-t { font-weight: 800; font-size: 17px; }
+.fu-choix-p { font-size: 14px; color: #5E4A53; line-height: 1.4; }
+
+/* Écran 4 : repère animé sobre (une seule pulsation lente) */
+.fu-pin { position: relative; width: 76px; height: 76px; margin: 2px auto 0; border-radius: 50%; background: #F6E9EE; display: flex; align-items: center; justify-content: center; color: #4A0E2E; }
+.fu-pin::before, .fu-pin::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(74, 14, 46, .3); animation: fu-onde 2.6s ease-out infinite; }
+.fu-pin::after { animation-delay: 1.3s; }
+.fu-ecran select.in { appearance: auto; }
+
+/* Écran 5 : âge */
+.fu-bloc { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; border: 1px solid #E6D6CC; background: #fff; }
+.fu-bloc .field { margin-top: 4px; }
+.fu-surtitre { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #E8873A; }
+.fu-age { display: flex; align-items: center; gap: 14px; }
+.fu-age output { font: 700 30px 'Playfair Display', Georgia, serif; color: #4A0E2E; min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.fu-range { flex: 1; width: 100%; height: 32px; accent-color: #4A0E2E; margin: 0; }
+
+/* Écran 6 */
+.fu-textarea { height: auto; min-height: 120px; padding: 12px 14px; line-height: 1.5; resize: none; }
+
+/* Écran 7 : la carte se construit (seule séquence orchestrée), puis « ce qui t'attend » */
+.fu-carte { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: linear-gradient(160deg, #4A0E2E, #6B1744); color: #FBF6EE; box-shadow: 0 14px 30px rgba(74, 14, 46, .18); overflow: hidden; }
+.fu-carte > * { animation: fu-in .28s ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+.fu-carte-photo { width: 64px; height: 64px; border-radius: 18px; background: rgba(251, 246, 238, .12); border: 1px dashed rgba(251, 246, 238, .5); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: rgba(251, 246, 238, .8); }
+.fu-prenom { width: 100%; background: transparent; border: 0; border-bottom: 1.5px dashed rgba(251, 246, 238, .5); color: #FBF6EE; font: 700 26px 'Playfair Display', Georgia, serif; padding: 4px 0; outline: none; border-radius: 0; }
+.fu-prenom::placeholder { color: rgba(251, 246, 238, .6); }
+.fu-prenom:focus { border-bottom-color: #F7B042; }
+.fu-carte-meta { font-size: 14px; opacity: .85; }
+.fu-carte-ligne { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; color: #F7B042; }
+.fu-carte-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.fu-carte-tags .chip { height: 28px; padding: 0 10px; font-size: 12px; border: 1px solid rgba(251, 246, 238, .35); background: rgba(251, 246, 238, .1); color: #FBF6EE; }
+.fu-carte-rire { margin: 0; font-size: 14px; line-height: 1.45; opacity: .92; }
+.fu-ville-note { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 14px; line-height: 1.4; color: #1F6B41; background: #E6F3EA; border: 1px solid #9CCBAA; border-radius: 12px; padding: 10px 12px; animation: fu-in .3s ease-out both; }
+.fu-ville-note svg { flex: none; margin-top: 2px; }
+.fu-suite { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; animation: fu-in .3s ease-out both; animation-delay: .75s; }
+.fu-suite h2 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 20px; line-height: 1.2; color: #4A0E2E; }
+.fu-illus { position: relative; display: grid; gap: 8px; padding: 18px 12px 12px; border-radius: 16px; border: 1px dashed #E6D6CC; background: #fff; }
+.fu-illus-badge { position: absolute; top: -9px; right: 12px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #5E4A53; background: #EFE3DA; border-radius: 999px; padding: 3px 8px; }
+.fu-illus-cartes { display: grid; gap: 10px; }
+.fu-illus-carte { display: flex; gap: 10px; align-items: flex-start; }
+.fu-illus-avatar { width: 32px; height: 32px; border-radius: 50%; background: #EFE3DA; flex: none; }
+.fu-illus-carte > div { flex: 1; display: grid; gap: 7px; padding-top: 4px; }
+.fu-illus-ligne { display: block; height: 8px; border-radius: 4px; background: #EFE3DA; }
+.fu-illus-ligne.w60 { width: 60%; } .fu-illus-ligne.w90 { width: 90%; } .fu-illus-ligne.w40 { width: 40%; }
+.fu-feats { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.fu-feats li { display: flex; gap: 12px; align-items: flex-start; }
+.fu-feats svg { color: #4A0E2E; flex: none; margin-top: 2px; }
+.fu-feats b { display: block; font-size: 15px; }
+.fu-feats span { display: block; font-size: 14px; color: #5E4A53; line-height: 1.4; }
+.fu-lock { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 13px; color: #5E4A53; }
+
+/* Écran 9 */
+.fu-recap { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; font-size: 14px; color: #5E4A53; background: #fff; border: 1px solid #E6D6CC; border-radius: 12px; padding: 10px 12px; }
+.fu-recap span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fu-pw { position: relative; }
+.fu-pw .in { padding-right: 48px; }
+.fu-oeil { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: #5E4A53; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+@keyframes fu-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fu-onde { from { transform: scale(1); opacity: .8; } to { transform: scale(1.75); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fu-ecran, .fu-carte > *, .fu-suite, .fu-ville-note { animation: none; }
+  .fu-pin::before, .fu-pin::after { animation: none; opacity: 0; }
+  .fu-choix { transition: none; }
+}
