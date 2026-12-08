@@ -20,7 +20,7 @@ import {
 import './funnel.css';
 
 type Etape = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
-/** Délai d'apparition d'un élément de la carte (une seule séquence orchestrée, à l'écran 7). */
+/** Rang d'apparition d'un élément (carte de l'écran 7, liste des fonctions) : délai = rang × 70–120 ms. */
 const ordre = (i: number): CSSProperties => ({ '--i': i } as CSSProperties);
 const GENRES = [['homme', 'Un homme'], ['femme', 'Une femme']] as const;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -199,7 +199,10 @@ export default function Inscription() {
     switch (etape) {
       case 1: return (
         <>
-          <div className="marque-ph"><LogoComplet width={96} /></div>
+          <div className="marque-ph"><LogoComplet width={72} /></div>
+          <div className="fu-visuel fu-flotte">
+            <img src="/illus/accueil.webp" alt="" width={720} height={720} fetchPriority="high" decoding="async" />
+          </div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.1.t')}</h1>
           <p className="fu-why">{t('fu.1.p')}</p>
           <ul className="fu-points">
@@ -216,8 +219,12 @@ export default function Inscription() {
             {INTENTIONS.map(([k]) => (
               <button key={k} type="button" role="radio" aria-checked={b.intention === k}
                 className={`fu-choix${b.intention === k ? ' on' : ''}`} onClick={() => maj({ intention: k })}>
-                <span className="fu-choix-t">{t.v(k)}</span>
-                <span className="fu-choix-p">{t(`fu.2.${k}`)}</span>
+                <img className="fu-choix-img" src={`/illus/intention-${k}.webp`} alt="" width={56} height={56} loading="lazy" decoding="async" />
+                <span className="fu-choix-texte">
+                  <span className="fu-choix-t">{t.v(k)}</span>
+                  <span className="fu-choix-p">{t(`fu.2.${k}`)}</span>
+                </span>
+                <span className="fu-choix-check" aria-hidden="true"><Check size={14} /></span>
               </button>
             ))}
           </div>
@@ -233,7 +240,7 @@ export default function Inscription() {
       );
       case 4: return (
         <>
-          <div className="fu-pin" aria-hidden="true"><PinIcon size={30} /></div>
+          <div className="fu-visuel"><img src="/illus/ville.webp" alt="" width={720} height={720} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.4.t')}</h1>
           <p className="fu-why">{t('fu.4.why')}</p>
           <div className="field">
@@ -262,7 +269,7 @@ export default function Inscription() {
             <div className="fu-age">
               <input id="age" className="fu-range" type="range" min={AGE_MIN} max={AGE_MAX} value={age}
                 aria-valuetext={`${age} ${t('fu.ans')}`} onChange={(e) => maj({ age: Number(e.target.value) })} />
-              <output htmlFor="age">{age}</output>
+              <output key={age} htmlFor="age">{age}</output>
             </div>
             <div className="field"><span className="lbl">{t('pf.iam')}</span>
               <Chips options={GENRES} value={b.genre} onChange={(v: 'homme' | 'femme') => maj({ genre: v })} />
@@ -277,7 +284,7 @@ export default function Inscription() {
             <div className="fu-age">
               <input id="ageMin" className="fu-range" type="range" min={AGE_MIN} max={AGE_MAX} value={ageMin}
                 aria-valuetext={`${ageMin} ${t('fu.ans')}`} onChange={(e) => maj({ ageMin: Number(e.target.value) })} />
-              <output htmlFor="ageMin">{ageMin}</output>
+              <output key={ageMin} htmlFor="ageMin">{ageMin}</output>
             </div>
           </section>
         </>
@@ -314,20 +321,13 @@ export default function Inscription() {
             <h2 id="fu-suite-t">{t('fu.7.suite')}</h2>
             <div className="fu-illus">
               <span className="fu-illus-badge">{t('fu.7.illus')}</span>
-              <div className="fu-illus-cartes" aria-hidden="true">
-                {[0, 1, 2].map((i) => (
-                  <div key={i} className="fu-illus-carte">
-                    <span className="fu-illus-avatar" />
-                    <div><span className="fu-illus-ligne w60" /><span className="fu-illus-ligne w90" /><span className="fu-illus-ligne w40" /></div>
-                  </div>
-                ))}
-              </div>
+              <img src="/illus/suite.webp" alt="" width={720} height={720} loading="lazy" decoding="async" />
             </div>
             <ul className="fu-feats">
-              <li><CompassIcon size={20} /><div><b>{t('vf.discover')}</b><span>{t('fu.7.f1p')}</span></div></li>
-              <li><ShieldIcon size={20} /><div><b>{t('fu.7.f2t')}</b><span>{t('fu.7.f2p')}</span></div></li>
-              <li><ImageIcon size={20} /><div><b>{t('fu.7.f3t')}</b><span>{t('fu.7.f3p')}</span></div></li>
-              <li><GiftIcon size={20} /><div><b>{t('fu.7.f4t')}</b><span>{t('fu.7.f4p')}</span></div></li>
+              <li style={ordre(0)}><CompassIcon size={20} /><div><b>{t('vf.discover')}</b><span>{t('fu.7.f1p')}</span></div></li>
+              <li style={ordre(1)}><ShieldIcon size={20} /><div><b>{t('fu.7.f2t')}</b><span>{t('fu.7.f2p')}</span></div></li>
+              <li style={ordre(2)}><ImageIcon size={20} /><div><b>{t('fu.7.f3t')}</b><span>{t('fu.7.f3p')}</span></div></li>
+              <li style={ordre(3)}><GiftIcon size={20} /><div><b>{t('fu.7.f4t')}</b><span>{t('fu.7.f4p')}</span></div></li>
             </ul>
             <p className="fu-lock"><LockIcon size={14} /> {t('fu.7.lock')}</p>
           </section>
@@ -347,6 +347,7 @@ export default function Inscription() {
       );
       default: return (
         <>
+          <div className="fu-visuel fu-visuel-s"><img src="/illus/acces.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.9.t')}</h1>
           <p className="fu-why">{t('fu.9.why')}</p>
           <p className="fu-recap"><span>{b.email}</span>
@@ -390,7 +391,7 @@ export default function Inscription() {
           : <button type="button" className="back fu-back" onClick={retour}><Chevron /> {t('c.back')}</button>}
         <span className="fu-step">{t('fu.step', { n: etape })}</span>
       </header>
-      <div className="bar" aria-hidden="true">{Array.from({ length: NB_ETAPES }, (_, i) => <i key={i} className={i < etape ? 'on' : ''} />)}</div>
+      <div className="bar" aria-hidden="true">{Array.from({ length: NB_ETAPES }, (_, i) => <i key={i} className={i < etape - 1 ? 'on' : i === etape - 1 ? 'on cur' : ''} />)}</div>
       <form className="fu-form" noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); void valider(); }} onKeyDown={clavier}>
         <div className="fu-ecran" key={etape}>
           {reprise && etape > 1 && (

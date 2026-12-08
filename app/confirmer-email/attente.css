@@ -1,9 +1,6 @@
-/* « Ouvre ta boîte mail » : une enveloppe qui flotte doucement, rien d'autre. */
+/* « Ouvre ta boîte mail » : l'enveloppe illustrée flotte doucement, rien d'autre. */
 .at { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
-.at-env { position: relative; width: 72px; height: 52px; margin: 4px 0 6px; animation: at-flot 3.2s ease-in-out infinite; }
-.at-env-corp { position: absolute; inset: 0; border-radius: 8px; background: #4A0E2E; box-shadow: 0 10px 24px rgba(74, 14, 46, .2); }
-.at-env-couvercle { position: absolute; left: 0; right: 0; top: 0; height: 30px; background: #6B1744; clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 8px 8px 0 0; }
-.at-env-rond { position: absolute; right: -6px; top: -6px; width: 16px; height: 16px; border-radius: 50%; background: #E8873A; border: 2px solid #FBF6EE; }
+.at-env { display: block; width: 128px; height: 128px; margin: 4px 0 6px; animation: at-flot 3.2s ease-in-out infinite; }
 .at-btn { height: 46px; font-size: 15px; }
 @keyframes at-flot { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .at-env { animation: none; } }

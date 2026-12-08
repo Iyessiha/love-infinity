@@ -1,16 +1,25 @@
-/* Parcours d'inscription : une question par écran. Transitions courtes (200–300 ms), une seule séquence
-   orchestrée (la carte du profil, écran 7), et rien ne bouge si le système demande moins d'animations. */
+/* Parcours d'inscription : une question par écran. Illustrations sobres (public/illus), transitions courtes
+   (200–300 ms), une cascade d'entrée très courte par écran, la carte du profil qui se construit (écran 7) comme
+   seule séquence orchestrée — et rien ne bouge si le système demande moins d'animations. */
 
 .fu { padding-top: 22px; gap: 12px; }
 .fu-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .fu-back { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
 .fu-step { font-size: 13px; font-weight: 700; color: #5E4A53; font-variant-numeric: tabular-nums; }
 .fu .bar { margin-bottom: 6px; }
+.fu .bar i { transition: background .3s; }
+.fu .bar i.cur { background: linear-gradient(90deg, #4A0E2E, #7A2456, #4A0E2E, #7A2456); background-size: 200% 100%; animation: fu-brille 2.4s linear infinite; }
 
 .fu-form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.fu-ecran { display: flex; flex-direction: column; gap: 14px; flex: 1; animation: fu-in .25s ease-out both; }
+.fu-ecran { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.fu-ecran > * { animation: fu-in .25s ease-out both; animation-delay: calc(var(--i, 0) * 50ms); }
+.fu-ecran > :nth-child(2) { --i: 1; }
+.fu-ecran > :nth-child(3) { --i: 2; }
+.fu-ecran > :nth-child(4) { --i: 3; }
+.fu-ecran > :nth-child(5) { --i: 4; }
+.fu-ecran > :nth-child(n+6) { --i: 5; }
 .fu-ecran h1:focus { outline: none; }
-.fu-ecran .marque-ph { margin: 10px 0 0; }
+.fu-ecran .marque-ph { margin: 6px 0 0; }
 .fu-why { font-size: 15px; line-height: 1.45; color: #5E4A53; margin: 0; }
 .fu-why-2 { font-size: 13px; }
 .fu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -19,8 +28,16 @@
 
 .fu-actions { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 18px 0 4px; background: linear-gradient(to top, #FBF6EE 70%, rgba(251, 246, 238, 0)); }
 .fu-actions .alert { background: #fff; }
+.fu-actions .btn { transition: transform .15s ease-out, opacity .2s; }
+.fu-actions .btn:active:not(:disabled) { transform: scale(.98); }
 
 .fu-reprise { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: #5E4A53; background: #F6E9EE; border: 1px solid #E6D6CC; border-radius: 12px; padding: 10px 12px; }
+
+/* Illustrations (générées, même palette que l'application) : décoratives, légères, servées écran par écran */
+.fu-visuel { display: flex; justify-content: center; margin: 0 auto; width: 100%; }
+.fu-visuel img { display: block; width: 100%; max-width: 290px; height: auto; border-radius: 22px; }
+.fu-visuel-s img { max-width: 104px; border-radius: 24px; }
+.fu-flotte img { animation: fu-flot 4.5s ease-in-out infinite; }
 
 /* Écran 1 : points de repère */
 .fu-points { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; font-size: 15px; }
@@ -28,17 +45,27 @@
 .fu-points svg { color: #4A0E2E; flex: none; margin-top: 3px; }
 .fu-lang { margin-top: auto; }
 
-/* Écran 2 : grands choix (titre + une ligne) */
+/* Écran 2 : grands choix (pastille illustrée + titre + une ligne + coche) */
 .fu-choix-liste { display: grid; gap: 10px; }
-.fu-choix { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: left; padding: 16px 18px; border-radius: 16px; border: 1.5px solid #E6D6CC; background: #fff; font: inherit; color: #2B1B22; cursor: pointer; transition: background .2s, border-color .2s; }
+.fu-choix-liste > * { animation: fu-in .25s ease-out both; }
+.fu-choix-liste > :nth-child(2) { animation-delay: 60ms; }
+.fu-choix-liste > :nth-child(3) { animation-delay: 120ms; }
+.fu-choix-liste > :nth-child(4) { animation-delay: 180ms; }
+.fu-choix { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 12px 14px 12px 12px; border-radius: 18px; border: 1.5px solid #E6D6CC; background: #fff; font: inherit; color: #2B1B22; cursor: pointer; transition: background .2s, border-color .2s, transform .2s, box-shadow .2s; }
+.fu-choix:active { transform: scale(.985); }
 .fu-choix.on { border-color: #4A0E2E; background: #F6E9EE; box-shadow: inset 0 0 0 1px #4A0E2E; }
+.fu-choix-img { width: 56px; height: 56px; border-radius: 16px; flex: none; }
+.fu-choix-texte { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
 .fu-choix-t { font-weight: 800; font-size: 17px; }
 .fu-choix-p { font-size: 14px; color: #5E4A53; line-height: 1.4; }
+.fu-choix-check { width: 24px; height: 24px; border-radius: 12px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: #4A0E2E; color: #FBF6EE; transform: scale(0); transition: transform .2s ease-out; }
+.fu-choix.on .fu-choix-check { transform: scale(1); }
 
-/* Écran 4 : repère animé sobre (une seule pulsation lente) */
-.fu-pin { position: relative; width: 76px; height: 76px; margin: 2px auto 0; border-radius: 50%; background: #F6E9EE; display: flex; align-items: center; justify-content: center; color: #4A0E2E; }
-.fu-pin::before, .fu-pin::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(74, 14, 46, .3); animation: fu-onde 2.6s ease-out infinite; }
-.fu-pin::after { animation-delay: 1.3s; }
+/* Pastilles (Chips) : petit rebond à la sélection */
+.fu-form .chip { transition: background .18s, border-color .18s, color .18s, transform .15s; }
+.fu-form .chip:active { transform: scale(.95); }
+.fu-form .chip.on { animation: fu-pop .22s ease-out; }
+
 .fu-ecran select.in { appearance: auto; }
 
 /* Écran 5 : âge */
@@ -46,7 +73,7 @@
 .fu-bloc .field { margin-top: 4px; }
 .fu-surtitre { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #E8873A; }
 .fu-age { display: flex; align-items: center; gap: 14px; }
-.fu-age output { font: 700 30px 'Playfair Display', Georgia, serif; color: #4A0E2E; min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.fu-age output { font: 700 30px 'Playfair Display', Georgia, serif; color: #4A0E2E; min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; animation: fu-pop .2s ease-out; }
 .fu-range { flex: 1; width: 100%; height: 32px; accent-color: #4A0E2E; margin: 0; }
 
 /* Écran 6 */
@@ -64,20 +91,15 @@
 .fu-carte-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .fu-carte-tags .chip { height: 28px; padding: 0 10px; font-size: 12px; border: 1px solid rgba(251, 246, 238, .35); background: rgba(251, 246, 238, .1); color: #FBF6EE; }
 .fu-carte-rire { margin: 0; font-size: 14px; line-height: 1.45; opacity: .92; }
-.fu-ville-note { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 14px; line-height: 1.4; color: #1F6B41; background: #E6F3EA; border: 1px solid #9CCBAA; border-radius: 12px; padding: 10px 12px; animation: fu-in .3s ease-out both; }
+.fu-ville-note { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 14px; line-height: 1.4; color: #1F6B41; background: #E6F3EA; border: 1px solid #9CCBAA; border-radius: 12px; padding: 10px 12px; }
 .fu-ville-note svg { flex: none; margin-top: 2px; }
-.fu-suite { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; animation: fu-in .3s ease-out both; animation-delay: .75s; }
+.fu-suite { --i: 15; display: flex; flex-direction: column; gap: 12px; margin-top: 8px; animation: fu-in .3s ease-out both; animation-delay: calc(var(--i, 0) * 50ms); }
 .fu-suite h2 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 20px; line-height: 1.2; color: #4A0E2E; }
-.fu-illus { position: relative; display: grid; gap: 8px; padding: 18px 12px 12px; border-radius: 16px; border: 1px dashed #E6D6CC; background: #fff; }
-.fu-illus-badge { position: absolute; top: -9px; right: 12px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #5E4A53; background: #EFE3DA; border-radius: 999px; padding: 3px 8px; }
-.fu-illus-cartes { display: grid; gap: 10px; }
-.fu-illus-carte { display: flex; gap: 10px; align-items: flex-start; }
-.fu-illus-avatar { width: 32px; height: 32px; border-radius: 50%; background: #EFE3DA; flex: none; }
-.fu-illus-carte > div { flex: 1; display: grid; gap: 7px; padding-top: 4px; }
-.fu-illus-ligne { display: block; height: 8px; border-radius: 4px; background: #EFE3DA; }
-.fu-illus-ligne.w60 { width: 60%; } .fu-illus-ligne.w90 { width: 90%; } .fu-illus-ligne.w40 { width: 40%; }
+.fu-illus { position: relative; padding: 10px; border-radius: 18px; border: 1px dashed #E6D6CC; background: #fff; }
+.fu-illus img { display: block; width: 100%; height: 190px; object-fit: cover; object-position: center; border-radius: 12px; }
+.fu-illus-badge { position: absolute; top: -9px; right: 12px; z-index: 1; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #5E4A53; background: #EFE3DA; border-radius: 999px; padding: 3px 8px; }
 .fu-feats { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.fu-feats li { display: flex; gap: 12px; align-items: flex-start; }
+.fu-feats li { display: flex; gap: 12px; align-items: flex-start; animation: fu-in .25s ease-out both; animation-delay: calc(.85s + var(--i, 0) * 90ms); }
 .fu-feats svg { color: #4A0E2E; flex: none; margin-top: 2px; }
 .fu-feats b { display: block; font-size: 15px; }
 .fu-feats span { display: block; font-size: 14px; color: #5E4A53; line-height: 1.4; }
@@ -91,10 +113,11 @@
 .fu-oeil { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: #5E4A53; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
 @keyframes fu-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes fu-onde { from { transform: scale(1); opacity: .8; } to { transform: scale(1.75); opacity: 0; } }
+@keyframes fu-pop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes fu-flot { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes fu-brille { to { background-position: 200% 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .fu-ecran, .fu-carte > *, .fu-suite, .fu-ville-note { animation: none; }
-  .fu-pin::before, .fu-pin::after { animation: none; opacity: 0; }
-  .fu-choix { transition: none; }
+  .fu-ecran > *, .fu-choix-liste > *, .fu-carte > *, .fu-suite, .fu-feats li, .fu-form .chip.on, .fu-age output, .fu-flotte img, .fu .bar i.cur { animation: none; }
+  .fu-choix, .fu-choix-check, .fu-form .chip, .fu-actions .btn, .fu .bar i { transition: none; }
 }
