@@ -648,8 +648,11 @@ function FeuilleLimite({ onClose }: { onClose: () => void }) {
         <div className="tuto-rond" aria-hidden="true"><HeartIcon size={32} /></div>
         <h2 id="up-t">{t('up.likesT')}</h2>
         <p className="tuto-intro">{t('up.likesP')}</p>
+        <p className="up-demain">{t('up.demain')}</p>
         <Link className="cta or" href="/abonnement?plan=essentiel#choix">{t('up.cta')}</Link>
-        <button type="button" className="up-later" onClick={onClose}>{t('up.later')}</button>
+        <Link className="cta ghost" href="/fil">{t('up.fil')}</Link>
+        <p className="up-demain">{t('up.filP')}</p>
+        <button type="button" className="cta ghost" onClick={onClose}>{t('up.revenir')}</button>
       </div>
     </div>
   );
