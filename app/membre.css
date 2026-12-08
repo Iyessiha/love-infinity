@@ -1491,7 +1491,7 @@ body:has(.nav) main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .lk-pill-msg{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:rgba(255,251,245,.92);color:#4A0E2E;font:800 11px/1 Nunito,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lk-pill-verif{width:24px;height:24px;border-radius:12px;background:rgba(31,107,65,.95);color:#fff;display:inline-flex;align-items:center;justify-content:center}
 .lk-pill-online{margin-left:auto;width:11px;height:11px;border-radius:50%;background:#34D399;box-shadow:0 0 0 2.5px rgba(20,5,13,.65)}
-.lk-identite{border:0;background:none;padding:0;color:#FFFDF9;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.lk-identite{border:0;background:none;padding:0;color:#FFFDF9;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;text-decoration:none}
 .lk-identite b{font:700 19px/1.15 'Playfair Display',Georgia,serif;color:#FFFDF9}
 .lk-identite small{display:inline-flex;align-items:center;gap:4px;font:700 12px/1.25 Nunito,sans-serif;color:rgba(255,246,236,.86)}
 .lk-note{font-size:12px;font-weight:600;background:rgba(255,249,240,.18);border:1px solid rgba(255,249,240,.24);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:12px;padding:6px 9px}
@@ -1500,6 +1500,13 @@ body:has(.nav) main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .lk-act button.o{flex:1;height:38px;border-radius:19px;background:linear-gradient(135deg,#F7B042,#E8873A);color:#1F0B14;box-shadow:0 6px 14px -6px rgba(232,135,58,.8)}
 .lk-match-lien{height:38px;border-radius:19px;background:linear-gradient(135deg,#F7B042,#E8873A);color:#1F0B14;font:800 13px/1 Nunito,sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px}
 .lk-etat-pass{font:700 12.5px/1.3 Nunito,sans-serif;color:rgba(255,246,236,.75);text-align:center;padding:6px 0 2px}
+/* Onglets Reçus / Envoyés de l'écran Likes, et cartes « Envoyés » : statut (Match ou En attente) + date du like. */
+.lk-onglets{margin:2px 0 4px}
+.lk-onglets button{display:flex;align-items:center;justify-content:center;gap:6px}
+.lk-onglets button small{font-size:12px;opacity:.65}
+.lk-pill-etat{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:rgba(31,12,22,.55);color:#FFF6EC;font:800 11px/1 Nunito,sans-serif;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lk-pill-etat.match{background:linear-gradient(135deg,#F7B042,#E8873A);color:#2B0A1B}
+.lk-quotidien{font:700 12px/1.3 Nunito,sans-serif;color:rgba(255,246,236,.78)}
 .lk-cadeau-net{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font:800 12px/1.2 Nunito,sans-serif;color:#FFE2A8;background:rgba(247,176,66,.16);border:1px solid rgba(247,176,66,.35);border-radius:12px;padding:5px 9px}
 .lk-merci{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:36px;border-radius:18px;border:1.5px solid rgba(255,249,240,.5);background:rgba(255,255,255,.08);color:#FFFDF9;font:800 13px Nunito,sans-serif;cursor:pointer}
 .lk-merci:hover:not(:disabled){background:rgba(255,255,255,.16)}

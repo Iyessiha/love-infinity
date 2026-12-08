@@ -1293,6 +1293,13 @@ D['likes.bannerNotes.n'] = ['Dont {n} personnes qui t’ont écrit un mot doux',
 D['likes.noFilter'] = ['Aucun like ne correspond à ce filtre pour l’instant.', 'No likes match this filter right now.'];
 D['likes.seeAll'] = ['Voir tous les likes', 'See all likes'];
 D['likes.matchBtn'] = ['Écrire maintenant', 'Message now'];
+D['likes.tabRecus'] = ['Reçus', 'Received'];
+D['likes.tabEnvoyes'] = ['Envoyés', 'Sent'];
+D['likes.sentSub'] = ['Les profils que tu as likés. Quand la personne like en retour, c’est un match.', 'Profiles you’ve liked. When they like you back, it’s a match.'];
+D['likes.sentMatch'] = ['Match', 'Match'];
+D['likes.sentWaiting'] = ['En attente', 'Pending'];
+D['likes.sentOn'] = ['Liké {d}', 'Liked {d}'];
+D['likes.sentEmptyP'] = ['Tu n’as encore liké personne. Découvre des profils pour faire le premier pas.', 'You haven’t liked anyone yet. Discover profiles to make the first move.'];
 
 D['msgs.sub'] = ['Tes affinités mutuelles et conversations privées.', 'Your mutual matches and private conversations.'];
 D['msgs.online'] = ['En ligne', 'Online'];
