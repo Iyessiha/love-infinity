@@ -24,8 +24,10 @@ export type ItemAccueil = {
 };
 
 /**
- * Checklist d'accueil. Au montage, les réponses données pendant l'inscription (brouillon du navigateur, compte créé)
- * sont reportées dans le profil une seule fois, puis le brouillon est effacé. Sans session ou sans brouillon : rien.
+ * Checklist d'accueil. Au montage, les réponses données pendant l'inscription sont reportées dans le profil :
+ * celles du brouillon conservé dans ce navigateur (compte créé), sinon celles enregistrées avec le compte à la
+ * création (lien de confirmation ouvert dans un autre navigateur ou sur un autre appareil). Le brouillon est ensuite
+ * effacé. Rien à signaler si aucune réponse n'était à reporter.
  */
 export function ChecklistAccueil({ items }: { items: ItemAccueil[] }) {
   const t = useT();
@@ -34,26 +36,26 @@ export function ChecklistAccueil({ items }: { items: ItemAccueil[] }) {
 
   useEffect(() => {
     const b = chargeBrouillon();
-    if (!b.compte) return;
     const corps: Record<string, unknown> = {};
-    if (b.prenom) corps.prenom = b.prenom;
-    if (b.age) corps.birth_date = datePourAge(b.age);
-    if (b.ville) corps.ville = b.ville;
-    if (b.pays) corps.pays = b.pays;
-    if (b.genre) corps.genre = b.genre;
-    if (b.recherche) corps.recherche = b.recherche;
-    if (b.intention) corps.intention = b.intention;
-    if (b.qualites?.length) corps.qualites = b.qualites;
-    if (b.ageMin) corps.recherche_age_min = b.ageMin;
-    if (b.rire) corps.rire = b.rire;
-    if (Object.keys(corps).length === 0) { effaceBrouillon(); return; }
+    if (b.compte && b.prenom) corps.prenom = b.prenom;
+    if (b.compte && b.age) corps.birth_date = datePourAge(b.age);
+    if (b.compte && b.ville) corps.ville = b.ville;
+    if (b.compte && b.pays) corps.pays = b.pays;
+    if (b.compte && b.genre) corps.genre = b.genre;
+    if (b.compte && b.recherche) corps.recherche = b.recherche;
+    if (b.compte && b.intention) corps.intention = b.intention;
+    if (b.compte && b.qualites?.length) corps.qualites = b.qualites;
+    if (b.compte && b.ageMin) corps.recherche_age_min = b.ageMin;
+    if (b.compte && b.rire) corps.rire = b.rire;
 
     let actif = true;
+    // Sans brouillon local, un corps vide : le serveur reporte alors les réponses enregistrées avec le compte.
     fetch('/api/profile/funnel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
       .then((r) => r.json())
-      .then((j: { ok?: boolean }) => {
+      .then((j: { ok?: boolean; champs?: string[]; signature?: boolean }) => {
         if (!actif || !j.ok) return;
-        effaceBrouillon();
+        if (b.compte) effaceBrouillon();
+        if ((j.champs?.length ?? 0) === 0 && !j.signature) return;
         setApplique(true);
         router.refresh();
       })

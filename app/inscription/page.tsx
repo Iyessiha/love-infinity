@@ -14,7 +14,7 @@ import { drapeau, estPays, listePays, nomPays } from '@/lib/pays';
 import { INTENTIONS } from '@/lib/profile';
 import {
   AGE_MAX, AGE_MIN, NB_ETAPES, QUALITES,
-  brouillonVide, chargeBrouillon, noteEtape, paysDuNavigateur, sauveBrouillon, track,
+  brouillonVide, chargeBrouillon, datePourAge, noteEtape, paysDuNavigateur, sauveBrouillon, track,
   type Brouillon,
 } from '@/lib/funnel';
 import './funnel.css';
@@ -141,6 +141,23 @@ export default function Inscription() {
     noteEtape(zero.session, 1);
   }
 
+  /** Réponses du parcours telles qu'envoyées avec la création du compte (puis reportées dans le profil après confirmation). */
+  function reponsesDuParcours(): Record<string, unknown> {
+    const r: Record<string, unknown> = {};
+    const prenom = (b.prenom ?? '').trim(), ville = (b.ville ?? '').trim(), rire = (b.rire ?? '').trim();
+    if (prenom.length >= 2) r.prenom = prenom;
+    if (b.age) r.birth_date = datePourAge(b.age);
+    if (ville.length >= 2) r.ville = ville;
+    if (b.pays) r.pays = b.pays;
+    if (b.genre) r.genre = b.genre;
+    if (b.recherche) r.recherche = b.recherche;
+    if (b.intention) r.intention = b.intention;
+    if (b.qualites?.length) r.qualites = b.qualites;
+    if (b.ageMin) r.recherche_age_min = b.ageMin;
+    if (rire) r.rire = rire;
+    return r;
+  }
+
   async function valider() {
     if (!valide[etape] || envoi) return;
     if (etape === 4) maj({ ville: (b.ville ?? '').trim() });
@@ -156,7 +173,7 @@ export default function Inscription() {
       const r = await fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: b.email, password, acceptCgu: cgu, website, startedAt: startedAt.current, captchaToken: token }),
+        body: JSON.stringify({ email: b.email, password, acceptCgu: cgu, website, startedAt: startedAt.current, captchaToken: token, reponses: reponsesDuParcours() }),
       });
       const j = await r.json();
       if (j.ok) {
