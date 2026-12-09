@@ -18,12 +18,31 @@ export default function Bases() {
   const [erreur, setErreur] = useState<string>();
   const [envoi, setEnvoi] = useState(false);
   const liste = listePays(t.lang);
-  // Le pays proposé est celui du numéro de téléphone saisi à l'étape précédente (modifiable).
+  // Le formulaire se pré-remplit avec ce que le membre a déjà répondu (parcours d'inscription comprise) : il ne
+  // complète que ce qui manque (typiquement son nom). Le pays par défaut reste celui du numéro saisi avant.
   useEffect(() => {
     supabaseBrowser().auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
-      const { data: p } = await supabaseBrowser().from('profiles').select('pays').eq('id', data.user.id).maybeSingle();
-      if (p?.pays) setF((s) => ({ ...s, pays: p.pays as string }));
+      const { data: p } = await supabaseBrowser()
+        .from('profiles')
+        .select('prenom, nom, birth_date, ville, pays, genre, recherche, intention')
+        .eq('id', data.user.id)
+        .maybeSingle();
+      if (!p) return;
+      const genre = p.genre === 'homme' || p.genre === 'femme' ? p.genre : null;
+      const recherche = p.recherche === 'homme' || p.recherche === 'femme' ? p.recherche : null;
+      const intention = p.intention === 'relation_serieuse' || p.intention === 'mariage' || p.intention === 'amitie' || p.intention === 'decouverte' ? p.intention : null;
+      setF((s) => ({
+        ...s,
+        prenom: p.prenom ?? s.prenom,
+        nom: p.nom ?? s.nom,
+        birth_date: p.birth_date ?? s.birth_date,
+        ville: p.ville ?? s.ville,
+        pays: p.pays ?? s.pays,
+        genre: genre ?? s.genre,
+        recherche: recherche ?? s.recherche,
+        intention: intention ?? s.intention,
+      }));
     }).catch(() => {});
   }, []);
   const set = (k: keyof typeof f) => (v: string) => setF((s) => ({ ...s, [k]: v }));
