@@ -55,7 +55,12 @@ export default function Inscription() {
         body: JSON.stringify({ email, password, acceptCgu: cgu, website, startedAt: startedAt.current, captchaToken: token }),
       });
       const j = await r.json();
-      if (j.ok) router.push(`/confirmer-email?e=${encodeURIComponent(email)}`);
+      if (j.ok) {
+        // Suivi publicitaire : une inscription réussie (sans donnée personnelle, ni genre, ni email).
+        const w = window as unknown as { fbq?: (...args: unknown[]) => void };
+        w.fbq?.('track', 'CompleteRegistration', { status: 'pending_verification' });
+        router.push(`/confirmer-email?e=${encodeURIComponent(email)}`);
+      }
       else setErreur(j.message);
     } catch {
       setErreur(t('su.netErr'));
