@@ -29,7 +29,10 @@ export async function GET(req: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       const { data: { user } } = await supabase.auth.getUser();
-      if (user) after(() => emailBienvenue(user.id));
+      // Connexion Google : cette route est appelée à chaque connexion, l'email de bienvenue ne part donc que
+      // pour un compte tout juste créé (sinon il repartirait à chaque reconnexion).
+      const compteToutJuste = user ? Date.now() - new Date(user.created_at).getTime() < 5 * 60_000 : false;
+      if (user && (user.app_metadata?.provider !== 'google' || compteToutJuste)) after(() => emailBienvenue(user.id));
       return vers('/espace');
     }
   }
