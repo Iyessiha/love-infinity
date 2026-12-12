@@ -42,6 +42,7 @@ body{margin: 0}
 .btn{display: flex;align-items: center;justify-content: center;height: 54px;border-radius: 27px;border: 0;background: var(--accent-fond);color: var(--sur-accent);font: 800 17px var(--f-texte);width: 100%;cursor: pointer;text-decoration: none}
 .btn.gold{background: var(--or);color: var(--sur-or)}
 .btn.ghost{background: transparent;color: var(--accent);border: 1.5px solid var(--accent)}
+.btn.google{gap: 10px}
 .btn.dis{background: var(--desactive);color: var(--mute)}
 .link{color: var(--accent);font-weight: 800;text-decoration: underline;text-align: center;font-size: 15px}
 .card{background: var(--surface);border-radius: 16px;padding: 16px;border: 1px solid var(--ligne)}
