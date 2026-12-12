@@ -18,7 +18,6 @@ import {
   type Brouillon,
 } from '@/lib/funnel';
 import './funnel.css';
-import { ThemeSwitch } from '@/components/ThemeSwitch';
 
 type Etape = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 /** Rang d'apparition d'un élément (carte de l'écran 7, liste des fonctions) : délai = rang × 70–120 ms. */
@@ -412,7 +411,6 @@ export default function Inscription() {
           ? <Link className="back" href="/"><Chevron /> {t('c.back')}</Link>
           : <button type="button" className="back fu-back" onClick={retour}><Chevron /> {t('c.back')}</button>}
         <span className="fu-step">{t('fu.step', { n: etape })}</span>
-        <ThemeSwitch compact />
       </header>
       <div className="bar" aria-hidden="true">{Array.from({ length: NB_ETAPES }, (_, i) => <i key={i} className={i < etape - 1 ? 'on' : i === etape - 1 ? 'on cur' : ''} />)}</div>
       <form className="fu-form" noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); void valider(); }} onKeyDown={clavier}>

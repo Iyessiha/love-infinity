@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { Chevron } from '@/components/Icons';
 import { LangSwitch, useT } from '@/components/I18n';
-import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { LogoComplet } from '@/components/Logo';
 
 export default function Connexion() {
@@ -53,7 +52,6 @@ export default function Connexion() {
         <Link className="link" href="/inscription">{t('auth.create')}</Link>
       </form>
       <LangSwitch />
-      <ThemeSwitch />
     </main>
   );
 }
