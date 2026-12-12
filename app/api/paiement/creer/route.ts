@@ -44,10 +44,10 @@ export async function POST(req: Request) {
       .select('id').single();
     if (error || !ligne) return rep(500, { ok: false, message: t('err.pay') });
     try {
-      const retour = p.data.retour ?? '/moi/portefeuille';
+
       const g = await creerPaiement({
         amount: montant, description: 'loveinfinity – Recharge portefeuille', email: user.email, pays: profil.pays,
-        successUrl: `${site}${retour}?paiement=ok`, errorUrl: `${site}${retour}?paiement=echec`,
+        successUrl: `${site}/paiement/retour?paiement=ok`, errorUrl: `${site}/paiement/retour?paiement=echec`,
         metadata: { type: 'recharge', recharge_id: ligne.id, user_id: user.id },
       });
       await admin.from('recharges').update({ genius_id: String(g.id), genius_reference: g.reference }).eq('id', ligne.id);
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
   try {
     const g = await creerPaiement({
       amount: montant, description: `loveinfinity – ${plan.nom} (${p.data.mois} mois)`, email: user.email, pays: profil.pays,
-      successUrl: `${site}/moi?paiement=ok`, errorUrl: `${site}/abonnement?paiement=echec`,
+      successUrl: `${site}/paiement/retour?paiement=ok`, errorUrl: `${site}/paiement/retour?paiement=echec`,
       metadata: { type: 'abonnement', paiement_id: ligne.id, user_id: user.id, plan: plan.code },
     });
     await admin.from('paiements').update({ genius_id: String(g.id), genius_reference: g.reference }).eq('id', ligne.id);
