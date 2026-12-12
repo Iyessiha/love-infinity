@@ -55,11 +55,11 @@
 
 /* ---------- 2. Verre dépoli · cartes de profil ---------- */
 /* Découvrir : panneau d'information en verre au-dessus de la photo. */
-:root .dk-card::after { height: 40%; background: linear-gradient(transparent, rgba(33, 6, 20, .55)); }
+:root .dk-card::after { height: 58%; background: linear-gradient(transparent, rgba(33, 6, 20, .88)); }
 :root .dk-info {
   left: 12px; right: 12px; bottom: 12px; padding: 14px 52px 12px 16px; gap: 6px;
-  border-radius: 20px; background: rgba(251, 246, 238, .16);
-  border: 1px solid rgba(251, 246, 238, .3);
+  border-radius: 20px; background: rgba(33, 6, 20, .5);
+  border: 1px solid rgba(251, 246, 238, .22);
   -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
   box-shadow: 0 18px 40px -22px rgba(33, 6, 20, .6); color: var(--clair);
 }
@@ -96,6 +96,9 @@
   border-radius: 16px; padding: 10px 12px; left: 12px; right: 12px; bottom: 12px;
 }
 :root .lp2-info i { background: rgba(74, 14, 46, .08); }
+:root .fl-bas em { color: var(--clair); }
+:root .lp-pied-grille a { color: inherit; }
+:root .lp-pied-grille a:hover { color: var(--clair); }
 :root .lp2-badge, :root .pf-badge {
   background: rgba(31, 107, 65, .82); border: 1px solid rgba(255, 255, 255, .35); color: var(--clair);
   -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
