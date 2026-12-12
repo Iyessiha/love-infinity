@@ -10,6 +10,9 @@ import { supabaseServer } from '@/lib/supabase/server';
  *  • Code inutilisable — typiquement lien ouvert dans un autre navigateur ou sur un autre appareil que celui de
  *    l'inscription (le vérificateur PKCE manque) : l'email a malgré tout été confirmé par Supabase au clic, on
  *    propose donc de se connecter (message dédié) plutôt que de revenir au formulaire d'inscription.
+ *  • Connexion Google : même échange de code (PKCE) ; sans code et avec ?error (annulation ou refus côté Google),
+ *    retour à la connexion avec un message. La ligne de profil est créée par le trigger base comme pour tout
+ *    compte ; le prénom et le nom fournis par Google sont recopiés une seule fois, si le profil est encore vide.
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -29,7 +32,10 @@ export async function GET(req: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       const { data: { user } } = await supabase.auth.getUser();
-      if (user) after(() => emailBienvenue(user.id));
+      if (user) {
+        after(() => emailBienvenue(user.id));
+        if (user.app_metadata?.provider === 'google') await recopierNomGoogle(supabase, user.id, user.user_metadata ?? {});
+      }
       return vers('/espace');
     }
   }
@@ -37,5 +43,18 @@ export async function GET(req: Request) {
   // Pas de code exploitable : une session déjà présente suffit à reprendre ; sinon (lien ouvert ailleurs que
   // lors de l'inscription) l'email est confirmé mais il faut se connecter ; sans code du tout, lien expiré.
   const { data: { user } } = await supabase.auth.getUser();
-  return vers(user ? '/espace' : code ? '/connexion?confirme=1' : '/inscription?lien=invalide');
+  if (user) return vers('/espace');
+  if (url.searchParams.get('error')) return vers('/connexion?erreur=google');
+  return vers(code ? '/connexion?confirme=1' : '/inscription?lien=invalide');
+}
+
+/** Prénom et nom annoncés par Google, recopiés seulement si le profil n'en a pas encore (idempotent, un compte = un profil). */
+async function recopierNomGoogle(supabase: Awaited<ReturnType<typeof supabaseServer>>, id: string, meta: Record<string, unknown>) {
+  const nomComplet = String(meta.name ?? meta.full_name ?? '').trim();
+  if (!nomComplet) return;
+  const [prenom, ...reste] = nomComplet.split(/\s+/);
+  await supabase.from('profiles')
+    .update({ prenom, ...(reste.length ? { nom: reste.join(' ') } : {}) })
+    .eq('id', id)
+    .is('prenom', null);
 }

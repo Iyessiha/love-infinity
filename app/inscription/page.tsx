@@ -18,6 +18,7 @@ import {
   type Brouillon,
 } from '@/lib/funnel';
 import './funnel.css';
+import { ConnexionGoogle } from '@/components/ConnexionGoogle';
 
 type Etape = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 /** Rang d'apparition d'un élément (carte de l'écran 7, liste des fonctions) : délai = rang × 70–120 ms. */
@@ -370,6 +371,9 @@ export default function Inscription() {
         <>
           <div className="fu-visuel fu-visuel-s"><img src="/illus/acces.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.9.t')}</h1>
+          {/* Google : compte créé sans formulaire ; le retour se fait par /auth/callback, puis /espace. */}
+          <ConnexionGoogle />
+          <p className="small" style={{ textAlign: 'center' }}>{t('c.or')}</p>
           <p className="fu-why">{t('fu.9.why')}</p>
           <p className="fu-recap"><span>{b.email}</span>
             <button type="button" className="fu-lien" onClick={() => maj({ etape: 8 })}>{t('fu.9.edit')}</button>
