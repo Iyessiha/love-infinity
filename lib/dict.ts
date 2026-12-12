@@ -218,7 +218,7 @@ export const D: Record<string, [string, string]> = {
   'fiche.reportBtn': ['Signaler et bloquer', 'Report and block'],
 
   // Likes reçus
-  'likes.title': ['Likes reçus', 'Likes received'],
+  'likes.title': ['Likes', 'Likes'],
   'likes.needActive': ['Ton profil doit être validé pour recevoir et voir des likes.', 'Your profile must be approved before you can receive and see likes.'],
   'likes.emptyT': ['Pas encore de like', 'No likes yet'],
   'likes.emptyP': ['Complète ton profil et ajoute des photos : les profils soignés reçoivent bien plus de likes.', 'Complete your profile and add photos: well-kept profiles get far more likes.'],

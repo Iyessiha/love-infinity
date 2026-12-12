@@ -50,11 +50,18 @@ export default async function Paiements() {
       </header>
 
       <div className="adm-tiles">
-        <div className="adm-tile good"><b>{nombre(s?.kpis.revenus)}</b><span>Montant brut encaissé (FCFA)</span></div>
+        <div className="adm-tile good"><b>{nombre(s?.kpis.revenus)}</b><span>Encaissé : abonnements + recharges (FCFA)</span></div>
         <div className="adm-tile"><b>{nombre(commissionEstimee(s?.kpis.revenus))}</b><span>Commission GeniusPay estimée ({TAUX_COMMISSION * 100} %)</span></div>
         <div className="adm-tile good"><b>{nombre(netEstime(s?.kpis.revenus))}</b><span>Net reçu estimé (FCFA)</span></div>
         <div className="adm-tile"><b>{nombre(netEstime(s?.kpis.revenus_30j))}</b><span>Net estimé des 30 derniers jours (FCFA)</span></div>
         <div className="adm-tile"><b>{nombre(s?.kpis.abonnes)}</b><span>Abonnés actifs</span></div>
+      </div>
+      <div className="adm-tiles">
+        <div className="adm-tile"><b>{nombre(s?.kpis.recharges_30j)}</b><span>Recharges du portefeuille encaissées, 30 jours (FCFA)</span></div>
+        <div className="adm-tile"><b>{nombre(s?.kpis.parts_plateforme_xof)}</b><span>Part plateforme sur les cadeaux (FCFA)</span></div>
+        <div className="adm-tile"><b>{nombre(s?.kpis.cadeaux_30j)}</b><span>Cadeaux envoyés, 30 jours</span></div>
+        <div className="adm-tile"><b>{nombre(s?.kpis.solde_membres_xof)}</b><span>Solde des portefeuilles membres (FCFA)</span></div>
+        <div className="adm-tile"><b>{nombre(s?.kpis.retraits_en_attente)}</b><span>Retraits en attente</span></div>
       </div>
 
       <div className="adm-grid">
@@ -73,9 +80,9 @@ export default async function Paiements() {
 
         <section className="adm-card" aria-labelledby="h-mois">
           <h2 id="h-mois">Revenus par mois</h2>
-          {!s || s.revenus_mois.length === 0 ? <p className="adm-empty">Aucun paiement encaissé pour l’instant.</p> : (
+          {!s || s.revenus_mois.length === 0 ? <p className="adm-empty">Aucun encaissement (abonnement ou recharge) pour l’instant.</p> : (
             <div className="adm-table-wrap"><table>
-              <thead><tr><th>Mois</th><th className="num">Paiements</th><th className="num">Brut</th><th className="num">Net estimé</th></tr></thead>
+              <thead><tr><th>Mois</th><th className="num">Transactions</th><th className="num">Brut</th><th className="num">Net estimé</th></tr></thead>
               <tbody>{s.revenus_mois.map((v) => <tr key={v.mois}><td>{v.mois}</td><td className="num">{nombre(v.n)}</td><td className="num">{fcfa(v.xof)}</td><td className="num">{fcfa(netEstime(v.xof))}</td></tr>)}</tbody>
             </table></div>
           )}
