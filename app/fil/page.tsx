@@ -6,6 +6,7 @@ import { urlsPhotos } from '@/lib/photos';
 import { MemberNav } from '@/components/MemberNav';
 import { Fil, type ItemFil, type Annonce } from '@/components/Fil';
 import '@/app/membre.css';
+import { codeParrainDe } from '@/lib/parrainage';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,17 +29,17 @@ export default async function PageFil({ searchParams }: { searchParams: Promise<
   const adm = supabaseAdmin();
   const [groupes, { data: moi }, premium, { data: portefeuille }] = await Promise.all([
     chargerStories(supabase),
-    supabase.from('profiles').select('pays,verification_level').eq('id', user.id).maybeSingle(),
+    supabase.from('profiles').select('pays,ville,verification_level').eq('id', user.id).maybeSingle(),
     adm.rpc('est_premium', { p_user: user.id }),
     // Solde (RLS propriétaire) rappelé dans le sélecteur de cadeaux ; absent tant qu'aucun mouvement.
     supabase.from('portefeuilles').select('solde_xof').eq('user_id', user.id).maybeSingle(),
   ]);
   const ids = groupes.map((g) => g.user_id);
-  type AuteurRow = { id: string; verification_level: number; ville: string | null; pays: string | null; birth_date: string | null };
+  type AuteurRow = { id: string; verification_level: number; ville: string | null; pays: string | null; birth_date: string | null; created_at: string };
   type PhotoRow = { user_id: string; path: string; position: number };
 
   const [{ data: auteurs }, { data: photosAuteurs }, { data: pubs }] = await Promise.all([
-    ids.length ? adm.from('profiles').select('id,verification_level,ville,pays,birth_date').in('id', ids) : Promise.resolve({ data: [] as AuteurRow[] }),
+    ids.length ? adm.from('profiles').select('id,verification_level,ville,pays,birth_date,created_at').in('id', ids) : Promise.resolve({ data: [] as AuteurRow[] }),
     ids.length ? adm.from('profile_photos').select('user_id,path,position').in('user_id', ids).order('position', { ascending: true }) : Promise.resolve({ data: [] as PhotoRow[] }),
     premium.data ? Promise.resolve({ data: [] }) : supabase.rpc('annonces_actives', { p_pays: moi?.pays ?? '' }),
   ]);
@@ -69,6 +70,8 @@ export default async function PageFil({ searchParams }: { searchParams: Promise<
         pays: m?.pays ?? null,
         age,
         avatar,
+        // Date d'inscription de l'auteur : sert à l'onglet « Nouveautés » (membres inscrits depuis moins de 14 jours).
+        inscrit_le: m?.created_at ?? null,
       }));
     })
     .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
@@ -103,7 +106,11 @@ export default async function PageFil({ searchParams }: { searchParams: Promise<
           debut={u && /^[0-9a-f-]{36}$/i.test(u) ? u : undefined}
           post={p && /^[0-9a-f-]{36}$/i.test(p) ? p : undefined}
           peutEcrire={(moi?.verification_level ?? 0) >= 2}
+          certifie={(moi?.verification_level ?? 0) >= 3}
           solde={portefeuille?.solde_xof ?? null}
+          codeParrain={codeParrainDe(user.id)}
+          maVille={moi?.ville ?? null}
+          monPays={moi?.pays ?? null}
         />
       </main>
       <MemberNav actif="decouvrir" />

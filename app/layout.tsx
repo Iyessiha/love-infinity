@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { InstallApp } from '@/components/InstallApp';
 import { SonsApp } from '@/components/SonsApp';
+import { CadeauxRecusApp } from '@/components/CadeauxRecusApp';
 import { PresenceApp } from '@/components/PresenceApp';
 import { GuideApp } from '@/components/GuideApp';
 import { LangRacine } from '@/components/I18n';
@@ -9,6 +10,7 @@ import { PaiementRetourApp } from '@/components/PaiementRetourApp';
 import { Pixels } from '@/components/Pixels';
 import { lirePixels } from '@/lib/pixels';
 import './globals.css';
+import './video-format.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://loveinfinity.app'),
@@ -41,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         {children}
         {/* Composants montés hors des pages : langue (cookie), devise des réglages, retour de paiement, présence, guide. */}
-        <LangRacine><DeviseApp /><PaiementRetourApp /><InstallApp /><SonsApp /><PresenceApp /><GuideApp /><Pixels config={pixels} /></LangRacine>
+        <LangRacine><DeviseApp /><PaiementRetourApp /><InstallApp /><SonsApp /><CadeauxRecusApp /><PresenceApp /><GuideApp /><Pixels config={pixels} /></LangRacine>
       </body>
     </html>
   );

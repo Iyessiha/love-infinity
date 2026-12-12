@@ -23,8 +23,9 @@ export async function GET(req: Request) {
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) return NextResponse.json({ ok: false }, { status: 401 });
 
   const admin = supabaseAdmin();
-  const { data: officiel } = await admin.from('profiles').select('id').eq('is_official', true).limit(1).maybeSingle();
+  const { data: officiel } = await admin.from('profiles').select('id, en_pause').eq('is_official', true).limit(1).maybeSingle();
   if (!officiel) return NextResponse.json({ ok: true, info: 'aucun_compte_officiel' });
+  if (officiel.en_pause) return NextResponse.json({ ok: true, info: 'publication_en_pause' });
   const userId = officiel.id as string;
 
   const aujourdhui = new Date();

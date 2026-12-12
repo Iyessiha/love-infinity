@@ -62,6 +62,13 @@ export const ENFANTS = [
   ['jen_veux', 'J’en veux'],
   ['jen_veux_pas', 'Je n’en veux pas'],
 ] as const;
+/** Combien d'enfants (demandé seulement quand « J'en ai ») : 1 à 3, puis « 4 et plus » (valeur 4). */
+export const ENFANTS_NB = [
+  ['1', '1'],
+  ['2', '2'],
+  ['3', '3'],
+  ['4', '4+'],
+] as const;
 export const INTERETS = ['Cuisine', 'Voyages', 'Musique', 'Sport', 'Cinéma', 'Lecture', 'Foi', 'Mode', 'Entrepreneuriat'] as const;
 export const RELIGIONS = ['Chrétienne', 'Musulmane', 'Autre', 'Je préfère ne pas dire'] as const;
 export const FREQ = ['Non', 'Parfois', 'Souvent'] as const;
@@ -69,6 +76,7 @@ export const FREQ = ['Non', 'Parfois', 'Souvent'] as const;
 export const Etape3 = z.object({
   intention: z.enum(CLE_INTENTIONS),
   enfants: z.enum(ENFANTS.map((i) => i[0]) as [string, ...string[]]),
+  enfants_nb: z.number().int().min(1).max(4).nullable().optional(),
   tabac: z.enum(FREQ),
   alcool: z.enum(FREQ),
   religion: z.enum(RELIGIONS).optional(),

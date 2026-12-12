@@ -1,6 +1,7 @@
 import { Logo } from '@/components/Logo';
 import Link from 'next/link';
 import { MemberNav } from '@/components/MemberNav';
+import { Tutoriel } from '@/components/Tutoriel';
 import { ChevronRight, MsgIcon, ShieldIcon } from '@/components/Icons';
 import { requireActif } from '@/lib/auth';
 import { InviteNotifs } from '@/components/InviteNotifs';
@@ -110,6 +111,7 @@ export default async function Matchs() {
         )}
       </main>
       <InviteNotifs />
+      <Tutoriel />
       <MemberNav actif="matchs" />
     </>
   );

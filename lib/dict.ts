@@ -9,6 +9,7 @@ export const D: Record<string, [string, string]> = {
   'c.save': ['Enregistrer', 'Save'],
   'c.optional': ['facultatif', 'optional'],
   'c.netErr': ['Connexion impossible. Réessaie.', 'Can’t connect. Try again.'],
+  'c.loading': ['Chargement…', 'Loading…'],
   'c.actionErr': ['Action impossible. Réessaie.', 'Couldn’t do that. Try again.'],
   'c.reportLimit': ['Limite de signalements atteinte pour aujourd’hui.', 'You’ve reached today’s report limit.'],
   'lang.label': ['Langue', 'Language'],
@@ -190,8 +191,28 @@ export const D: Record<string, [string, string]> = {
   'fiche.photos': ['Photos', 'Photos'],
   'fiche.trust': ['Confiance', 'Trust'],
   'fiche.notDone': [' · non fait', ' · not done'],
-  'fiche.since': ['Membre depuis {date}.', 'Member since {date}.'],
+  'fiche.since': ['Membre depuis {date}', 'Member since {date}'],
   'fiche.report': ['Signaler ou bloquer {name}', 'Report or block {name}'],
+  'fiche.smoke': ['Tabac', 'Smoking'],
+  'fiche.seePlans': ['Voir les abonnements', 'See plans'],
+  'fiche.postOpen': ['Ouvrir sur le Fil', 'Open on the feed'],
+  'fiche.alcohol': ['Alcool', 'Alcohol'],
+  'fiche.share': ['Partager ce profil', 'Share this profile'],
+  'fiche.more': ['…plus', 'More'],
+  'fiche.less': ['…moins', 'Less'],
+  'fiche.posts': ['Ses publications', 'Their posts'],
+  'fiche.postsHint': ['Toucher ouvre le Fil sur la publication.', 'Tap to open the feed on that post.'],
+  'fiche.block': ['Bloquer {name}', 'Block {name}'],
+  'fiche.blockConfirm': ['Bloquer {name} ? Cette personne ne pourra plus voir ton profil ni t’écrire.', 'Block {name}? They won’t be able to see your profile or message you.'],
+  'fiche.blockYes': ['Oui, bloquer', 'Yes, block'],
+  'fiche.blockNo': ['Annuler', 'Cancel'],
+  'fiche.blockErr': ['Le blocage n’a pas pu être enregistré.', 'Blocking failed.'],
+  'fiche.giftAria': ['Offrir un cadeau à {name}', 'Send {name} a gift'],
+  'fiche.likeSent': ['Like envoyé.', 'Like sent.'],
+  'fiche.likeSentAlready': ['Like déjà envoyé', 'Like already sent'],
+  'fiche.matchNow': ['C’est un match !', 'It’s a match!'],
+  'fiche.matchOpen': ['Ouvrir la conversation', 'Open the conversation'],
+  'fiche.giftSent': ['Cadeau envoyé 🎁 · {name} passe en avant.', 'Gift sent 🎁 · {name} is featured.'],
   'fiche.reason': ['Raison du signalement', 'Reason for report'],
   'fiche.pick': ['Choisir une raison', 'Choose a reason'],
   'fiche.reportBtn': ['Signaler et bloquer', 'Report and block'],
@@ -248,8 +269,17 @@ export const D: Record<string, [string, string]> = {
   // Mon profil
   'me.title': ['Mon profil', 'My profile'],
   'moi.tabsAria': ['Sections du profil', 'Profile sections'],
-  'moi.tabProfil': ['Mon profil', 'My profile'],
-  'moi.tabConfiance': ['Offre & Confiance', 'Plan & Trust'],
+  'moi.tabProfil': ['Profil', 'Profile'],
+  'moi.tabVisibilite': ['Visibilité', 'Visibility'],
+  'moi.tabGains': ['Parrainage', 'Referrals'],
+  'moi.quick': ['Actions du profil', 'Profile actions'],
+  'moi.secApp': ['L’application', 'The app'],
+  'moi.menu': ['Menu de l’application', 'App menu'],
+  'moi.gainsIntro': ['Fais connaître loveinfinity, c’est récompensé : le programme Ambassadeur (50 FCFA par inscription vérifiée + 5 % sur le premier abonnement de tes filleuls) et le parrainage (7 jours d’Essentiel offerts par ami validé).', 'Spread the word about loveinfinity and get rewarded: the Ambassador programme (50 FCFA per verified signup + 5 % on your referrals’ first subscription) and referrals (7 free Essential days per validated friend).'],
+  'me.gainsLink': ['{x} de cadeaux reçus, à retirer par Mobile Money.', '{x} from gifts received, withdrawable via Mobile Money.'],
+  'me.editShort': ['Modifier', 'Edit'],
+  'me.previewShort': ['Aperçu', 'Preview'],
+  'me.postsShort': ['Publications', 'Posts'],
   'ref.badge': ['Cercle de Confiance', 'Trusted Circle'],
   'ref.title': ['Invite tes amis, gagne 7 jours Essentiel', 'Invite friends, earn 7 days Essential'],
   'ref.sub': ['Pour chaque ami(e) qui valide son Selfie, vous recevez tous les deux 7 jours Essentiel offerts.', 'For every friend who verifies their Selfie, you both get 7 free days of Essential.'],
@@ -330,6 +360,7 @@ export const D: Record<string, [string, string]> = {
   'ed.langs': ['Langues parlées', 'Languages spoken'],
   'ed.looking': ['Je cherche', 'Looking for'],
   'ed.kids': ['Enfants', 'Children'],
+  'ed.kidsNb': ['Combien d’enfants ?', 'How many children?'],
   'ed.tobacco': ['Tabac', 'Smoking'],
   'ed.alcohol': ['Alcool', 'Alcohol'],
   'ed.religion': ['Religion', 'Religion'],
@@ -354,6 +385,10 @@ export const D: Record<string, [string, string]> = {
   'set.deleteGo': ['Supprimer définitivement', 'Delete permanently'],
   'set.deleting': ['Suppression…', 'Deleting…'],
   'set.deleteErr': ['La suppression a échoué. Réessaie ou écris-nous.', 'Deletion failed. Try again or write to us.'],
+  'set.deleteSolde': ['Il te reste {credits} FCFA de crédits et {gains} FCFA de gains.{attente} Ils ne sont pas versés automatiquement à la suppression du compte : retire-les avant, ou écris-nous sous 30 jours pour les récupérer.', 'You still have {credits} FCFA of credits and {gains} FCFA of earnings.{attente} They are not paid out automatically when the account is deleted: withdraw them first, or write to us within 30 days to get them back.'],
+  'set.deleteSoldeAttente': [' Un retrait de {x} FCFA est en cours.', ' A withdrawal of {x} FCFA is in progress.'],
+  'set.deleteSoldeLink': ['Voir mon portefeuille', 'See my wallet'],
+  'set.deleteSoldeMail': ['Écrire au support', 'Write to support'],
 
   // Connexion / inscription
   'auth.welcome': ['Content de te revoir', 'Welcome back'],
@@ -551,10 +586,6 @@ D['signe.sagittaire'] = ['Sagittaire', 'Sagittarius'];
 D['signe.capricorne'] = ['Capricorne', 'Capricorn'];
 D['signe.verseau'] = ['Verseau', 'Aquarius'];
 D['signe.poissons'] = ['Poissons', 'Pisces'];
-D['fiche.shareT'] = ['Partager', 'Share'];
-D['fiche.shareP'] = ['Tous les profils affichés sont vérifiés. Fais-le connaître à un ami.', 'Every profile shown is verified. Share it with a friend.'];
-D['fiche.recommend'] = ['Recommander à un ami', 'Recommend to a friend'];
-D['fiche.copyLink'] = ['Copier le lien', 'Copy link'];
 D['fiche.copied'] = ['Lien copié', 'Link copied'];
 D['fiche.shareText'] = ['Découvre loveinfinity, des rencontres avec des profils vérifiés.', 'Discover loveinfinity, dating with verified profiles.'];
 // Stories
@@ -1041,6 +1072,10 @@ D['up.essA'] = ['Vois qui t’a liké et like en retour pour matcher tout de sui
 D['up.essB'] = ['Boost chaque semaine : ton profil en tête de la découverte.', 'Weekly boost: your profile at the top of discovery.'];
 D['up.cta'] = ['Voir les offres', 'See plans'];
 D['up.later'] = ['Plus tard', 'Later'];
+D['up.revenir'] = ['Revenir demain', 'Come back tomorrow'];
+D['up.demain'] = ['Tes 5 likes gratuits reviennent demain.', 'Your 5 free likes come back tomorrow.'];
+D['up.fil'] = ['Publier sur le Fil', 'Post on the Feed'];
+D['up.filP'] = ['Gratuit : 3 posts actifs à la fois, visibles 7 jours. Sans toucher à tes likes.', 'Free: 3 active posts at a time, visible for 7 days. Your likes stay untouched.'];
 D['up.tip'] = ['Essentiel : likes illimités', 'Essential: unlimited likes'];
 
 D['tu.sStoriesT'] = ['Les stories', 'Stories'];
@@ -1061,8 +1096,13 @@ D['tu.sVipT'] = ['VIP', 'VIP'];
 D['tu.sVipP'] = ['Une sélection de profils très vérifiés. Avec Premium, tu ouvres leur fiche complète.', 'A selection of highly verified profiles. With Premium you open their full profile.'];
 D['tu.sMatchsT'] = ['Messages', 'Messages'];
 D['tu.sMatchsP'] = ['Tes matchs et tes conversations. Une pastille t’indique les messages non lus.', 'Your matches and conversations. A badge shows unread messages.'];
-D['tu.sMoiT'] = ['Moi', 'Me'];
-D['tu.sMoiP'] = ['Ton profil, ton abonnement et tes réglages. Complète ton profil pour recevoir plus de likes.', 'Your profile, subscription and settings. Complete your profile to get more likes.'];
+D['tu.sMoiT'] = ['Ton profil', 'Your profile'];
+D['tu.sMoiP'] = ['Ta photo principale, tes infos et tes badges. Un profil complet reçoit plus de likes. L’abonnement et les réglages sont dans Moi.', 'Your main photo, details and badges. A complete profile gets more likes. Subscription and settings are under Me.'];
+D['tu.sFilBasculeT'] = ['Le Fil', 'The Feed'];
+D['tu.sFilBasculeP'] = ['Découvrir, ce sont les cartes. Le Fil, ce sont les photos et vidéos des membres. Touche Fil pour l’ouvrir.', 'Discover is the cards. The Feed is members’ photos and videos. Tap Feed to open it.'];
+D['tu.sFilT'] = ['Ton Fil', 'Your feed'];
+D['tu.sFilP'] = ['Fais défiler les posts du haut vers le bas. Un geste pour aimer, un autre pour écrire.', 'Scroll posts top to bottom. One tap to like, one to write.'];
+D['tu.clic'] = ['Touche l’élément en surbrillance pour y aller.', 'Tap the highlighted item to go there.'];
 
 // Sorties (rendez-vous)
 D['so.btn'] = ['Proposer une sortie', 'Suggest an outing'];
@@ -1116,7 +1156,12 @@ D['tr.err'] = ['Traduction indisponible pour le moment.', 'Translation unavailab
 D['nav.feed'] = ['Fil', 'Feed'];
 D['fil.del'] = ['Supprimer (touche encore pour confirmer)', 'Delete (tap again to confirm)'];
 D['fil.post'] = ['Publier sur le Fil', 'Post to the feed'];
+D['fil.postShort'] = ['Publier', 'Post'];
 D['fil.postTitle'] = ['Publier sur le Fil', 'Post to the feed'];
+// Bouton « Partager » du Fil : lien d'invitation personnel + pitch de l'app (partage natif, sinon lien copié)
+D['fil.share'] = ['Partager', 'Share'];
+D['fil.shareText'] = ['Du vrai. Et ça rapporte. — Des profils vérifiés un par un, pas de faux comptes ; 80 % des cadeaux reçus vont sur ton portefeuille, retirables en Mobile Money. Rejoins-moi sur loveinfinity :', 'Real people. And it pays. — Profiles verified one by one, no fake accounts; 80 % of the gifts you receive land in your wallet, withdrawable via Mobile Money. Join me on loveinfinity:'];
+D['fil.shareCopied'] = ['Lien d’invitation copié : colle-le où tu veux.', 'Invite link copied: paste it anywhere.'];
 D['fil.postHint'] = ['Photo ou vidéo de 60 secondes max (au-delà, on publie les 60 premières), visible 7 jours sur le Fil (contrairement à une story de 24 h).', 'Photo or video up to 60 seconds (beyond that, the first 60 are posted), visible for 7 days on the feed (unlike a 24-hour story).'];
 D['fil.postFile'] = ['▣ Choisir une photo ou une vidéo', '▣ Choose a photo or video'];
 D['fil.postCaption'] = ['Légende (facultatif, 150 caractères)', 'Caption (optional, 150 characters)'];
@@ -1248,6 +1293,13 @@ D['likes.bannerNotes.n'] = ['Dont {n} personnes qui t’ont écrit un mot doux',
 D['likes.noFilter'] = ['Aucun like ne correspond à ce filtre pour l’instant.', 'No likes match this filter right now.'];
 D['likes.seeAll'] = ['Voir tous les likes', 'See all likes'];
 D['likes.matchBtn'] = ['Écrire maintenant', 'Message now'];
+D['likes.tabRecus'] = ['Reçus', 'Received'];
+D['likes.tabEnvoyes'] = ['Envoyés', 'Sent'];
+D['likes.sentSub'] = ['Les profils que tu as likés. Quand la personne like en retour, c’est un match.', 'Profiles you’ve liked. When they like you back, it’s a match.'];
+D['likes.sentMatch'] = ['Match', 'Match'];
+D['likes.sentWaiting'] = ['En attente', 'Pending'];
+D['likes.sentOn'] = ['Liké {d}', 'Liked {d}'];
+D['likes.sentEmptyP'] = ['Tu n’as encore liké personne. Découvre des profils pour faire le premier pas.', 'You haven’t liked anyone yet. Discover profiles to make the first move.'];
 
 D['msgs.sub'] = ['Tes affinités mutuelles et conversations privées.', 'Your mutual matches and private conversations.'];
 D['msgs.online'] = ['En ligne', 'Online'];
@@ -1360,8 +1412,6 @@ D['jeu.q.qualite'] = ['La qualité qui te touche le plus chez quelqu’un ?', 'T
 D['jeu.q.dimanche'] = ['Plutôt grasse matinée cocooning ou escapade improvisée ?', 'Cozy slow morning or spontaneous weekend trip?'];
 
 // ── Espace /moi en 2 onglets & Cercle de Confiance (Parrainage) ──
-D['moi.tabProfile'] = ['Mon profil', 'My profile'];
-D['moi.tabTrust'] = ['Offre & Confiance', 'Plan & Trust'];
 D['par.title'] = ['Cercle de Confiance · +7 jours offerts', 'Circle of Trust · +7 free days'];
 D['par.sub'] = ['Invite un(e) ami(e) célibataire sérieux(se) : dès que son selfie est vérifié, vous recevez chacun 7 jours d’Essentiel offerts.', 'Invite a serious single friend: as soon as their selfie is verified, you both get 7 free days of Essential.'];
 D['par.codeLabel'] = ['Ton code personnel', 'Your personal code'];
@@ -1392,6 +1442,7 @@ D['fil.commentPh'] = ['Écris un commentaire gentil…', 'Write a kind comment�
 D['fil.commentSent'] = ['Commentaire publié.', 'Comment posted.'];
 D['fil.commentErr'] = ['Commentaire impossible pour le moment.', 'Can’t post the comment right now.'];
 D['fil.commentDel'] = ['Supprimer ce commentaire', 'Delete this comment'];
+D['fil.shareTitle'] = ['Découvrez {name} sur Love Infinity', 'Check out {name} on Love Infinity'];
 D['fil.gift'] = ['Offrir un cadeau', 'Send a gift'];
 D['fil.giftTitle'] = ['Offrir un cadeau à {name}', 'Send {name} a gift'];
 D['fil.giftPh'] = ['Message (facultatif, 120 caractères max)', 'Message (optional, up to 120 characters)'];
@@ -1406,6 +1457,46 @@ D['fil.giftFrom'] = ['un cadeau de {name}', 'a gift from {name}'];
 D['fil.giftsN'] = ['cadeau', 'gift'];
 D['fil.giftsN.1'] = ['{n} cadeau', '{n} gift'];
 D['fil.giftsN.n'] = ['{n} cadeaux', '{n} gifts'];
+// Cadeau reçu en direct sur le Fil (Realtime) : grand effet sur la publication à l'écran, sinon toast.
+D['fil.giftReceivedToast'] = ['{name} t’a envoyé {gift} · +{x}', '{name} sent you {gift} · +{x}'];
+D['fil.giftReceivedLine'] = ['{name} t’a envoyé {gift}', '{name} sent you {gift}'];
+D['fil.giftReceivedFrom'] = ['de {name}', 'from {name}'];
+D['fil.walletNow'] = ['Tes gains : {x}', 'Your earnings: {x}'];
+D['fil.someone'] = ['Quelqu’un', 'Someone'];
+// Pastille « N nouvelles publications » en haut du Fil.
+D['fil.newPosts.1'] = ['1 nouvelle publication', '1 new post'];
+D['fiche.kidsN.1'] = ['1 enfant', '1 child'];
+D['fiche.kidsN.n'] = ['{n} enfants', '{n} children'];
+D['fil.newPosts.n'] = ['{n} nouvelles publications', '{n} new posts'];
+D['fil.see'] = ['Voir', 'See'];
+// Lot B : onglets du Fil, carte « Aujourd'hui » (sondage express, défi du jour, top de la semaine), Fil vide avec idées.
+D['fil.tabs'] = ['Tri du Fil', 'Feed order'];
+D['fil.tabPourtoi'] = ['Pour toi', 'For you'];
+D['fil.tabPres'] = ['Près de moi', 'Near me'];
+D['fil.tabNouveautes'] = ['Nouveautés', 'New faces'];
+D['fil.tabNouveautesHint'] = ['Membres inscrits depuis moins de 14 jours', 'Members who joined in the last 14 days'];
+D['fil.tabVidePres'] = ['Personne près de toi pour l’instant', 'No one near you yet'];
+D['fil.tabVidePresText'] = ['Dès qu’un membre de ta ville ou de ton pays publie, sa publication arrive ici.', 'As soon as a member from your town or country posts, it shows up here.'];
+D['fil.tabVideNouveautes'] = ['Aucun nouveau membre ces 14 jours', 'No new members in the last 14 days'];
+D['fil.tabVideNouveautesText'] = ['Les nouveaux inscrits apparaissent ici pendant deux semaines.', 'New members show up here for two weeks.'];
+D['fil.tabVideCta'] = ['Voir « Pour toi »', 'See “For you”'];
+D['fil.emptyIdeas'] = ['Idées pour te lancer', 'Ideas to get started'];
+D['fil.emptyIdeasHint'] = ['Touche une idée : la phrase est déjà commencée, tu n’as qu’à la finir.', 'Tap an idea — the sentence is started, just finish it.'];
+D['fil.auj'] = ['Aujourd’hui', 'Today'];
+D['fil.sondage'] = ['Sondage express', 'Quick poll'];
+D['fil.sondageHint'] = ['Un tap pour voter, puis tu vois les résultats.', 'One tap to vote, then you see the results.'];
+D['fil.sondageN.1'] = ['{n} réponse', '{n} answer'];
+D['fil.sondageN.n'] = ['{n} réponses', '{n} answers'];
+D['fil.defi'] = ['Défi du jour', 'Daily challenge'];
+D['fil.defiGo'] = ['Participer', 'Join in'];
+D['fil.defiHint'] = ['Réponds en une phrase : ça se publie sur ton profil.', 'Answer in one line — it posts to your profile.'];
+D['fil.top'] = ['Top de la semaine', 'Top of the week'];
+D['fil.topHint'] = ['Parmi les publications affichées : fleurs et cadeaux reçus.', 'Among the posts shown: flowers and gifts received.'];
+D['fil.topVide'] = ['Pas encore de fleur cette semaine.', 'No flowers yet this week.'];
+D['fil.seePost'] = ['Voir la publication de {name}', 'See {name}’s post'];
+// Réactions rapides sur la fleur (appui maintenu + glissé).
+D['fil.reactHint'] = ['Appuie sur la fleur et glisse vers un emoji', 'Press the flower and slide to an emoji'];
+D['fil.reactSlide'] = ['Glisse vers un emoji', 'Slide to an emoji'];
 D['fil.giftNoBalance'] = ['Solde insuffisant. Recharge ton portefeuille pour offrir un cadeau.', 'Not enough balance. Top up your wallet to send a gift.'];
 D['fil.giftNoBalance2'] = ['Solde insuffisant pour ce cadeau.', 'Not enough balance for this gift.'];
 D['fil.giftOk'] = ['Recharger', 'Top up'];
@@ -1463,11 +1554,30 @@ D['fil.tier.petit'] = ['Petites attentions', 'Little touches'];
 D['fil.tier.moyen'] = ['Beaux gestes', 'Lovely gestures'];
 D['fil.tier.grand'] = ['Grands gestes', 'Grand gestures'];
 D['fil.tier.xl'] = ['Exceptionnels', 'Exceptional'];
+D['fil.tier.prestige'] = ['Prestige', 'Prestige'];
+D['fil.tiers'] = ['Catégories de cadeaux', 'Gift categories'];
+D['fil.giftVerif'] = ['Les cadeaux Prestige sont réservés aux profils certifiés (pièce d’identité validée).', 'Prestige gifts are for verified profiles (ID checked).'];
+D['fil.giftLocked'] = ['Certifié requis', 'Verified only'];
+D['fil.giftVerifCta'] = ['Vérifier mon profil', 'Verify my profile'];
+D['fil.quotaReste.1'] = ['Sur 24 h : encore 1 cadeau · {x}', 'Over 24 h: 1 gift · {x} left'];
+D['fil.quotaReste.n'] = ['Sur 24 h : encore {n} cadeaux · {x}', 'Over 24 h: {n} gifts · {x} left'];
+D['fil.quotaNbFull'] = ['Limite atteinte : {n} cadeaux sur 24 h. Réessaie plus tard.', 'Limit reached: {n} gifts over 24 h. Try again later.'];
+D['fil.quotaXofFull'] = ['Plafond atteint : {x} sur 24 h. Réessaie plus tard.', 'Cap reached: {x} over 24 h. Try again later.'];
 
 // Portefeuille (cadeaux, recharges, retraits)
 D['me.wallet'] = ['Mon portefeuille', 'My wallet'];
 D['pw.title'] = ['Mon portefeuille', 'My wallet'];
 D['pw.balance'] = ['Solde disponible', 'Available balance'];
+D['pw.creditsShort'] = ['Crédits', 'Credits'];
+D['pw.gainsShort'] = ['Gains (cadeaux)', 'Earnings (gifts)'];
+D['pw.walletGains'] = ['Portefeuille Gains', 'Earnings wallet'];
+D['pw.creditsHint'] = ['Pour offrir des cadeaux', 'To send gifts'];
+D['pw.gainsHint'] = ['Cadeaux reçus (80 %) · retirable par Mobile Money', 'Gifts received (80 %) · withdrawable via Mobile Money'];
+D['pw.gainsHintPending'] = ['Retrait en cours : {x}', 'Withdrawal in progress: {x}'];
+D['pw.available'] = ['Disponibles', 'Available'];
+D['pw.underMin'] = ['Encore {x} et tu atteins le minimum de retrait ({min}).', '{x} more and you reach the withdrawal minimum ({min}).'];
+D['pw.afterCredits'] = ['Crédits : {x}', 'Credits: {x}'];
+D['pw.afterGains'] = ['Gains : {x}', 'Earnings: {x}'];
 D['pw.pending'] = ['En attente de retrait', 'Pending withdrawal'];
 D['pw.recharged'] = ['Total rechargé', 'Total topped up'];
 D['pw.received'] = ['Total reçu (cadeaux)', 'Total received (gifts)'];
@@ -1492,14 +1602,14 @@ D['pw.history'] = ['Historique', 'History'];
 D['pw.creditsT'] = ['Mes recharges', 'My top-ups'];
 D['pw.creditsP'] = ['L’argent que tu mets sur ton compte pour offrir des cadeaux.', 'The money you add to your account to send gifts.'];
 D['pw.gainsT'] = ['Mes gains', 'My earnings'];
-D['pw.gainsP'] = ['80 % de chaque cadeau reçu. Retirable par Mobile Money, une fois ton identité certifiée.', '80 % of every gift you receive. Withdrawable via Mobile Money once your identity is certified.'];
+D['pw.gainsP'] = ['80 % de chaque cadeau reçu arrive ici (jamais dans tes crédits). Retirable par Mobile Money, une fois ton identité certifiée.', '80 % of every gift you receive lands here (never in your credits). Withdrawable via Mobile Money once your identity is certified.'];
 D['pw.withdrawable'] = ['Retirable', 'Withdrawable'];
 D['pw.lastRecharges'] = ['Dernières recharges', 'Recent top-ups'];
 D['pw.lastRetraits'] = ['Derniers retraits', 'Recent withdrawals'];
 D['pw.none'] = ['Aucune pour l’instant.', 'None yet.'];
 D['pw.offer'] = ['Ce que tu peux offrir', 'What you can send'];
 D['pw.giftsReceived'] = ['Derniers cadeaux reçus', 'Latest gifts received'];
-D['pw.giftsReceivedEmpty'] = ['Dès qu’on t’envoie un cadeau, il apparaît ici — et 80 % de sa valeur arrive sur ton solde.', 'As soon as someone sends you a gift, it shows up here — and 80 % of its value lands in your balance.'];
+D['pw.giftsReceivedEmpty'] = ['Dès qu’on t’envoie un cadeau, il apparaît ici — et 80 % de sa valeur arrive sur ton portefeuille Gains.', 'As soon as someone sends you a gift, it shows up here — and 80 % of its value lands in your earnings wallet.'];
 D['pw.rs.pending'] = ['En cours', 'Pending'];
 D['pw.rs.paid'] = ['Crédité', 'Credited'];
 D['pw.rs.failed'] = ['Échoué', 'Failed'];
@@ -1512,10 +1622,10 @@ D['pw.f.retrait'] = ['Retraits', 'Withdrawals'];
 D['pw.ambT'] = ['Programme ambassadeur', 'Ambassador programme'];
 D['pw.ambDispo'] = ['{x} disponibles à retirer', '{x} available to withdraw'];
 D['pw.empty'] = ['Aucun mouvement pour l’instant.', 'No activity yet.'];
-D['pw.how'] = ['Comment ça marche : recharge ton portefeuille, offre des cadeaux 🌹 sur le Fil — le destinataire reçoit 80 % du montant — et retire tes gains une fois ton identité certifiée.', 'How it works: top up your wallet, send gifts 🌹 on the feed — the recipient gets 80% of the price — and withdraw your earnings once your identity is certified.'];
+D['pw.how'] = ['Comment ça marche : recharge ton portefeuille, offre des cadeaux 🌹 sur le Fil — le destinataire reçoit 80 % du montant sur son portefeuille Gains — et retire tes propres gains une fois ton identité certifiée. Les crédits ne se retirent pas.', 'How it works: top up your wallet, send gifts 🌹 on the feed — the recipient gets 80 % of the price on their earnings wallet — and withdraw your own earnings once your identity is certified. Credits cannot be withdrawn.'];
 D['pw.payOk'] = ['Paiement confirmé : ton solde est crédité (quelques secondes au plus).', 'Payment confirmed: your balance is credited (a few seconds at most).'];
 D['pw.payKo'] = ['Le paiement n’a pas abouti. Réessaie si tu le souhaites.', 'The payment did not go through. Try again if you wish.'];
-D['pw.err.solde_insuffisant'] = ['Solde insuffisant pour ce retrait.', 'Not enough balance for this withdrawal.'];
+D['pw.err.solde_insuffisant'] = ['Gains insuffisants pour ce retrait.', 'Not enough earnings for this withdrawal.'];
 D['pw.err.montant_minimum'] = ['Le montant est inférieur au minimum autorisé.', 'The amount is below the minimum.'];
 D['pw.err.verification_insuffisante'] = ['Identité non certifiée : niveau 3 requis pour retirer.', 'Identity not certified: level 3 is required to withdraw.'];
 D['pw.err.retrait_en_cours'] = ['Un retrait est déjà en attente.', 'A withdrawal is already pending.'];
@@ -1566,3 +1676,99 @@ D['chat.gift'] = ['Offrir un cadeau', 'Send a gift'];
 D['chat.giftExplain'] = ['Choisis un sticker : il apparaît dans votre conversation, avec ton mot si tu en écris un. {name} reçoit 80 % du montant, à retirer par Mobile Money. Un cadeau ne t’achète rien : la réponse reste libre.', 'Pick a sticker: it shows up in your conversation, with your note if you write one. {name} receives 80 % of the amount, withdrawable via Mobile Money. A gift buys you nothing: the reply stays free.'];
 D['chat.giftPh2'] = ['Pour te faire sourire 😊', 'To make you smile 😊'];
 D['chat.giftPh3'] = ['Une petite attention pour toi 🌸', 'A little something for you 🌸'];
+
+// ───────── Parcours d'inscription : une question à la fois (app/inscription) ─────────
+D['fu.step'] = ['Étape {n} sur 9', 'Step {n} of 9'];
+D['fu.start'] = ['Commencer', 'Start'];
+D['fu.next'] = ['Continuer', 'Continue'];
+D['fu.skip'] = ['Passer cette question', 'Skip this question'];
+D['fu.resume'] = ['On reprend où tu t’étais arrêté(e).', 'Picking up where you left off.'];
+D['fu.restart'] = ['Recommencer', 'Start over'];
+D['fu.ans'] = ['ans', 'years'];
+D['fu.1.t'] = ['Construisons ton profil, une question à la fois.', 'Let’s build your profile, one question at a time.'];
+D['fu.1.p'] = ['Neuf questions courtes, environ trois minutes.', 'Nine short questions, about three minutes.'];
+D['fu.1.r1'] = ['Une question par écran, rien d’autre', 'One question per screen, nothing else'];
+D['fu.1.r2'] = ['Tu peux t’arrêter et revenir : tes réponses restent sur cet appareil', 'You can stop and come back: your answers stay on this device'];
+D['fu.1.r3'] = ['Gratuit, et ton compte n’est créé qu’à la dernière étape', 'Free, and your account is only created at the very last step'];
+D['fu.2.t'] = ['Qu’est-ce que tu viens chercher ici ?', 'What are you looking for here?'];
+D['fu.2.why'] = ['Ton intention est affichée sur ton profil et sert aux filtres : elle évite les malentendus.', 'Your intention is shown on your profile and used in filters: it avoids misunderstandings.'];
+D['fu.2.relation_serieuse'] = ['Construire quelque chose de durable, sans se précipiter.', 'Build something lasting, without rushing.'];
+D['fu.2.mariage'] = ['Tu sais où tu vas : le mariage est ton but.', 'You know where you’re going: marriage is the goal.'];
+D['fu.2.amitie'] = ['Rencontrer des gens, élargir ton cercle.', 'Meet people, widen your circle.'];
+D['fu.2.decouverte'] = ['Pas d’objectif fixé : tu veux voir, discuter, rencontrer.', 'No set goal: you want to see, talk, meet.'];
+D['fu.3.t'] = ['Qu’est-ce qui compte le plus chez quelqu’un ?', 'What matters most to you in someone?'];
+D['fu.3.why'] = ['Trois choix maximum. Ils disent ce qui compte pour toi, à côté de ton intention.', 'Up to three choices. They say what matters to you, next to your intention.'];
+D['fu.3.n'] = ['{n} sur 3', '{n} of 3'];
+D['v.serieux'] = ['Du sérieux', 'Seriousness'];
+D['v.humour'] = ['De l’humour', 'Humour'];
+D['v.famille'] = ['La famille', 'Family'];
+D['v.foi'] = ['La foi', 'Faith'];
+D['v.voyages'] = ['Les voyages', 'Travel'];
+D['v.ambition'] = ['De l’ambition', 'Ambition'];
+D['v.douceur'] = ['De la douceur', 'Gentleness'];
+D['v.independance'] = ['L’indépendance', 'Independence'];
+D['fu.4.t'] = ['Où vis-tu ?', 'Where do you live?'];
+D['fu.4.why'] = ['Ta ville apparaît sur ton profil et sert aux recherches. Ton adresse exacte n’est jamais demandée.', 'Your city appears on your profile and is used in searches. Your exact address is never asked.'];
+D['fu.5.t'] = ['Toi, et la personne que tu veux rencontrer.', 'You, and the person you want to meet.'];
+D['fu.5.why'] = ['Pour ne te montrer que des personnes de l’âge et du genre qui t’intéressent. 18 ans minimum.', 'So we only show you people of the age and gender you’re interested in. 18 or older.'];
+D['fu.5.toi'] = ['Toi', 'You'];
+D['fu.5.age'] = ['Ton âge', 'Your age'];
+D['fu.5.seek'] = ['La personne que tu rencontres', 'The person you’re meeting'];
+D['fu.5.ageMin'] = ['Âge minimal', 'Minimum age'];
+D['fu.6.t'] = ['Ce qui te fait rire…', 'What makes you laugh…'];
+D['fu.6.why'] = ['Une phrase personnelle vaut mieux qu’une liste de centres d’intérêt : elle s’affiche sur ton profil.', 'A personal line beats a list of hobbies: it’s shown on your profile.'];
+D['fu.6.ph'] = ['Une situation, un film, un défaut…', 'A situation, a film, a flaw…'];
+D['fu.7.t'] = ['Voici ton profil.', 'Here’s your profile.'];
+D['fu.7.why'] = ['C’est ce que les membres verront en premier. Il manque ton prénom : c’est le seul nom affiché.', 'This is what members see first. Your first name is missing: it’s the only name shown.'];
+D['fu.7.prenom'] = ['Ton prénom', 'Your first name'];
+D['fu.7.photo'] = ['Photo à venir', 'Photo to come'];
+D['fu.7.suite'] = ['Voici ce qui t’attend une fois inscrit(e).', 'Here’s what awaits once you’re signed up.'];
+D['fu.7.illus'] = ['Aperçu illustratif', 'Illustrative preview'];
+D['fu.7.city'] = ['Des membres vérifiés de {ville} partagent ton intention.', 'Verified members in {ville} share your intention.'];
+D['fu.7.country'] = ['Des membres vérifiés en {pays} partagent ton intention.', 'Verified members in {pays} share your intention.'];
+D['fu.7.f1p'] = ['Des personnes près de chez toi, avec l’âge, la ville et l’intention que tu as choisis. Un like de chaque côté ouvre la conversation.', 'People near you, with the age, city and intention you chose. A like on both sides opens the conversation.'];
+D['fu.7.f2t'] = ['Des profils vérifiés une par une', 'Profiles verified one by one'];
+D['fu.7.f2p'] = ['Photos, vidéo selfie ou pièce d’identité : chaque profil est contrôlé par une personne de l’équipe.', 'Photos, a selfie video or an ID: every profile is checked by a person on our team.'];
+D['fu.7.f3t'] = ['Un fil, pour voir qui est la personne', 'A feed, to see who someone is'];
+D['fu.7.f3p'] = ['Des publications courtes : on découvre la personne avant de liker.', 'Short posts: you get to know the person before liking.'];
+D['fu.7.f4t'] = ['Un cadeau met en avant, il n’achète rien', 'A gift highlights, it buys nothing'];
+D['fu.7.f4p'] = ['Offrir un cadeau met un profil en avant pendant un temps. Il n’achète ni réponse, ni rencontre.', 'Sending a gift puts a profile forward for a while. It buys neither a reply nor a date.'];
+D['fu.7.lock'] = ['Ces fonctions s’ouvrent dès que ton profil est vérifié par l’équipe.', 'These open as soon as your profile is verified by the team.'];
+D['fu.8.t'] = ['Où t’envoyer la confirmation ?', 'Where should we send the confirmation?'];
+D['fu.8.why'] = ['Ton email sert à confirmer ton compte, puis à le retrouver. Il ne s’affiche jamais sur ton profil.', 'Your email confirms your account, then lets you get back to it. It’s never shown on your profile.'];
+D['fu.8.progress'] = ['Ta progression est gardée sur cet appareil : tu reprendras où tu t’es arrêté(e).', 'Your progress is kept on this device: you’ll pick up where you left off.'];
+D['fu.9.t'] = ['Dernière étape : ton accès.', 'Last step: your access.'];
+D['fu.9.why'] = ['Un mot de passe de 8 caractères minimum, avec une lettre et un chiffre.', 'A password of at least 8 characters, with a letter and a number.'];
+D['fu.9.show'] = ['Afficher le mot de passe', 'Show password'];
+D['fu.9.hide'] = ['Masquer le mot de passe', 'Hide password'];
+D['fu.9.have'] = ['Déjà inscrit(e) ?', 'Already signed up?'];
+D['fu.9.login'] = ['Se connecter', 'Log in'];
+
+// ───────── « Ouvre ta boîte mail » : vérification en temps réel (components/AttenteConfirmation) ─────────
+D['ce.wait'] = ['Dès que tu ouvres le lien, cette page avance toute seule.', 'As soon as you open the link, this page moves on by itself.'];
+D['ce.checking'] = ['On vérifie…', 'Checking…'];
+D['ce.checked'] = ['C’est confirmé. On ouvre ton espace…', 'Confirmed. Opening your space…'];
+D['ce.checkedManually'] = ['J’ai ouvert le lien', 'I opened the link'];
+D['ce.notYet'] = ['Pas encore confirmé. Si le lien s’est ouvert dans une autre application, reviens ici après.', 'Not confirmed yet. If the link opened in another app, come back here afterwards.'];
+
+// ───────── Tableau de bord d'accueil : la checklist (app/accueil) ─────────
+D['ac.t'] = ['Bienvenue, {p} !', 'Welcome, {p}!'];
+D['ac.t0'] = ['Bienvenue.', 'Welcome.'];
+D['ac.p'] = ['Quatre étapes pour être prêt(e). Aucune n’est longue, et tu peux revenir ici à tout moment.', 'Four steps to be ready. None is long, and you can come back here any time.'];
+D['ac.progress'] = ['{n} sur 4', '{n} of 4'];
+D['ac.1.t'] = ['Vérifie ton numéro', 'Verify your number'];
+D['ac.1.p'] = ['Un numéro ne peut servir qu’à un seul compte. Aucun SMS n’est envoyé, et il ne s’affiche jamais.', 'A number can only be used for one account. No SMS is sent, and it’s never shown.'];
+D['ac.2.t'] = ['Complète ton profil', 'Complete your profile'];
+D['ac.2.p'] = ['Tes réponses de l’inscription sont enregistrées. Ajoute ton nom (privé), ta situation et ta présentation.', 'Your sign-up answers are saved. Add your last name (private), your situation and your introduction.'];
+D['ac.3.t'] = ['Fais vérifier ton profil', 'Get your profile verified'];
+D['ac.3.p'] = ['Deux photos, puis une courte vidéo selfie : vérifiées par une personne de l’équipe. C’est ce qui rassure tout le monde ici.', 'Two photos, then a short selfie video: checked by a person on our team. It’s what reassures everyone here.'];
+D['ac.3.cours'] = ['Vérification en cours', 'Verification in progress'];
+D['ac.4.t'] = ['Envoyer ton premier like', 'Send your first like'];
+D['ac.4.p'] = ['Les profils vérifiés près de chez toi t’attendent.', 'Verified profiles near you are waiting.'];
+D['ac.done.t'] = ['Tu es prêt(e) !', 'You’re all set!'];
+D['ac.done.p'] = ['Ton profil est vérifié et ton premier like est envoyé. La suite se vit dans l’application.', 'Your profile is verified and your first like is sent. The rest happens in the app.'];
+D['ac.applied'] = ['Tes réponses de l’inscription ont été ajoutées à ton profil.', 'Your sign-up answers were added to your profile.'];
+D['ac.review'] = ['Revoir', 'Review'];
+D['fu.4.pick'] = ['Choisis ton pays', 'Choose your country'];
+D['fu.9.edit'] = ['Modifier', 'Change'];
+D['ac.after'] = ['Après la vérification', 'After verification'];

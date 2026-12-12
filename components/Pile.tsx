@@ -12,8 +12,9 @@ import { lieu, listePays, nomPays } from '@/lib/pays';
 import { LockIcon, CrownIcon, GiftIcon, HeartIcon, InfoIcon, MicIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, SparklesIcon, XIcon, SendIcon, UndoIcon, BoltIcon, BriefcaseIcon, CapIcon } from '@/components/Icons';
 import { SwitchFil } from '@/components/SwitchFil';
 import { FeuilleCadeau } from '@/components/FeuilleCadeau';
+import { CadeauPop, useCadeauPop } from '@/components/CadeauPop';
 import { FeuilleRecharge } from '@/components/FeuilleRecharge';
-import { chargerCatalogue, fixerSolde } from '@/lib/portefeuilleClient';
+import { catalogueEnMemoire, chargerCatalogue, fixerSolde } from '@/lib/portefeuilleClient';
 import { useT } from '@/components/I18n';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -28,7 +29,7 @@ export type Carte = {
   theme?: string; prompts?: { q: string; a: string }[]; premium?: boolean; birth_date?: string | null; presence_visible?: boolean;
   astro?: SigneAstro; en_ligne?: boolean; booste?: boolean; anniversaire?: boolean;
   style_vie?: string | null; premier_rdv?: string | null; musique?: string | null;
-  enfants?: string | null; religion?: string | null; lieux_favoris?: LieuFavori[];
+  enfants?: string | null; enfants_nb?: number | null; tabac?: string | null; alcool?: string | null; religion?: string | null; lieux_favoris?: LieuFavori[];
   origine_pays?: string | null; sejour_pays?: string | null; sejour_ville?: string | null; sejour_fin?: string | null;
   vocal_url?: string | null; vocal_ms?: number | null; vocal_question?: string | null;
 };
@@ -46,12 +47,14 @@ type Offrande = { cadeau: string; message: string };
 
 const SEUIL = 110;
 
-export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, premium, abonne, boost, coupDeCoeurId }: {
+export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = true, stories, premium, abonne, boost, coupDeCoeurId }: {
   cartes: Carte[];
   restants: number | null;
   moi: { prenom: string; photo: string | null } & MonProfilAffinite;
   filtres: Filtres;
   peutEcrire: boolean;
+  /** Profil certifié (niveau 3) : sinon les cadeaux Prestige sont verrouillés dans le sélecteur. */
+  certifie?: boolean;
   stories?: React.ReactNode;
   premium?: boolean;
   abonne?: boolean;
@@ -70,6 +73,9 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
   const [fiche, setFiche] = useState(false);
   const [ecrire, setEcrire] = useState(false);
   const [cadeauOuvert, setCadeauOuvert] = useState(false);
+  /** Vrai quand le dernier like + cadeau a déclenché un match : l'écran « C'est un match » prime sur l'effet du cadeau. */
+  const matchRecu = useRef(false);
+  const { pop: cadeauPop, jouerEnvoi } = useCadeauPop();
   const [recharge, setRecharge] = useState(false);
   const [brouillon, setBrouillon] = useState('');
   const [filtreOuvert, setFiltreOuvert] = useState(false);
@@ -150,7 +156,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
         }
         if (j.restants !== undefined) setReste(j.restants);
         if (typeof j.cadeau?.solde_xof === 'number') fixerSolde(j.cadeau.solde_xof);
-        if (j.match) setMatch({ c: carte, id: j.matchId ?? null });
+        if (j.match) { setMatch({ c: carte, id: j.matchId ?? null }); matchRecu.current = true; }
         return true;
       } catch {
         setErreur({ message: t('c.netErr') });
@@ -224,8 +230,13 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
     setEnvoi(false);
     setMode('');
     setDx(0);
-    await agir('like', undefined, { cadeau, message }, true);
+    matchRecu.current = false;
+    const ok = await agir('like', undefined, { cadeau, message }, true);
     offrandeEnCours.current = false;
+    // Une fois le serveur d'accord (jamais d'effet pour un cadeau refusé) : le grand effet d'envoi du Fil, avec
+    // l'animation signature des Prestige ; l'écran « C'est un match » prime s'il s'ouvre.
+    const offert = catalogueEnMemoire()?.find((x) => x.id === cadeau);
+    if (ok && offert && !matchRecu.current) jouerEnvoi(offert);
   }
 
   async function envoyerMessage(note: string) {
@@ -424,12 +435,14 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, stories, prem
           onSignale={() => { setFiche(false); setPhoto(0); setI((n) => n + 1); }}
         />
       )}
+      {cadeauPop && <CadeauPop pop={cadeauPop} />}
       {cadeauOuvert && (
         <FeuilleCadeau
           prenom={c.prenom}
           envoi={envoi}
           erreur={erreur?.message}
           sansBalance={erreur?.code === 'solde_insuffisant'}
+          verifie={certifie}
           onClose={() => { setCadeauOuvert(false); setErreur(undefined); }}
           onEnvoyer={offrir}
         />
@@ -635,8 +648,11 @@ function FeuilleLimite({ onClose }: { onClose: () => void }) {
         <div className="tuto-rond" aria-hidden="true"><HeartIcon size={32} /></div>
         <h2 id="up-t">{t('up.likesT')}</h2>
         <p className="tuto-intro">{t('up.likesP')}</p>
+        <p className="up-demain">{t('up.demain')}</p>
         <Link className="cta or" href="/abonnement?plan=essentiel#choix">{t('up.cta')}</Link>
-        <button type="button" className="up-later" onClick={onClose}>{t('up.later')}</button>
+        <Link className="cta ghost" href="/fil">{t('up.fil')}</Link>
+        <p className="up-demain">{t('up.filP')}</p>
+        <button type="button" className="cta ghost" onClick={onClose}>{t('up.revenir')}</button>
       </div>
     </div>
   );

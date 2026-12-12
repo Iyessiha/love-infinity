@@ -5,6 +5,7 @@ import { hmac } from '@/lib/hash';
 import { passwordOk } from '@/lib/password';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { supabaseServer } from '@/lib/supabase/server';
+import { SchemaReponsesFunnel } from '@/lib/funnelServeur';
 
 const Body = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
@@ -13,6 +14,8 @@ const Body = z.object({
   website: z.string().optional(), // piège à robots : doit rester vide
   startedAt: z.number(), // heure d'ouverture du formulaire (ms)
   captchaToken: z.string().optional(),
+  // Réponses du parcours d'inscription (facultatives, validées à part : un souci ici ne bloque jamais la création du compte).
+  reponses: z.unknown().optional(),
 });
 
 const MAX_PAR_HEURE = 5;
@@ -37,7 +40,8 @@ export async function POST(req: Request) {
   }
   const parsed = Body.safeParse(json);
   if (!parsed.success) return reponse(400, 'champs', t('err.signupFields'));
-  const { email, password, website, startedAt, captchaToken } = parsed.data;
+  const { email, password, website, startedAt, captchaToken, reponses: reponsesBrutes } = parsed.data;
+  const reponses = SchemaReponsesFunnel.safeParse(reponsesBrutes ?? {});
 
   // 1. Robots : champ piège rempli, ou formulaire envoyé trop vite
   if (website) {
@@ -73,7 +77,13 @@ export async function POST(req: Request) {
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${site}/auth/callback`, captchaToken },
+    // Les réponses du parcours suivent le compte (métadonnées) : elles sont reportées dans le profil après confirmation,
+    // quel que soit le navigateur ou l'appareil où le lien est ouvert.
+    options: {
+      emailRedirectTo: `${site}/auth/callback`,
+      captchaToken,
+      data: reponses.success && Object.keys(reponses.data).length > 0 ? { funnel: reponses.data } : undefined,
+    },
   });
 
   if (error) {

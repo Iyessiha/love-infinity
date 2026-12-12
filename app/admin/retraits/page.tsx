@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 import { dateHeure, dateCourte, fcfa, nombre, requireAdmin } from '@/lib/admin';
 import { nomMethode } from '@/lib/cadeaux';
+import { SITE } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +14,7 @@ const MESSAGES: Record<string, string> = {
   refuse: 'Retrait refusé : le montant a été recrédité sur le portefeuille du membre.',
   motif: 'Un motif est obligatoire pour refuser un retrait.',
   erreur: 'Action impossible (déjà traité ou erreur). Recharge la page.',
+  rembourse: 'Remboursement noté.',
 };
 
 /** Valide (fonds déjà débités à la demande) ou refuse (recrédite le membre). La règle métier est dans decider_retrait(). */
@@ -29,15 +32,30 @@ async function decider(formData: FormData) {
   redirect(`/admin/retraits?m=${valide ? 'valide' : 'refuse'}`);
 }
 
+/** Le membre a été remboursé (hors application) : on note la date pour ne pas le payer deux fois. */
+async function marquerRembourse(formData: FormData) {
+  'use server';
+  await requireAdmin();
+  const id = String(formData.get('id'));
+  const { error } = await supabaseAdmin().from('comptes_supprimes').update({ rembourse_le: new Date().toISOString() }).eq('user_id', id).is('rembourse_le', null);
+  if (error) redirect('/admin/retraits?m=erreur');
+  revalidatePath('/admin/retraits');
+  redirect('/admin/retraits?m=rembourse');
+}
+
+type CompteSupprime = { user_id: string; telephone: string | null; email: string | null; solde_xof: number; gains_xof: number; en_attente_xof: number; rembourse_le: string | null; cree_le: string };
+
 type Retrait = { id: string; user_id: string; montant_xof: number; methode: string; coordonnees: string; statut: 'en_attente' | 'valide' | 'refuse'; echeance_le: string; traite_le: string | null; motif_refus: string | null; cree_le: string };
 
 export default async function RetraitsAdmin({ searchParams }: { searchParams: Promise<{ m?: string; id?: string }> }) {
   const { m, id } = await searchParams;
   await requireAdmin();
   const supabase = await supabaseServer();
-  const [{ data: enAttente }, { data: traites }] = await Promise.all([
+  const [{ data: enAttente }, { data: traites }, { data: supprimes }] = await Promise.all([
     supabase.from('retraits').select('*').eq('statut', 'en_attente').order('cree_le'),
     supabase.from('retraits').select('*').neq('statut', 'en_attente').order('traite_le', { ascending: false, nullsFirst: true }).limit(40),
+    // Comptes supprimés avec un solde (crédits, gains, retrait en cours) : à rembourser sur demande du membre.
+    supabaseAdmin().from('comptes_supprimes').select('*').order('cree_le', { ascending: false }).limit(60),
   ]);
   const liste = [...(enAttente ?? []), ...(traites ?? [])] as Retrait[];
   const ids = [...new Set(liste.map((r) => r.user_id))];
@@ -100,6 +118,33 @@ export default async function RetraitsAdmin({ searchParams }: { searchParams: Pr
           </table></div>
         </section>
       )}
+
+      <section className="adm-card" style={{ marginTop: 18 }}>
+        <div className="adm-card-head"><h2 style={{ margin: 0, fontSize: 18 }}>Comptes supprimés avec un solde</h2><div className="adm-sp" /><span className="muted">remboursement sur demande, 30 jours</span></div>
+        {(supprimes ?? []).length === 0
+          ? <p className="adm-empty">Aucun compte supprimé avec un solde.</p>
+          : (
+            <div className="adm-table-wrap"><table>
+              <thead><tr><th>Supprimé le</th><th>Contact</th><th className="num">Crédits</th><th className="num">Gains</th><th className="num">Retrait en cours</th><th>Remboursé</th><th /></tr></thead>
+              <tbody>{(supprimes ?? []).map((c) => (
+                <tr key={c.user_id} className={c.rembourse_le ? 'muted' : undefined}>
+                  <td>{dateCourte(c.cree_le)}</td>
+                  <td>{c.telephone ?? '—'}{c.telephone && c.email ? ' · ' : ''}{c.email ?? ''}</td>
+                  <td className="num">{fcfa(c.solde_xof)}</td>
+                  <td className="num">{fcfa(c.gains_xof)}</td>
+                  <td className="num">{c.en_attente_xof > 0 ? fcfa(c.en_attente_xof) : '—'}</td>
+                  <td>{c.rembourse_le ? dateHeure(c.rembourse_le) : <span className="adm-pill">À rembourser</span>}</td>
+                  <td>{!c.rembourse_le && (
+                    <form action={marquerRembourse}><input type="hidden" name="id" value={c.user_id} /><button className="adm-btn" type="submit">Marquer remboursé</button></form>
+                  )}</td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+          )}
+        <p className="muted" style={{ fontSize: 13, margin: '10px 0 0' }}>
+          Le membre écrit à {SITE.contact} ; vérifie le numéro ou l'email, rembourse par Mobile Money (ou USDT), puis marque la ligne. Registre conservé 13 mois.
+        </p>
+      </section>
     </>
   );
 }

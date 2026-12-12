@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { GiftIcon, WalletIcon, XIcon } from '@/components/Icons';
 import { SelecteurCadeau } from '@/components/SelecteurCadeau';
+import { QuotaCadeau } from '@/components/QuotaCadeau';
 import { FeuilleRecharge } from '@/components/FeuilleRecharge';
 import { useMontant } from '@/components/Devise';
 import { useT } from '@/components/I18n';
@@ -17,10 +18,12 @@ import type { CadeauCatalogue } from '@/lib/cadeaux';
  * Solde insuffisant : le bouton devient « Recharger » et ouvre la feuille de recharge sur place (aucun envoi refusé).
  * Si l'envoi est malgré tout refusé, rien n'est envoyé et la feuille reste ouverte (l'erreur s'affiche).
  */
-export function FeuilleCadeau({ prenom, envoi, erreur, sansBalance = false, onClose, onEnvoyer, contexte = 'like' }: {
+export function FeuilleCadeau({ prenom, envoi, erreur, sansBalance = false, onClose, onEnvoyer, contexte = 'like', verifie = true }: {
   prenom: string;
   envoi: boolean;
   erreur?: string;
+  /** Profil certifié (pièce d'identité validée) : sinon les cadeaux Prestige sont verrouillés dans la grille. */
+  verifie?: boolean;
   /** L'envoi a été refusé pour solde insuffisant (code serveur) : la recharge est proposée dans l'alerte. */
   sansBalance?: boolean;
   onClose: () => void;
@@ -57,18 +60,18 @@ export function FeuilleCadeau({ prenom, envoi, erreur, sansBalance = false, onCl
   return (
     <>
       <div className="fil-feuille" role="dialog" aria-modal="true" aria-label={t(cleTitre, { name: prenom })} onClick={onClose}>
-        <div className="fil-feuille-in" onClick={(ev) => ev.stopPropagation()}>
+        <div className="fil-feuille-in fil-feuille-cadeau" onClick={(ev) => ev.stopPropagation()}>
           <div className="fil-comp-tete">
             <h2>{t(cleTitre, { name: prenom })}</h2>
             <button type="button" className="fil-comp-x" aria-label={t('fil.cancel')} onClick={onClose}><XIcon size={18} /></button>
           </div>
-          <p>{t(cleExplain, { name: prenom })}</p>
-          <SelecteurCadeau catalogue={catalogue} choisi={choisi} onChoisir={setChoisi} />
+          <p className="fil-cadeau-explain">{t(cleExplain, { name: prenom })}</p>
+          <SelecteurCadeau catalogue={catalogue} choisi={choisi} onChoisir={setChoisi} verifie={verifie} />
           <div className="fil-champ-wrap">
             <textarea
               value={message}
               maxLength={120}
-              rows={2}
+              rows={1}
               placeholder={t('fil.giftPh')}
               aria-label={t('fil.giftPh')}
               onChange={(ev) => setMessage(ev.target.value)}
@@ -93,7 +96,8 @@ export function FeuilleCadeau({ prenom, envoi, erreur, sansBalance = false, onCl
               {soldeCourt && <><br />{t('rc.short', { x: montant(manque) })}</>}
             </p>
           )}
-          {contexte === 'like' && <p>{t('pile.giftNote', { name: prenom })}</p>}
+          <QuotaCadeau />
+          {contexte === 'like' && <p className="fil-cadeau-explain">{t('pile.giftNote', { name: prenom })}</p>}
           <div className="fil-comp-actions">
             <button type="button" className="annule" onClick={onClose}>{t('fil.cancel')}</button>
             {soldeCourt

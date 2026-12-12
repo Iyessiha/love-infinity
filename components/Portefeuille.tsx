@@ -6,8 +6,8 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { useT } from '@/components/I18n';
 import { useMontant } from '@/components/Devise';
 import { ArrowDownIcon, ArrowUpIcon, Check, ChevronRight, GiftIcon, MegaphoneIcon, PlusIcon, ShieldIcon, WalletIcon } from '@/components/Icons';
-import { AIDE_METHODE, MONTANTS_RECHARGE, formatXof, methodesPour, nomMethode, type CadeauCatalogue, type MethodeRetrait } from '@/lib/cadeaux';
-import { chargerCatalogue, fixerSolde } from '@/lib/portefeuilleClient';
+import { AIDE_METHODE, MONTANTS_RECHARGE, PRESTIGE_MIN, formatXof, methodesPour, nomMethode, type CadeauCatalogue, type MethodeRetrait } from '@/lib/cadeaux';
+import { chargerCatalogue, fixerGains, fixerSolde } from '@/lib/portefeuilleClient';
 import { VignetteCadeau, bloquerClicDroit } from '@/components/CadeauProtege';
 
 export type ParamsPortefeuille = { retrait_min_xof: number; retrait_delai_jours: number; retrait_niveau: number };
@@ -19,18 +19,23 @@ export type AmbassadeurResume = { statut: 'en_attente' | 'actif' | 'refuse' | 's
 
 type Filtre = 'tout' | 'recharge' | 'cadeau' | 'retrait';
 const CATEGORIE: Record<string, Filtre> = { recharge: 'recharge', cadeau_envoye: 'cadeau', cadeau_recu: 'cadeau', cadeau_rembourse: 'cadeau', cadeau_repris: 'cadeau', part_plateforme: 'cadeau', retrait_demande: 'retrait', retrait_annule: 'retrait', retrait_valide: 'retrait' };
+// Mouvements qui touchent le portefeuille GAINS (les autres touchent les crédits) : sert à libeller le solde d'après.
+const SUR_GAINS = new Set(['cadeau_recu', 'cadeau_repris', 'retrait_demande', 'retrait_annule', 'retrait_valide']);
 
 /**
- * Portefeuille, en deux compartiments bien séparés :
- *  • **Mes recharges** — l'argent que le membre met sur son compte (crédits) pour offrir des cadeaux ; bouton « Recharger mes crédits » (GeniusPay), puis un aperçu du catalogue (ce que les crédits permettent d'offrir).
- *  • **Mes gains** — l'argent qu'il a gagné (80 % des cadeaux reçus), retirable par Mobile Money une fois l'identité certifiée ; aperçu des derniers cadeaux reçus, retraits en cours et passés.
+ * Deux portefeuilles, deux usages :
+ *  • **Portefeuille (crédits)** — `solde` : l'argent que le membre met sur son compte (GeniusPay) pour offrir des cadeaux. Non retirable.
+ *  • **Portefeuille Gains** — `gains` : 80 % des cadeaux reçus, retirable par Mobile Money une fois l'identité certifiée. Non dépensable.
+ * En haut, les deux soldes côte à côte ; puis deux compartiments : **Mes recharges** (montants rapides, bouton « Recharger mes crédits », aperçu du catalogue,
+ * dernières recharges) et **Mes gains** (retrait, verrou certification, retrait en cours, résumé ambassadeur, derniers cadeaux reçus, derniers retraits) ;
+ * enfin l'historique complet, filtrable, où le solde d'après est celui du portefeuille concerné (crédits ou gains).
  * Les visuels de cadeaux (aperçus comme historique) sont affichés via <VignetteCadeau> : clic droit, glisser-déposer et appui long bloqués.
- * Puis l'historique complet, filtrable. Montants affichés dans la devise des réglages ; les montants payés (recharge, retrait) restent en FCFA.
+ * Montants affichés dans la devise des réglages ; les montants payés (recharge, retrait) restent en FCFA.
  */
 export function Portefeuille({
-  solde, enAttente, totalRecharge, totalRecu, niveau, pays, params, retraits, mouvements, recharges, ambassadeur, paiement,
+  solde, gains, enAttente, totalRecharge, totalRecu, niveau, pays, params, retraits, mouvements, recharges, ambassadeur, paiement,
 }: {
-  solde: number; enAttente: number; totalRecharge: number; totalRecu: number; niveau: number; pays: string | null;
+  solde: number; gains: number; enAttente: number; totalRecharge: number; totalRecu: number; niveau: number; pays: string | null;
   params: ParamsPortefeuille; retraits: RetraitRow[]; mouvements: MouvementRow[]; recharges: RechargeRow[]; ambassadeur: AmbassadeurResume; paiement?: string;
 }) {
   const t = useT();
@@ -59,8 +64,9 @@ export function Portefeuille({
   const certifie = niveau >= params.retrait_niveau;
   const formulaireRetrait = retraitOuvert || Boolean(errRetrait) || okRetrait;
 
-  // Le solde affiché partout ailleurs (feuilles cadeau, Fil, conversations) suit la page portefeuille.
-  useEffect(() => { fixerSolde(solde); }, [solde]);
+  // Les montants affichés partout ailleurs (feuilles cadeau, Fil, conversations) suivent la page portefeuille.
+  useEffect(() => { fixerSolde(solde); fixerGains(gains); }, [solde, gains]);
+  const sousMinimum = gains < params.retrait_min_xof;
 
   // Retour de GeniusPay : on rafraîchit le solde peu après (le webhook crédite avant le retour, en général).
   useEffect(() => {
@@ -100,7 +106,7 @@ export function Portefeuille({
   const date = (d: string) => t.date(d, { day: 'numeric', month: 'short', year: 'numeric' });
   const heure = (d: string) => t.date(d, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const historique = useMemo(() => (filtre === 'tout' ? mouvements : mouvements.filter((m) => CATEGORIE[m.type] === filtre)), [filtre, mouvements]);
-  // Derniers cadeaux reçus (80 % de leur valeur est arrivée sur le solde) : l'aperçu du compartiment « gains ».
+  // Derniers cadeaux reçus (80 % de leur valeur est arrivée sur le portefeuille Gains) : l'aperçu du compartiment « gains ».
   const cadeauxRecus = useMemo(() => mouvements.filter((m) => m.type === 'cadeau_recu').slice(0, 12), [mouvements]);
   const nomDuCadeau = (icone: string | null | undefined) => catalogue.find((c) => c.icone === icone)?.nom;
   const nbPar = (f: Filtre) => (f === 'tout' ? mouvements.length : mouvements.filter((m) => CATEGORIE[m.type] === f).length);
@@ -111,14 +117,20 @@ export function Portefeuille({
       {paiement === 'ok' && <div className="pw-ok pw-alerte" role="status"><Check size={16} /> {t('pw.payOk')}</div>}
       {paiement === 'echec' && <div className="alert pw-alerte" role="alert">{t('pw.payKo')}</div>}
 
-      {/* Solde : la seule carte colorée de la page — ce que le membre peut dépenser ou retirer. */}
-      <section className="pw-solde" aria-label={t('pw.balance')}>
-        <span className="pw-solde-l"><WalletIcon size={18} /> {t('pw.balance')}</span>
-        <b>{xof(solde)}</b>
-        <div className="pw-stats">
-          <div><small>{t('pw.pending')}</small><span>{xof(enAttente)}</span></div>
-          <div><small>{t('pw.recharged')}</small><span>{xof(totalRecharge)}</span></div>
-          <div><small>{t('pw.received')}</small><span>{xof(totalRecu)}</span></div>
+      {/* Les deux portefeuilles, côte à côte : crédits (pour offrir) · gains (pour retirer). La seule carte colorée de la page. */}
+      <section className="pw-solde" aria-label={t('pw.title')}>
+        <span className="pw-solde-l"><WalletIcon size={18} /> {t('pw.title')}</span>
+        <div className="pw-soldes">
+          <div>
+            <small>{t('pw.creditsShort')}</small>
+            <b>{xof(solde)}</b>
+            <span>{t('pw.creditsHint')} · {t('pw.recharged')} {xof(totalRecharge)}</span>
+          </div>
+          <div>
+            <small><GiftIcon size={13} /> {t('pw.walletGains')}</small>
+            <b>{xof(gains)}</b>
+            <span>{enAttente > 0 ? t('pw.gainsHintPending', { x: xof(enAttente) }) : t('pw.gainsHint')}</span>
+          </div>
         </div>
       </section>
 
@@ -129,7 +141,10 @@ export function Portefeuille({
             <span className="pw-comp-ico" aria-hidden="true"><PlusIcon size={20} /></span>
             <div><h2 id="pw-cred">{t('pw.creditsT')}</h2><p>{t('pw.creditsP')}</p></div>
           </header>
-          <div className="pw-kpi"><small>{t('pw.recharged')}</small><b>{xof(totalRecharge)}</b></div>
+          <div className="pw-kpi deux credits">
+            <div><small>{t('pw.available')}</small><b>{xof(solde)}</b></div>
+            <div><small>{t('pw.recharged')}</small><b>{xof(totalRecharge)}</b></div>
+          </div>
           <div className="pw-montants" role="radiogroup" aria-label={t('pw.amount')}>
             {MONTANTS_RECHARGE.map((m) => (
               <button key={m} type="button" role="radio" aria-checked={choix === m} className={`pw-montant${choix === m ? ' on' : ''}`} onClick={() => setChoix(m)}>
@@ -148,7 +163,7 @@ export function Portefeuille({
             : (
               <div className="pw-cadeaux" role="list" aria-label={t('pw.offer')} onContextMenu={bloquerClicDroit}>
                 {catalogue.map((c) => (
-                  <div key={c.id} className="pw-cadeau" role="listitem" aria-label={`${c.nom} · ${formatXof(c.prix_xof)} FCFA`} title={c.nom}>
+                  <div key={c.id} className={`pw-cadeau${c.prix_xof >= PRESTIGE_MIN ? ' prestige' : ''}`} role="listitem" aria-label={`${c.nom} · ${formatXof(c.prix_xof)} FCFA`} title={c.nom}>
                     <VignetteCadeau code={c.icone} px={48} />
                     <small>{formatXof(c.prix_xof)}</small>
                   </div>
@@ -178,8 +193,8 @@ export function Portefeuille({
             <div><h2 id="pw-gains">{t('pw.gainsT')}</h2><p>{t('pw.gainsP')}</p></div>
           </header>
           <div className="pw-kpi deux">
+            <div><small>{t('pw.withdrawable')}</small><b>{xof(gains)}</b></div>
             <div><small>{t('pw.received')}</small><b>{xof(totalRecu)}</b></div>
-            <div><small>{t('pw.withdrawable')}</small><b>{xof(solde)}</b></div>
           </div>
 
           {enCours ? (
@@ -196,7 +211,7 @@ export function Portefeuille({
             <form className="col pw-form" onSubmit={(e) => { e.preventDefault(); void retirer(); }}>
               <label className="pw-champ">
                 <span>{t('pw.amount')} · FCFA</span>
-                <input type="number" inputMode="numeric" min={params.retrait_min_xof} max={solde} step={1} value={montant} onChange={(e) => setMontant(e.target.value)} placeholder={String(params.retrait_min_xof)} required />
+                <input type="number" inputMode="numeric" min={params.retrait_min_xof} max={gains} step={1} value={montant} onChange={(e) => setMontant(e.target.value)} placeholder={String(params.retrait_min_xof)} required />
               </label>
               <label className="pw-champ">
                 <span>{t('pw.method')}</span>
@@ -210,18 +225,18 @@ export function Portefeuille({
               </label>
               {errRetrait && <div className="alert" role="alert">{errRetrait}</div>}
               {okRetrait && <div className="pw-ok" role="status">{t('pw.asked', { d: params.retrait_delai_jours })}</div>}
-              <button type="submit" className="cta" disabled={retraitEnvoi || solde < params.retrait_min_xof}>
+              <button type="submit" className="cta" disabled={retraitEnvoi || sousMinimum}>
                 <ArrowUpIcon size={18} /> {retraitEnvoi ? t('pw.asking') : t('pw.ask')}
               </button>
-              {solde < params.retrait_min_xof && <p className="small">{t('pw.err.solde_insuffisant')}</p>}
+              {sousMinimum && <p className="small">{t('pw.underMin', { x: xof(params.retrait_min_xof - gains), min: xof(params.retrait_min_xof) })}</p>}
             </form>
           ) : (
             <>
-              <button type="button" className="cta ghost pw-cta-retirer" onClick={() => setRetraitOuvert(true)} disabled={solde < params.retrait_min_xof}>
+              <button type="button" className="cta ghost pw-cta-retirer" onClick={() => setRetraitOuvert(true)} disabled={sousMinimum}>
                 <ArrowUpIcon size={18} /> {t('pw.withdraw')}
               </button>
               <p className="small pw-regles">{t('pw.withdrawRules', { min: xof(params.retrait_min_xof), d: params.retrait_delai_jours })}</p>
-              {solde < params.retrait_min_xof && <p className="small">{t('pw.err.solde_insuffisant')}</p>}
+              {sousMinimum && <p className="small">{t('pw.underMin', { x: xof(params.retrait_min_xof - gains), min: xof(params.retrait_min_xof) })}</p>}
             </>
           )}
 
@@ -286,7 +301,7 @@ export function Portefeuille({
                   {m.icone && <VignetteCadeau code={m.icone} px={32} className="pw-hist-ico" />}
                   <span>
                     <b>{libelle(m)}</b>
-                    <small>{heure(m.cree_le)}{m.solde_apres_xof !== null ? ` · ${t('pw.balance')} ${xof(m.solde_apres_xof)}` : ''}</small>
+                    <small>{heure(m.cree_le)}{m.solde_apres_xof !== null ? ` · ${t(SUR_GAINS.has(m.type) ? 'pw.afterGains' : 'pw.afterCredits', { x: xof(m.solde_apres_xof) })}` : ''}</small>
                   </span>
                 </span>
                 <span className={`pw-montant-l ${m.montant_xof >= 0 ? 'pos' : 'neg'}`}>{m.montant_xof >= 0 ? '+' : '−'}{xof(Math.abs(m.montant_xof))}</span>

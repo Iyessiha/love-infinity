@@ -8,6 +8,7 @@ import '@/app/membre.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { prevenirChangement } from '@/lib/compteursNav';
 import { useT } from '@/components/I18n';
 import { AUTO } from '@/lib/auto';
 import { FicheProfil } from '@/components/FicheProfil';
@@ -15,8 +16,9 @@ import type { Carte } from '@/components/Pile';
 import { usePresenceEnLigne } from '@/components/PresenceApp';
 import { PhotoChat, Vocal, formatAudio, reduirePhoto } from '@/components/MediaChat';
 import { FeuilleCadeau } from '@/components/FeuilleCadeau';
+import { CadeauPop, useCadeauPop } from '@/components/CadeauPop';
 import { catalogueEnMemoire, chargerCatalogue, fixerSolde } from '@/lib/portefeuilleClient';
-import { iconeCadeau, imageCadeau } from '@/lib/cadeaux';
+import { iconeCadeau, imageCadeau, palierCadeau } from '@/lib/cadeaux';
 
 export type Msg = { id: string; sender_id: string; body: string; created_at: string; read_at: string | null; reply_to?: string | null; deleted_at?: string | null; edited_at?: string | null; media_path?: string | null; media_type?: 'audio' | 'image' | null; media_ms?: number | null; cadeau_id?: string | null; etat?: 'envoi' | 'echec' };
 type InfoCadeau = { code: string; nom: string };
@@ -49,6 +51,7 @@ export function Chat({
   depuis,
   premium,
   traduction,
+  certifie = true,
   profilAutre,
   commun,
 }: {
@@ -61,6 +64,8 @@ export function Chat({
   depuis: string;
   premium: boolean;
   traduction?: boolean;
+  /** Profil certifié (niveau 3) : sinon les cadeaux Prestige sont verrouillés dans le sélecteur. */
+  certifie?: boolean;
   profilAutre?: Carte;
   commun?: { interets?: string[]; langues?: string[] };
 }) {
@@ -83,6 +88,7 @@ export function Chat({
   // Cadeaux offerts dans la conversation : identifiant du message → sticker (code + nom) résolu auprès de `cadeaux`.
   const [cadeauxMsg, setCadeauxMsg] = useState<Record<string, InfoCadeau>>({});
   const [feuilleCadeau, setFeuilleCadeau] = useState(false);
+  const { pop: cadeauPop, jouerEnvoi } = useCadeauPop();
   const [cadeauEnvoi, setCadeauEnvoi] = useState(false);
   const [cadeauErr, setCadeauErr] = useState<string>();
   const [cadeauCode, setCadeauCode] = useState<string>();
@@ -173,6 +179,7 @@ export function Chat({
       void resoudreCadeaux(data as Msg[]);
     }
     await sb.rpc('marquer_lus', { p_match: matchId });
+    prevenirChangement(); // la pastille « Messages » de la barre du bas se met à jour tout de suite
   }, [sb, matchId, chargerReacs, resoudreCadeaux]);
 
   useEffect(() => {
@@ -278,6 +285,7 @@ export function Chat({
         destinataire_indisponible: t('e.gone'),
         compte_inactif: t('e.inactive'),
         verification_requise: t('e.verif'),
+        certification_requise: t('fil.giftVerif'),
       };
       retirer();
       setCadeauErr(traduit[code] ?? t('fil.giftErr')); setCadeauCode(code);
@@ -291,6 +299,10 @@ export function Chat({
     // La bulle réelle remplace la provisoire ; elle arrive aussi par Realtime (dédoublonnée par id).
     const { data: ligne } = r?.message_id ? await sb.from('messages').select(COLS).eq('id', r.message_id).maybeSingle() : { data: null };
     if (!ligne) { retirer(); return; }
+    // Dès 5 000 FCFA (palier « grand » et plus), le grand effet d'envoi du Fil joue par-dessus la conversation ;
+    // en dessous, la bulle-cadeau anime d'elle-même le sticker à l'arrivée.
+    const palier = info ? palierCadeau(info.prix_xof) : null;
+    if (info && (palier === 'grand' || palier === 'xl' || palier === 'prestige')) jouerEnvoi(info);
     const m = ligne as Msg;
     setMsgs((l) => { const sans = l.filter((x) => x.id !== tmp); return sans.some((x) => x.id === m.id) ? sans : [...sans, m]; });
     setCadeauxMsg((d) => { const n = { ...d }; delete n[tmp]; return n; });
@@ -676,7 +688,7 @@ export function Chat({
                           const info = cadeauxMsg[m.id];
                           const img = info ? imageCadeau(info.code, 192) : undefined;
                           return (
-                            <span className="chat-cadeau">
+                            <span className="chat-cadeau" data-cadeau={info?.code}>
                               {img ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img className="chat-cadeau-img" src={img} alt={info?.nom ?? ''} />
@@ -824,10 +836,12 @@ export function Chat({
         </form>
       )}
 
+      {cadeauPop && <CadeauPop pop={cadeauPop} />}
       {feuilleCadeau && (
         <FeuilleCadeau
           prenom={prenom}
           contexte="chat"
+          verifie={certifie}
           envoi={cadeauEnvoi}
           erreur={cadeauErr}
           sansBalance={cadeauCode === 'solde_insuffisant'}

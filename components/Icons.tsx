@@ -32,6 +32,7 @@ export function CrownIcon({ size = 16 }: { size?: number }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" /></svg>);
 }
 export const UndoIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>;
+export const LogoutIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>;
 export const BoltIcon = ({ size = 18 }: P) => <svg {...s} width={size} height={size}><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>;
 export const MicIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>;
 export const ImageIcon = ({ size = 22 }: P) => <svg {...s} width={size} height={size}><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-5 4 4 3-3 4 4" /></svg>;
@@ -58,6 +59,12 @@ export const GiftIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={s
 export const PlusIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 5v14M5 12h14" /></svg>;
 /** Flèche vers le haut : retrait (l'argent sort du portefeuille). */
 export const ArrowUpIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 19V5M5 12l7-7 7 7" /></svg>;
+/** Partager : une flèche sort d'un cadre (partage natif, iOS comme Android). */
+export const ShareIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>;
+/** Cigarette : tabac (fiche). */
+export const SmokeIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M3 15h13v4H3zM18 15v4M21 9c0-1.5-1-2.5-1-4M17 9c0-1.5-1-2.5-1-4" /></svg>;
+/** Verre à pied : alcool (fiche). */
+export const GlassIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M8 3h8l-.6 6a3.4 3.4 0 0 1-6.8 0zM12 12.5V21M8.5 21h7" /></svg>;
 /** Flèche vers le bas : argent qui entre (gain, recharge confirmée). */
 export const ArrowDownIcon = ({ size = 24 }: P) => <svg {...s} width={size} height={size}><path d="M12 5v14M5 12l7 7 7-7" /></svg>;
 /** Mégaphone : programme ambassadeur. */

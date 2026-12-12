@@ -1,42 +1,74 @@
 'use client';
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { useT } from '@/components/I18n';
 import { supabaseBrowser } from '@/lib/supabase/client';
 
-type Etape = { id: string; sel?: string; centre?: 'accueil' | 'securite' };
+type Etape = { id: string; page: string; sel?: string; centre?: 'accueil' | 'securite'; clic?: boolean };
 
+/** Le tour fait le tour de l'app, page par page. `clic` : l'élément mis en avant est un lien, on peut cliquer dessus. */
 const ETAPES: Etape[] = [
-  { id: 'accueil', centre: 'accueil' },
-  { id: 'Stories', sel: '.st-rail' },
-  { id: 'Filtres', sel: '.mb-top .mb-ico' },
-  { id: 'Boost', sel: '.bst-chip' },
-  { id: 'Carte', sel: '.dk-card' },
-  { id: 'Actions', sel: '.dk-actions' },
-  { id: 'Reste', sel: '.dk-reste' },
-  { id: 'Likes', sel: '.nav a[href="/likes"]' },
-  { id: 'Vip', sel: '.nav a[href="/vip"]' },
-  { id: 'Matchs', sel: '.nav a[href="/matchs"]' },
-  { id: 'Moi', sel: '.nav a[href="/moi"]' },
-  { id: 'securite', centre: 'securite' },
+  { id: 'accueil', page: '/decouvrir', centre: 'accueil' },
+  { id: 'Stories', page: '/decouvrir', sel: '.st-rail' },
+  { id: 'Filtres', page: '/decouvrir', sel: '.mb-top .mb-ico' },
+  { id: 'Boost', page: '/decouvrir', sel: '.bst-chip' },
+  { id: 'Carte', page: '/decouvrir', sel: '.dk-card' },
+  { id: 'Actions', page: '/decouvrir', sel: '.dk-actions' },
+  { id: 'Reste', page: '/decouvrir', sel: '.dk-reste' },
+  { id: 'Likes', page: '/likes', sel: '.nav a[href="/likes"]', clic: true },
+  { id: 'Vip', page: '/vip', sel: '.nav a[href="/vip"]', clic: true },
+  { id: 'Matchs', page: '/matchs', sel: '.nav a[href="/matchs"]', clic: true },
+  { id: 'Moi', page: '/moi', sel: '.moi-carte' },
+  { id: 'securite', page: '/moi', centre: 'securite' },
 ];
+const CLE = 'li_tour';
 const PAD = 6;
 
-/** Visite guidée en surimpression : met en lumière chaque élément réel de l'écran Découvrir et l'explique. */
-export function Tutoriel({ initial = true }: { initial?: boolean }) {
+function lireIndex(): number | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLE) ?? 'null') as { i?: number } | null;
+    return typeof v?.i === 'number' ? v.i : null;
+  } catch { return null; }
+}
+function ecrireIndex(i: number) {
+  try { localStorage.setItem(CLE, JSON.stringify({ i })); } catch { /* stockage bloqué : le tour reste sur la page */ }
+}
+function effacer() {
+  try { localStorage.removeItem(CLE); } catch { /* ignore */ }
+}
+
+/**
+ * Visite guidée en surimpression, qui suit l'app de page en page. `demarrer` : lance le tour depuis Découvrir
+ * (nouveaux membres) ; `relancer` : repart de zéro (« Revoir le tutoriel »). Sans ces options, il ne s'affiche
+ * que si un tour est déjà en cours, sur la page de l'étape.
+ */
+export function Tutoriel({ demarrer = false, relancer = false }: { demarrer?: boolean; relancer?: boolean }) {
   const t = useT();
-  const [ouvert, setOuvert] = useState(initial);
-  const [etapes, setEtapes] = useState<Etape[] | null>(null);
-  const [i, setI] = useState(0);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [i, setI] = useState<number | null>(null);
   const [r, setR] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const actif = useRef(false);
 
-  // Ne garde que les étapes dont l'élément existe réellement à l'écran (ex. pas de carte si la pile est vide).
+  // À l'arrivée sur une page : reprend le tour là où il en est, ou le lance pour un nouveau membre.
   useEffect(() => {
-    if (!ouvert) return;
-    const id = window.setTimeout(() => setEtapes(ETAPES.filter((e) => !e.sel || document.querySelector(e.sel))), 350);
+    let idx = lireIndex();
+    if (relancer && pathname === '/decouvrir') { idx = 0; ecrireIndex(0); }
+    else if (idx === null && demarrer && pathname === '/decouvrir') { idx = 0; ecrireIndex(0); }
+    if (idx === null) return;
+    const id = window.setTimeout(() => {
+      // Saute les étapes de cette page dont l'élément n'existe pas (ex. pas de carte si la pile est vide).
+      let k = idx as number;
+      while (k < ETAPES.length && ETAPES[k].page === pathname && ETAPES[k].sel && !document.querySelector(ETAPES[k].sel as string)) k++;
+      if (k !== idx) ecrireIndex(k);
+      if (k < ETAPES.length && ETAPES[k].page === pathname) { actif.current = true; setI(k); }
+      else if (k >= ETAPES.length) finir();
+    }, 350);
     return () => window.clearTimeout(id);
-  }, [ouvert]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, demarrer, relancer]);
 
-  const e = etapes?.[i];
+  const e = i !== null ? ETAPES[i] : undefined;
   const mesurer = useCallback(() => {
     if (!e?.sel) { setR(null); return; }
     const el = document.querySelector(e.sel);
@@ -52,20 +84,49 @@ export function Tutoriel({ initial = true }: { initial?: boolean }) {
     return () => { window.clearTimeout(id); window.removeEventListener('resize', mesurer); };
   }, [mesurer]);
 
-  if (!ouvert || !etapes || !e) return null;
-  const dernier = i === etapes.length - 1;
+  // Cliquer sur l'élément mis en avant fait avancer le tour (le lien navigue tout seul).
+  useEffect(() => {
+    if (i === null || !e?.clic || !e.sel) return;
+    const el = document.querySelector(e.sel);
+    if (!el) return;
+    const suite = (ev: Event) => {
+      const suivante = ETAPES[i + 1];
+      ecrireIndex(i + 1);
+      if (!suivante) return;
+      // Lien vers la page où l'on est déjà : rien ne change à l'écran, on passe nous-mêmes à l'étape suivante.
+      const dest = (el as HTMLAnchorElement).getAttribute('href');
+      if (suivante.page === pathname) { setI(i + 1); return; }
+      if (dest !== suivante.page) { ev.preventDefault(); router.push(suivante.page); }
+    };
+    el.addEventListener('click', suite);
+    return () => el.removeEventListener('click', suite);
+  }, [i, e, pathname, router]);
 
-  function fermer() {
-    setOuvert(false);
+  function finir() {
+    effacer();
+    actif.current = false;
+    setI(null);
     void supabaseBrowser().rpc('tuto_termine').then(() => undefined);
   }
-  const suivant = () => (dernier ? fermer() : setI(i + 1));
+
+  function suivant() {
+    if (i === null) return;
+    const k = i + 1;
+    if (k >= ETAPES.length) { finir(); return; }
+    ecrireIndex(k);
+    if (ETAPES[k].page !== pathname) { setI(null); router.push(ETAPES[k].page); return; }
+    setI(k);
+  }
+
+  if (i === null || !e) return null;
+  const dernier = i === ETAPES.length - 1;
+  const total = ETAPES.length;
 
   const barre = (
     <div className="tr-pied">
-      <span className="small">{i + 1} / {etapes.length}</span>
+      <span className="small">{i + 1} / {total}</span>
       <span className="sp" />
-      {!dernier && <button type="button" className="tuto-passer" onClick={fermer}>{t('tu.skip')}</button>}
+      {!dernier && <button type="button" className="tuto-passer" onClick={finir}>{t('tu.skip')}</button>}
       <button type="button" className="tr-suivant" onClick={suivant}>{dernier ? t('tu.start') : t('tu.next')}</button>
     </div>
   );
@@ -94,6 +155,7 @@ export function Tutoriel({ initial = true }: { initial?: boolean }) {
       <div className="tr-bulle" style={pos}>
         <h2 id="tr-t">{t(`tu.s${e.id}T`)}</h2>
         <p>{t(`tu.s${e.id}P`)}</p>
+        {e.clic && <p className="small">{t('tu.clic')}</p>}
         {barre}
       </div>
     </div>

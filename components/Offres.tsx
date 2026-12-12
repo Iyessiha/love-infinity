@@ -59,6 +59,15 @@ export function Offres({ lang, plans, cta, actif, cartes = true, remises }: { la
               <p className="of-accroche">{p.accroche[lang]}</p>
               <div className="of-prix">{montant === undefined ? <><b>…</b><span>FCFA</span></> : <Prix xof={montant} loc={loc} suffixe={code !== 'gratuit' ? t('mois', 'month') : undefined} />}</div>
               {code !== 'gratuit' && montant !== undefined && remises && <p className="of-dures">{t('Dès', 'From')} <b><Montant xof={mensuelRemise(montant, remises[12])} loc={loc} /></b> / {t('mois', 'month')} {t('avec 12 mois', 'on a 12-month plan')} <i>−{remises[12]} %</i></p>}
+              {code !== 'gratuit' && montant !== undefined && remises && (
+                <p className="of-dures of-dures-detail">
+                  {([3, 6] as const).map((m) => (
+                    <span key={m}>
+                      <Montant xof={mensuelRemise(montant, remises[m])} loc={loc} /> / {t('mois', 'month')} {t('sur', 'on')} {m} {t('mois', 'months')}
+                    </span>
+                  ))}
+                </p>
+              )}
               <ul>{p.points.map((x) => <li key={x.fr}><Check size={16} />{x[lang]}</li>)}</ul>
               {cta(code)}
             </section>
