@@ -62,7 +62,7 @@ export default async function Verification() {
 
       {actif && !enCours && (
         <div className="card col" style={{ gap: 10, background: '#E6F3EA', borderColor: '#9CCBAA' }} role="status">
-          <b style={{ fontSize: 18, color: '#1F6B41' }}>{t('vf.okT')}</b>
+          <b style={{ fontSize: 18, color: 'var(--ok)' }}>{t('vf.okT')}</b>
           <p className="small">{t('vf.okP')}</p>
           <Link className="btn gold" href="/decouvrir">{t('vf.discover')}</Link>
         </div>
@@ -70,7 +70,7 @@ export default async function Verification() {
 
       {actif && niveau === 2 && !enCours && (
         <div className="card col" style={{ gap: 10, background: 'linear-gradient(160deg,#FFF6EC,#FFFFFF)', borderColor: 'rgba(232,135,58,.4)' }} role="status">
-          <b style={{ fontSize: 18, color: '#4A0E2E' }}>🛡️ {t('vf.upT')}</b>
+          <b style={{ fontSize: 18, color: 'var(--accent)' }}>🛡️ {t('vf.upT')}</b>
           <p className="small">{t('vf.upP')}</p>
           <Link className="btn" href="/verification/document">{t('vf.upCta')}</Link>
         </div>
@@ -108,14 +108,14 @@ export default async function Verification() {
 
       {!actif && enCours && pct < 100 && (
         <section className="card col" style={{ gap: 10 }} aria-labelledby="h-prof">
-          <div className="row"><h2 id="h-prof" style={{ margin: 0, fontSize: 18 }}>{t('vf.waitT')}</h2><div className="sp"></div><b style={{ color: '#4A0E2E' }}>{pct} %</b></div>
+          <div className="row"><h2 id="h-prof" style={{ margin: 0, fontSize: 18 }}>{t('vf.waitT')}</h2><div className="sp"></div><b style={{ color: 'var(--accent)' }}>{pct} %</b></div>
           <p className="small">{t('vf.waitP')}</p>
-          <div style={{ height: 8, background: '#EFE3DA', borderRadius: 4, overflow: 'hidden' }} aria-hidden="true"><div style={{ width: `${pct}%`, height: '100%', background: '#4A0E2E' }} /></div>
+          <div style={{ height: 8, background: 'var(--surface-2)', borderRadius: 4, overflow: 'hidden' }} aria-hidden="true"><div style={{ width: `${pct}%`, height: '100%', background: 'var(--accent-fond)' }} /></div>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
             {etapes.map((e) => (
               <li key={e.texte} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 15 }}>
                 <span aria-hidden="true" style={{ width: 20, height: 20, borderRadius: 10, flex: 'none', background: e.ok ? '#236B43' : '#E6D6CC', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{e.ok ? <Check /> : null}</span>
-                {e.ok ? <span style={{ color: '#5E4A53', textDecoration: 'line-through' }}>{e.texte}</span> : <Link className="link" href={e.href}>{e.texte}</Link>}
+                {e.ok ? <span style={{ color: 'var(--mute)', textDecoration: 'line-through' }}>{e.texte}</span> : <Link className="link" href={e.href}>{e.texte}</Link>}
               </li>
             ))}
           </ul>
@@ -123,7 +123,7 @@ export default async function Verification() {
       )}
 
       <h1>{enCours || actif ? t('vf.levels') : t('vf.verify')}</h1>
-      <p className="small" style={{ margin: 0 }}><a href="/comment-on-verifie" style={{ color: '#4A0E2E', fontWeight: 700 }}>Comment on vérifie les profils ?</a></p>
+      <p className="small" style={{ margin: 0 }}><a href="/comment-on-verifie" style={{ color: 'var(--accent)', fontWeight: 700 }}>Comment on vérifie les profils ?</a></p>
       {!enCours && !actif && <p className="sub">{t('vf.sub')}</p>}
       <div className="col" style={{ gap: 14 }}>
         {NIVEAUX.map((n) => {
@@ -143,8 +143,8 @@ export default async function Verification() {
                   <Link className="btn ghost" style={{ height: 46 }} href={n.href}>{t('vf.retry')}</Link>
                 </div>
               ) : attente && <p className="small">{t('vf.pending')}</p>}
-              {refuse && <p className="small" style={{ color: '#B3261E' }}>{t('vf.rejected', { r: dem?.reason ? t.v(dem.reason) : t('vf.noReason') })}</p>}
-              {valide && <p className="small" style={{ color: '#1F6B41' }}>{t('vf.approved')}</p>}
+              {refuse && <p className="small" style={{ color: 'var(--err)' }}>{t('vf.rejected', { r: dem?.reason ? t.v(dem.reason) : t('vf.noReason') })}</p>}
+              {valide && <p className="small" style={{ color: 'var(--ok)' }}>{t('vf.approved')}</p>}
               {!attente && !valide && <Link className="btn ghost" style={{ height: 46 }} href={n.href}>{refuse ? t('vf.retry') : t('vf.start')}</Link>}
             </div>
           );

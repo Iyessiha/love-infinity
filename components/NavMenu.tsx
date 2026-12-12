@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
 
 export type NavLien = { href: string; label: string };
 type Props = {
@@ -44,6 +45,7 @@ export function NavMenu({ liens, lang, hrefFr, hrefEn, connexion, cta, menu, fer
         </nav>
         <div className="nv-bureau">{choixLangue}<Link href="/connexion" className="nv-lien">{connexion}</Link></div>
         <Link href="/inscription" className="nv-cta">{cta}</Link>
+        <ThemeSwitch compact labels={lang === 'en' ? { soir: 'Dark mode', jour: 'Light mode', groupe: 'Display theme' } : { soir: 'Mode soir', jour: 'Mode jour', groupe: 'Thème d’affichage' }} />
         <button ref={bouton} type="button" className="nv-burger" aria-expanded={ouvert} aria-controls="nv-panneau" aria-label={ouvert ? fermer : menu} onClick={() => setOuvert((o) => !o)}>
           <span aria-hidden="true" className={ouvert ? 'on' : ''}><i /><i /><i /></span>
         </button>
@@ -55,6 +57,7 @@ export function NavMenu({ liens, lang, hrefFr, hrefEn, connexion, cta, menu, fer
           </ul>
           <div className="nv-pied">
             {choixLangue}
+            <ThemeSwitch compact labels={lang === 'en' ? { soir: 'Dark mode', jour: 'Light mode', groupe: 'Display theme' } : { soir: 'Mode soir', jour: 'Mode jour', groupe: 'Thème d’affichage' }} />
             <Link href="/connexion" className="nv-connexion" onClick={() => setOuvert(false)}>{connexion}</Link>
             <Link href="/inscription" className="nv-cta grand" onClick={() => setOuvert(false)}>{cta}</Link>
           </div>

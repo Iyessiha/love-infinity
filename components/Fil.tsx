@@ -862,6 +862,7 @@ export function Fil({
                       <img
                         src={e.it.url}
                         alt=""
+                        data-parallaxe="0.12"
                         loading={Math.abs(i - actif) <= 1 ? 'eager' : 'lazy'}
                         onLoad={() => marquerCharge(e.it.id)}
                         onError={() => marquerCharge(e.it.id)}
@@ -1052,7 +1053,7 @@ export function Fil({
                   <video src={e.a.media_url} loop muted={muet} playsInline preload="metadata" />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={e.a.media_url} alt="" loading="lazy" />
+                  <img src={e.a.media_url} alt="" loading="lazy" data-parallaxe="0.12" />
                 )}
                 <div className="fil-degrade-haut" />
                 <div className="fil-degrade" />

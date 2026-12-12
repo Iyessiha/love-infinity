@@ -76,7 +76,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <h2>Prêt(e) à rencontrer quelqu'un de vrai ?</h2>
           <div className="lp-actions" style={{ marginTop: 28 }}>
             <Link href="/inscription" className="lp-btn or">Créer mon compte gratuit</Link>
-            <Link href="/blog" className="lp-btn" style={{ background: 'rgba(255,255,255,.14)', color: '#FBF6EE', border: '1px solid rgba(255,255,255,.4)' }}>Voir tous les articles</Link>
+            <Link href="/blog" className="lp-btn" style={{ background: 'rgba(255,255,255,.14)', color: 'var(--clair)', border: '1px solid rgba(255,255,255,.4)' }}>Voir tous les articles</Link>
           </div>
         </div>
       </section>

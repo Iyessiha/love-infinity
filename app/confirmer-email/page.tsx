@@ -37,7 +37,7 @@ export default async function ConfirmerEmail({ searchParams }: { searchParams: P
         <p className="sub" style={{ textAlign: 'center' }}>{t('ce.t1')}<b>{masque}</b>{t('ce.t2')}</p>
         <p className="small" style={{ textAlign: 'center' }}>{t('ce.spam')}</p>
         {estApple && (
-          <p className="small" style={{ textAlign: 'center', padding: '10px 14px', borderRadius: 12, background: '#FBF6EE', border: '1px solid #E6D6CC' }} role="note">
+          <p className="small" style={{ textAlign: 'center', padding: '10px 14px', borderRadius: 12, background: 'var(--fond-2)', border: '1px solid #E6D6CC' }} role="note">
             {t('ce.icloud')}
           </p>
         )}
