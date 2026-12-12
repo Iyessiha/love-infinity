@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
 
 type Item = { href: string; label: string; icon: string; badge?: number };
 type Groupe = { titre?: string; items: Item[] };
@@ -63,6 +64,7 @@ export default function AdminNav({ groupes, email }: { groupes: Groupe[]; email?
         </button>
         <strong>{courant?.label ?? 'Administration'}</strong>
         <span className="adm-sp" />
+        <ThemeSwitch compact />
         <Link href="/admin" className="adm-brand-mini">loveinfinity</Link>
       </div>
 

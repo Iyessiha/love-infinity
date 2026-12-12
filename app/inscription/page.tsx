@@ -18,6 +18,7 @@ import {
   type Brouillon,
 } from '@/lib/funnel';
 import './funnel.css';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
 
 type Etape = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 /** Rang d'apparition d'un élément (carte de l'écran 7, liste des fonctions) : délai = rang × 70–120 ms. */
@@ -217,7 +218,7 @@ export default function Inscription() {
       case 1: return (
         <>
           <div className="marque-ph"><LogoComplet width={72} /></div>
-          <div className="fu-visuel fu-flotte">
+          <div className="fu-visuel fu-flotte" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1">
             <img src="/illus/accueil.webp" alt="" width={720} height={720} fetchPriority="high" decoding="async" />
           </div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.1.t')}</h1>
@@ -249,7 +250,7 @@ export default function Inscription() {
       );
       case 3: return (
         <>
-          <div className="fu-visuel fu-visuel-m"><img src="/illus/valeurs.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
+          <div className="fu-visuel fu-visuel-m" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/valeurs.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.3.t')}</h1>
           <p className="fu-why">{t('fu.3.why')}</p>
           <Chips options={QUALITES} value={b.qualites ?? []} max={3} onChange={(v: Brouillon['qualites']) => maj({ qualites: v })} />
@@ -258,7 +259,7 @@ export default function Inscription() {
       );
       case 4: return (
         <>
-          <div className="fu-visuel"><img src="/illus/ville.webp" alt="" width={720} height={720} loading="lazy" decoding="async" /></div>
+          <div className="fu-visuel" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/ville.webp" alt="" width={720} height={720} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.4.t')}</h1>
           <p className="fu-why">{t('fu.4.why')}</p>
           <div className="field">
@@ -279,7 +280,7 @@ export default function Inscription() {
       );
       case 5: return (
         <>
-          <div className="fu-visuel fu-visuel-m"><img src="/illus/rencontre.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
+          <div className="fu-visuel fu-visuel-m" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/rencontre.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.5.t')}</h1>
           <p className="fu-why">{t('fu.5.why')}</p>
           <section className="fu-bloc">
@@ -310,7 +311,7 @@ export default function Inscription() {
       );
       case 6: return (
         <>
-          <div className="fu-visuel fu-visuel-m"><img src="/illus/rire.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
+          <div className="fu-visuel fu-visuel-m" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/rire.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.6.t')}</h1>
           <p className="fu-why">{t('fu.6.why')}</p>
           <div className="field">
@@ -355,7 +356,7 @@ export default function Inscription() {
       );
       case 8: return (
         <>
-          <div className="fu-visuel fu-visuel-m"><img src="/illus/boite.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
+          <div className="fu-visuel fu-visuel-m" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/boite.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.8.t')}</h1>
           <p className="fu-why">{t('fu.8.why')}</p>
           <p className="fu-why fu-why-2">{t('fu.8.progress')}</p>
@@ -411,6 +412,7 @@ export default function Inscription() {
           ? <Link className="back" href="/"><Chevron /> {t('c.back')}</Link>
           : <button type="button" className="back fu-back" onClick={retour}><Chevron /> {t('c.back')}</button>}
         <span className="fu-step">{t('fu.step', { n: etape })}</span>
+        <ThemeSwitch compact />
       </header>
       <div className="bar" aria-hidden="true">{Array.from({ length: NB_ETAPES }, (_, i) => <i key={i} className={i < etape - 1 ? 'on' : i === etape - 1 ? 'on cur' : ''} />)}</div>
       <form className="fu-form" noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); void valider(); }} onKeyDown={clavier}>

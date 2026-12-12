@@ -36,7 +36,7 @@ export function CadeauAnniversaire({ prenom, etat }: { prenom?: string | null; e
       <h2 style={{ fontSize: 19 }}>{t('anniv.t', { name: prenom ? ` ${prenom}` : '' })}</h2>
       <p className="small" style={{ margin: 0 }}>{t('anniv.p')}</p>
       {actif ? (
-        <p className="small" style={{ margin: 0, fontWeight: 800, color: '#1F6B41' }}>{t('anniv.actif', { time: t.time(fin!) })}</p>
+        <p className="small" style={{ margin: 0, fontWeight: 800, color: 'var(--ok)' }}>{t('anniv.actif', { time: t.time(fin!) })}</p>
       ) : etat.disponible ? (
         <button type="button" className="cta or" style={{ height: 50, fontSize: 16 }} disabled={envoi} onClick={activer}>{t('anniv.go')}</button>
       ) : (

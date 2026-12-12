@@ -19,11 +19,11 @@ export async function ApercuProfils({ profils }: { profils: Apercu[] }) {
           {p.photo
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={p.photo} alt={t('pile.photoN', { n: 1, name: p.prenom })} style={{ width: '100%', aspectRatio: '4 / 5', objectFit: 'cover', display: 'block' }} />
-            : <div style={{ aspectRatio: '4 / 5', background: '#EFE3DA' }} />}
+            : <div style={{ aspectRatio: '4 / 5', background: 'var(--surface-2)' }} />}
           <div className="col" style={{ padding: 16, gap: 4 }}>
             <b style={{ fontSize: 20 }}>{p.prenom}, {p.age}</b>
             <span className="small">{[p.ville, p.intention ? t.v(p.intention) : null].filter(Boolean).join(' · ')}</span>
-            {p.verification_level > 0 && <span className="small" style={{ color: '#1F6B41' }}>{t(p.verification_level === 2 ? 'badge.verif2' : `lvl.${p.verification_level}`)}</span>}
+            {p.verification_level > 0 && <span className="small" style={{ color: 'var(--ok)' }}>{t(p.verification_level === 2 ? 'badge.verif2' : `lvl.${p.verification_level}`)}</span>}
           </div>
         </article>
       ))}

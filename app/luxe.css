@@ -1,0 +1,359 @@
+/* ================================================================
+   loveinfinity · couche « luxe »
+   Jetons de couleurs (thème soir par défaut, thème jour via <html data-theme="jour">),
+   typographie, verre dépoli des cartes de profil, micro-interactions, parallaxe.
+   Toutes les feuilles du site lisent ces jetons ; cette couche est chargée
+   dans app/layout.tsx juste après globals.css. Les règles préfixées par :root
+   l'emportent sur les feuilles chargées plus tard par les pages.
+   ================================================================ */
+
+/* ---------- 1. Jetons ---------- */
+:root {
+  color-scheme: dark;
+  --nuit: #0F0B11;
+  --nuit-2: #16111A;
+  --nuit-3: #1E1822;
+  --fond: var(--nuit);
+  --fond-2: var(--nuit-2);
+  --surface: rgba(255, 255, 255, .045);
+  --surface-2: rgba(255, 255, 255, .075);
+  --clair: #F4EDE6;
+  --txt: #F1EAE3;
+  --mute: #A8999F;
+  --ligne: rgba(241, 234, 227, .12);
+  --ligne-forte: rgba(241, 234, 227, .28);
+  --accent: #F1E7D6;
+  --accent-fond: #F1E7D6;
+  --accent-fond-2: #D9C7AE;
+  --sur-accent: #17111A;
+  --fonce: #1C1620;
+  --fonce-2: #120D14;
+  --or: #E3B458;
+  --or2: #F3D27A;
+  --cuivre: #C98A4A;
+  --sur-or: #1A1014;
+  --rose: #E8B4B8;
+  --ok: #7FD1A0;
+  --err: #F28B8B;
+  --desactive: #2A2329;
+  --alerte: rgba(242, 139, 139, .12);
+
+  --lx-verre: rgba(22, 17, 26, .58);
+  --lx-verre-2: rgba(255, 255, 255, .06);
+  --lx-verre-bord: rgba(243, 210, 122, .22);
+  --lx-ombre: 0 24px 60px -28px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .06);
+  --lx-ombre-or: 0 0 0 1px rgba(227, 180, 88, .28), 0 18px 44px -18px rgba(227, 180, 88, .38);
+  --lx-cta: linear-gradient(135deg, #F6DFA0 0%, #E3B458 48%, #C98A4A 100%);
+  --lx-cta-or: linear-gradient(135deg, #F6DFA0 0%, #E3B458 48%, #C98A4A 100%);
+  --lx-lueur-or: rgba(227, 180, 88, .22);
+  --lx-halo: 0 0 0 3px rgba(227, 180, 88, .22);
+
+  --f-texte: Manrope, 'Nunito', system-ui, sans-serif;
+  --f-titres: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --lx-ease: cubic-bezier(.2, .8, .2, 1);
+  --lx-d: .28s;
+}
+:root[data-theme="jour"] {
+  color-scheme: light;
+  --nuit: #FBF6EE;
+  --nuit-2: #FFFDF9;
+  --nuit-3: #F3ECE6;
+  --fond: #FBF6EE;
+  --fond-2: #FBF6EE;
+  --surface: #FFFFFF;
+  --surface-2: #F3ECE6;
+  --clair: #FBF6EE;
+  --txt: #2B1B22;
+  --mute: #5E4A53;
+  --ligne: #E6D6CC;
+  --ligne-forte: #8E7A82;
+  --accent: #4A0E2E;
+  --accent-fond: #4A0E2E;
+  --accent-fond-2: #6B1744;
+  --sur-accent: #FBF6EE;
+  --fonce: #33081F;
+  --fonce-2: #1A0716;
+  --or: #E8873A;
+  --or2: #F7B042;
+  --cuivre: #C96A1B;
+  --sur-or: #2B1B22;
+  --rose: #E8B4B8;
+  --ok: #1F6B41;
+  --err: #B3261E;
+  --desactive: #D8CBC6;
+  --alerte: #F3E3E5;
+
+  --lx-verre: rgba(255, 250, 244, .66);
+  --lx-verre-2: rgba(255, 255, 255, .5);
+  --lx-verre-bord: rgba(201, 123, 74, .3);
+  --lx-ombre: 0 20px 44px -26px rgba(51, 8, 31, .38), inset 0 1px 0 rgba(255, 255, 255, .7);
+  --lx-ombre-or: 0 0 0 1px rgba(201, 123, 74, .32), 0 14px 34px -16px rgba(201, 123, 74, .32);
+  --lx-cta: linear-gradient(135deg, #7A1D4A 0%, #4A0E2E 55%, #33081F 100%);
+  --lx-cta-or: linear-gradient(135deg, #F7B042 0%, #E8873A 55%, #C96A1B 100%);
+  --lx-lueur-or: rgba(247, 176, 66, .28);
+  --lx-halo: 0 0 0 3px rgba(232, 135, 58, .25);
+}
+
+/* ---------- 2. Typographie ---------- */
+:root body {
+  background: var(--fond);
+  color: var(--txt);
+  font-family: var(--f-texte);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+:root h1, :root h2, :root h3, :root h4,
+:root .dk-nom, :root .lp-marque span, :root .ph h1, :root .ph h2 {
+  font-family: var(--f-titres);
+  font-weight: 600;
+  letter-spacing: .005em;
+}
+:root h1, :root .ph h1 { font-weight: 600; line-height: 1.08; }
+:root h2 { line-height: 1.12; }
+:root .mb h1, :root .ph h1 { font-size: 1.12em; }
+:root .dk-nom { font-size: 34px; font-weight: 600; letter-spacing: .01em; }
+:root .dk-nom span { font-size: 24px; }
+:root .mb h2, :root .ph h2, :root .lp h2 { font-size: 1.1em; }
+:root .lp2-hero-txt h1 { font-size: 1.06em; }
+:root b, :root strong { font-weight: 700; }
+
+/* ---------- 3. Fonds des pages ---------- */
+:root html, html { background: var(--fond); }
+:root body { min-height: 100dvh; }
+:root .mb, :root .lp, :root .ph, :root .of-page, :root .fu, :root .ad, :root .adm { background: var(--fond); }
+:root .adm {
+  background:
+    radial-gradient(900px 560px at 10% -8%, var(--lx-lueur-or), transparent 62%),
+    radial-gradient(760px 520px at 96% 6%, rgba(201, 138, 74, .14), transparent 62%),
+    radial-gradient(1100px 720px at 55% 112%, rgba(243, 210, 122, .1), transparent 62%),
+    var(--fond);
+}
+:root:not([data-theme="jour"]) .adm { background-attachment: fixed; }
+:root .lp2-hero {
+  background:
+    radial-gradient(70% 60% at 82% 30%, var(--lx-lueur-or), transparent 70%),
+    radial-gradient(90% 80% at 85% 35%, rgba(243, 210, 122, .12) 0%, transparent 50%),
+    linear-gradient(180deg, var(--nuit-3) 0%, var(--fonce-2) 100%);
+}
+:root[data-theme="jour"] .lp2-hero {
+  background: radial-gradient(90% 80% at 85% 35%, #6B1744 0%, #4A0E2E 42%, #2A0719 100%);
+}
+:root:not([data-theme="jour"]) .lp2-hero::before,
+:root:not([data-theme="jour"]) .lp-hero::before {
+  background: linear-gradient(90deg, rgba(15, 11, 17, .94) 0%, rgba(15, 11, 17, .7) 48%, rgba(15, 11, 17, .35) 100%);
+}
+:root:not([data-theme="jour"]) .fiche,
+:root:not([data-theme="jour"]) .feuille,
+:root:not([data-theme="jour"]) .st-panneau,
+:root:not([data-theme="jour"]) .flt-pied,
+:root:not([data-theme="jour"]) .moi-addph,
+:root:not([data-theme="jour"]) .theme-demo,
+:root:not([data-theme="jour"]) .dk-card[data-theme],
+:root:not([data-theme="jour"]) .moi-carte[data-theme],
+:root:not([data-theme="jour"]) .tr-fond > *,
+:root:not([data-theme="jour"]) .fu-carte {
+  background: var(--nuit-2);
+  color: var(--txt);
+}
+:root .feuille, :root .st-panneau, :root .flt-pied { border: 1px solid var(--ligne); border-bottom: 0; }
+:root .fiche { scrollbar-width: thin; scrollbar-color: var(--ligne-forte) transparent; }
+
+/* ---------- 4. Verre dépoli · cartes de profil ---------- */
+:root .dk-card::after { height: 40%; background: linear-gradient(transparent, rgba(10, 6, 10, .55)); }
+:root .dk-info {
+  left: 12px; right: 12px; bottom: 12px; padding: 14px 52px 12px 16px; gap: 6px;
+  border-radius: 20px; background: var(--lx-verre); border: 1px solid var(--lx-verre-bord);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: var(--lx-ombre); color: var(--clair);
+}
+:root .dk-chips span, :root .dk-aff, :root .dk-cdc, :root .dk-pill, :root .dk-verif, :root .dk-anniv {
+  background: var(--lx-verre); border: 1px solid var(--lx-verre-bord); color: var(--clair);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+}
+:root .dk-pill { color: var(--or2); }
+:root .dk-verif { color: var(--clair); }
+:root .dk-more { background: var(--lx-verre); border: 1px solid var(--lx-verre-bord); color: var(--clair);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+:root .dk-bars i { background: rgba(255, 255, 255, .35); }
+:root .dk-bars i.on { background: var(--or2); }
+
+:root .fiche-ph { background: linear-gradient(165deg, var(--nuit-3) 0%, var(--fonce-2) 100%);
+  box-shadow: var(--lx-ombre); border: 1px solid var(--ligne); }
+:root .fiche-ph-badges > * {
+  background: var(--lx-verre); border: 1px solid var(--lx-verre-bord); color: var(--clair);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: var(--lx-ombre);
+}
+:root .fiche-barre-capsule {
+  background: var(--lx-verre); border: 1px solid var(--lx-verre-bord);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--lx-ombre);
+}
+:root .fiche-badge-verif, :root .fiche-badge-verif.certif { background: var(--lx-cta-or); color: var(--sur-or); border: 0; }
+:root .ph-badge { background: var(--lx-cta-or); color: var(--sur-or); }
+:root .moi-carte, :root .pf-carte { box-shadow: var(--lx-ombre); }
+:root .moi-carte::after, :root .moi-cartes .moi-carte[data-theme]::after { display: none; }
+:root .vip-carte, :root .pw-solde, :root .match, :root .moi-pw {
+  background: linear-gradient(160deg, var(--nuit-3) 0%, var(--fonce-2) 100%);
+  border: 1px solid var(--lx-verre-bord); box-shadow: var(--lx-ombre); color: var(--clair);
+}
+:root .pw-kpi { background: var(--surface); border: 1px solid var(--ligne); }
+:root .stats div, :root .so-carte, :root .reglage, :root .qa, :root .theme, :root .ed-bloc,
+:root .lp-carte, :root .lp-plan, :root .lp2-bento .b, :root .of-carte, :root .pk-plan, :root .guide-cartes li a,
+:root .guide-etapes li, :root .guide-carte-moi, :root .st-choix-bt button, :root .fu-bloc, :root .fu-carte,
+:root .tuto-liste li, :root .cloche-item, :root .fil-comm, :root .fiche-bloc, :root .compo {
+  background: var(--surface); border-color: var(--ligne);
+}
+:root .lp-carte, :root .lp-plan, :root .of-carte:not(.premium), :root .lp2-bento .b, :root .pf-carte, :root .moi-carte {
+  background-image: linear-gradient(160deg, var(--lx-verre-2), transparent 60%);
+}
+:root .lp2-info, :root .fl-bas, :root .lp2-badge, :root .pf-badge, :root .pd-carte .lp2-info {
+  background: var(--lx-verre); border: 1px solid var(--lx-verre-bord); color: var(--clair);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35); backdrop-filter: blur(14px) saturate(1.35);
+  border-radius: 16px; padding: 10px 12px;
+}
+:root .lp2-badge, :root .pf-badge { border-radius: 999px; padding: 5px 10px; }
+
+/* Pastels clairs ponctuels (badges, icônes) : deviennent des surfaces de verre la nuit. */
+:root:not([data-theme="jour"]) :is(.amb-rule, .photos div, .fu-reprise, .fiche-apercu-tag, .fiche-chip-int.commun, .fiche-chip-lang,
+.badge.non, .ch-tip, .guide-ico, .guide-num, .fil-feuille-in button.annule, .fil-cadeau-verrou-info, .nav a svg, .recherche-x,
+.msgs-sec-nb, .msgs-invitation, .chat-voir-pill, .mm-ico, .pub-badge.fil, .pw-pill.cancelled, .pw-pill.expired, .cloche-ico,
+.of-th, .pk-plan, .pk-duree em.neutre, .pk-promo-btn i, .acc-apres, .lp2-lk-pill) {
+  background: var(--surface-2); color: var(--accent);
+}
+:root:not([data-theme="jour"]) :is(.of-th-prem svg, .ab-nav-btn.hist svg, .ab-garanties svg, .hp-aide a, .ch-tip > svg, .ch-tip b, .pw-verrou svg) { color: var(--or); }
+:root:not([data-theme="jour"]) .lp2-actions .x { background: var(--surface-2); color: #FF6B86; }
+
+/* Bandeaux à dégradé prune (texte clair dessus) : vin profond -> nuit en thème soir. */
+:root:not([data-theme="jour"]) :is(.amb-hero, .amb-card.start, .etat, .li-splash, .lp-final, .lp-doc-tete, .lp2-bento .b.a, .match,
+.moi-style, .up-carte, .ab-actif, .av-init, .fiche-aff-score, .voc-play, .fp-vocal-play, .of-carte.premium, .moi-pw, .lp-hero, .lp2-hero) {
+  background:
+    radial-gradient(80% 70% at 85% 0%, var(--lx-lueur-or), transparent 70%),
+    linear-gradient(160deg, #3B1630 0%, #1A1018 60%, #120D14 100%);
+  color: var(--clair);
+}
+:root:not([data-theme="jour"]) :is(.amb-card.start, .lp-final, .lp-doc-tete, .lp2-bento .b.a, .match, .up-carte, .of-carte.premium) {
+  border: 1px solid var(--lx-verre-bord); box-shadow: var(--lx-ombre);
+}
+/* Pastilles ivoire (dégradé d'accent) : texte encré. */
+:root .bulle2.moi, :root .bandeau, :root .lp2-bulle { color: var(--sur-accent); }
+:root .bulle2.moi { box-shadow: 0 10px 24px -14px rgba(227, 180, 88, .6); }
+:root .nav a.on svg { color: var(--sur-accent); box-shadow: 0 6px 14px -6px rgba(227, 180, 88, .7); }
+:root .fil-av { color: var(--sur-or); }
+
+/* ---------- 5. Contrôles ---------- */
+:root .btn, :root .cta, :root .pub-actions a, :root .so-act .plein, :root .moi-action.plein, :root .guide-cta,
+:root .fil-publier, :root .st-plus, :root .st-up, :root .vers-bas, :root .moi-action.plein {
+  background-image: var(--lx-cta); color: var(--sur-accent); border: 0;
+  box-shadow: 0 14px 34px -16px rgba(227, 180, 88, .55);
+}
+:root .btn.gold { background-image: var(--lx-cta-or); color: var(--sur-or); }
+:root .btn.ghost, :root .ed-pro .cta.ghost { background-image: none; background-color: transparent; color: var(--accent);
+  border: 1.5px solid var(--ligne-forte); box-shadow: none; }
+:root .btn.ghost:hover, :root .ed-pro .cta.ghost:hover { border-color: var(--or); color: var(--or); box-shadow: none; }
+:root .btn:disabled, :root .btn.dis { background-image: none; background-color: var(--desactive); color: var(--mute); box-shadow: none; }
+:root .chip.on, :root .langsw button.on, :root .themesw button.on, :root .moi-tab.on, :root .fil-onglets button.on,
+:root .sec-filtres button[aria-pressed="true"], :root .filtres-conv button[aria-pressed="true"], :root .so-types button.on,
+:root .dev-sel button.on, :root .st-choix-bt button b, :root .sw-fil a.on, :root .fil-comp-tabs button.on,
+:root .reglage .dev-sel button.on {
+  background-image: var(--lx-cta); color: var(--sur-accent); border-color: transparent;
+}
+:root .langsw, :root .themesw { background: var(--surface-2); border: 1px solid var(--ligne); }
+:root .langsw button, :root .themesw button { color: var(--mute); }
+:root .bar i.on, :root .meter i.on, :root .acc-barre i, :root .fu .bar i.cur { background: var(--or); }
+:root .bar i, :root .meter i, :root .fu .bar i { background: var(--ligne); }
+
+:root .in, :root .champ-num input, :root .mb input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root .mb textarea, :root .mb select, :root .fu input, :root .fu textarea, :root .fu select,
+:root .so-form input, :root .so-form textarea, :root .sugg-liste, :root .recherche, :root .otp div, :root .captcha {
+  background: var(--surface); border-color: var(--ligne-forte); color: var(--txt);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+:root .in::placeholder, :root .mb textarea::placeholder, :root .mb input::placeholder { color: var(--mute); }
+:root .in:focus, :root .in:focus-visible, :root .champ-num input:focus, :root .mb input:focus-visible,
+:root .mb textarea:focus-visible, :root .mb select:focus-visible, :root .fu input:focus-visible, :root .fu textarea:focus-visible,
+:root .so-form input:focus-visible, :root .so-form textarea:focus-visible, :root .recherche:focus-visible {
+  border-color: var(--or); box-shadow: var(--lx-halo); outline: none;
+}
+:root .sugg-liste button:hover, :root .sugg-liste button:focus-visible { background: var(--surface-2); }
+:root .check input { accent-color: var(--or); }
+:root :is(input, select, textarea, button):focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+:root .alert { background: var(--alerte); border-color: var(--err); color: var(--txt); }
+:root .hint.err { color: var(--err); } :root .hint.ok { color: var(--ok); }
+
+/* ---------- 6. Micro-interactions ---------- */
+:root .btn, :root .cta, :root .rond, :root .chip, :root .mb-ico, :root .langsw button, :root .themesw button,
+:root .nav a, :root .dk-more, :root .dk-pill, :root .filtres-conv button, :root .sec-filtres button,
+:root .so-types button, :root .moi-tab, :root .fil-onglets button, :root .st-choix-bt button, :root .fu-choix,
+:root .lp button, :root .lp a, :root .fu button, :root .of button {
+  transition: transform .18s var(--lx-ease), box-shadow .25s var(--lx-ease), background-color .2s, background-image .2s,
+    color .2s, border-color .2s, opacity .2s;
+}
+:root .btn:active:not(:disabled), :root .cta:active:not(:disabled), :root .rond:active:not(:disabled),
+:root .chip:active, :root .mb-ico:active, :root .nav a:active { transform: scale(.96); }
+:root .btn:hover:not(:disabled):not(.ghost), :root .cta:hover:not(:disabled), :root .fil-publier:hover {
+  transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(243, 210, 122, .45), 0 18px 40px -16px rgba(227, 180, 88, .6);
+}
+:root .btn.ghost:hover { transform: translateY(-1px); }
+:root .rond.like { background: var(--lx-verre); border: 1px solid var(--lx-verre-bord); color: #FF6B86;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+:root .rond.pass, :root .rond.msg, :root .rond.cadeau, :root .rond.undo { background: var(--lx-verre); border: 1px solid var(--lx-verre-bord); color: var(--clair);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: var(--lx-ombre); }
+:root .rond:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--lx-ombre-or); }
+:root .rond.like:hover:not(:disabled) { color: #FF8A9E; }
+
+:root .so-carte, :root .reglage, :root .stats div, :root .pw-kpi, :root .lp-carte, :root .lp-plan, :root .lp2-bento .b,
+:root .of-carte, :root .pk-plan, :root .guide-cartes li a, :root .guide-etapes li, :root .guide-carte-moi,
+:root .st-choix-bt button, :root .fu-choix, :root .fu-bloc, :root .tuto-liste li, :root .cloche-item, :root .ed-bloc,
+:root .fil-comm, :root .fiche-bloc, :root .mb-ico, :root .moi-carte, :root .pf-carte {
+  transition: transform .28s var(--lx-ease), box-shadow .28s var(--lx-ease), border-color .28s, background-color .28s;
+}
+@media (hover: hover) {
+  :root .so-carte:hover, :root .reglage:hover, :root .stats div:hover, :root .lp-carte:hover, :root .lp-plan:hover,
+  :root .lp2-bento .b:hover, :root .of-carte:hover, :root .pk-plan:hover, :root .guide-cartes li a:hover,
+  :root .guide-etapes li:hover, :root .tuto-liste li:hover, :root .cloche-item:hover, :root .ed-bloc:hover, :root .fiche-bloc:hover,
+  :root .st-choix-bt button:hover, :root .fu-choix:hover {
+    transform: translateY(-3px); box-shadow: var(--lx-ombre-or); border-color: rgba(243, 210, 122, .45);
+  }
+  :root .moi-carte:hover, :root .pf-carte:hover { transform: translateY(-4px); box-shadow: var(--lx-ombre-or); }
+}
+
+/* apparition douce des listes */
+@keyframes lx-monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+:root .so-carte, :root .stats div, :root .lp-carte, :root .lp-plan, :root .lp2-bento .b, :root .guide-cartes li a,
+:root .guide-etapes li, :root .tuto-liste li, :root .cloche-item, :root .pw-kpi, :root .fu-bloc, :root .reglage {
+  animation: lx-monte .55s var(--lx-ease) both;
+}
+:root :is(.so-carte, .stats div, .lp-carte, .lp-plan, .lp2-bento .b, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(2) { animation-delay: 50ms; }
+:root :is(.so-carte, .stats div, .lp-carte, .lp-plan, .lp2-bento .b, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(3) { animation-delay: 100ms; }
+:root :is(.so-carte, .stats div, .lp-carte, .lp-plan, .lp2-bento .b, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(4) { animation-delay: 150ms; }
+:root :is(.so-carte, .stats div, .lp-carte, .lp-plan, .lp2-bento .b, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(n+5) { animation-delay: 200ms; }
+
+/* filet doré sous les titres de section */
+:root .mb h2, :root .lp h2, :root .of h2 { position: relative; }
+:root .vide-carte h2::after, :root .lp-sec-titre::after { content: ""; display: block; width: 44px; height: 1px; margin-top: 10px;
+  background: linear-gradient(90deg, var(--or), transparent); }
+
+/* ---------- 7. Parallaxe ---------- */
+[data-parallaxe] { will-change: transform; }
+[data-parallaxe] img, img[data-parallaxe] { will-change: transform; transform: scale(1.1); }
+[data-parallaxe] { overflow: hidden; }
+:root .dk-ph img { transform: scale(1.12); }
+:root .dk-info { will-change: transform; }
+
+/* ---------- 8. Bouton Jour / Soir ---------- */
+.themesw { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 24px; }
+.themesw button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 20px;
+  background: none; cursor: pointer; color: var(--mute); }
+.themesw button svg { display: block; }
+.themesw button.on { background-image: var(--lx-cta-or); color: var(--sur-or); box-shadow: 0 6px 18px -8px rgba(227, 180, 88, .8); }
+.themesw button:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+.themesw.compact { padding: 2px; }
+.themesw.compact button { width: 32px; height: 32px; }
+
+/* ---------- 9. Mouvement réduit ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root *, :root *::before, :root *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  [data-parallaxe], [data-parallaxe] img, img[data-parallaxe], :root .dk-ph, :root .dk-ph img { transform: none !important; }
+}
