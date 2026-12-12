@@ -8,6 +8,7 @@ import { Tutoriel } from '@/components/Tutoriel';
 import { CrownIcon, GiftIcon, MsgIcon } from '@/components/Icons';
 import { requireActif } from '@/lib/auth';
 import { chargerCartesProfils } from '@/lib/enrichir';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 import { urlsPhotos } from '@/lib/photos';
 import { getT } from '@/lib/lang';
 import '@/app/membre.css';
@@ -98,39 +99,35 @@ export default async function Likes() {
     };
   });
 
-  // Likes envoyés : mes swipes « like » (lisibles par moi, RLS). Le statut vient de `matches` ; sans match, « En attente ».
+  // Likes envoyés : mes swipes « like » (lisibles par moi, RLS). Les profils des autres membres ne sont pas lisibles
+  // directement (RLS : uniquement le sien) : on passe par `chargerCartesProfils`, qui lit profils et photos avec le
+  // client admin comme pour les likes reçus. Le statut vient de `matches` ; sans match, « En attente ».
   const [{ data: envoyesBrut }, { data: matchsBrut }] = await Promise.all([
     supabase.from('swipes').select('to_user,note,created_at').eq('from_user', user.id).eq('action', 'like').order('created_at', { ascending: false }).limit(300),
     supabase.from('matches').select('id,user_a,user_b').or(`user_a.eq.${user.id},user_b.eq.${user.id}`),
   ]);
   const idsEnvoyes = Array.from(new Set((envoyesBrut ?? []).map((e) => e.to_user)));
-  const [profsEnvoyes, photosEnvoyes] = await Promise.all([
-    idsEnvoyes.length > 0
-      ? supabase.from('profiles').select('id,prenom,birth_date,ville,pays,verification_level,account_status').in('id', idsEnvoyes)
-      : Promise.resolve({ data: [] as { id: string; prenom: string; birth_date: string | null; ville: string | null; pays: string | null; verification_level: number | null; account_status: string | null }[] }),
-    idsEnvoyes.length > 0
-      ? supabase.from('profile_photos').select('user_id,path').in('user_id', idsEnvoyes).order('position')
-      : Promise.resolve({ data: [] as { user_id: string; path: string | null }[] }),
-  ]);
-  const premierePhoto = new Map<string, string>();
-  for (const p of photosEnvoyes.data ?? []) if (p.path && !premierePhoto.has(p.user_id)) premierePhoto.set(p.user_id, p.path);
-  const profsParId = new Map((profsEnvoyes.data ?? []).filter((p) => p.account_status === 'active').map((p) => [p.id, p]));
+  const cartesEnvoyes = await chargerCartesProfils(idsEnvoyes.map((id) => ({ id, prenom: '' })), supabase);
+  // Profils suspendus, en attente ou supprimés : masqués (le statut n'est lisible qu'avec la clé admin).
+  const masques = new Set<string>();
+  if (idsEnvoyes.length > 0 && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const { data: inactifs } = await supabaseAdmin().from('profiles').select('id').in('id', idsEnvoyes).neq('account_status', 'active');
+    for (const r of inactifs ?? []) masques.add(r.id);
+  }
   const matchDe = new Map<string, string>();
   for (const m of matchsBrut ?? []) matchDe.set(m.user_a === user.id ? m.user_b : m.user_a, m.id);
-  const urlsEnvoyes = await urlsPhotos(supabase, [...premierePhoto.values()]);
   const envoyes: LikeEnvoye[] = [];
   for (const e of envoyesBrut ?? []) {
-    const p = profsParId.get(e.to_user);
-    if (!p) continue; // profil supprimé ou suspendu
-    const chemin = premierePhoto.get(e.to_user);
+    const carte = cartesEnvoyes.get(e.to_user);
+    if (!carte?.prenom || masques.has(e.to_user)) continue;
     envoyes.push({
       id: e.to_user,
-      prenom: p.prenom,
-      age: p.birth_date ? Math.floor((Date.now() - new Date(p.birth_date).getTime()) / 31557600000) : null,
-      ville: p.ville ?? null,
-      pays: p.pays ?? null,
-      niveau: p.verification_level ?? 0,
-      photo: chemin ? urlsEnvoyes.get(chemin) ?? null : null,
+      prenom: carte.prenom,
+      age: carte.age,
+      ville: carte.ville,
+      pays: carte.pays ?? null,
+      niveau: carte.verification_level,
+      photo: carte.photos?.[0] ?? null,
       note: e.note ?? null,
       le: e.created_at,
       matchId: matchDe.get(e.to_user) ?? null,
