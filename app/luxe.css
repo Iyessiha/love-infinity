@@ -138,16 +138,18 @@
   :root .moi-carte:hover, :root .pf-carte:hover { transform: translateY(-4px); box-shadow: var(--lx-ombre-or); }
 }
 
-/* apparition douce des listes */
+/* apparition douce des listes (espace membre ; le landing est animé par GSAP) */
 @keyframes lx-monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-:root .so-carte, :root .stats div, :root .lp-carte, :root .lp-plan, :root .lp2-bento .b, :root .guide-cartes li a,
+:root .so-carte, :root .stats div, :root .guide-cartes li a,
 :root .guide-etapes li, :root .tuto-liste li, :root .cloche-item, :root .pw-kpi, :root .fu-bloc, :root .reglage {
   animation: lx-monte .55s var(--lx-ease) both;
 }
-:root :is(.so-carte, .stats div, .lp-carte, .lp-plan, .lp2-bento .b, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(2) { animation-delay: 50ms; }
-:root :is(.so-carte, .stats div, .lp-carte, .lp-plan, .lp2-bento .b, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(3) { animation-delay: 100ms; }
-:root :is(.so-carte, .stats div, .lp-carte, .lp-plan, .lp2-bento .b, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(4) { animation-delay: 150ms; }
-:root :is(.so-carte, .stats div, .lp-carte, .lp-plan, .lp2-bento .b, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(n+5) { animation-delay: 200ms; }
+:root :is(.so-carte, .stats div, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(2) { animation-delay: 50ms; }
+:root :is(.so-carte, .stats div, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(3) { animation-delay: 100ms; }
+:root :is(.so-carte, .stats div, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(4) { animation-delay: 150ms; }
+:root :is(.so-carte, .stats div, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(n+5) { animation-delay: 200ms; }
+/* les visuels du landing pilotés par GSAP peuvent déborder de leur cadre le temps du mouvement */
+[data-gsap-parallaxe] { overflow: hidden; }
 
 /* champs : anneau doré au focus */
 :root .in, :root .champ-num input, :root .mb input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
