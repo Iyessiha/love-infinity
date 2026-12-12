@@ -1,5 +1,4 @@
 import { Logo } from '@/components/Logo';
-import { ThemeSwitch } from '@/components/ThemeSwitch';
 import Link from 'next/link';
 import { BoostCarte } from '@/components/BoostCarte';
 import { CadeauAnniversaire, type EtatCadeau } from '@/components/CadeauAnniversaire';
@@ -119,7 +118,7 @@ export default async function Moi({ searchParams }: { searchParams: Promise<{ pa
   return (
     <>
       <main className="mb moi">
-        <header className="mb-top"><Logo width={34} /><h1>{t('me.title')}</h1><span className="sp" /><ThemeSwitch compact /><MenuApp
+        <header className="mb-top"><Logo width={34} /><h1>{t('me.title')}</h1><span className="sp" /><MenuApp
           label={t('moi.menu')}
           titre={t('moi.secApp')}
           fermer={t('st.close')}

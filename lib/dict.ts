@@ -375,8 +375,6 @@ export const D: Record<string, [string, string]> = {
   'set.deviseNote': ['Montants indicatifs, convertis du prix en FCFA.', 'Indicative amounts, converted from the price in FCFA.'],
   'set.deviseErr': ['Impossible d’enregistrer la devise. Réessaie.', 'Could not save the currency. Try again.'],
   'set.languageP': ['La langue de toute l’application.', 'The language used across the whole app.'],
-  'set.theme': ['Thème d’affichage', 'Display theme'],
-  'set.themeP': ['Un fond sombre et doré le soir, clair le jour. Ton choix est mémorisé sur cet appareil.', 'A dark, golden theme for the evening, a light one for the day. Your choice is remembered on this device.'],
   'set.account': ['Compte', 'Account'],
   'set.email': ['Adresse email', 'Email address'],
   'set.danger': ['Zone sensible', 'Danger zone'],
