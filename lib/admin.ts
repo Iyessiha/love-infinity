@@ -20,12 +20,13 @@ export const TAUX_OPERATEUR = 0.015;
 export const TAUX_GENIUSPAY = 0.01;
 export const FRAIS_GENIUSPAY_FIXES = 100;
 export const TAUX_COMMISSION = TAUX_OPERATEUR + TAUX_GENIUSPAY;
-/** Frais estimés pour UNE transaction, opérateur Wave par défaut. */
-export const commissionEstimee = (brut: number | null | undefined) => {
+/** Frais estimés : taux (opérateur + 1 %) appliqué au montant, plus 100 FCFA par transaction. Opérateur Wave par défaut. */
+export const commissionEstimee = (brut: number | null | undefined, nombre_transactions = 1) => {
   const m = Number(brut) || 0;
-  return m > 0 ? Math.round(m * TAUX_COMMISSION + FRAIS_GENIUSPAY_FIXES) : 0;
+  return m > 0 ? Math.round(m * TAUX_COMMISSION + FRAIS_GENIUSPAY_FIXES * Math.max(1, nombre_transactions)) : 0;
 };
-export const netEstime = (brut: number | null | undefined) => (Number(brut) || 0) - commissionEstimee(brut);
+export const netEstime = (brut: number | null | undefined, nombre_transactions = 1) =>
+  (Number(brut) || 0) - commissionEstimee(brut, nombre_transactions);
 export const pays = (code: string | null | undefined) => (code ? nomPays(code, 'fr') || code : '—');
 export const dateCourte = (d: string | null | undefined) => (d ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'Africa/Abidjan' }) : '—');
 export const dateHeure = (d: string | null | undefined) =>
