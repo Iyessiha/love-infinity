@@ -13,10 +13,18 @@ export async function requireAdmin() {
 export const nombre = (n: number | string | null | undefined) => new Intl.NumberFormat('fr-FR').format(Number(n ?? 0));
 export const fcfa = (n: number | string | null | undefined) => `${nombre(n)} FCFA`;
 
-// Frais GeniusPay : 1 % du montant, prélevé sur le marchand (loveinfinity).
-// Les 100 FCFA fixes par transaction sont payés par le client, pas déduits du net.
-export const TAUX_COMMISSION = 0.01;
-export const commissionEstimee = (brut: number | null | undefined) => Math.round((Number(brut) || 0) * TAUX_COMMISSION);
+// Frais réels d'une transaction GeniusPay (source : tarifs GeniusPay, vérifiés sur une recharge Wave de 1 000 FCFA = 125 FCFA).
+// Total = frais opérateur (Wave 1,5 %) + GeniusPay (1 % + 100 FCFA par transaction). Le marchand (Love Infinity) les supporte.
+// Les taux opérateur varient : Wave 1,5 % ; mobile money via PAL/PawaPay ≈ 3,5 % ; CinetPay / PaiementPro ≈ 5 %.
+export const TAUX_OPERATEUR = 0.015;
+export const TAUX_GENIUSPAY = 0.01;
+export const FRAIS_GENIUSPAY_FIXES = 100;
+export const TAUX_COMMISSION = TAUX_OPERATEUR + TAUX_GENIUSPAY;
+/** Frais estimés pour UNE transaction, opérateur Wave par défaut. */
+export const commissionEstimee = (brut: number | null | undefined) => {
+  const m = Number(brut) || 0;
+  return m > 0 ? Math.round(m * TAUX_COMMISSION + FRAIS_GENIUSPAY_FIXES) : 0;
+};
 export const netEstime = (brut: number | null | undefined) => (Number(brut) || 0) - commissionEstimee(brut);
 export const pays = (code: string | null | undefined) => (code ? nomPays(code, 'fr') || code : '—');
 export const dateCourte = (d: string | null | undefined) => (d ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'Africa/Abidjan' }) : '—');

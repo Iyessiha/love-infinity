@@ -51,7 +51,7 @@ export default async function Paiements() {
 
       <div className="adm-tiles">
         <div className="adm-tile good"><b>{nombre(s?.kpis.revenus)}</b><span>Encaissé : abonnements + recharges (FCFA)</span></div>
-        <div className="adm-tile"><b>{nombre(commissionEstimee(s?.kpis.revenus))}</b><span>Commission GeniusPay estimée ({TAUX_COMMISSION * 100} %)</span></div>
+        <div className="adm-tile"><b>{nombre(commissionEstimee(s?.kpis.revenus))}</b><span>Frais estimés (Wave : {TAUX_COMMISSION * 100} % + 100 FCFA par transaction)</span></div>
         <div className="adm-tile good"><b>{nombre(netEstime(s?.kpis.revenus))}</b><span>Net reçu estimé (FCFA)</span></div>
         <div className="adm-tile"><b>{nombre(netEstime(s?.kpis.revenus_30j))}</b><span>Net estimé des 30 derniers jours (FCFA)</span></div>
         <div className="adm-tile"><b>{nombre(s?.kpis.abonnes)}</b><span>Abonnés actifs</span></div>
