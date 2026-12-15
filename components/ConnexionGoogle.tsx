@@ -24,14 +24,15 @@ function LogoGoogle() {
 /**
  * `suite` : page de CE site où reprendre après la connexion (typiquement /inscription : le compte est créé tout de
  * suite, le parcours sert ensuite à construire le profil). `variante="lp"` : style des boutons de la landing.
+ * `desactive` / `aide` : bouton indisponible tant que les conditions ne sont pas remplies (ex. conditions acceptées).
  */
-export function ConnexionGoogle({ suite, variante, separateur }: { suite?: string; variante?: 'lp'; separateur?: string } = {}) {
+export function ConnexionGoogle({ suite, variante, separateur, desactive = false, aide }: { suite?: string; variante?: 'lp'; separateur?: string; desactive?: boolean; aide?: string } = {}) {
   const t = useT();
   const [attente, setAttente] = useState(false);
   const [erreur, setErreur] = useState<string>();
 
   async function continuer() {
-    if (attente) return;
+    if (attente || desactive) return;
     setAttente(true);
     setErreur(undefined);
     const redirectTo = `${window.location.origin}/auth/callback${suite ? `?next=${encodeURIComponent(suite)}` : ''}`;
@@ -46,10 +47,11 @@ export function ConnexionGoogle({ suite, variante, separateur }: { suite?: strin
   return (
     <div className="col" style={{ gap: 10, flex: variante === 'lp' ? 'none' : undefined }}>
       {separateur && <p className="small" style={{ textAlign: 'center' }}>{separateur}</p>}
-      <button type="button" className={variante === 'lp' ? 'lp-btn lp-btn-google' : 'btn ghost google'} onClick={continuer} disabled={attente}>
+      <button type="button" className={variante === 'lp' ? 'lp-btn lp-btn-google' : 'btn ghost google'} onClick={continuer} disabled={attente || desactive}>
         <LogoGoogle />
         {attente ? t('auth.googleWait') : t('auth.google')}
       </button>
+      {desactive && aide && <p className="small" style={{ textAlign: 'center', margin: 0 }}>{aide}</p>}
       {erreur && <div className="alert" role="alert">{erreur}</div>}
     </div>
   );

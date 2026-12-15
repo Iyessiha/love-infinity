@@ -444,10 +444,10 @@ export default function Inscription() {
         </div>
         <div className="fu-actions">
           {erreur && <div className="alert" role="alert">{erreur}</div>}
+          {/* Google : juste au-dessus du bouton de création, mêmes conditions que l'inscription par email (conditions
+              acceptées, vérification passée). Le compte est créé tout de suite, le parcours construit ensuite le profil. */}
+          {etape === NB_ETAPES && !connecte && <ConnexionGoogle suite="/inscription" desactive={!cgu || (captchaRequis && !token)} aide={t('auth.googleCgu')} />}
           <button className="btn" type="submit" disabled={!valide[etape] || envoi}>{cta}</button>
-          {/* Google : en bas, avec les autres boutons. Le compte est créé tout de suite, le parcours construit ensuite le profil. */}
-          {etape === 1 && <ConnexionGoogle suite="/inscription" separateur={t('c.or')} />}
-          {etape === NB_ETAPES - 1 && !connecte && <ConnexionGoogle suite="/inscription" separateur={t('c.or')} />}
         </div>
       </form>
     </main>

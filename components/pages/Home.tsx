@@ -52,7 +52,7 @@ export async function Home({ lang }: { lang: Lang }) {
           <SiteNav lang={lang} path="/" />
           <div className="lp2-hero-grille">
             <div className="lp2-hero-txt">
-              <a href="#fil" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('Le Fil : ton quotidien, en photos et vidéos', 'The Feed: your everyday life, in photos and videos')}</a>
+              <a href="#fil" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> <span>{t('Le Fil', 'The Feed')}<span className="lp2-nouveau-suite">{t(' : ton quotidien, en photos et vidéos', ': your everyday life, in photos and videos')}</span></span></a>
               <h1>{t('Trouve ton amour infini.', 'Find your infinite love.')}</h1>
               <p className="lp2-sous">{t('Des personnes réelles, vérifiées une à une, pour une relation sérieuse.', 'Real people, verified one by one, for a serious relationship.')}<span className="lp2-sous-suite">{t('Et si ton cœur a de la place pour plus que toi, partage-le : ta famille, tes amis, tous ceux qui t’entourent.', 'And if your heart has room for more than yourself, share it: your family, your friends, everyone around you.')}</span></p>
               <div className="lp-actions">
@@ -62,6 +62,7 @@ export async function Home({ lang }: { lang: Lang }) {
                 <InstallLanding lang={lang} />
                 <Link href={href(lang, '/comment-ca-marche')} className="lp-lien">{t('Voir comment ça marche', 'See how it works')}</Link>
               </div>
+              <p className="lp-micro">{t('Sans carte bancaire. Tu commences quand tu veux.', 'No card needed. Start whenever you like.')}</p>
               <ul className="lp2-garanties">
                 <li><Check size={15} /> {t('Profils vérifiés à la main', 'Profiles checked by hand')}</li>
                 <li><Check size={15} /> {t('Vie privée protégée', 'Privacy protected')}</li>
@@ -331,7 +332,10 @@ export async function Home({ lang }: { lang: Lang }) {
             <li><b>2</b><h3>{t('Fais-toi vérifier', 'Get verified')}</h3><p>{t('Tes photos et un selfie vidéo débloquent l’application. Une pièce d’identité, facultative, ajoute le badge Certifié.', 'Your photos and a video selfie unlock the app. An ID, optional, adds the Certified badge.')}</p></li>
             <li><b>3</b><h3>{t('Rencontre', 'Meet')}</h3><p>{t('Fais défiler, like, écris. Quand c’est réciproque, la conversation s’ouvre.', 'Swipe, like, write. When it’s mutual, the conversation opens.')}</p></li>
           </ol>
-          <Link href={href(lang, '/securite')} className="lp-lien">{t('Comment nous vérifions', 'How we verify')}</Link>
+          <div className="lp-actions" style={{ marginTop: 0 }}>
+            <Link href="/inscription" className="lp-btn or">{t('Je crée mon profil', 'Create my profile')}</Link>
+            <Link href={href(lang, '/securite')} className="lp-lien">{t('Comment nous vérifions', 'How we verify')}</Link>
+          </div>
         </div>
       </section>
 
@@ -382,6 +386,7 @@ export async function Home({ lang }: { lang: Lang }) {
             <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
             <Link href={href(lang, '/faq')} className="lp-lien">{t('Une question ? Voir la FAQ', 'A question? See the FAQ')}</Link>
           </div>
+          <p className="lp-micro">{t('Gratuit, sans carte bancaire.', 'Free, no card needed.')}</p>
         </div>
       </section>
 
