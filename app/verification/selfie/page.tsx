@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -162,6 +163,7 @@ export default function Selfie() {
         {geste && etat === 'enregistre' && <div className="gesture">{t.v(geste)}</div>}
       </div>
       {etat === 'intro' && <p className="sub">{t('vf.sf.intro')}</p>}
+      {etat === 'intro' && <p className="small" style={{ fontWeight: 700 }}>{t('vf.needPhotoT')} <Link className="link" href="/verification/photos" style={{ fontSize: 'inherit' }}>{t('vf.addPhoto')}</Link></p>}
       {etat === 'relecture' && <p className="sub">{t('vf.sf.review')}</p>}
       {erreur && <div className="alert" role="alert">{erreur}</div>}
       {etat === 'intro' && <button className="btn gold" style={{ flex: 'none' }} onClick={commencer}>{t('vf.sf.cam')}</button>}

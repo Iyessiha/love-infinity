@@ -16,11 +16,13 @@ export function ProfilShell({ step, back, children }: { step: 1 | 2 | 3; back?: 
     <main className="ph" style={{ gap: 12 }}>
       {back ? <Link className="back" href={back}><Chevron /> {t('c.back')}</Link> : <span className="back">&nbsp;</span>}
       <div className="bar"><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i><i></i></div>
-      <div className="row">
+      {/* Badge et titre, sous-titre sous le titre : sur un téléphone, tout tient dans la largeur sans déborder. */}
+      <div className="row" style={{ alignItems: 'flex-start' }}>
         <span className="ph-badge" aria-hidden="true"><Icone size={22} /></span>
-        <h1 style={{ margin: 0 }}>{t(`pf.t${step}`)}</h1>
-        <div className="sp"></div>
-        <span className="small" style={{ whiteSpace: 'nowrap' }}>{t(step === 1 ? 'pf.lastStep' : 'pf.optional')}</span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h1 style={{ margin: 0 }}>{t(`pf.t${step}`)}</h1>
+          <span className="small" style={{ display: 'block', marginTop: 4 }}>{t(step === 1 ? 'pf.lastStep' : 'pf.optional')}</span>
+        </div>
       </div>
       {children}
     </main>
