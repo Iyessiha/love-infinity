@@ -673,3 +673,21 @@
   .fl-liste li>span{flex:none;width:40px;height:40px}
 }
 .lp2-garanties li{text-wrap:balance}
+
+/* Hero sur téléphone : texte à gauche, maquette réduite à droite (entière dans le hero), puis les deux boutons côte à côte.
+   Sur ordinateur et tablette, rien ne change. */
+@media (max-width:600px){
+  .lp2 .lp2-hero-grille{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:0;align-items:start;padding-top:18px;
+    grid-template-areas:"nou tel" "tit tel" "sou tel" "gar tel" "act act" "mic mic" "note note"}
+  .lp2 .lp2-hero-txt,.lp2 .lp2-scene{display:contents}
+  .lp2 .lp2-nouveau{grid-area:nou;justify-self:start;margin-bottom:14px;font-size:13px;padding:4px 12px 4px 4px}
+  .lp2 .lp2-hero .lp2-hero-txt h1{grid-area:tit;font-size:34px;line-height:1.02;margin:0}
+  .lp2 .lp2-hero .lp2-sous{grid-area:sou;margin:12px 0 0;font-size:14.5px;line-height:1.45;max-width:none}
+  .lp2 .lp2-hero .lp2-garanties{grid-area:gar;display:grid;grid-template-columns:1fr;gap:9px;margin:16px 0 0;font-size:13.5px}
+  .lp2 .lp2-hero .lp2-tel.hero-tel{grid-area:tel;justify-self:end;align-self:center;margin:0;width:290px;zoom:.47}
+  .lp2 .lp2-hero .lp-actions{grid-area:act;margin-top:18px;flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:10px;text-align:center}
+  .lp2 .lp2-hero .lp-actions .lp-btn{flex:1 1 0;min-width:0;width:auto;min-height:50px;padding:8px 10px;font-size:14px;line-height:1.2;text-align:center}
+  .lp2 .lp2-hero .lp-actions .lp-lien{flex:1 0 100%;order:9;min-height:44px}
+  .lp2 .lp2-hero .lp-micro{grid-area:mic;margin-top:10px;text-align:center}
+  .lp2 .lp2-hero .lp2-scene-note{grid-area:note;margin-top:10px;font-size:11px}
+}

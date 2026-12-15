@@ -9,7 +9,6 @@ import { HeroTel } from '@/components/HeroTel';
 import { ProfilRail } from '@/components/ProfilRail';
 import { MEDIA } from '@/lib/media';
 import { StickyCta } from '@/components/StickyCta';
-import { ConnexionGoogle } from '@/components/ConnexionGoogle';
 
 /** Quelques stickers d'ambiance, sans prix : les règles complètes vivent dans Tarifs, pas sur la landing. */
 const STICKERS: { code: string; fr: string; en: string }[] = [
@@ -57,8 +56,6 @@ export async function Home({ lang }: { lang: Lang }) {
               <p className="lp2-sous">{t('Des personnes réelles, vérifiées une à une, pour une relation sérieuse.', 'Real people, verified one by one, for a serious relationship.')}<span className="lp2-sous-suite">{t('Et si ton cœur a de la place pour plus que toi, partage-le : ta famille, tes amis, tous ceux qui t’entourent.', 'And if your heart has room for more than yourself, share it: your family, your friends, everyone around you.')}</span></p>
               <div className="lp-actions">
                 <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
-                {/* Google : compte créé en un geste depuis le premier écran, le parcours d'inscription construit ensuite le profil. */}
-                <ConnexionGoogle suite="/inscription" variante="lp" />
                 <InstallLanding lang={lang} />
                 <Link href={href(lang, '/comment-ca-marche')} className="lp-lien">{t('Voir comment ça marche', 'See how it works')}</Link>
               </div>
