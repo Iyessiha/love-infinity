@@ -14,13 +14,14 @@ import { drapeau, estPays, listePays, nomPays } from '@/lib/pays';
 import { INTENTIONS } from '@/lib/profile';
 import {
   AGE_MAX, AGE_MIN, NB_ETAPES, QUALITES,
-  brouillonVide, chargeBrouillon, datePourAge, noteEtape, paysDuNavigateur, sauveBrouillon, track,
+  brouillonVide, chargeBrouillon, datePourAge, effaceBrouillon, noteEtape, paysDuNavigateur, sauveBrouillon, track,
   type Brouillon,
 } from '@/lib/funnel';
 import './funnel.css';
 import { ConnexionGoogle } from '@/components/ConnexionGoogle';
+import { supabaseBrowser } from '@/lib/supabase/client';
 
-type Etape = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+type Etape = 1 | 2 | 3 | 4 | 5 | 6;
 /** Rang d'apparition d'un élément (carte de l'écran 7, liste des fonctions) : délai = rang × 70–120 ms. */
 const ordre = (i: number): CSSProperties => ({ '--i': i } as CSSProperties);
 const GENRES = [['homme', 'Un homme'], ['femme', 'Une femme']] as const;
@@ -28,9 +29,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SUR1 = ['fu.1.r1', 'fu.1.r2', 'fu.1.r3'] as const;
 
 /**
- * Inscription en une question à la fois (9 écrans). Les réponses restent dans le navigateur (brouillon) et ne
- * partent au serveur qu'avec la dernière étape, qui crée le compte via `/api/signup` comme avant. Elles sont ensuite
- * reportées dans le profil (tableau de bord d'accueil) une fois l'email confirmé.
+ * Inscription en une question à la fois (6 écrans). Les réponses restent dans le navigateur (brouillon) et ne
+ * partent au serveur qu'avec la dernière étape, qui crée le compte via `/api/signup` (email + mot de passe).
+ * Compte déjà créé — Google depuis la landing ou cette page, ou email confirmé par code — : les étapes email et mot de
+ * passe sont sautées, le parcours reprend à la première question sans réponse (qualités, ce qui te fait rire…) et ses
+ * réponses construisent le profil via `/api/profile/funnel`, puis l'espace membre.
  */
 export default function Inscription() {
   const router = useRouter();
@@ -48,10 +51,11 @@ export default function Inscription() {
   const [token, setToken] = useState<string>();
   const [erreur, setErreur] = useState<string>();
   const [envoi, setEnvoi] = useState(false);
-  const [apercu, setApercu] = useState<{ ville: boolean; pays: boolean } | null>(null);
+  // Compte déjà existant (Google, ou email confirmé par code) : le parcours ne demande ni email ni mot de passe.
+  const [connecte, setConnecte] = useState(false);
   const onToken = useCallback((tk: string) => setToken(tk), []);
   const maj = useCallback((patch: Partial<Brouillon>) => setB((x) => ({ ...x, ...patch })), []);
-  const etape = Math.min(NB_ETAPES, Math.max(1, b.etape)) as Etape;
+  const etape = Math.min(NB_ETAPES, Math.max(connecte ? 2 : 1, b.etape)) as Etape;
   const liste = useMemo(() => listePays(t.lang), [t.lang]);
 
   // Ouverture : code de parrainage, lien expiré, puis brouillon (on reprend où l'on s'était arrêté).
@@ -63,19 +67,37 @@ export default function Inscription() {
       try { localStorage.setItem('li_ref', ref.toUpperCase()); } catch { /* stockage indisponible */ }
     }
     if (sp.get('lien') === 'invalide') setLienInvalide(true);
-    if (charge.compte && charge.email) {
-      router.replace(`/confirmer-email?e=${encodeURIComponent(charge.email)}`);
-      return;
-    }
     if (!charge.pays) {
       const p = paysDuNavigateur();
       if (p && estPays(p)) charge.pays = p;
     }
-    setReprise(charge.etape > 1);
-    setB(charge);
-    setPret(true);
-    noteEtape(charge.session, charge.etape, charge.pays);
-    track('InscriptionEtape', { etape: charge.etape });
+    const ouvrir = (user: boolean, suite: boolean) => {
+      if (user) {
+        // Compte déjà créé : reprise à la première question sans réponse ; si tout est répondu, on termine tout de suite.
+        charge.compte = true;
+        const restante = premiereEtapeAFaire(charge);
+        charge.etape = restante ?? NB_ETAPES;
+        setConnecte(true);
+        setB(charge);
+        setPret(true);
+        noteEtape(charge.session, charge.etape, charge.pays);
+        track('InscriptionEtape', { etape: charge.etape });
+        if (suite && restante === null) void terminer(charge);
+        return;
+      }
+      if (charge.compte && charge.email) {
+        router.replace(`/confirmer-email?e=${encodeURIComponent(charge.email)}`);
+        return;
+      }
+      setReprise(!suite && charge.etape > 1);
+      setB(charge);
+      setPret(true);
+      noteEtape(charge.session, charge.etape, charge.pays);
+      track('InscriptionEtape', { etape: charge.etape });
+    };
+    supabaseBrowser().auth.getUser()
+      .then(({ data }) => ouvrir(Boolean(data.user), sp.get('compte') === '1'))
+      .catch(() => ouvrir(false, false));
   }, [router]);
 
   // Chaque réponse est gardée tout de suite : fermer l'onglet ne fait rien perdre.
@@ -88,38 +110,23 @@ export default function Inscription() {
     titreRef.current?.focus({ preventScroll: true });
   }, [etape, pret]);
 
-  // Écran 7 : « Des membres vérifiés de ta ville partagent ton intention » seulement si une vraie requête le confirme.
-  useEffect(() => {
-    if (etape !== 7 || !b.pays || !b.intention) { setApercu(null); return; }
-    let actif = true;
-    const q = new URLSearchParams({ pays: b.pays, ville: b.ville ?? '', intention: b.intention });
-    fetch(`/api/signup/apercu?${q}`, { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((j: { ok?: boolean; ville?: boolean; pays?: boolean }) => { if (actif) setApercu(j.ok ? { ville: Boolean(j.ville), pays: Boolean(j.pays) } : null); })
-      .catch(() => { if (actif) setApercu(null); });
-    return () => { actif = false; };
-  }, [etape, b.pays, b.ville, b.intention]);
-
   const age = b.age ?? 30;
   const ageMin = b.ageMin ?? AGE_MIN;
   const regles = passwordRules(password);
   const force = passwordStrength(password);
   const captchaRequis = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
-  const vide = (etape === 3 && !(b.qualites?.length)) || (etape === 6 && !(b.rire ?? '').trim());
+  const vide = connecte && ((etape === 5 && !(b.qualites?.length)) || (etape === 6 && !(b.rire ?? '').trim()));
 
   const valide: Record<Etape, boolean> = {
     1: true,
-    2: Boolean(b.intention),
-    3: true,
-    4: Boolean(b.pays && estPays(b.pays) && (b.ville ?? '').trim().length >= 2),
-    5: Boolean(b.genre && b.recherche),
-    6: true,
-    7: (b.prenom ?? '').trim().length >= 2,
-    8: EMAIL.test((b.email ?? '').trim()),
-    9: passwordOk(password) && cgu && (!captchaRequis || Boolean(token)),
+    2: Boolean(b.genre && b.recherche),
+    3: Boolean(b.pays && estPays(b.pays) && (b.ville ?? '').trim().length >= 2),
+    4: Boolean(b.intention),
+    5: connecte ? true : EMAIL.test((b.email ?? '').trim()),
+    6: connecte ? true : passwordOk(password) && cgu && (!captchaRequis || Boolean(token)),
   };
   const cta = etape === 1 ? t('fu.start')
-    : etape === 9 ? (envoi ? t('su.creating') : t('su.submit'))
+    : etape === NB_ETAPES ? (connecte ? (envoi ? t('su.creating') : t('fu.finish')) : envoi ? t('su.creating') : t('su.submit'))
     : vide ? t('fu.skip') : t('fu.next');
 
   function aller(n: Etape) {
@@ -130,7 +137,7 @@ export default function Inscription() {
   }
 
   function retour() {
-    if (etape <= 1) { router.push('/'); return; }
+    if (etape <= (connecte ? 2 : 1)) { router.push(connecte ? '/espace' : '/'); return; }
     setReprise(false);
     maj({ etape: etape - 1 });
   }
@@ -143,30 +150,63 @@ export default function Inscription() {
   }
 
   /** Réponses du parcours telles qu'envoyées avec la création du compte (puis reportées dans le profil après confirmation). */
-  function reponsesDuParcours(): Record<string, unknown> {
+  function reponsesDe(x: Brouillon): Record<string, unknown> {
     const r: Record<string, unknown> = {};
-    const prenom = (b.prenom ?? '').trim(), ville = (b.ville ?? '').trim(), rire = (b.rire ?? '').trim();
+    const prenom = (x.prenom ?? '').trim(), ville = (x.ville ?? '').trim(), rire = (x.rire ?? '').trim();
     if (prenom.length >= 2) r.prenom = prenom;
-    if (b.age) r.birth_date = datePourAge(b.age);
+    if (x.age) r.birth_date = datePourAge(x.age);
     if (ville.length >= 2) r.ville = ville;
-    if (b.pays) r.pays = b.pays;
-    if (b.genre) r.genre = b.genre;
-    if (b.recherche) r.recherche = b.recherche;
-    if (b.intention) r.intention = b.intention;
-    if (b.qualites?.length) r.qualites = b.qualites;
-    if (b.ageMin) r.recherche_age_min = b.ageMin;
+    if (x.pays) r.pays = x.pays;
+    if (x.genre) r.genre = x.genre;
+    if (x.recherche) r.recherche = x.recherche;
+    if (x.intention) r.intention = x.intention;
+    if (x.qualites?.length) r.qualites = x.qualites;
+    if (x.ageMin) r.recherche_age_min = x.ageMin;
     if (rire) r.rire = rire;
     return r;
   }
 
+  /** Compte déjà créé : première question encore sans réponse (2 à 6) ; null si tout est renseigné. */
+  function premiereEtapeAFaire(x: Brouillon): Etape | null {
+    if (!(x.genre && x.recherche)) return 2;
+    if (!(x.pays && (x.ville ?? '').trim().length >= 2)) return 3;
+    if (!x.intention) return 4;
+    if (!x.qualites?.length) return 5;
+    if (!(x.rire ?? '').trim()) return 6;
+    return null;
+  }
+
+  /** Compte déjà créé (Google, ou email confirmé par code) : les réponses du parcours construisent le profil, puis l'espace membre. */
+  async function terminer(x: Brouillon) {
+    if (envoi) return;
+    setEnvoi(true);
+    setErreur(undefined);
+    try {
+      const r = await fetch('/api/profile/funnel', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(reponsesDe(x)),
+      });
+      if (r.status === 401) { router.push('/connexion'); return; }
+      const j = await r.json();
+      if (!j.ok) return setErreur(t('su.netErr'));
+      effaceBrouillon();
+      track('InscriptionCompteCree');
+      router.push('/espace');
+      router.refresh();
+    } catch {
+      setErreur(t('su.netErr'));
+    } finally {
+      setEnvoi(false);
+    }
+  }
+
   async function valider() {
     if (!valide[etape] || envoi) return;
-    if (etape === 4) maj({ ville: (b.ville ?? '').trim() });
-    if (etape === 5) maj({ age, ageMin });
-    if (etape === 6) maj({ rire: (b.rire ?? '').trim() || undefined });
-    if (etape === 7) maj({ prenom: (b.prenom ?? '').trim() });
-    if (etape === 8) maj({ email: (b.email ?? '').trim().toLowerCase() });
-    if (etape < 9) { aller((etape + 1) as Etape); return; }
+    if (etape === 2) maj({ age, ageMin });
+    if (etape === 3) maj({ ville: (b.ville ?? '').trim() });
+    if (etape === 5 && !connecte) maj({ email: (b.email ?? '').trim().toLowerCase() });
+    if (etape === 6 && connecte) maj({ rire: (b.rire ?? '').trim() || undefined });
+    if (etape < NB_ETAPES) { aller((etape + 1) as Etape); return; }
+    if (connecte) { await terminer(b); return; }
 
     setEnvoi(true);
     setErreur(undefined);
@@ -174,11 +214,11 @@ export default function Inscription() {
       const r = await fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: b.email, password, acceptCgu: cgu, website, startedAt: startedAt.current, captchaToken: token, reponses: reponsesDuParcours() }),
+        body: JSON.stringify({ email: b.email, password, acceptCgu: cgu, website, startedAt: startedAt.current, captchaToken: token, reponses: reponsesDe(b) }),
       });
       const j = await r.json();
       if (j.ok) {
-        const suivant: Brouillon = { ...b, compte: true, etape: 9 };
+        const suivant: Brouillon = { ...b, compte: true, etape: NB_ETAPES };
         setB(suivant);
         sauveBrouillon(suivant);
         track('InscriptionCompteCree');
@@ -205,50 +245,10 @@ export default function Inscription() {
     void valider();
   }
 
-  const phraseLieu = apercu && b.pays
-    ? apercu.ville && b.ville ? t('fu.7.city', { ville: b.ville })
-      : apercu.pays ? t('fu.7.country', { pays: nomPays(b.pays, t.lang) }) : ''
-    : '';
-  const lieuCarte = [age + ' ' + t('fu.ans'), [b.ville, drapeau(b.pays)].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
-
   if (!pret) return <main className="ph fu" aria-busy="true" />;
 
-  function ecran() {
-    switch (etape) {
-      case 1: return (
-        <>
-          <div className="marque-ph"><LogoComplet width={72} /></div>
-          <div className="fu-visuel fu-flotte" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1">
-            <img src="/illus/accueil.webp" alt="" width={720} height={720} fetchPriority="high" decoding="async" />
-          </div>
-          <h1 ref={titreRef} tabIndex={-1}>{t('fu.1.t')}</h1>
-          <p className="fu-why">{t('fu.1.p')}</p>
-          <ul className="fu-points">
-            {SUR1.map((k) => <li key={k}><Check size={16} /><span>{t(k)}</span></li>)}
-          </ul>
-          <LangSwitch className="fu-lang" />
-        </>
-      );
-      case 2: return (
-        <>
-          <h1 ref={titreRef} tabIndex={-1}>{t('fu.2.t')}</h1>
-          <p className="fu-why">{t('fu.2.why')}</p>
-          <div className="fu-choix-liste" role="radiogroup" aria-label={t('fu.2.t')}>
-            {INTENTIONS.map(([k]) => (
-              <button key={k} type="button" role="radio" aria-checked={b.intention === k}
-                className={`fu-choix${b.intention === k ? ' on' : ''}`} onClick={() => maj({ intention: k })}>
-                <img className="fu-choix-img" src={`/illus/intention-${k}.webp`} alt="" width={56} height={56} loading="lazy" decoding="async" />
-                <span className="fu-choix-texte">
-                  <span className="fu-choix-t">{t.v(k)}</span>
-                  <span className="fu-choix-p">{t(`fu.2.${k}`)}</span>
-                </span>
-                <span className="fu-choix-check" aria-hidden="true"><Check size={14} /></span>
-              </button>
-            ))}
-          </div>
-        </>
-      );
-      case 3: return (
+  function ecranQualites() {
+    return (
         <>
           <div className="fu-visuel fu-visuel-m" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/valeurs.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.3.t')}</h1>
@@ -257,104 +257,10 @@ export default function Inscription() {
           <p className="small fu-compte">{t('fu.3.n', { n: b.qualites?.length ?? 0 })}</p>
         </>
       );
-      case 4: return (
-        <>
-          <div className="fu-visuel" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/ville.webp" alt="" width={720} height={720} loading="lazy" decoding="async" /></div>
-          <h1 ref={titreRef} tabIndex={-1}>{t('fu.4.t')}</h1>
-          <p className="fu-why">{t('fu.4.why')}</p>
-          <div className="field">
-            <label className="lbl" htmlFor="pays">{t('ph.country')}</label>
-            <select id="pays" className="in" value={b.pays ?? ''} autoComplete="country"
-              onChange={(e) => maj({ pays: e.target.value || undefined, ville: '' })}>
-              <option value="" disabled>{t('fu.4.pick')}</option>
-              {liste.tete.map((c) => <option key={c.code} value={c.code}>{drapeau(c.code)} {c.nom}</option>)}
-              <option disabled>──────────</option>
-              {liste.reste.map((c) => <option key={c.code} value={c.code}>{drapeau(c.code)} {c.nom}</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label className="lbl" htmlFor="ville">{t('pf.city')}</label>
-            <ChampVille id="ville" pays={b.pays ?? ''} value={b.ville ?? ''} onChange={(v) => maj({ ville: v })} placeholder={t('pf.cityPh')} />
-          </div>
-        </>
-      );
-      case 5: return (
-        <>
-          <div className="fu-visuel fu-visuel-m" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/rencontre.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
-          <h1 ref={titreRef} tabIndex={-1}>{t('fu.5.t')}</h1>
-          <p className="fu-why">{t('fu.5.why')}</p>
-          <section className="fu-bloc">
-            <span className="fu-surtitre">{t('fu.5.toi')}</span>
-            <label className="lbl" htmlFor="age">{t('fu.5.age')}</label>
-            <div className="fu-age">
-              <input id="age" className="fu-range" type="range" min={AGE_MIN} max={AGE_MAX} value={age}
-                aria-valuetext={`${age} ${t('fu.ans')}`} onChange={(e) => maj({ age: Number(e.target.value) })} />
-              <output key={age} htmlFor="age">{age}</output>
-            </div>
-            <div className="field"><span className="lbl">{t('pf.iam')}</span>
-              <Chips options={GENRES} value={b.genre} onChange={(v: 'homme' | 'femme') => maj({ genre: v })} />
-            </div>
-          </section>
-          <section className="fu-bloc">
-            <span className="fu-surtitre">{t('fu.5.seek')}</span>
-            <div className="field"><span className="lbl">{t('pf.meet')}</span>
-              <Chips options={GENRES} value={b.recherche} onChange={(v: 'homme' | 'femme') => maj({ recherche: v })} />
-            </div>
-            <label className="lbl" htmlFor="ageMin">{t('fu.5.ageMin')}</label>
-            <div className="fu-age">
-              <input id="ageMin" className="fu-range" type="range" min={AGE_MIN} max={AGE_MAX} value={ageMin}
-                aria-valuetext={`${ageMin} ${t('fu.ans')}`} onChange={(e) => maj({ ageMin: Number(e.target.value) })} />
-              <output key={ageMin} htmlFor="ageMin">{ageMin}</output>
-            </div>
-          </section>
-        </>
-      );
-      case 6: return (
-        <>
-          <div className="fu-visuel fu-visuel-m" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/rire.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
-          <h1 ref={titreRef} tabIndex={-1}>{t('fu.6.t')}</h1>
-          <p className="fu-why">{t('fu.6.why')}</p>
-          <div className="field">
-            <label className="lbl fu-sr" htmlFor="rire">{t('fu.6.t')}</label>
-            <textarea id="rire" className="in fu-textarea" rows={4} maxLength={160} value={b.rire ?? ''}
-              placeholder={t('fu.6.ph')} onChange={(e) => maj({ rire: e.target.value })} />
-            <span className="hint fu-compte">{t('fu.6.n', { n: (b.rire ?? '').length })}</span>
-          </div>
-        </>
-      );
-      case 7: return (
-        <>
-          <h1 ref={titreRef} tabIndex={-1}>{t('fu.7.t')}</h1>
-          <p className="fu-why">{t('fu.7.why')}</p>
-          <article className="fu-carte" aria-label={t('fu.7.t')}>
-            <div className="fu-carte-photo" style={ordre(0)}><span>{t('fu.7.photo')}</span></div>
-            <input className="fu-prenom" style={ordre(1)} value={b.prenom ?? ''} placeholder={t('fu.7.prenom')} maxLength={40}
-              autoComplete="given-name" aria-label={t('fu.7.prenom')} onChange={(e) => maj({ prenom: e.target.value })} />
-            {lieuCarte && <div className="fu-carte-meta" style={ordre(2)}>{lieuCarte}</div>}
-            {b.intention && <div className="fu-carte-ligne" style={ordre(3)}><TargetIcon size={16} /> {t.v(b.intention)}</div>}
-            {Boolean(b.qualites?.length) && (
-              <div className="fu-carte-tags" style={ordre(4)}>{b.qualites!.map((q) => <span key={q} className="chip on">{t.v(q)}</span>)}</div>
-            )}
-            {b.rire && <p className="fu-carte-rire" style={ordre(5)}>{t('qp.rire')} · « {b.rire} »</p>}
-          </article>
-          {phraseLieu && <p className="fu-ville-note" role="status"><PinIcon size={16} /> <span>{phraseLieu}</span></p>}
-          <section className="fu-suite" aria-labelledby="fu-suite-t">
-            <h2 id="fu-suite-t">{t('fu.7.suite')}</h2>
-            <div className="fu-illus">
-              <span className="fu-illus-badge">{t('fu.7.illus')}</span>
-              <img src="/illus/suite.webp" alt="" width={720} height={720} loading="lazy" decoding="async" />
-            </div>
-            <ul className="fu-feats">
-              <li style={ordre(0)}><CompassIcon size={20} /><div><b>{t('vf.discover')}</b><span>{t('fu.7.f1p')}</span></div></li>
-              <li style={ordre(1)}><ShieldIcon size={20} /><div><b>{t('fu.7.f2t')}</b><span>{t('fu.7.f2p')}</span></div></li>
-              <li style={ordre(2)}><ImageIcon size={20} /><div><b>{t('fu.7.f3t')}</b><span>{t('fu.7.f3p')}</span></div></li>
-              <li style={ordre(3)}><GiftIcon size={20} /><div><b>{t('fu.7.f4t')}</b><span>{t('fu.7.f4p')}</span></div></li>
-            </ul>
-            <p className="fu-lock"><LockIcon size={14} /> {t('fu.7.lock')}</p>
-          </section>
-        </>
-      );
-      case 8: return (
+  }
+
+  function ecranEmail() {
+    return (
         <>
           <div className="fu-visuel fu-visuel-m" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/boite.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.8.t')}</h1>
@@ -367,13 +273,29 @@ export default function Inscription() {
           </div>
         </>
       );
-      default: return (
+  }
+
+  function ecranRire() {
+    return (
+        <>
+          <div className="fu-visuel fu-visuel-m" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/rire.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
+          <h1 ref={titreRef} tabIndex={-1}>{t('fu.6.t')}</h1>
+          <p className="fu-why">{t('fu.6.why')}</p>
+          <div className="field">
+            <label className="lbl fu-sr" htmlFor="rire">{t('fu.6.t')}</label>
+            <textarea id="rire" className="in fu-textarea" rows={4} maxLength={160} value={b.rire ?? ''}
+              placeholder={t('fu.6.ph')} onChange={(e) => maj({ rire: e.target.value })} />
+            <span className="hint fu-compte">{t('fu.6.n', { n: (b.rire ?? '').length })}</span>
+          </div>
+        </>
+      );
+  }
+
+  function ecranMotDePasse() {
+    return (
         <>
           <div className="fu-visuel fu-visuel-s"><img src="/illus/acces.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.9.t')}</h1>
-          {/* Google : compte créé sans formulaire ; le retour se fait par /auth/callback, puis /espace. */}
-          <ConnexionGoogle />
-          <p className="small" style={{ textAlign: 'center' }}>{t('c.or')}</p>
           <p className="fu-why">{t('fu.9.why')}</p>
           <p className="fu-recap"><span>{b.email}</span>
             <button type="button" className="fu-lien" onClick={() => maj({ etape: 8 })}>{t('fu.9.edit')}</button>
@@ -405,6 +327,98 @@ export default function Inscription() {
           <p className="small fu-compte">{t('fu.9.have')} <Link className="link" href="/connexion">{t('fu.9.login')}</Link></p>
         </>
       );
+  }
+
+  function ecran() {
+    switch (etape) {
+      case 1: return (
+        <>
+          <div className="marque-ph"><LogoComplet width={72} /></div>
+          <div className="fu-visuel fu-flotte" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1">
+            <img src="/illus/accueil.webp" alt="" width={720} height={720} fetchPriority="high" decoding="async" />
+          </div>
+          <h1 ref={titreRef} tabIndex={-1}>{t('fu.1.t')}</h1>
+          <p className="fu-why">{t('fu.1.p')}</p>
+          <ul className="fu-points">
+            {SUR1.map((k) => <li key={k}><Check size={16} /><span>{t(k)}</span></li>)}
+          </ul>
+          <LangSwitch className="fu-lang" />
+        </>
+      );
+      case 2: return (
+        <>
+          <div className="fu-visuel fu-visuel-m" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/rencontre.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
+          <h1 ref={titreRef} tabIndex={-1}>{t('fu.5.t')}</h1>
+          <p className="fu-why">{t('fu.5.why')}</p>
+          <section className="fu-bloc">
+            <span className="fu-surtitre">{t('fu.5.toi')}</span>
+            <label className="lbl" htmlFor="age">{t('fu.5.age')}</label>
+            <div className="fu-age">
+              <input id="age" className="fu-range" type="range" min={AGE_MIN} max={AGE_MAX} value={age}
+                aria-valuetext={`${age} ${t('fu.ans')}`} onChange={(e) => maj({ age: Number(e.target.value) })} />
+              <output key={age} htmlFor="age">{age}</output>
+            </div>
+            <div className="field"><span className="lbl">{t('pf.iam')}</span>
+              <Chips options={GENRES} value={b.genre} onChange={(v: 'homme' | 'femme') => maj({ genre: v })} />
+            </div>
+          </section>
+          <section className="fu-bloc">
+            <span className="fu-surtitre">{t('fu.5.seek')}</span>
+            <div className="field"><span className="lbl">{t('pf.meet')}</span>
+              <Chips options={GENRES} value={b.recherche} onChange={(v: 'homme' | 'femme') => maj({ recherche: v })} />
+            </div>
+            <label className="lbl" htmlFor="ageMin">{t('fu.5.ageMin')}</label>
+            <div className="fu-age">
+              <input id="ageMin" className="fu-range" type="range" min={AGE_MIN} max={AGE_MAX} value={ageMin}
+                aria-valuetext={`${ageMin} ${t('fu.ans')}`} onChange={(e) => maj({ ageMin: Number(e.target.value) })} />
+              <output key={ageMin} htmlFor="ageMin">{ageMin}</output>
+            </div>
+          </section>
+        </>
+      );
+      case 3: return (
+        <>
+          <div className="fu-visuel" data-parallaxe="0.1" data-parallaxe-cible="img" data-parallaxe-zoom="1"><img src="/illus/ville.webp" alt="" width={720} height={720} loading="lazy" decoding="async" /></div>
+          <h1 ref={titreRef} tabIndex={-1}>{t('fu.4.t')}</h1>
+          <p className="fu-why">{t('fu.4.why')}</p>
+          <div className="field">
+            <label className="lbl" htmlFor="pays">{t('ph.country')}</label>
+            <select id="pays" className="in" value={b.pays ?? ''} autoComplete="country"
+              onChange={(e) => maj({ pays: e.target.value || undefined, ville: '' })}>
+              <option value="" disabled>{t('fu.4.pick')}</option>
+              {liste.tete.map((c) => <option key={c.code} value={c.code}>{drapeau(c.code)} {c.nom}</option>)}
+              <option disabled>──────────</option>
+              {liste.reste.map((c) => <option key={c.code} value={c.code}>{drapeau(c.code)} {c.nom}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label className="lbl" htmlFor="ville">{t('pf.city')}</label>
+            <ChampVille id="ville" pays={b.pays ?? ''} value={b.ville ?? ''} onChange={(v) => maj({ ville: v })} placeholder={t('pf.cityPh')} />
+          </div>
+        </>
+      );
+      case 4: return (
+        <>
+          <h1 ref={titreRef} tabIndex={-1}>{t('fu.2.t')}</h1>
+          <p className="fu-why">{t('fu.2.why')}</p>
+          <div className="fu-choix-liste" role="radiogroup" aria-label={t('fu.2.t')}>
+            {INTENTIONS.map(([k]) => (
+              <button key={k} type="button" role="radio" aria-checked={b.intention === k}
+                className={`fu-choix${b.intention === k ? ' on' : ''}`} onClick={() => maj({ intention: k })}>
+                <img className="fu-choix-img" src={`/illus/intention-${k}.webp`} alt="" width={56} height={56} loading="lazy" decoding="async" />
+                <span className="fu-choix-texte">
+                  <span className="fu-choix-t">{t.v(k)}</span>
+                  <span className="fu-choix-p">{t(`fu.2.${k}`)}</span>
+                </span>
+                <span className="fu-choix-check" aria-hidden="true"><Check size={14} /></span>
+              </button>
+            ))}
+          </div>
+        </>
+      );
+      case 5: return connecte ? ecranQualites() : ecranEmail();
+      case 6: return connecte ? ecranRire() : ecranMotDePasse();
+      default: return null;
     }
   }
 
@@ -431,6 +445,9 @@ export default function Inscription() {
         <div className="fu-actions">
           {erreur && <div className="alert" role="alert">{erreur}</div>}
           <button className="btn" type="submit" disabled={!valide[etape] || envoi}>{cta}</button>
+          {/* Google : en bas, avec les autres boutons. Le compte est créé tout de suite, le parcours construit ensuite le profil. */}
+          {etape === 1 && <ConnexionGoogle suite="/inscription" separateur={t('c.or')} />}
+          {etape === NB_ETAPES - 1 && !connecte && <ConnexionGoogle suite="/inscription" separateur={t('c.or')} />}
         </div>
       </form>
     </main>

@@ -49,8 +49,6 @@ export default function Connexion() {
       <h1>{t('auth.welcome')}</h1>
       {confirme && <div className="alert" role="status" style={{ background: '#E9F3EC', borderColor: '#B9DDC6' }}>{t('auth.confirme')}</div>}
       {googleAnnule && <div className="alert" role="status">{t('auth.googleCancel')}</div>}
-      <ConnexionGoogle />
-      <p className="small" style={{ textAlign: 'center' }}>{t('c.or')}</p>
       <form onSubmit={entrer} className="col" style={{ gap: 14 }}>
         <div className="field"><label className="lbl" htmlFor="email">{t('auth.email')}</label><input id="email" className="in" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         <div className="field"><label className="lbl" htmlFor="pw">{t('auth.password')}</label><input id="pw" className="in" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
@@ -59,6 +57,7 @@ export default function Connexion() {
         <Link className="link" href="/mot-de-passe-oublie">{t('auth.forgot')}</Link>
         <Link className="link" href="/inscription">{t('auth.create')}</Link>
       </form>
+      <ConnexionGoogle separateur={t('c.or')} />
       <LangSwitch />
     </main>
   );

@@ -642,3 +642,6 @@
   .lp2-preuves b{position:absolute;left:10px;bottom:8px;z-index:1;color:var(--creme,#FBF6EE);font:800 13px Nunito,sans-serif}
 }
 @media (max-width:600px){.lp2-nouveau{display:none}}
+/* Bouton Google du hero : fond clair sur le fond prune, comme les boutons Google habituels. */
+.lp-btn.lp-btn-google{background:#fff;color:var(--encre);gap:10px}
+.lp-btn.lp-btn-google:hover{background:#F3ECE6;box-shadow:0 8px 24px rgba(0,0,0,.25)}

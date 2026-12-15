@@ -407,7 +407,7 @@ export const D: Record<string, [string, string]> = {
   'auth.confirme': ['Ton email est bien confirmé. Entre ton mot de passe : ton inscription reprend là où tu t’étais arrêté.', 'Your email is confirmed. Enter your password and your sign-up resumes where you left off.'],
   'su.lienInvalide': ['Ce lien de confirmation a expiré ou a déjà servi. Remets ton email et ton mot de passe pour en recevoir un nouveau — ou connecte-toi si ton compte est déjà confirmé.', 'This confirmation link has expired or was already used. Enter your email and password again to get a new one — or log in if your account is already confirmed.'],
   'su.title': ['Crée ton compte', 'Create your account'],
-  'su.emailHint': ['Nous t’envoyons un lien de confirmation.', 'We’ll send you a confirmation link.'],
+  'su.emailHint': ['Nous t’envoyons un code pour confirmer ton adresse.', 'We’ll send you a code to confirm your address.'],
   'su.r8': ['8 caractères minimum', 'At least 8 characters'],
   'su.rLetter': ['Une lettre', 'A letter'],
   'su.rDigit': ['Un chiffre', 'A number'],
@@ -433,12 +433,12 @@ export const D: Record<string, [string, string]> = {
   'np.show': ['Afficher le mot de passe', 'Show password'],
   'np.err': ['Le lien a expiré ou le mot de passe est refusé. Refais une demande depuis « Mot de passe oublié ».', 'The link has expired or the password was refused. Request a new one from “Forgot password”.'],
   'ce.title': ['Vérifie ton email', 'Check your email'],
-  'ce.t1': ['Nous avons envoyé un lien de confirmation à ', 'We sent a confirmation link to '],
-  'ce.t2': ['. Ouvre-le pour continuer.', '. Open it to continue.'],
+  'ce.t1': ['Nous avons envoyé un code de confirmation à ', 'We sent a confirmation code to '],
+  'ce.t2': ['. Entre-le ci-dessous pour continuer.', '. Enter it below to continue.'],
   'ce.addr': ['ton adresse', 'your address'],
   'ce.spam': ['Pense à regarder tes courriers indésirables.', 'Check your spam folder too.'],
-  'ce.resend': ['Renvoyer l’email', 'Resend the email'],
-  'ce.resendOk': ['Nouvel email envoyé. Vérifie aussi le dossier « Indésirables ».', 'Email sent again. Also check the Junk folder.'],
+  'ce.resend': ['Renvoyer le code', 'Resend the code'],
+  'ce.resendOk': ['Nouveau code envoyé. Vérifie aussi le dossier « Indésirables ».', 'New code sent. Also check the Junk folder.'],
   'ce.resendErr': ['Envoi impossible pour le moment. Réessaie dans une minute.', 'Could not send right now. Try again in a minute.'],
   'ce.icloud': ['Sur iCloud / iPhone : ouvre Mail → boîte « Indésirables » (Junk), sélectionne l’email de loveinfinity puis « Non indésirable », et ajoute noreply@loveinfinity.app à tes contacts.', 'On iCloud / iPhone: open Mail → “Junk” mailbox, select the loveinfinity email then “Not Junk”, and add noreply@loveinfinity.app to your contacts.'],
 
@@ -753,6 +753,11 @@ D['vf.noReason'] = ['raison non précisée', 'no reason given'];
 D['vf.approved'] = ['Validé', 'Approved'];
 D['vf.retry'] = ['Réessayer', 'Try again'];
 D['vf.start'] = ['Commencer', 'Start'];
+D['fu.finish'] = ['Terminer mon profil', 'Finish my profile'];
+D['ce.codeTitle'] = ['Entre le code reçu par email', 'Enter the code we emailed you'];
+D['ce.codeLabel'] = ['Code de confirmation', 'Confirmation code'];
+D['ce.codeCta'] = ['Valider', 'Verify'];
+D['ce.codeInvalid'] = ['Code incorrect ou expiré. Vérifie les chiffres du dernier email reçu, ou demande un nouveau code.', 'Incorrect or expired code. Check the digits in the latest email, or request a new code.'];
 D['vf.needPhoto'] = ['Ajouter d’abord une photo', 'Add a photo first'];
 D['vf.needPhotoT'] = ['La vidéo selfie est comparée à ta photo de profil : ajoute au moins une photo avant de la filmer.', 'Your selfie video is compared with your profile photo: add at least one photo before filming.'];
 D['vf.blockPhoto'] = ['Il manque une photo : ton dossier ne peut pas être examiné tant que tu n’en as pas ajouté une. Ajoute-la maintenant, l’examen démarre dès qu’elle est là.', 'A photo is missing: your file cannot be reviewed until you add one. Add it now: the review starts as soon as it is there.'];
@@ -1688,7 +1693,7 @@ D['chat.giftPh2'] = ['Pour te faire sourire 😊', 'To make you smile 😊'];
 D['chat.giftPh3'] = ['Une petite attention pour toi 🌸', 'A little something for you 🌸'];
 
 // ───────── Parcours d'inscription : une question à la fois (app/inscription) ─────────
-D['fu.step'] = ['Étape {n} sur 9', 'Step {n} of 9'];
+D['fu.step'] = ['Étape {n} sur 6', 'Step {n} of 6'];
 D['fu.start'] = ['Commencer', 'Start'];
 D['fu.next'] = ['Continuer', 'Continue'];
 D['fu.skip'] = ['Passer cette question', 'Skip this question'];
@@ -1696,7 +1701,7 @@ D['fu.resume'] = ['On reprend où tu t’étais arrêté(e).', 'Picking up where
 D['fu.restart'] = ['Recommencer', 'Start over'];
 D['fu.ans'] = ['ans', 'years'];
 D['fu.1.t'] = ['Construisons ton profil, une question à la fois.', 'Let’s build your profile, one question at a time.'];
-D['fu.1.p'] = ['Neuf questions courtes, environ trois minutes.', 'Nine short questions, about three minutes.'];
+D['fu.1.p'] = ['Six questions courtes, environ deux minutes.', 'Six short questions, about two minutes.'];
 D['fu.1.r1'] = ['Une question par écran, rien d’autre', 'One question per screen, nothing else'];
 D['fu.1.r2'] = ['Tu peux t’arrêter et revenir : tes réponses restent sur cet appareil', 'You can stop and come back: your answers stay on this device'];
 D['fu.1.r3'] = ['Gratuit, et ton compte n’est créé qu’à la dernière étape', 'Free, and your account is only created at the very last step'];
@@ -1744,7 +1749,7 @@ D['fu.7.f3p'] = ['Des publications courtes : on découvre la personne avant de l
 D['fu.7.f4t'] = ['Un cadeau met en avant, il n’achète rien', 'A gift highlights, it buys nothing'];
 D['fu.7.f4p'] = ['Offrir un cadeau met un profil en avant pendant un temps. Il n’achète ni réponse, ni rencontre.', 'Sending a gift puts a profile forward for a while. It buys neither a reply nor a date.'];
 D['fu.7.lock'] = ['Ces fonctions s’ouvrent dès que ton profil est vérifié par l’équipe.', 'These open as soon as your profile is verified by the team.'];
-D['fu.8.t'] = ['Où t’envoyer la confirmation ?', 'Where should we send the confirmation?'];
+D['fu.8.t'] = ['Où t’envoyer ton code ?', 'Where should we send your code?'];
 D['fu.8.why'] = ['Ton email sert à confirmer ton compte, puis à le retrouver. Il ne s’affiche jamais sur ton profil.', 'Your email confirms your account, then lets you get back to it. It’s never shown on your profile.'];
 D['fu.8.progress'] = ['Ta progression est gardée sur cet appareil : tu reprendras où tu t’es arrêté(e).', 'Your progress is kept on this device: you’ll pick up where you left off.'];
 D['fu.9.t'] = ['Dernière étape : ton accès.', 'Last step: your access.'];

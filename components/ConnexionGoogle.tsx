@@ -21,7 +21,11 @@ function LogoGoogle() {
  * l'origine courante, qui échange le code contre une session comme pour les emails de confirmation,
  * puis envoie vers la même page que la connexion par mot de passe.
  */
-export function ConnexionGoogle() {
+/**
+ * `suite` : page de CE site où reprendre après la connexion (typiquement /inscription : le compte est créé tout de
+ * suite, le parcours sert ensuite à construire le profil). `variante="lp"` : style des boutons de la landing.
+ */
+export function ConnexionGoogle({ suite, variante, separateur }: { suite?: string; variante?: 'lp'; separateur?: string } = {}) {
   const t = useT();
   const [attente, setAttente] = useState(false);
   const [erreur, setErreur] = useState<string>();
@@ -30,7 +34,7 @@ export function ConnexionGoogle() {
     if (attente) return;
     setAttente(true);
     setErreur(undefined);
-    const redirectTo = `${window.location.origin}/auth/callback`;
+    const redirectTo = `${window.location.origin}/auth/callback${suite ? `?next=${encodeURIComponent(suite)}` : ''}`;
     const { error } = await supabaseBrowser().auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
     if (error) {
       // Le navigateur n'est pas parti vers Google : la page reste utilisable.
@@ -40,8 +44,9 @@ export function ConnexionGoogle() {
   }
 
   return (
-    <div className="col" style={{ gap: 10 }}>
-      <button type="button" className="btn ghost google" onClick={continuer} disabled={attente}>
+    <div className="col" style={{ gap: 10, flex: variante === 'lp' ? 'none' : undefined }}>
+      {separateur && <p className="small" style={{ textAlign: 'center' }}>{separateur}</p>}
+      <button type="button" className={variante === 'lp' ? 'lp-btn lp-btn-google' : 'btn ghost google'} onClick={continuer} disabled={attente}>
         <LogoGoogle />
         {attente ? t('auth.googleWait') : t('auth.google')}
       </button>
