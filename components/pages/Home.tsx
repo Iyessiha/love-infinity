@@ -7,9 +7,9 @@ import { href, tr, type Lang } from '@/lib/i18n';
 import { HeroVideo } from '@/components/HeroVideo';
 import { HeroTel } from '@/components/HeroTel';
 import { ProfilRail } from '@/components/ProfilRail';
+import { CarteProfil } from '@/components/CarteProfil';
 import { MEDIA } from '@/lib/media';
 import { StickyCta } from '@/components/StickyCta';
-import { ConnexionGoogle } from '@/components/ConnexionGoogle';
 
 /** Quelques stickers d'ambiance, sans prix : les règles complètes vivent dans Tarifs, pas sur la landing. */
 const STICKERS: { code: string; fr: string; en: string }[] = [
@@ -57,8 +57,6 @@ export async function Home({ lang }: { lang: Lang }) {
               <p className="lp2-sous">{t('Des personnes réelles, vérifiées une à une, pour une relation sérieuse.', 'Real people, verified one by one, for a serious relationship.')}<span className="lp2-sous-suite">{t('Et si ton cœur a de la place pour plus que toi, partage-le : ta famille, tes amis, tous ceux qui t’entourent.', 'And if your heart has room for more than yourself, share it: your family, your friends, everyone around you.')}</span></p>
               <div className="lp-actions">
                 <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
-                {/* Google : compte créé en un geste depuis le premier écran, le parcours d'inscription construit ensuite le profil. */}
-                <ConnexionGoogle suite="/inscription" variante="lp" />
                 <InstallLanding lang={lang} />
                 <Link href={href(lang, '/comment-ca-marche')} className="lp-lien">{t('Voir comment ça marche', 'See how it works')}</Link>
               </div>
@@ -71,61 +69,15 @@ export async function Home({ lang }: { lang: Lang }) {
               </ul>
             </div>
 
-            <div className="lp2-scene" aria-label={t('Aperçu de l’application', 'App preview')}>
-              <HeroTel
-                labels={{ d: t('Découvrir', 'Discover'), f: t('Fil', 'Feed') }}
-                decouvrir={(
-                  <div className="lp2-ecran">
-                  <div className="lp2-haut"><span /></div>
-                  <div className="pd-vitrine" aria-label={t('Exemples de profils à découvrir', 'Example profiles to discover')}>
-                    <div className="pd-piste">
-                      {piste.map((p, i) => (
-                        <div className="pd-carte" key={i} aria-hidden={i === piste.length - 1}>
-                          <div className="lp2-portrait"><img src={p.src} data-gsap-parallaxe="0.08" data-gsap-parallaxe-zoom="1.15" alt={p.alt} width={700} height={1100} {...(i === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /></div>
-                          <span className="lp2-badge"><ShieldIcon size={13} /> {p.badge}</span>
-                          <div className="lp2-info">
-                            <b>{p.nom} <em>{p.age}</em></b>
-                            <span><PinIcon size={14} /> {p.lieu}</span>
-                            <div>{p.tags.map((x) => <i key={x}>{x}</i>)}</div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="lp2-actions"><span className="x"><XIcon size={22} /></span><span className="m"><MsgIcon size={20} /></span><span className="c"><HeartIcon size={26} /></span></div>
-                </div>
-                )}
-                fil={(
-                  <div className="fl-ecran">
-                    <div className="fl-piste">
-                      <div className="fl-slide">
-                        <img src={`https://images.unsplash.com/${MEDIA.profils[7].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} data-gsap-parallaxe="0.1" data-gsap-parallaxe-zoom="1.15" />
-                        <div className="fl-degrade" />
-                        <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
-                        <div className="fl-bas">
-                          <strong>{MEDIA.profils[7].nom} <em><ShieldIcon size={11} /> {t('Identité vérifiée', 'Identity verified')}</em></strong>
-                          <p>{t('Samedi au marché de Ouaga 🌶️', 'Saturday at the Ouaga market 🌶️')}</p>
-                          <small>{t('Il y a 2 h', '2 h ago')}</small>
-                        </div>
-                      </div>
-                      <div className="fl-slide">
-                        <img src={`https://images.unsplash.com/${MEDIA.profils[8].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} loading="lazy" data-gsap-parallaxe="0.1" data-gsap-parallaxe-zoom="1.15" />
-                        <div className="fl-degrade" />
-                        <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
-                        <div className="fl-bas">
-                          <strong>{MEDIA.profils[8].nom} <em><ShieldIcon size={11} /> {t('Selfie vérifié', 'Selfie verified')}</em></strong>
-                          <p>{t('Pause café à Accra ☕', 'Coffee break in Accra ☕')}</p>
-                          <small>{t('Il y a 5 h', '5 h ago')}</small>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              />
+            <div className="lp2-scene lp2-scene-rail" aria-label={t('Exemples de profils vérifiés', 'Examples of verified profiles')}>
+              {/* Le rail de profils vérifiés, celui de la section « Des profils de partout » : la preuve visuelle avant même de défiler. */}
+              <ProfilRail className="pf-rail lp2-hero-rail" ariaLabel={t('Exemples de profils', 'Example profiles')} toujoursAuto>
+                {MEDIA.profils.map((m) => <CarteProfil key={m.nom} m={m} lang={lang} t={t} />)}
+                {MEDIA.profils.map((m) => <CarteProfil key={`${m.nom}-copie`} m={m} lang={lang} t={t} copie />)}
+              </ProfilRail>
               <div className="lp2-flotte f1"><span className="ok"><Check size={14} /></span><div><b>{t('Selfie vérifié', 'Selfie verified')}</b><small>{t('Par notre équipe', 'By our team')}</small></div></div>
               <div className="lp2-flotte f2"><span className="coeur"><HeartIcon size={16} /></span><div><b>{t('C’est un match !', 'It’s a match!')}</b><small>{t('Aïcha et Moussa', 'Aïcha and Moussa')}</small></div></div>
-              <div className="lp2-flotte f3"><small>{t('Mon dimanche idéal…', 'My ideal Sunday…')}</small><b>{t('Marché, attiéké poisson, plage.', 'Market, grilled fish, beach.')}</b></div>
-              <p className="lp2-scene-note">{t('Aperçu de l’application · profils d’illustration', 'App preview · illustration profiles')}</p>
+              <p className="lp2-scene-note">{t('Exemples de profils · illustrations', 'Example profiles · illustrations')}</p>
             </div>
           </div>
         </div>
@@ -152,6 +104,59 @@ export async function Home({ lang }: { lang: Lang }) {
               <li><span><ShieldIcon size={20} /></span><div><b>{t('Rien d’anonyme', 'Nothing anonymous')}</b><small>{t('Seuls les profils à identité ou selfie vérifié y apparaissent, et tout se signale en un geste.', 'Only profiles with a verified ID or selfie appear, and everything can be reported in one tap.')}</small></div></li>
             </ul>
             <div className="lp-actions" style={{ marginTop: 24 }}><Link href="/inscription" className="lp-btn or">{t('Voir le Fil', 'See the feed')}</Link></div>
+          </div>
+          <div className="fl-telephone" aria-label={t('Aperçu de l’application · Le Fil', 'App preview · The Feed')}>
+            <HeroTel
+                  labels={{ d: t('Découvrir', 'Discover'), f: t('Fil', 'Feed') }}
+                  decouvrir={(
+                    <div className="lp2-ecran">
+                    <div className="lp2-haut"><span /></div>
+                    <div className="pd-vitrine" aria-label={t('Exemples de profils à découvrir', 'Example profiles to discover')}>
+                      <div className="pd-piste">
+                        {piste.map((p, i) => (
+                          <div className="pd-carte" key={i} aria-hidden={i === piste.length - 1}>
+                            <div className="lp2-portrait"><img src={p.src} data-gsap-parallaxe="0.08" data-gsap-parallaxe-zoom="1.15" alt={p.alt} width={700} height={1100} {...(i === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /></div>
+                            <span className="lp2-badge"><ShieldIcon size={13} /> {p.badge}</span>
+                            <div className="lp2-info">
+                              <b>{p.nom} <em>{p.age}</em></b>
+                              <span><PinIcon size={14} /> {p.lieu}</span>
+                              <div>{p.tags.map((x) => <i key={x}>{x}</i>)}</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="lp2-actions"><span className="x"><XIcon size={22} /></span><span className="m"><MsgIcon size={20} /></span><span className="c"><HeartIcon size={26} /></span></div>
+                  </div>
+                  )}
+                  fil={(
+                    <div className="fl-ecran">
+                      <div className="fl-piste">
+                        <div className="fl-slide">
+                          <img src={`https://images.unsplash.com/${MEDIA.profils[7].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} data-gsap-parallaxe="0.1" data-gsap-parallaxe-zoom="1.15" />
+                          <div className="fl-degrade" />
+                          <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
+                          <div className="fl-bas">
+                            <strong>{MEDIA.profils[7].nom} <em><ShieldIcon size={11} /> {t('Identité vérifiée', 'Identity verified')}</em></strong>
+                            <p>{t('Samedi au marché de Ouaga 🌶️', 'Saturday at the Ouaga market 🌶️')}</p>
+                            <small>{t('Il y a 2 h', '2 h ago')}</small>
+                          </div>
+                        </div>
+                        <div className="fl-slide">
+                          <img src={`https://images.unsplash.com/${MEDIA.profils[8].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} loading="lazy" data-gsap-parallaxe="0.1" data-gsap-parallaxe-zoom="1.15" />
+                          <div className="fl-degrade" />
+                          <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
+                          <div className="fl-bas">
+                            <strong>{MEDIA.profils[8].nom} <em><ShieldIcon size={11} /> {t('Selfie vérifié', 'Selfie verified')}</em></strong>
+                            <p>{t('Pause café à Accra ☕', 'Coffee break in Accra ☕')}</p>
+                            <small>{t('Il y a 5 h', '5 h ago')}</small>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                />
+            <p className="lp2-scene-note">{t('Aperçu de l’application · profils d’illustration', 'App preview · illustration profiles')}</p>
           </div>
         </div>
       </section>
@@ -188,31 +193,9 @@ export async function Home({ lang }: { lang: Lang }) {
           <p className="lp-intro">{t('Un avant-goût du style de profils que tu croiseras une fois inscrit(e) : chaque membre réel passe par la même vérification avant d’apparaître.', 'A taste of the kind of profiles you’ll meet once you join: every real member goes through the same verification before appearing.')}</p>
         </div>
         <ProfilRail className="pf-rail" ariaLabel={t('Exemples de profils', 'Example profiles')}>
-          {MEDIA.profils.map((m) => (
-            <li key={m.nom} className="pf-carte" data-gsap-parallaxe="0.14" data-gsap-parallaxe-cible="img">
-              <img src={`https://images.unsplash.com/${m.id}?auto=format&fit=crop&crop=faces,top&w=520&h=700&q=72`} alt="" width={520} height={700} loading="lazy" decoding="async" />
-              <span className="pf-badge"><ShieldIcon size={12} /> {m.niveau >= 3 ? t('Identité vérifiée', 'Identity verified') : t('Selfie vérifié', 'Selfie verified')}</span>
-              <div className="pf-info">
-                <b>{m.nom} <em>{m.age}</em></b>
-                <span><PinIcon size={13} /> {m.ville}, {lang === 'en' ? m.pays[1] : m.pays[0]} <span aria-hidden="true">{m.fl}</span></span>
-                <div>{(lang === 'en' ? m.en : m.fr).map((x, i) => <i key={x}><span aria-hidden="true">{m.emo[i]}</span> {x}</i>)}</div>
-              </div>
-              <span className="pf-coeur" aria-hidden="true"><HeartIcon size={20} /></span>
-            </li>
-          ))}
+          {MEDIA.profils.map((m) => <CarteProfil key={m.nom} m={m} lang={lang} t={t} parallaxe />)}
           {/* Copie masquée (desktop + lecteurs d'écran) : permet au rail de boucler sans à-coup sur mobile */}
-          {MEDIA.profils.map((m) => (
-            <li key={`${m.nom}-copie`} className="pf-carte pf-copie" aria-hidden="true">
-              <img src={`https://images.unsplash.com/${m.id}?auto=format&fit=crop&crop=faces,top&w=520&h=700&q=72`} alt="" width={520} height={700} loading="lazy" decoding="async" />
-              <span className="pf-badge"><ShieldIcon size={12} /> {m.niveau >= 3 ? t('Identité vérifiée', 'Identity verified') : t('Selfie vérifié', 'Selfie verified')}</span>
-              <div className="pf-info">
-                <b>{m.nom} <em>{m.age}</em></b>
-                <span><PinIcon size={13} /> {m.ville}, {lang === 'en' ? m.pays[1] : m.pays[0]} <span aria-hidden="true">{m.fl}</span></span>
-                <div>{(lang === 'en' ? m.en : m.fr).map((x, i) => <i key={x}><span aria-hidden="true">{m.emo[i]}</span> {x}</i>)}</div>
-              </div>
-              <span className="pf-coeur" aria-hidden="true"><HeartIcon size={20} /></span>
-            </li>
-          ))}
+          {MEDIA.profils.map((m) => <CarteProfil key={`${m.nom}-copie`} m={m} lang={lang} t={t} copie />)}
         </ProfilRail>
         <div className="lp-wrap">
           <p className="pf-note">{t('Ci-dessus, des exemples illustrés pour montrer le style de l’app — pas des membres inscrits. Sur loveinfinity, tu rencontres de vraies personnes d’Afrique, d’Europe et d’ailleurs, vérifiées une par une.', 'Above, illustrated examples to show the app’s style — not actual members. On loveinfinity, you meet real people from Africa, Europe and beyond, verified one by one.')}</p>

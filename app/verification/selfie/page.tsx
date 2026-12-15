@@ -22,9 +22,18 @@ export default function Selfie() {
   const capture = useRef<Blob | null>(null);
   const [etat, setEtat] = useState<Etat>('intro');
   const [geste, setGeste] = useState('');
+  // Compte à rebours affiché dans l'anneau : la personne voit que la vidéo tourne vraiment et combien de temps il reste.
+  const [reste, setReste] = useState(DUREE_MS);
   const [vid, setVid] = useState<string>();
   const [erreur, setErreur] = useState<string>();
   const [essai, setEssai] = useState<{ blob: Blob; type: string; url: string }>();
+
+  useEffect(() => {
+    if (etat !== 'enregistre') return;
+    const debut = performance.now();
+    const id = window.setInterval(() => setReste(Math.max(0, DUREE_MS - (performance.now() - debut))), 100);
+    return () => window.clearInterval(id);
+  }, [etat]);
 
   // Arrête la caméra en quittant la page.
   useEffect(() => () => flux.current?.getTracks().forEach((k) => k.stop()), []);
@@ -160,6 +169,15 @@ export default function Selfie() {
         {etat === 'relecture' && essai && <video ref={apercu} src={essai.url} controls playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }} />}
         <div className="oval"></div>
         {etat === 'enregistre' && <div className="rec"><i></i> {t('vf.sf.rec')}</div>}
+        {etat === 'enregistre' && (
+          <div className="holo" aria-hidden="true">
+            <div className="holo-teinte"></div>
+            <div className="holo-balayage"></div>
+            <div className="holo-cadre"></div>
+            <svg className="holo-anneau" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" /><circle className="holo-progress" cx="60" cy="60" r="52" /></svg>
+            <div className="holo-temps">{Math.max(1, Math.ceil(reste / 1000))}</div>
+          </div>
+        )}
         {geste && etat === 'enregistre' && <div className="gesture">{t.v(geste)}</div>}
       </div>
       {etat === 'intro' && <p className="sub">{t('vf.sf.intro')}</p>}

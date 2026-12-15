@@ -632,8 +632,6 @@
   .lp2 .lp2-sous{margin-top:14px}
   .lp2-sous-suite{display:none}
   .lp-actions{margin-top:22px}
-  /* Le téléphone tient toujours en entier à l'écran (hauteur ≤ 77 % de la fenêtre), comme sur ordinateur. */
-  .lp2-tel.hero-tel{width:min(290px,70vw,36vh)}
   /* Le téléphone prend la place des cartes, juste sous le bouton : les deux colonnes deviennent une seule liste ordonnée. */
   .lp2-hero-txt,.lp2-scene{display:contents}
   .lp2-hero-txt>*,.lp2-scene>*{order:0}
@@ -642,7 +640,7 @@
   .lp2-sous{order:3}
   .lp-actions{order:4}
   .lp2-hero-txt .lp-micro{order:5}
-  .lp2-tel.hero-tel{order:6;justify-self:center;margin:26px auto 0}
+  .lp2-hero-rail{order:6;margin-top:22px}
   .lp2-scene-note{order:7;margin-top:10px}
   .lp2-garanties{order:8;margin-top:26px}
   .lp2-flotte{display:none}
@@ -651,7 +649,7 @@
 .lp-btn.lp-btn-google{background:#fff;color:var(--encre);gap:10px}
 .lp-btn.lp-btn-google:hover{background:#F3ECE6;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 @supports (height:1svh){
-  @media (max-width:900px){.lp2-tel.hero-tel{width:min(290px,70vw,36svh)}}
+  @media (max-width:900px){.fl-telephone .lp2-tel.hero-tel{width:min(290px,70vw,36svh)}}
 }
 
 /* ===== Accueil : microcopie rassurante, CTA rapprochés, version mobile resserrée ===== */
@@ -673,3 +671,23 @@
   .fl-liste li>span{flex:none;width:40px;height:40px}
 }
 .lp2-garanties li{text-wrap:balance}
+
+/* Hero : le rail de profils vérifiés remplace le téléphone (qui vit désormais dans la section Le Fil). */
+.lp2-scene-rail{align-items:stretch;padding:4px 0 0}
+/* Sur ordinateur, la règle générale du rail (grille figée de 6 colonnes) est neutralisée : ici il défile sans fin. */
+.lp2-hero .pf-rail{display:flex;overflow-x:auto;margin:0 -20px;padding:6px 20px 18px;gap:14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.lp2-hero .pf-carte{flex:0 0 min(46%,214px);box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+@media (min-width:1000px){
+  .lp2-hero .pf-rail{max-width:none;padding-inline:0;margin-inline:0}
+  .lp2-hero .pf-carte{flex-basis:210px}
+}
+@media (max-width:900px){
+  /* Sur téléphone, le rail prend toute la largeur de l'écran, sous les boutons. */
+  .lp2-hero .pf-rail{margin-inline:-20px;padding-inline:24px}
+  .lp2-hero .pf-carte{flex:0 0 58%}
+  /* Le téléphone du Fil tient toujours en entier à l'écran (hauteur ≤ 77 % de la fenêtre). */
+  .fl-telephone .lp2-tel.hero-tel{width:min(290px,70vw,36vh)}
+}
+/* Section Le Fil : le téléphone à côté du texte sur grand écran, en dessous sur mobile. */
+.fl-telephone{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:28px}
+@media (min-width:900px){.fl-grille{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}.fl-telephone{margin-top:0}}

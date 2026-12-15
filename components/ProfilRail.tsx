@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
  * (la copie est masquée en desktop et aux lecteurs d'écran) pour boucler sans à-coup. S'arrête si on
  * touche le rail, et ne démarre jamais si « réduire les animations » est activé.
  */
-export function ProfilRail({ children, className, ariaLabel }: { children: React.ReactNode; className: string; ariaLabel: string }) {
+export function ProfilRail({ children, className, ariaLabel, toujoursAuto = false }: { children: React.ReactNode; className: string; ariaLabel: string; toujoursAuto?: boolean }) {
   const ref = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -16,7 +16,7 @@ export function ProfilRail({ children, className, ariaLabel }: { children: React
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const bureau = window.matchMedia('(min-width: 1000px)');
-    let actif = !bureau.matches;
+    let actif = toujoursAuto || !bureau.matches; // `toujoursAuto` : rail du hero, qui défile aussi sur grand écran
     let pause = false;
     let raf: number | undefined;
     let pauseTimer: ReturnType<typeof setTimeout> | undefined;
@@ -42,7 +42,7 @@ export function ProfilRail({ children, className, ariaLabel }: { children: React
       pauseTimer = setTimeout(() => { pos = el!.scrollLeft; pause = false; el!.classList.add('pf-auto'); }, 4000);
     }
 
-    function surChangementTaille() { actif = !bureau.matches; }
+    function surChangementTaille() { actif = toujoursAuto || !bureau.matches; }
 
     el.addEventListener('pointerdown', surInteraction);
     el.addEventListener('wheel', surInteraction, { passive: true });
@@ -57,7 +57,7 @@ export function ProfilRail({ children, className, ariaLabel }: { children: React
       el.removeEventListener('wheel', surInteraction);
       bureau.removeEventListener('change', surChangementTaille);
     };
-  }, []);
+  }, [toujoursAuto]);
 
   return <ul ref={ref} className={className} aria-label={ariaLabel}>{children}</ul>;
 }
