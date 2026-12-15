@@ -43,10 +43,12 @@ export default async function Verification() {
   const sansFichier = d?.sans_fichier ?? [];
   const recues = (d?.demandes ?? []).filter((x) => !sansFichier.includes(x.kind));
   const photosEnvoyees = liste.some((x) => x.kind === 'photos');
+  // Sans aucune photo (publiée ou envoyée), un dossier selfie ne peut pas être examiné : la vidéo est comparée à une photo.
+  const sansPhoto = (nbPhotos ?? 0) === 0 && !photosEnvoyees;
 
   // Complétude du profil : un profil riche rassure et donne plus de matchs.
   const etapes = [
-    { ok: (nbPhotos ?? 0) >= 3, texte: t('vf.s1'), href: '/profil' },
+    { ok: (nbPhotos ?? 0) >= 3, texte: t('vf.s1'), href: '/verification/photos' },
     { ok: Boolean(profil?.bio && profil.bio.trim().length >= 40), texte: t('vf.s2'), href: '/profil/apropos' },
     { ok: Boolean(profil?.profession), texte: t('vf.s3'), href: '/profil/apropos' },
     { ok: Boolean(profil?.intention), texte: t('vf.s4'), href: '/profil/style' },
@@ -102,7 +104,14 @@ export default async function Verification() {
               </li>
             ))}
           </ol>
-          <p className="small"><b>{t('vf.delay', { d: delai(d.delai_h, t) })}</b> {t('vf.delayP')}</p>
+          {sansPhoto && recues.some((x) => x.kind === 'selfie') ? (
+            <div className="col" style={{ gap: 10, padding: 12, borderRadius: 12, background: '#FFF4E5', border: '1px solid #E8A87A' }} role="alert">
+              <p className="small" style={{ fontWeight: 700, color: '#8a3d0a' }}>{t('vf.blockPhoto')}</p>
+              <Link className="btn gold" style={{ flex: 'none' }} href="/verification/photos">{t('vf.addPhoto')}</Link>
+            </div>
+          ) : (
+            <p className="small"><b>{t('vf.delay', { d: delai(d.delai_h, t) })}</b> {t('vf.delayP')}</p>
+          )}
         </section>
       )}
 
@@ -115,7 +124,7 @@ export default async function Verification() {
             {etapes.map((e) => (
               <li key={e.texte} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 15 }}>
                 <span aria-hidden="true" style={{ width: 20, height: 20, borderRadius: 10, flex: 'none', background: e.ok ? '#236B43' : '#E6D6CC', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{e.ok ? <Check /> : null}</span>
-                {e.ok ? <span style={{ color: 'var(--mute)', textDecoration: 'line-through' }}>{e.texte}</span> : <Link className="link" href={e.href}>{e.texte}</Link>}
+                {e.ok ? <span style={{ color: 'var(--mute)' }}>{e.texte}</span> : <Link className="link" href={e.href}>{e.texte}</Link>}
               </li>
             ))}
           </ul>
@@ -125,6 +134,7 @@ export default async function Verification() {
       <h1>{enCours || actif ? t('vf.levels') : t('vf.verify')}</h1>
       <p className="small" style={{ margin: 0 }}><a href="/comment-on-verifie" style={{ color: 'var(--accent)', fontWeight: 700 }}>Comment on vérifie les profils ?</a></p>
       {!enCours && !actif && <p className="sub">{t('vf.sub')}</p>}
+      {!enCours && !actif && sansPhoto && <p className="small" style={{ fontWeight: 700, color: '#8a3d0a' }}>{t('vf.needPhotoT')}</p>}
       <div className="col" style={{ gap: 14 }}>
         {NIVEAUX.map((n) => {
           const dem = derniere(n.kind);
@@ -145,7 +155,14 @@ export default async function Verification() {
               ) : attente && <p className="small">{t('vf.pending')}</p>}
               {refuse && <p className="small" style={{ color: 'var(--err)' }}>{t('vf.rejected', { r: dem?.reason ? t.v(dem.reason) : t('vf.noReason') })}</p>}
               {valide && <p className="small" style={{ color: 'var(--ok)' }}>{t('vf.approved')}</p>}
-              {!attente && !valide && <Link className="btn ghost" style={{ height: 46 }} href={n.href}>{refuse ? t('vf.retry') : t('vf.start')}</Link>}
+              {!attente && !valide && (n.kind === 'selfie' && sansPhoto ? (
+                <div className="col" style={{ gap: 8 }}>
+                  <p className="small" style={{ fontWeight: 700, color: '#8a3d0a' }}>{t('vf.needPhotoT')}</p>
+                  <Link className="btn ghost" style={{ height: 46 }} href="/verification/photos">{t('vf.needPhoto')}</Link>
+                </div>
+              ) : (
+                <Link className="btn ghost" style={{ height: 46 }} href={n.href}>{refuse ? t('vf.retry') : t('vf.start')}</Link>
+              ))}
             </div>
           );
         })}

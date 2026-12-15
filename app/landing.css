@@ -624,6 +624,24 @@
 .lp-btn-install:hover{background: rgba(255,255,255,.12)}
 .lp-install-aide{margin: 0;font-size: 14px;line-height: 1.4;max-width: 34ch}
 
+/* Hero sur téléphone (80-90 % des visites) : promesse courte, profils vérifiés visibles dès le premier écran,
+   bouton d'inscription au-dessus de la ligne de flottaison, espacements resserrés. Le téléphone animé reste plus bas. */
+.lp2-preuves{display:none}
+@media (max-width:900px){
+  .lp2-hero{padding-top:max(12px,env(safe-area-inset-top,0px))}
+  .lp2-hero-grille{padding-top:20px;gap:40px}
+  .lp2 .lp2-sous{margin-top:14px}
+  .lp2-sous-suite{display:none}
+  .lp-actions{margin-top:22px}
+  .lp2-preuves{display:flex;gap:10px;list-style:none;margin:18px 0 0;padding:0;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .lp2-preuves::-webkit-scrollbar{display:none}
+  .lp2-preuves li{position:relative;flex:0 0 112px;height:150px;border-radius:14px;overflow:hidden;background:var(--fonce-2,#150610);scroll-snap-align:start}
+  .lp2-preuves img{width:100%;height:100%;object-fit:cover;display:block}
+  .lp2-preuves li::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,6,16,0) 45%,rgba(21,6,16,.85))}
+  .lp2-preuves span{position:absolute;left:8px;top:8px;z-index:1;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:12px;background:rgba(255,255,255,.94);color:var(--ok,#1F6B41);font:800 10.5px Nunito,sans-serif}
+  .lp2-preuves b{position:absolute;left:10px;bottom:8px;z-index:1;color:var(--creme,#FBF6EE);font:800 13px Nunito,sans-serif}
+}
+@media (max-width:600px){.lp2-nouveau{display:none}}
 /* ===== Accueil : microcopie rassurante, CTA rapprochés, version mobile resserrée ===== */
 .lp-micro{margin:14px 0 0;font-size:13.5px;font-weight:700;line-height:1.4;color:var(--doux)}
 .lp2-hero .lp-micro{color:#E6D3CC}

@@ -754,6 +754,12 @@ D['vf.noReason'] = ['raison non précisée', 'no reason given'];
 D['vf.approved'] = ['Validé', 'Approved'];
 D['vf.retry'] = ['Réessayer', 'Try again'];
 D['vf.start'] = ['Commencer', 'Start'];
+D['vf.needPhoto'] = ['Ajouter d’abord une photo', 'Add a photo first'];
+D['vf.needPhotoT'] = ['La vidéo selfie est comparée à ta photo de profil : ajoute au moins une photo avant de la filmer.', 'Your selfie video is compared with your profile photo: add at least one photo before filming.'];
+D['vf.blockPhoto'] = ['Il manque une photo : ton dossier ne peut pas être examiné tant que tu n’en as pas ajouté une. Ajoute-la maintenant, l’examen démarre dès qu’elle est là.', 'A photo is missing: your file cannot be reviewed until you add one. Add it now: the review starts as soon as it is there.'];
+D['vf.addPhoto'] = ['Ajouter une photo', 'Add a photo'];
+D['pf.known'] = ['Déjà précisé pendant ton inscription', 'Already given during sign-up'];
+D['pf.edit'] = ['Modifier', 'Change'];
 D['vf.footer'] = ['Ton compte sera activé dès que ta vidéo selfie sera validée (avec au moins une photo).', 'Your account will be activated as soon as your video selfie is approved (with at least one photo).'];
 // Palier Certifié (niveau 3) proposé aux membres actifs niveau 2
 D['vf.upT'] = ['Passe au niveau 3 : profil Certifié', 'Go to level 3: Certified profile'];
