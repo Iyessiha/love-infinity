@@ -1,0 +1,176 @@
+/* ================================================================
+   loveinfinity · couche « luxe »
+   Jetons de couleurs (la palette d'origine du site : crème, prune, orange, or),
+   verre dépoli des cartes de profil, micro-interactions, parallaxe.
+   Toutes les feuilles du site lisent ces jetons ; cette couche est chargée
+   dans app/layout.tsx juste après globals.css. Les règles préfixées par :root
+   l'emportent sur les feuilles chargées plus tard par les pages.
+   ================================================================ */
+
+/* ---------- 1. Jetons (palette d'origine) ---------- */
+:root {
+  color-scheme: light;
+  --nuit: #FBF6EE;
+  --nuit-2: #FFFDF9;
+  --nuit-3: #F3ECE6;
+  --fond: #FBF6EE;
+  --fond-2: #FBF6EE;
+  --surface: #FFFFFF;
+  --surface-2: #F3ECE6;
+  --clair: #FBF6EE;
+  --txt: #2B1B22;
+  --mute: #5E4A53;
+  --ligne: #E6D6CC;
+  --ligne-forte: #8E7A82;
+  --accent: #4A0E2E;
+  --accent-fond: #4A0E2E;
+  --accent-fond-2: #6B1744;
+  --sur-accent: #FBF6EE;
+  --fonce: #33081F;
+  --fonce-2: #1A0716;
+  --or: #E8873A;
+  --or2: #F7B042;
+  --cuivre: #C96A1B;
+  --sur-or: #2B1B22;
+  --rose: #E8B4B8;
+  --ok: #1F6B41;
+  --err: #B3261E;
+  --desactive: #D8CBC6;
+  --alerte: #F3E3E5;
+
+  /* verre dépoli (teinté crème / or, adapté à la palette) */
+  --lx-verre: rgba(255, 250, 244, .68);
+  --lx-verre-2: rgba(255, 255, 255, .5);
+  --lx-verre-bord: rgba(201, 123, 74, .3);
+  --lx-ombre: 0 20px 44px -26px rgba(51, 8, 31, .38), inset 0 1px 0 rgba(255, 255, 255, .7);
+  --lx-ombre-or: 0 0 0 1px rgba(201, 123, 74, .32), 0 14px 34px -16px rgba(201, 123, 74, .32);
+  --lx-halo: 0 0 0 3px rgba(232, 135, 58, .25);
+
+  /* typographie d'origine */
+  --f-texte: Nunito, system-ui, sans-serif;
+  --f-titres: 'Playfair Display', Georgia, serif;
+  --lx-ease: cubic-bezier(.2, .8, .2, 1);
+  --lx-d: .28s;
+}
+
+/* ---------- 2. Verre dépoli · cartes de profil ---------- */
+/* Découvrir : panneau d'information en verre au-dessus de la photo. */
+:root .dk-card::after { height: 58%; background: linear-gradient(transparent, rgba(33, 6, 20, .88)); }
+:root .dk-info {
+  left: 12px; right: 12px; bottom: 12px; padding: 14px 52px 12px 16px; gap: 6px;
+  border-radius: 20px; background: rgba(33, 6, 20, .5);
+  border: 1px solid rgba(251, 246, 238, .22);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 18px 40px -22px rgba(33, 6, 20, .6); color: var(--clair);
+}
+:root .dk-chips span, :root .dk-more {
+  background: rgba(251, 246, 238, .18); border: 1px solid rgba(251, 246, 238, .32); color: var(--clair);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+}
+:root .dk-verif, :root .dk-cdc { -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3); }
+:root .dk-aff, :root .dk-pill, :root .dk-anniv { -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3); }
+:root .dk-bars i { background: rgba(255, 255, 255, .4); }
+:root .dk-bars i.on { background: var(--or2); }
+
+/* Fiche profil : badges et capsule d'actions en verre (couleurs sémantiques conservées). */
+:root .fiche-ph-badges > * {
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, .35); box-shadow: 0 12px 28px -16px rgba(33, 6, 20, .6);
+}
+:root .fiche-badge-verif { background: rgba(31, 107, 65, .78); }
+:root .fiche-badge-prem { background: linear-gradient(135deg, rgba(247, 176, 66, .88), rgba(232, 135, 58, .85)); }
+:root .fiche-barre-capsule {
+  background: var(--lx-verre); border: 1px solid var(--lx-verre-bord);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 18px 40px -20px rgba(51, 8, 31, .45);
+}
+:root .fiche-barre-capsule .rond:not(.like) {
+  background: rgba(255, 255, 255, .55); border: 1px solid rgba(255, 255, 255, .7);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+
+/* Landing : informations superposées aux photos en verre. */
+:root .lp2-info, :root .fl-bas {
+  background: var(--lx-verre); border: 1px solid var(--lx-verre-bord); color: var(--txt);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35); backdrop-filter: blur(14px) saturate(1.35);
+  border-radius: 16px; padding: 10px 12px; left: 12px; right: 12px; bottom: 12px;
+}
+:root .lp2-info i { background: rgba(74, 14, 46, .08); }
+:root .fl-bas em { color: var(--clair); }
+:root .lp-pied-grille a { color: inherit; }
+:root .lp-pied-grille a:hover { color: var(--clair); }
+:root .lp2-badge, :root .pf-badge {
+  background: rgba(31, 107, 65, .82); border: 1px solid rgba(255, 255, 255, .35); color: var(--clair);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+  border-radius: 999px; padding: 5px 10px;
+}
+:root .moi-carte, :root .pf-carte, :root .lp-carte { box-shadow: var(--lx-ombre); }
+
+/* ---------- 3. Micro-interactions ---------- */
+:root .btn, :root .cta, :root .rond, :root .chip, :root .mb-ico, :root .langsw button, :root .nav a,
+:root .dk-more, :root .dk-pill, :root .filtres-conv button, :root .sec-filtres button, :root .so-types button,
+:root .moi-tab, :root .fil-onglets button, :root .st-choix-bt button, :root .fu-choix, :root .nv-burger, :root .nv-cta,
+:root .lp button, :root .lp a, :root .fu button, :root .of button {
+  transition: transform .18s var(--lx-ease), box-shadow .25s var(--lx-ease), background-color .2s, color .2s,
+    border-color .2s, opacity .2s;
+}
+:root .btn:active:not(:disabled), :root .cta:active:not(:disabled), :root .rond:active:not(:disabled),
+:root .chip:active, :root .mb-ico:active, :root .nav a:active { transform: scale(.96); }
+:root .btn:hover:not(:disabled):not(.ghost), :root .cta:hover:not(:disabled), :root .fil-publier:hover {
+  transform: translateY(-1px); box-shadow: var(--lx-ombre-or);
+}
+:root .btn.ghost:hover, :root .ed-pro .cta.ghost:hover { transform: translateY(-1px); border-color: var(--or); color: var(--or); }
+:root .rond:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--lx-ombre-or); }
+
+:root .so-carte, :root .reglage, :root .stats div, :root .pw-kpi, :root .lp-carte, :root .lp-plan, :root .lp2-bento .b,
+:root .of-carte, :root .pk-plan, :root .guide-cartes li a, :root .guide-etapes li, :root .guide-carte-moi,
+:root .st-choix-bt button, :root .fu-choix, :root .fu-bloc, :root .tuto-liste li, :root .cloche-item, :root .ed-bloc,
+:root .fil-comm, :root .fiche-bloc, :root .mb-ico, :root .moi-carte, :root .pf-carte {
+  transition: transform .28s var(--lx-ease), box-shadow .28s var(--lx-ease), border-color .28s, background-color .28s;
+}
+@media (hover: hover) {
+  :root .so-carte:hover, :root .reglage:hover, :root .stats div:hover, :root .lp-carte:hover, :root .lp-plan:hover,
+  :root .lp2-bento .b:hover, :root .of-carte:hover, :root .pk-plan:hover, :root .guide-cartes li a:hover,
+  :root .guide-etapes li:hover, :root .tuto-liste li:hover, :root .cloche-item:hover, :root .ed-bloc:hover, :root .fiche-bloc:hover,
+  :root .st-choix-bt button:hover, :root .fu-choix:hover {
+    transform: translateY(-3px); box-shadow: var(--lx-ombre-or); border-color: rgba(232, 135, 58, .45);
+  }
+  :root .moi-carte:hover, :root .pf-carte:hover { transform: translateY(-4px); box-shadow: var(--lx-ombre-or); }
+}
+
+/* apparition douce des listes (espace membre ; le landing est animé par GSAP) */
+@keyframes lx-monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+:root .so-carte, :root .stats div, :root .guide-cartes li a,
+:root .guide-etapes li, :root .tuto-liste li, :root .cloche-item, :root .pw-kpi, :root .fu-bloc, :root .reglage {
+  animation: lx-monte .55s var(--lx-ease) both;
+}
+:root :is(.so-carte, .stats div, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(2) { animation-delay: 50ms; }
+:root :is(.so-carte, .stats div, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(3) { animation-delay: 100ms; }
+:root :is(.so-carte, .stats div, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(4) { animation-delay: 150ms; }
+:root :is(.so-carte, .stats div, .guide-cartes li a, .guide-etapes li, .tuto-liste li, .cloche-item, .pw-kpi, .fu-bloc, .reglage):nth-child(n+5) { animation-delay: 200ms; }
+/* les visuels du landing pilotés par GSAP peuvent déborder de leur cadre le temps du mouvement */
+[data-gsap-parallaxe] { overflow: hidden; }
+
+/* champs : anneau doré au focus */
+:root .in, :root .champ-num input, :root .mb input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root .mb textarea, :root .mb select, :root .fu input, :root .fu textarea, :root .fu select, :root .so-form input, :root .so-form textarea,
+:root .recherche { transition: border-color .2s, box-shadow .2s, background-color .2s; }
+:root .in:focus, :root .in:focus-visible, :root .champ-num input:focus, :root .mb input:focus-visible,
+:root .mb textarea:focus-visible, :root .mb select:focus-visible, :root .fu input:focus-visible, :root .fu textarea:focus-visible,
+:root .so-form input:focus-visible, :root .so-form textarea:focus-visible, :root .recherche:focus-visible {
+  border-color: var(--or); box-shadow: var(--lx-halo); outline: none;
+}
+:root :is(input, select, textarea, button):focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+:root .check input { accent-color: var(--accent); }
+
+/* ---------- 4. Parallaxe ---------- */
+[data-parallaxe] { will-change: transform; overflow: hidden; }
+[data-parallaxe] img, img[data-parallaxe] { will-change: transform; transform: scale(1.1); }
+:root .dk-ph img { transform: scale(1.12); }
+:root .dk-info { will-change: transform; }
+
+/* ---------- 5. Mouvement réduit ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root *, :root *::before, :root *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  [data-parallaxe], [data-parallaxe] img, img[data-parallaxe], :root .dk-ph, :root .dk-ph img { transform: none !important; }
+}

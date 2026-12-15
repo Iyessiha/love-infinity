@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { InstallLanding } from '@/components/InstallLanding';
 import { BellIcon, Check, GiftIcon, HeartIcon, MsgIcon, ShieldIcon, XIcon, PinIcon } from '@/components/Icons';
 import { SiteFooter, SiteNav } from '@/components/SiteChrome';
+import { AnimationLanding } from '@/components/AnimationLanding';
 import { href, tr, type Lang } from '@/lib/i18n';
 import { HeroVideo } from '@/components/HeroVideo';
 import { HeroTel } from '@/components/HeroTel';
@@ -50,7 +51,7 @@ export async function Home({ lang }: { lang: Lang }) {
           <SiteNav lang={lang} path="/" />
           <div className="lp2-hero-grille">
             <div className="lp2-hero-txt">
-              <a href="#fil" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> {t('Le Fil : ton quotidien, en photos et vidéos', 'The Feed: your everyday life, in photos and videos')}</a>
+              <a href="#fil" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> <span>{t('Le Fil', 'The Feed')}<span className="lp2-nouveau-suite">{t(' : ton quotidien, en photos et vidéos', ': your everyday life, in photos and videos')}</span></span></a>
               <h1>{t('Trouve ton amour infini.', 'Find your infinite love.')}</h1>
               <p className="lp2-sous">{t('Des personnes réelles, vérifiées une à une, pour une relation sérieuse. Et si ton cœur a de la place pour plus que toi, partage-le : ta famille, tes amis, tous ceux qui t’entourent.', 'Real people, verified one by one, for a serious relationship. And if your heart has room for more than yourself, share it: your family, your friends, everyone around you.')}</p>
               <div className="lp-actions">
@@ -58,6 +59,7 @@ export async function Home({ lang }: { lang: Lang }) {
                 <InstallLanding lang={lang} />
                 <Link href={href(lang, '/comment-ca-marche')} className="lp-lien">{t('Voir comment ça marche', 'See how it works')}</Link>
               </div>
+              <p className="lp-micro">{t('Sans carte bancaire. Tu commences quand tu veux.', 'No card needed. Start whenever you like.')}</p>
               <ul className="lp2-garanties">
                 <li><Check size={15} /> {t('Profils vérifiés à la main', 'Profiles checked by hand')}</li>
                 <li><Check size={15} /> {t('Vie privée protégée', 'Privacy protected')}</li>
@@ -76,7 +78,7 @@ export async function Home({ lang }: { lang: Lang }) {
                     <div className="pd-piste">
                       {piste.map((p, i) => (
                         <div className="pd-carte" key={i} aria-hidden={i === piste.length - 1}>
-                          <div className="lp2-portrait"><img src={p.src} alt={p.alt} width={700} height={1100} {...(i === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /></div>
+                          <div className="lp2-portrait"><img src={p.src} data-gsap-parallaxe="0.08" data-gsap-parallaxe-zoom="1.15" alt={p.alt} width={700} height={1100} {...(i === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /></div>
                           <span className="lp2-badge"><ShieldIcon size={13} /> {p.badge}</span>
                           <div className="lp2-info">
                             <b>{p.nom} <em>{p.age}</em></b>
@@ -94,7 +96,7 @@ export async function Home({ lang }: { lang: Lang }) {
                   <div className="fl-ecran">
                     <div className="fl-piste">
                       <div className="fl-slide">
-                        <img src={`https://images.unsplash.com/${MEDIA.profils[7].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} />
+                        <img src={`https://images.unsplash.com/${MEDIA.profils[7].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} data-gsap-parallaxe="0.1" data-gsap-parallaxe-zoom="1.15" />
                         <div className="fl-degrade" />
                         <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
                         <div className="fl-bas">
@@ -104,7 +106,7 @@ export async function Home({ lang }: { lang: Lang }) {
                         </div>
                       </div>
                       <div className="fl-slide">
-                        <img src={`https://images.unsplash.com/${MEDIA.profils[8].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} loading="lazy" />
+                        <img src={`https://images.unsplash.com/${MEDIA.profils[8].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} loading="lazy" data-gsap-parallaxe="0.1" data-gsap-parallaxe-zoom="1.15" />
                         <div className="fl-degrade" />
                         <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
                         <div className="fl-bas">
@@ -184,7 +186,7 @@ export async function Home({ lang }: { lang: Lang }) {
         </div>
         <ProfilRail className="pf-rail" ariaLabel={t('Exemples de profils', 'Example profiles')}>
           {MEDIA.profils.map((m) => (
-            <li key={m.nom} className="pf-carte">
+            <li key={m.nom} className="pf-carte" data-gsap-parallaxe="0.14" data-gsap-parallaxe-cible="img">
               <img src={`https://images.unsplash.com/${m.id}?auto=format&fit=crop&crop=faces,top&w=520&h=700&q=72`} alt="" width={520} height={700} loading="lazy" decoding="async" />
               <span className="pf-badge"><ShieldIcon size={12} /> {m.niveau >= 3 ? t('Identité vérifiée', 'Identity verified') : t('Selfie vérifié', 'Selfie verified')}</span>
               <div className="pf-info">
@@ -294,9 +296,9 @@ export async function Home({ lang }: { lang: Lang }) {
       <section className="mt-bande" id="matchs" aria-labelledby="mt1">
         <div className="lp-wrap mt-grille">
           <div className="mt-duo" aria-hidden="true">
-            <img src={`https://images.unsplash.com/${MEDIA.profils[0].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" />
+            <img src={`https://images.unsplash.com/${MEDIA.profils[0].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" data-gsap-parallaxe="0.12" data-gsap-parallaxe-zoom="1" />
             <span className="mt-coeur"><HeartIcon size={26} /></span>
-            <img src={`https://images.unsplash.com/${MEDIA.profils[1].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" />
+            <img src={`https://images.unsplash.com/${MEDIA.profils[1].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" data-gsap-parallaxe="0.12" data-gsap-parallaxe-zoom="1" />
           </div>
           <div>
             <h2 id="mt1" className="lp2-h2">{t('C’est un match, et tu sais quand écrire', 'It’s a match, and you know when to write')}</h2>
@@ -327,7 +329,10 @@ export async function Home({ lang }: { lang: Lang }) {
             <li><b>2</b><h3>{t('Fais-toi vérifier', 'Get verified')}</h3><p>{t('Tes photos et un selfie vidéo débloquent l’application. Une pièce d’identité, facultative, ajoute le badge Certifié.', 'Your photos and a video selfie unlock the app. An ID, optional, adds the Certified badge.')}</p></li>
             <li><b>3</b><h3>{t('Rencontre', 'Meet')}</h3><p>{t('Fais défiler, like, écris. Quand c’est réciproque, la conversation s’ouvre.', 'Swipe, like, write. When it’s mutual, the conversation opens.')}</p></li>
           </ol>
-          <Link href={href(lang, '/securite')} className="lp-lien">{t('Comment nous vérifions', 'How we verify')}</Link>
+          <div className="lp-actions" style={{ marginTop: 0 }}>
+            <Link href="/inscription" className="lp-btn or">{t('Je crée mon profil', 'Create my profile')}</Link>
+            <Link href={href(lang, '/securite')} className="lp-lien">{t('Comment nous vérifions', 'How we verify')}</Link>
+          </div>
         </div>
       </section>
 
@@ -378,9 +383,11 @@ export async function Home({ lang }: { lang: Lang }) {
             <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
             <Link href={href(lang, '/faq')} className="lp-lien">{t('Une question ? Voir la FAQ', 'A question? See the FAQ')}</Link>
           </div>
+          <p className="lp-micro">{t('Gratuit, sans carte bancaire.', 'Free, no card needed.')}</p>
         </div>
       </section>
 
+      <AnimationLanding />
       <SiteFooter lang={lang} path="/" />
       <StickyCta label={t('Créer mon compte gratuit', 'Create my free account')} />
     </main>

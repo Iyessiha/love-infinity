@@ -30,6 +30,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       titre: 'Communauté',
       items: [
         { href: '/admin/membres', label: 'Membres', icon: 'membres' },
+        { href: '/admin/comptes-en-attente', label: 'Comptes en attente', icon: 'membres' },
         { href: '/admin/stories', label: 'Stories', icon: 'stories' },
         { href: '/admin/officiel', label: 'Compte officiel', icon: 'stories' },
         { href: '/admin/attente', label: 'Liste d’attente', icon: 'attente' },

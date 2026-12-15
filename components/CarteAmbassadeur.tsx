@@ -75,7 +75,7 @@ export function CarteAmbassadeur({ info, niveau }: { info: AmbassadeurInfo; nive
             ? `Demander un retrait (${info.disponibleXof.toLocaleString('fr-FR')} FCFA)`
             : `Retrait dès 2 500 FCFA (${info.disponibleXof} / 2 500)`}
         </button>
-        {msg && <p className="small" style={{ color: '#236b43', fontWeight: 700 }} role="status">{msg}</p>}
+        {msg && <p className="small" style={{ color: 'var(--ok)', fontWeight: 700 }} role="status">{msg}</p>}
         {err && <p className="small" style={{ color: '#b42318', fontWeight: 700 }} role="alert">{err}</p>}
       </section>
     );
@@ -95,7 +95,7 @@ export function CarteAmbassadeur({ info, niveau }: { info: AmbassadeurInfo; nive
           Devenir Ambassadeur rémunéré
         </Link>
       )}
-      {msg && <p className="small" style={{ color: '#236b43', fontWeight: 700 }} role="status">{msg}</p>}
+      {msg && <p className="small" style={{ color: 'var(--ok)', fontWeight: 700 }} role="status">{msg}</p>}
       {err && <p className="small" style={{ color: '#b42318', fontWeight: 700 }} role="alert">{err}</p>}
     </section>
   );

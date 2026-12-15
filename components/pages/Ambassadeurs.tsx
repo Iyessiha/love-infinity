@@ -27,10 +27,10 @@ export function Ambassadeurs({ lang }: { lang: Lang }) {
               <div className="amb-hero-emojis">✨ 💵 🤝 🌍 🔥</div>
               <div className="amb-hero-cta">
                 <Link href="/moi/ambassadeur" className="cta or" style={{ height: 48, paddingInline: 22 }}>{t('Postuler maintenant', 'Apply now')}</Link>
-                <a href="/docs/programme-ambassadeur-love-infinity.pdf" download className="cta ghost" style={{ height: 48, paddingInline: 22, background: 'rgba(255,255,255,.14)', color: '#FBF6EE', border: '1px solid rgba(255,255,255,.4)' }}>
+                <a href="/docs/programme-ambassadeur-love-infinity.pdf" download className="cta ghost" style={{ height: 48, paddingInline: 22, background: 'rgba(255,255,255,.14)', color: 'var(--clair)', border: '1px solid rgba(255,255,255,.4)' }}>
                   📄 {t('Guide PDF (Français)', 'Guide PDF (French)')}
                 </a>
-                <a href="/docs/programme-ambassadeur-love-infinity-en.pdf" download className="cta ghost" style={{ height: 48, paddingInline: 22, background: 'rgba(255,255,255,.14)', color: '#FBF6EE', border: '1px solid rgba(255,255,255,.4)' }}>
+                <a href="/docs/programme-ambassadeur-love-infinity-en.pdf" download className="cta ghost" style={{ height: 48, paddingInline: 22, background: 'rgba(255,255,255,.14)', color: 'var(--clair)', border: '1px solid rgba(255,255,255,.4)' }}>
                   📄 {t('PDF Guide (Anglais)', 'PDF Guide (English)')}
                 </a>
               </div>

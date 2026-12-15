@@ -13,11 +13,20 @@ export async function requireAdmin() {
 export const nombre = (n: number | string | null | undefined) => new Intl.NumberFormat('fr-FR').format(Number(n ?? 0));
 export const fcfa = (n: number | string | null | undefined) => `${nombre(n)} FCFA`;
 
-// Frais GeniusPay : 1 % du montant, prélevé sur le marchand (loveinfinity).
-// Les 100 FCFA fixes par transaction sont payés par le client, pas déduits du net.
-export const TAUX_COMMISSION = 0.01;
-export const commissionEstimee = (brut: number | null | undefined) => Math.round((Number(brut) || 0) * TAUX_COMMISSION);
-export const netEstime = (brut: number | null | undefined) => (Number(brut) || 0) - commissionEstimee(brut);
+// Frais réels d'une transaction GeniusPay (source : tarifs GeniusPay, vérifiés sur une recharge Wave de 1 000 FCFA = 125 FCFA).
+// Total = frais opérateur (Wave 1,5 %) + GeniusPay (1 % + 100 FCFA par transaction). Le marchand (Love Infinity) les supporte.
+// Les taux opérateur varient : Wave 1,5 % ; mobile money via PAL/PawaPay ≈ 3,5 % ; CinetPay / PaiementPro ≈ 5 %.
+export const TAUX_OPERATEUR = 0.015;
+export const TAUX_GENIUSPAY = 0.01;
+export const FRAIS_GENIUSPAY_FIXES = 100;
+export const TAUX_COMMISSION = TAUX_OPERATEUR + TAUX_GENIUSPAY;
+/** Frais estimés : taux (opérateur + 1 %) appliqué au montant, plus 100 FCFA par transaction. Opérateur Wave par défaut. */
+export const commissionEstimee = (brut: number | null | undefined, nombre_transactions = 1) => {
+  const m = Number(brut) || 0;
+  return m > 0 ? Math.round(m * TAUX_COMMISSION + FRAIS_GENIUSPAY_FIXES * Math.max(1, nombre_transactions)) : 0;
+};
+export const netEstime = (brut: number | null | undefined, nombre_transactions = 1) =>
+  (Number(brut) || 0) - commissionEstimee(brut, nombre_transactions);
 export const pays = (code: string | null | undefined) => (code ? nomPays(code, 'fr') || code : '—');
 export const dateCourte = (d: string | null | undefined) => (d ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'Africa/Abidjan' }) : '—');
 export const dateHeure = (d: string | null | undefined) =>
@@ -35,7 +44,7 @@ export const STATUT_PAIEMENT: Record<string, string> = {
 
 export type Stats = {
   kpis: Record<'profils' | 'actifs' | 'en_attente' | 'suspendus' | 'niveau1' | 'niveau2' | 'niveau3' | 'inscrits_7j' | 'verifs' | 'signalements' | 'matchs' | 'messages' | 'abonnes' | 'revenus' | 'revenus_30j' | 'liste_attente', number>
-    & Partial<Record<'recharges' | 'recharges_30j' | 'retraits_en_attente' | 'solde_membres_xof' | 'cadeaux_30j' | 'parts_plateforme_xof', number>>;
+    & Partial<Record<'paiements_nb' | 'paiements_nb_30j' | 'recharges' | 'recharges_30j' | 'retraits_en_attente' | 'solde_membres_xof' | 'cadeaux_30j' | 'parts_plateforme_xof', number>>;
   inscriptions: { jour: string; n: number }[];
   verifs: { kind: string; n: number; heures: number }[];
   signalements: { reason: string; n: number }[];
