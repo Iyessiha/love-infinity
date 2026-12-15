@@ -624,25 +624,27 @@
 .lp-btn-install:hover{background: rgba(255,255,255,.12)}
 .lp-install-aide{margin: 0;font-size: 14px;line-height: 1.4;max-width: 34ch}
 
-/* Hero sur téléphone (80-90 % des visites) : promesse courte, profils vérifiés visibles dès le premier écran,
-   bouton d'inscription au-dessus de la ligne de flottaison, espacements resserrés. Le téléphone animé reste plus bas. */
-.lp2-preuves{display:none}
+/* Hero sur téléphone (80-90 % des visites) : promesse courte, bouton d'inscription au-dessus de la ligne de flottaison,
+   puis la maquette du téléphone à la place d'un second visuel, et les garanties. Sur ordinateur, rien ne change. */
 @media (max-width:900px){
   .lp2-hero{padding-top:max(12px,env(safe-area-inset-top,0px))}
-  .lp2-hero-grille{padding-top:20px;gap:40px}
+  .lp2-hero-grille{padding-top:20px;gap:0}
   .lp2 .lp2-sous{margin-top:14px}
   .lp2-sous-suite{display:none}
   .lp-actions{margin-top:22px}
   /* Le téléphone tient toujours en entier à l'écran (hauteur ≤ 77 % de la fenêtre), comme sur ordinateur. */
   .lp2-tel.hero-tel{width:min(290px,70vw,36vh)}
-  .lp2-scene{padding:0}
-  .lp2-preuves{display:flex;gap:10px;list-style:none;margin:18px 0 0;padding:0;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .lp2-preuves::-webkit-scrollbar{display:none}
-  .lp2-preuves li{position:relative;flex:0 0 112px;height:150px;border-radius:14px;overflow:hidden;background:var(--fonce-2,#150610);scroll-snap-align:start}
-  .lp2-preuves img{width:100%;height:100%;object-fit:cover;display:block}
-  .lp2-preuves li::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,6,16,0) 45%,rgba(21,6,16,.85))}
-  .lp2-preuves span{position:absolute;left:8px;top:8px;z-index:1;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:12px;background:rgba(255,255,255,.94);color:var(--ok,#1F6B41);font:800 10.5px Nunito,sans-serif}
-  .lp2-preuves b{position:absolute;left:10px;bottom:8px;z-index:1;color:var(--creme,#FBF6EE);font:800 13px Nunito,sans-serif}
+  /* Le téléphone prend la place des cartes, juste sous le bouton : les deux colonnes deviennent une seule liste ordonnée. */
+  .lp2-hero-txt,.lp2-scene{display:contents}
+  .lp2-hero-txt>*,.lp2-scene>*{order:0}
+  .lp2-nouveau{order:1}
+  .lp2-hero-txt>h1{order:2}
+  .lp2-sous{order:3}
+  .lp-actions{order:4}
+  .lp2-tel.hero-tel{order:5;justify-self:center;margin:26px auto 0}
+  .lp2-scene-note{order:6;margin-top:10px}
+  .lp2-garanties{order:7;margin-top:26px}
+  .lp2-flotte{display:none}
 }
 @media (max-width:600px){.lp2-nouveau{display:none}}
 /* Bouton Google du hero : fond clair sur le fond prune, comme les boutons Google habituels. */
