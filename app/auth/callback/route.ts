@@ -1,5 +1,5 @@
 import { NextResponse, after } from 'next/server';
-import { emailBienvenue } from '@/lib/email';
+import { emailBienvenueUneFois } from '@/lib/email';
 import { supabaseServer } from '@/lib/supabase/server';
 
 /**
@@ -16,6 +16,9 @@ import { supabaseServer } from '@/lib/supabase/server';
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
+  // Après connexion (Google depuis la landing ou l'inscription) : page de CE site où reprendre, jamais une adresse externe.
+  const next = url.searchParams.get('next');
+  const suite = next && next.startsWith('/') && !next.startsWith('//') ? next : '/espace';
   const code = url.searchParams.get('code');
   const vers = (path: string) => NextResponse.redirect(new URL(path, url.origin));
   const supabase = await supabaseServer();
@@ -33,17 +36,17 @@ export async function GET(req: Request) {
     if (!error) {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        after(() => emailBienvenue(user.id));
+        after(() => emailBienvenueUneFois(user));
         if (user.app_metadata?.provider === 'google') await recopierNomGoogle(supabase, user.id, user.user_metadata ?? {});
       }
-      return vers('/espace');
+      return vers(suite);
     }
   }
 
   // Pas de code exploitable : une session déjà présente suffit à reprendre ; sinon (lien ouvert ailleurs que
   // lors de l'inscription) l'email est confirmé mais il faut se connecter ; sans code du tout, lien expiré.
   const { data: { user } } = await supabase.auth.getUser();
-  if (user) return vers('/espace');
+  if (user) return vers(suite);
   if (url.searchParams.get('error')) return vers('/connexion?erreur=google');
   return vers(code ? '/connexion?confirme=1' : '/inscription?lien=invalide');
 }

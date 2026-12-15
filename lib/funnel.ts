@@ -3,8 +3,8 @@
  * Rien n'est envoyé au serveur avant la dernière étape ; le compte est créé par `/api/signup`, inchangé.
  */
 
-export const CLE_BROUILLON = 'li_inscription_v1';
-export const NB_ETAPES = 9;
+export const CLE_BROUILLON = 'li_inscription_v2';
+export const NB_ETAPES = 6;
 export const AGE_MIN = 18;
 export const AGE_MAX = 80;
 /** Ce que quelqu'un recherche chez l'autre (colonne `qualites`, 3 maximum). Distinct des centres d'intérêt. */
@@ -12,7 +12,7 @@ export const QUALITES = ['serieux', 'humour', 'famille', 'foi', 'voyages', 'ambi
 export type Qualite = (typeof QUALITES)[number];
 
 export type Brouillon = {
-  v: 1;
+  v: 2;
   /** Identifiant aléatoire d'un parcours : sert uniquement à mesurer l'entonnoir (aucune donnée personnelle). */
   session: string;
   /** Dernière étape atteinte (1–9). */
@@ -46,7 +46,7 @@ export function nouvelId(): string {
 }
 
 export function brouillonVide(): Brouillon {
-  return { v: 1, session: nouvelId(), etape: 1, compte: false, maj: Date.now() };
+  return { v: 2, session: nouvelId(), etape: 1, compte: false, maj: Date.now() };
 }
 
 const borne = (n: unknown, min: number, max: number, defaut: number) =>
@@ -59,10 +59,10 @@ export function chargeBrouillon(): Brouillon {
     const brut = localStorage.getItem(CLE_BROUILLON);
     if (!brut) return vide;
     const j = JSON.parse(brut) as Partial<Brouillon> | null;
-    if (!j || j.v !== 1 || typeof j.session !== 'string' || !UUID_V4.test(j.session)) return vide;
+    if (!j || j.v !== 2 || typeof j.session !== 'string' || !UUID_V4.test(j.session)) return vide;
     const texte = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
     return {
-      v: 1,
+      v: 2,
       session: j.session,
       etape: borne(j.etape, 1, NB_ETAPES, 1),
       compte: j.compte === true,
