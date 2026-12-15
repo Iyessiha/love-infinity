@@ -371,9 +371,6 @@ export default function Inscription() {
         <>
           <div className="fu-visuel fu-visuel-s"><img src="/illus/acces.webp" alt="" width={320} height={320} loading="lazy" decoding="async" /></div>
           <h1 ref={titreRef} tabIndex={-1}>{t('fu.9.t')}</h1>
-          {/* Google : compte créé sans formulaire ; le retour se fait par /auth/callback, puis /espace. */}
-          <ConnexionGoogle />
-          <p className="small" style={{ textAlign: 'center' }}>{t('c.or')}</p>
           <p className="fu-why">{t('fu.9.why')}</p>
           <p className="fu-recap"><span>{b.email}</span>
             <button type="button" className="fu-lien" onClick={() => maj({ etape: 8 })}>{t('fu.9.edit')}</button>
@@ -403,6 +400,9 @@ export default function Inscription() {
           </label>
           <Turnstile onToken={onToken} />
           <p className="small fu-compte">{t('fu.9.have')} <Link className="link" href="/connexion">{t('fu.9.login')}</Link></p>
+          {/* Google : juste au-dessus du bouton de création. Même condition que l'inscription par email (conditions
+              acceptées, vérification passée). Le retour se fait par /auth/callback, puis /espace. */}
+          <ConnexionGoogle desactive={!cgu || (captchaRequis && !token)} aide={t('auth.googleCgu')} />
         </>
       );
     }

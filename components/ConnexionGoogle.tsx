@@ -21,13 +21,13 @@ function LogoGoogle() {
  * l'origine courante, qui échange le code contre une session comme pour les emails de confirmation,
  * puis envoie vers la même page que la connexion par mot de passe.
  */
-export function ConnexionGoogle() {
+export function ConnexionGoogle({ desactive = false, aide }: { desactive?: boolean; aide?: string }) {
   const t = useT();
   const [attente, setAttente] = useState(false);
   const [erreur, setErreur] = useState<string>();
 
   async function continuer() {
-    if (attente) return;
+    if (attente || desactive) return;
     setAttente(true);
     setErreur(undefined);
     const redirectTo = `${window.location.origin}/auth/callback`;
@@ -41,10 +41,11 @@ export function ConnexionGoogle() {
 
   return (
     <div className="col" style={{ gap: 10 }}>
-      <button type="button" className="btn ghost google" onClick={continuer} disabled={attente}>
+      <button type="button" className="btn ghost google" onClick={continuer} disabled={attente || desactive}>
         <LogoGoogle />
         {attente ? t('auth.googleWait') : t('auth.google')}
       </button>
+      {desactive && aide && <p className="small" style={{ textAlign: 'center', margin: 0 }}>{aide}</p>}
       {erreur && <div className="alert" role="alert">{erreur}</div>}
     </div>
   );
