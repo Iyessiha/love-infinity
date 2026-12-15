@@ -634,6 +634,8 @@
 .lp-btn-install{background: transparent;color: inherit;border: 2px solid currentColor}
 .lp-btn-install:hover{background: rgba(255,255,255,.12)}
 .lp-install-aide{margin: 0;font-size: 14px;line-height: 1.4;max-width: 34ch}
+/* Le texte d'aide est un élément de la rangée .lp-actions : il doit passer seul sur sa ligne, sinon il rétrécit les boutons. */
+.lp-actions .lp-install-aide{flex: 1 0 100%;max-width: none}
 
 /* Hero sur téléphone (80-90 % des visites) : promesse courte, bouton d'inscription au-dessus de la ligne de flottaison,
    puis la maquette du téléphone à la place d'un second visuel, et les garanties. Sur ordinateur, rien ne change. */
@@ -699,6 +701,7 @@
   .lp2 .lp2-hero .lp-actions{grid-area:act;margin-top:18px;flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:10px;text-align:center}
   .lp2 .lp2-hero .lp-actions .lp-btn{flex:1 1 0;min-width:0;width:auto;min-height:50px;padding:8px 10px;font-size:14px;line-height:1.2;text-align:center}
   .lp2 .lp2-hero .lp-actions .lp-lien{flex:1 0 100%;order:9;min-height:44px}
+  .lp2 .lp2-hero .lp-actions .lp-install-aide{flex:1 0 100%;order:8;max-width:none;text-align:center}
   .lp2 .lp2-hero .lp-micro{grid-area:mic;margin-top:10px;text-align:center}
   .lp2 .lp2-hero .lp2-scene-note{grid-area:note;margin-top:10px;font-size:11px}
 }
