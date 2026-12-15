@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   const db = supabaseAdmin();
   const now = Date.now();
   const iso = (ms: number) => new Date(ms).toISOString();
-  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0, anniversaires: 0, annivMatchs: 0, inscriptions: 0, opportunites: 0 };
+  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0, anniversaires: 0, annivMatchs: 0, inscriptions: 0, pushInscriptions: 0, opportunites: 0 };
 
   // 1) Sorties acceptées : rappel 24 h avant et 2 h avant ; vérification de sécurité 2 à 14 h après le début.
   const { data: sorties } = await db.from('sorties').select('id,match_id,lieu,quand').eq('statut', 'accepte').gte('quand', iso(now - 14 * H)).lte('quand', iso(now + 25 * H));
@@ -254,7 +254,7 @@ export async function GET(req: Request) {
 
   // 6) Relances d'inscription, J+1 puis J+3 (fenêtres de 2 h : le cron horaire passe deux fois, d'où la déduplication).
   //    • email non confirmé → mail « Il ne te reste qu’un clic » avec un lien de confirmation frais (generateLink, même modèle que l'inscription).
-  //    • profil « pending » → mail selon l'étape (numéro / profil / photos) + push, bouton « Reprendre mon inscription » → /espace.
+  //    • profil « pending » → push QUOTIDIEN de J+1 à J+7 tant que l'étape (numéro / profil / photos) n'est pas finie, et mail J+1 / J+3 (bouton « Reprendre mon inscription » → /espace).
   //    • rien pour les dossiers en attente de validation ('dossier'), ni pour les comptes actifs / suspendus.
   try {
     const { data: candidats } = await db.rpc('inscriptions_a_relancer');
@@ -264,9 +264,20 @@ export async function GET(req: Request) {
     const statut = new Map((profs ?? []).map((p) => [p.id, p.account_status as string]));
     for (const c of liste) {
       const ageJ = (now - new Date(c.cree_le).getTime()) / (24 * H);
-      const palier = ageJ >= 23 / 24 && ageJ < 25 / 24 ? 'j1' : ageJ >= 71 / 24 && ageJ < 73 / 24 ? 'j3' : null;
-      if (!palier || c.etape === 'dossier') continue;
+      if (c.etape === 'dossier') continue;
       if (c.etape !== 'email' && statut.get(c.user_id) !== 'pending') continue;
+
+      // Push quotidien, de J+1 à J+7, tant que l'étape n'est pas finie : une clé par jour, donc jamais deux fois le même jour.
+      if (c.etape !== 'email' && ageJ >= 1 && ageJ < 8) {
+        const etape = c.etape as Exclude<EtapeInscription, 'email'>;
+        const jour = Math.floor(ageJ);
+        const atteints = await pousserHorsCloche(c.user_id, 'compte', (l) => ({ titre: RELANCE_PUSH[etape].titre[l === 'en' ? 1 : 0], corps: RELANCE_PUSH[etape].corps[l === 'en' ? 1 : 0], url: '/espace', tag: 'inscription' }), `inscription:push:${etape}:j${jour}`);
+        if (atteints > 0) stats.pushInscriptions++;
+      }
+
+      // Mail : J+1 puis J+3 seulement (le push est quotidien, le mail reste espacé).
+      const palier = ageJ >= 23 / 24 && ageJ < 25 / 24 ? 'j1' : ageJ >= 71 / 24 && ageJ < 73 / 24 ? 'j3' : null;
+      if (!palier) continue;
       const cle = `inscription:${c.etape}:${palier}`;
       const { error: deja } = await db.from('notif_envoyees').insert({ user_id: c.user_id, cle });
       if (deja) continue; // déjà relancé pour cette étape à ce palier
@@ -284,9 +295,7 @@ export async function GET(req: Request) {
           }
         }
       } else {
-        const etape = c.etape as Exclude<EtapeInscription, 'email'>;
-        envoye = await emailRelanceInscription(c.user_id, etape);
-        await pousserHorsCloche(c.user_id, 'compte', (l) => ({ titre: RELANCE_PUSH[etape].titre[l === 'en' ? 1 : 0], corps: RELANCE_PUSH[etape].corps[l === 'en' ? 1 : 0], url: '/espace', tag: 'inscription' }), `inscription:push:${etape}:${palier}`);
+        envoye = await emailRelanceInscription(c.user_id, c.etape as Exclude<EtapeInscription, 'email'>);
       }
       if (envoye) stats.inscriptions++;
       else await db.from('notif_envoyees').delete().eq('user_id', c.user_id).eq('cle', cle); // envoi en échec : le passage suivant réessaie
