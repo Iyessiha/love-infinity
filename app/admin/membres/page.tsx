@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { hmac } from '@/lib/hash';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { supabaseServer } from '@/lib/supabase/server';
-import { age, dateCourte, pays, requireAdmin, STATUT_COMPTE, nombre } from '@/lib/admin';
+import { age, dateHeure, pays, requireAdmin, STATUT_COMPTE, nombre } from '@/lib/admin';
 import { GENRE_LABEL, NIVEAU_LABEL } from '@/lib/verification';
 import { Avatar, NiveauPoints } from '@/components/admin/Charts';
 
@@ -174,7 +174,7 @@ export default async function Membres({ searchParams }: { searchParams: Promise<
                       <td>{pays(mb.phone_country)}</td>
                       <td style={{ whiteSpace: 'nowrap' }}><NiveauPoints niveau={mb.verification_level} label={`Niveau ${mb.verification_level} : ${NIVEAU_LABEL[mb.verification_level]}`} /> <span className="muted">{NIVEAU_LABEL[mb.verification_level]}</span></td>
                       <td><span className={`adm-pill ${classe}`}>{STATUT_COMPTE[mb.account_status] ?? mb.account_status}</span></td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{dateCourte(mb.created_at)}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{dateHeure(mb.created_at)}</td>
                       <td>
                         {estAdmin ? <span className="muted">Administrateur</span> : (
                           <div className="adm-actions">
