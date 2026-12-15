@@ -433,7 +433,11 @@
 .nv-burger span.on i:nth-child(1){top: 6.5px;transform: rotate(45deg)}
 .nv-burger span.on i:nth-child(2){opacity: 0}
 .nv-burger span.on i:nth-child(3){top: 6.5px;transform: rotate(-45deg)}
-.nv-panneau{position: fixed;inset: 0;z-index: 100;background: var(--fonce);color: var(--clair);display: flex;flex-direction: column;justify-content: space-between;padding: 96px 24px calc(28px + env(safe-area-inset-bottom,0px));overflow-y: auto;animation: nv-entree .22s ease-out}
+.nv-panneau .nv-fermer{position: absolute;top: 14px;right: 14px}
+/* Le panneau est rendu dans <body> (hors de .lp) : il reprend la police, l'interlignage et le box-sizing du site. */
+.nv-panneau{font-family: var(--f-texte);line-height: 1.55}
+.nv-panneau *{box-sizing: border-box}
+.nv-panneau{position: fixed;inset: 0;z-index: 200;background: var(--fonce);color: var(--clair);display: flex;flex-direction: column;justify-content: space-between;padding: 96px 24px calc(28px + env(safe-area-inset-bottom,0px));overflow-y: auto;animation: nv-entree .22s ease-out}
 .nv-panneau ul{list-style: none;margin: 0;padding: 0;display: flex;flex-direction: column}
 .nv-panneau li a{display: block;padding: 16px 0;border-bottom: 1px solid rgba(251,246,238,.14);font: 700 28px var(--f-titres);text-decoration: none;color: var(--clair)}
 .nv-pied{display: flex;flex-direction: column;align-items: center;gap: 18px;margin-top: 28px}

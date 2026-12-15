@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 export type NavLien = { href: string; label: string };
 type Props = {
@@ -19,6 +20,9 @@ type Props = {
 export function NavMenu({ liens, lang, hrefFr, hrefEn, connexion, cta, menu, fermer, langue }: Props) {
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
+  // Le panneau est rendu dans <body> (voir plus bas) : on attend le montage côté navigateur.
+  const [monte, setMonte] = useState(false);
+  useEffect(() => setMonte(true), []);
 
   useEffect(() => {
     if (!ouvert) return;
@@ -48,8 +52,12 @@ export function NavMenu({ liens, lang, hrefFr, hrefEn, connexion, cta, menu, fer
           <span aria-hidden="true" className={ouvert ? 'on' : ''}><i /><i /><i /></span>
         </button>
       </div>
-      {ouvert && (
+      {/* Rendu dans <body> : hors du hero (contexte d'empilement isolé), le panneau passe au-dessus de tout le reste de la page. */}
+      {ouvert && monte && createPortal(
         <div id="nv-panneau" className="nv-panneau" role="dialog" aria-modal="true" aria-label={menu}>
+          <button type="button" className="nv-burger nv-fermer" aria-label={fermer} onClick={() => { setOuvert(false); bouton.current?.focus(); }}>
+            <span aria-hidden="true" className="on"><i /><i /><i /></span>
+          </button>
           <ul>
             {liens.map((l) => <li key={l.href}><Link href={l.href} onClick={() => setOuvert(false)}>{l.label}</Link></li>)}
           </ul>
@@ -58,7 +66,8 @@ export function NavMenu({ liens, lang, hrefFr, hrefEn, connexion, cta, menu, fer
             <Link href="/connexion" className="nv-connexion" onClick={() => setOuvert(false)}>{connexion}</Link>
             <Link href="/inscription" className="nv-cta grand" onClick={() => setOuvert(false)}>{cta}</Link>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
