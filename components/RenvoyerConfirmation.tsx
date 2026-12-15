@@ -37,7 +37,7 @@ export function RenvoyerConfirmation({ email, labels }: {
         {delai > 0 ? `${labels.bouton} (${delai} s)` : labels.bouton}
       </button>
       {etat === 'ok' && <p className="small" role="status" style={{ textAlign: 'center' }}>{labels.ok}</p>}
-      {etat === 'err' && <p className="small" role="alert" style={{ textAlign: 'center', color: '#B3261E' }}>{labels.err}</p>}
+      {etat === 'err' && <p className="small" role="alert" style={{ textAlign: 'center', color: 'var(--err)' }}>{labels.err}</p>}
     </div>
   );
 }

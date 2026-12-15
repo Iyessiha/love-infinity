@@ -388,6 +388,8 @@ export function FicheProfil({
           <div className={`fiche-cadre${th && voyeurPremium ? ` cadre-${th}` : ''}`}>
             <div
               className={`fiche-ph${nbPhotos > 1 ? ' cliquable' : ''}`}
+              data-parallaxe="0.3"
+              data-parallaxe-cible="img"
               onPointerDown={debutSwipePhoto}
               onPointerUp={finSwipePhoto}
               onPointerCancel={() => { swipeX.current = null; }}

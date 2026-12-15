@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { InstallLanding } from '@/components/InstallLanding';
 import { BellIcon, Check, GiftIcon, HeartIcon, MsgIcon, ShieldIcon, XIcon, PinIcon } from '@/components/Icons';
 import { SiteFooter, SiteNav } from '@/components/SiteChrome';
+import { AnimationLanding } from '@/components/AnimationLanding';
 import { href, tr, type Lang } from '@/lib/i18n';
 import { HeroVideo } from '@/components/HeroVideo';
 import { HeroTel } from '@/components/HeroTel';
@@ -77,7 +78,7 @@ export async function Home({ lang }: { lang: Lang }) {
                     <div className="pd-piste">
                       {piste.map((p, i) => (
                         <div className="pd-carte" key={i} aria-hidden={i === piste.length - 1}>
-                          <div className="lp2-portrait"><img src={p.src} alt={p.alt} width={700} height={1100} {...(i === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /></div>
+                          <div className="lp2-portrait"><img src={p.src} data-gsap-parallaxe="0.08" data-gsap-parallaxe-zoom="1.15" alt={p.alt} width={700} height={1100} {...(i === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} /></div>
                           <span className="lp2-badge"><ShieldIcon size={13} /> {p.badge}</span>
                           <div className="lp2-info">
                             <b>{p.nom} <em>{p.age}</em></b>
@@ -95,7 +96,7 @@ export async function Home({ lang }: { lang: Lang }) {
                   <div className="fl-ecran">
                     <div className="fl-piste">
                       <div className="fl-slide">
-                        <img src={`https://images.unsplash.com/${MEDIA.profils[7].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} />
+                        <img src={`https://images.unsplash.com/${MEDIA.profils[7].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} data-gsap-parallaxe="0.1" data-gsap-parallaxe-zoom="1.15" />
                         <div className="fl-degrade" />
                         <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
                         <div className="fl-bas">
@@ -105,7 +106,7 @@ export async function Home({ lang }: { lang: Lang }) {
                         </div>
                       </div>
                       <div className="fl-slide">
-                        <img src={`https://images.unsplash.com/${MEDIA.profils[8].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} loading="lazy" />
+                        <img src={`https://images.unsplash.com/${MEDIA.profils[8].id}?auto=format&fit=crop&crop=faces,top&w=540&h=1000&q=72`} alt="" width={540} height={1000} loading="lazy" data-gsap-parallaxe="0.1" data-gsap-parallaxe-zoom="1.15" />
                         <div className="fl-degrade" />
                         <div className="fl-rail"><span><HeartIcon size={22} /></span><span><MsgIcon size={22} /></span><span>⚑</span></div>
                         <div className="fl-bas">
@@ -185,7 +186,7 @@ export async function Home({ lang }: { lang: Lang }) {
         </div>
         <ProfilRail className="pf-rail" ariaLabel={t('Exemples de profils', 'Example profiles')}>
           {MEDIA.profils.map((m) => (
-            <li key={m.nom} className="pf-carte">
+            <li key={m.nom} className="pf-carte" data-gsap-parallaxe="0.14" data-gsap-parallaxe-cible="img">
               <img src={`https://images.unsplash.com/${m.id}?auto=format&fit=crop&crop=faces,top&w=520&h=700&q=72`} alt="" width={520} height={700} loading="lazy" decoding="async" />
               <span className="pf-badge"><ShieldIcon size={12} /> {m.niveau >= 3 ? t('Identité vérifiée', 'Identity verified') : t('Selfie vérifié', 'Selfie verified')}</span>
               <div className="pf-info">
@@ -295,9 +296,9 @@ export async function Home({ lang }: { lang: Lang }) {
       <section className="mt-bande" id="matchs" aria-labelledby="mt1">
         <div className="lp-wrap mt-grille">
           <div className="mt-duo" aria-hidden="true">
-            <img src={`https://images.unsplash.com/${MEDIA.profils[0].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" />
+            <img src={`https://images.unsplash.com/${MEDIA.profils[0].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" data-gsap-parallaxe="0.12" data-gsap-parallaxe-zoom="1" />
             <span className="mt-coeur"><HeartIcon size={26} /></span>
-            <img src={`https://images.unsplash.com/${MEDIA.profils[1].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" />
+            <img src={`https://images.unsplash.com/${MEDIA.profils[1].id}?auto=format&fit=crop&crop=faces,top&w=360&h=480&q=72`} alt="" width={360} height={480} loading="lazy" data-gsap-parallaxe="0.12" data-gsap-parallaxe-zoom="1" />
           </div>
           <div>
             <h2 id="mt1" className="lp2-h2">{t('C’est un match, et tu sais quand écrire', 'It’s a match, and you know when to write')}</h2>
@@ -386,6 +387,7 @@ export async function Home({ lang }: { lang: Lang }) {
         </div>
       </section>
 
+      <AnimationLanding />
       <SiteFooter lang={lang} path="/" />
       <StickyCta label={t('Créer mon compte gratuit', 'Create my free account')} />
     </main>

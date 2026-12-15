@@ -371,7 +371,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = tr
           onClick={toucher}
           role="group" aria-label={t('pile.profileOf', { name: c.prenom, age: c.age })}
         >
-          <div className="dk-ph">
+          <div className="dk-ph" style={{ transform: `translate3d(${dx * 0.22}px, 0, 0)` }}>
             {c.photos.map((src, n) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={src} className={`dk-img${n === photo ? ' on' : ''}`} src={src} alt={n === photo ? t('pile.photoN', { n: n + 1, name: c.prenom }) : ''} aria-hidden={n === photo ? undefined : true} draggable={false} decoding="async" />
@@ -407,7 +407,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = tr
 
       {erreur && (
         <div className="erreur" role="alert">
-          {erreur.message}{erreur.abo && <> <Link href="/abonnement" style={{ color: '#4A0E2E', fontWeight: 800 }}>{t('pile.offers')}</Link></>}
+          {erreur.message}{erreur.abo && <> <Link href="/abonnement" style={{ color: 'var(--accent)', fontWeight: 800 }}>{t('pile.offers')}</Link></>}
         </div>
       )}
       <div className="dk-actions">
@@ -478,7 +478,7 @@ export function FeuilleMessage({ c, initialTexte = '', peutEcrire, envoi, erreur
       <div className="feuille" role="dialog" aria-modal="true" aria-label={t('msg.dialog', { name: c.prenom })} onClick={(e) => e.stopPropagation()}>
         <div className="poignee" />
         <h2>{t('msg.title', { name: c.prenom })}</h2>
-        <p className="small" style={{ color: '#5E4A53', fontSize: 14 }}>{t('msg.explain', { name: c.prenom })}</p>
+        <p className="small" style={{ color: 'var(--mute)', fontSize: 14 }}>{t('msg.explain', { name: c.prenom })}</p>
         {!peutEcrire ? (
           <>
             <div className="erreur">{t('msg.needVerif')}</div>
@@ -633,7 +633,7 @@ export function EcranMatch({ c, moi, matchId, onClose }: { c: Carte; moi: { pren
       <h1>{t('match.title')}</h1>
       <p style={{ maxWidth: 300 }}>{t('match.text', { name: c.prenom })}</p>
       {matchId ? <Link className="cta or" href={`/matchs/${matchId}`}>{t('match.send')}</Link> : <Link className="cta or" href="/matchs">{t('match.see')}</Link>}
-      <button className="cta ghost" style={{ color: '#FBF6EE', borderColor: 'rgba(251,246,238,.6)' }} onClick={onClose}>{t('match.keep')}</button>
+      <button className="cta ghost" style={{ color: 'var(--clair)', borderColor: 'rgba(251,246,238,.6)' }} onClick={onClose}>{t('match.keep')}</button>
     </div>
   );
 }
