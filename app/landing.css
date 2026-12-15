@@ -619,6 +619,13 @@
 .hero-tel .lp2-haut{min-height: 44px}
 .hero-tel .fl-slide .fl-bas{bottom: 30px}
 .hero-tel .fl-slide .fl-rail{bottom: 64px}
+/* Cartes de la maquette : celles du carrousel (pf-carte), seule la taille change pour remplir l'écran du téléphone. */
+.hero-tel .pd-piste>.pf-carte{flex: 0 0 25%;width: auto;height: 100%;aspect-ratio: auto;scroll-snap-align: none}
+/* Boutons du hero : entrée en CSS (et non GSAP), pour qu'ils restent toujours visibles. « backwards » : aucun style figé après l'entrée, donc le survol reste actif. */
+@media (prefers-reduced-motion:no-preference){
+  .lp2-hero .lp-actions>*{animation: hero-remonte .55s .8s cubic-bezier(.2,.8,.2,1) backwards}
+}
+@keyframes hero-remonte{from{opacity: 0;transform: translateY(18px)}to{opacity: 1;transform: none}}
 
 .lp-btn-install{background: transparent;color: inherit;border: 2px solid currentColor}
 .lp-btn-install:hover{background: rgba(255,255,255,.12)}

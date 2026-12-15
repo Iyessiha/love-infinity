@@ -24,19 +24,20 @@ export function AnimationLanding() {
 
       /* ---------- Hero ---------- */
       const titre = racine.querySelector<HTMLElement>('.lp2-hero-txt h1');
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      // Chaque élément du hero a son propre tween (et non une timeline commune) : la timeline commune laissait
+      // les boutons du hero à opacity 0 sur la page en production.
+      const ease = 'power3.out';
       if (titre) {
         // masque par mot : les lettres montent depuis le bas sans déborder
         const split = SplitText.create(titre, { type: 'words,chars', mask: 'words' });
-        tl.from(split.chars, { yPercent: 115, duration: 0.85, ease: 'power4.out', stagger: { each: 0.016, from: 'start' } }, 0.15);
+        gsap.from(split.chars, { yPercent: 115, duration: 0.85, ease: 'power4.out', stagger: { each: 0.016, from: 'start' }, delay: 0.15 });
       }
-      tl.from(dans('.lp2-hero .lp2-nouveau'), { y: -14, opacity: 0, duration: 0.5 }, 0.1)
-        .from(dans('.lp2-hero .lp2-sous'), { y: 26, opacity: 0, duration: 0.75 }, 0.55)
-        .from(dans('.lp2-hero .lp-actions > *'), { y: 18, opacity: 0, stagger: 0.09, duration: 0.55 }, 0.8)
-        .from(dans('.lp2-hero .lp2-garanties li'), { y: 12, opacity: 0, stagger: 0.07, duration: 0.45 }, 1)
-        .from(dans('.hero-tel'), { y: 90, opacity: 0, rotate: 3, scale: 0.96, duration: 1.2, ease: 'power4.out' }, 0.25)
-        // léger flottement continu du téléphone une fois en place
-        .to(dans('.hero-tel'), { y: -10, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 }, 1.6);
+      gsap.from(dans('.lp2-hero .lp2-nouveau'), { y: -14, opacity: 0, duration: 0.5, ease, delay: 0.1 });
+      gsap.from(dans('.lp2-hero .lp2-sous'), { y: 26, opacity: 0, duration: 0.75, ease, delay: 0.55 });
+      gsap.from(dans('.lp2-hero .lp2-garanties li'), { y: 12, opacity: 0, stagger: 0.07, duration: 0.45, ease, delay: 1 });
+      gsap.from(dans('.hero-tel'), { y: 90, opacity: 0, rotate: 3, scale: 0.96, duration: 1.2, ease: 'power4.out', delay: 0.25 });
+      // léger flottement continu du téléphone une fois en place
+      gsap.to(dans('.hero-tel'), { y: -10, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.6 });
 
       /* ---------- Sections : apparition au défilement ---------- */
       dans<HTMLElement>('main.lp > section:not(.lp2-hero)').forEach((section) => {

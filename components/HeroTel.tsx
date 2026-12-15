@@ -20,6 +20,16 @@ export function HeroTel({ labels, decouvrir, fil }: { labels: { d: string; f: st
 
   function choisir(v: 'd' | 'f') { setAuto(false); setVue(v); }
 
+  // La pastille « Le Fil » du hero fait passer la maquette sur la vue Fil (le lien garde son défilement vers la section).
+  useEffect(() => {
+    function surClic(e: MouseEvent) {
+      const lien = (e.target as Element | null)?.closest?.('a[href="#fil"]');
+      if (lien && lien.closest('.lp2-hero')) choisir('f');
+    }
+    document.addEventListener('click', surClic);
+    return () => document.removeEventListener('click', surClic);
+  }, []);
+
   return (
     <div className={`lp2-tel hero-tel vue-${vue}`}>
       <i className="ht-b ht-b1" aria-hidden="true" /><i className="ht-b ht-b2" aria-hidden="true" /><i className="ht-b ht-b3" aria-hidden="true" /><i className="ht-b ht-b4" aria-hidden="true" />
