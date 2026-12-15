@@ -54,16 +54,6 @@ export async function Home({ lang }: { lang: Lang }) {
               <a href="#fil" className="lp2-nouveau"><b>{t('Nouveau', 'New')}</b> <span>{t('Le Fil', 'The Feed')}<span className="lp2-nouveau-suite">{t(' : ton quotidien, en photos et vidéos', ': your everyday life, in photos and videos')}</span></span></a>
               <h1>{t('Trouve ton amour infini.', 'Find your infinite love.')}</h1>
               <p className="lp2-sous">{t('Des personnes réelles, vérifiées une à une, pour une relation sérieuse.', 'Real people, verified one by one, for a serious relationship.')}<span className="lp2-sous-suite">{t('Et si ton cœur a de la place pour plus que toi, partage-le : ta famille, tes amis, tous ceux qui t’entourent.', 'And if your heart has room for more than yourself, share it: your family, your friends, everyone around you.')}</span></p>
-              {/* Sur téléphone, la preuve visuelle arrive avant le bouton : des profils vérifiés, pas seulement des mots. */}
-              <ul className="lp2-preuves" aria-label={t('Exemples de profils vérifiés', 'Examples of verified profiles')}>
-                {heroProfils.map((p) => (
-                  <li key={p.nom}>
-                    <img src={p.src} alt="" width={180} height={240} loading="lazy" decoding="async" />
-                    <span><ShieldIcon size={11} /> {p.badge}</span>
-                    <b>{p.nom}, {p.age}</b>
-                  </li>
-                ))}
-              </ul>
               <div className="lp-actions">
                 <Link href="/inscription" className="lp-btn or">{t('Créer mon compte gratuit', 'Create my free account')}</Link>
                 <InstallLanding lang={lang} />

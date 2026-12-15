@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { SchemaReponsesFunnel } from '@/lib/funnelServeur';
 import { appliquerReponsesFunnel } from '@/lib/funnelServeur';
 import { supabaseServer } from '@/lib/supabase/server';
+import { after } from 'next/server';
+import { emailBienvenueUneFois } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +17,8 @@ export async function POST(req: Request) {
   const supabase = await supabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, code: 'auth' }, { status: 401 });
+  // Compte confirmé par code (sans passer par le lien) : la bienvenue part d'ici, une seule fois par compte.
+  after(() => emailBienvenueUneFois(user));
 
   const brut = await req.json().catch(() => null);
   const corps = SchemaReponsesFunnel.safeParse(brut ?? {});

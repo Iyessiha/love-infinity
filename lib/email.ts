@@ -130,6 +130,13 @@ export async function emailBienvenue(userId: string) {
   const a = await adresse(userId); if (!a) return;
   await envoyer(mailBienvenue(a));
 }
+
+/** Email de bienvenue envoyé une seule fois par compte (marque `bienvenue` dans les métadonnées), quel que soit le chemin : lien, code, Google. */
+export async function emailBienvenueUneFois(user: { id: string; user_metadata?: Record<string, unknown> }) {
+  if (user.user_metadata?.bienvenue) return;
+  await emailBienvenue(user.id);
+  await supabaseAdmin().auth.admin.updateUserById(user.id, { user_metadata: { bienvenue: true } });
+}
 export function mailMatch(a: Dest, avec: string, matchId: string | null): Mail {
   return { lang: a.lang, to: a.email,
     sujet: choix(a, `Vous avez un match avec ${avec} 💕`, `You have a match with ${avec} 💕`),

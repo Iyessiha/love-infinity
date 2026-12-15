@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { Pile, type Carte } from '@/components/Pile';
-import { requireActif } from '@/lib/auth';
+import { requireComplet } from '@/lib/auth';
 import { ApercuProfils, type Apercu } from '@/components/Apercu';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { MemberNav } from '@/components/MemberNav';
@@ -25,7 +25,8 @@ type SP = {
 };
 
 export default async function Decouvrir({ searchParams }: { searchParams: Promise<SP> }) {
-  const { supabase, user, profil } = await requireActif();
+  // Compte en attente de validation : aperçu en lecture seule (voir plus bas) ; les autres pages protégées restent fermées.
+  const { supabase, user, profil } = await requireComplet();
   const sp = await searchParams;
   const t = await getT();
   if (profil?.account_status !== 'active') {

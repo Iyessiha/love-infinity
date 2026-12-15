@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Chevron } from '@/components/Icons';
 import { AttenteConfirmation } from '@/components/AttenteConfirmation';
+import { CodeConfirmation } from '@/components/CodeConfirmation';
 import { RenvoyerConfirmation } from '@/components/RenvoyerConfirmation';
 import { getT } from '@/lib/lang';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -33,7 +34,7 @@ export default async function ConfirmerEmail({ searchParams }: { searchParams: P
       <div className="bar"><i className="on"></i><i className="on"></i><i></i><i></i><i></i></div>
       <div className="col center" style={{ flex: 1, justifyContent: 'center', gap: 18 }}>
         <h1 style={{ textAlign: 'center' }}>{t('ce.title')}</h1>
-        <AttenteConfirmation />
+        {email ? <CodeConfirmation email={email} /> : <AttenteConfirmation />}
         <p className="sub" style={{ textAlign: 'center' }}>{t('ce.t1')}<b>{masque}</b>{t('ce.t2')}</p>
         <p className="small" style={{ textAlign: 'center' }}>{t('ce.spam')}</p>
         {estApple && (
