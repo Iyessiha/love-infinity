@@ -2,7 +2,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { SITE } from '@/lib/site';
 
 /** Envoi d'emails via Resend (API REST, sans SDK). Sans RESEND_API_KEY, rien n'est envoyé et rien ne casse. */
-export const URL_SITE = (): string => (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://loveinfinity.app').replace(/\/$/, '');
+export const URL_SITE = (): string => (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.loveinfinity.app').replace(/\/+$/, '');
 const RESEAUX = SITE.reseaux;
 const SOCIAUX: [string, string][] = [
   ['YouTube', RESEAUX.youtube], ['Facebook', RESEAUX.facebook], ['Instagram', RESEAUX.instagram],

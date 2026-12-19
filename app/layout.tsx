@@ -16,7 +16,7 @@ import './luxe.css';
 import './video-format.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://loveinfinity.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.loveinfinity.app'),
   title: { default: 'loveinfinity', template: '%s' },
   openGraph: { siteName: 'loveinfinity', type: 'website', locale: 'fr_FR', alternateLocale: ['en_GB'] },
   twitter: { card: 'summary_large_image' },
