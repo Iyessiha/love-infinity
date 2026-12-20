@@ -81,3 +81,6 @@ export const FlowerIcon = ({ size = 24, filled = false }: P & { filled?: boolean
     <circle cx="12" cy="12" r={filled ? 2.3 : 3} fill={filled ? '#FFF1C9' : 'none'} stroke={filled ? 'none' : 'currentColor'} />
   </svg>
 );
+
+export const SoundIcon = ({ size = 20 }: P) => <svg {...s} width={size} height={size}><path d="M4 9.4h3.1L11.6 5.6v12.8L7.1 14.6H4z" /><path d="M15.4 9.4a3.7 3.7 0 0 1 0 5.2M18.2 6.6a7.6 7.6 0 0 1 0 10.8" /></svg>;
+export const MuteIcon = ({ size = 20 }: P) => <svg {...s} width={size} height={size}><path d="M4 9.4h3.1L11.6 5.6v12.8L7.1 14.6H4z" /><path d="M15.6 9.8l4.6 4.6M20.2 9.8l-4.6 4.6" /></svg>;

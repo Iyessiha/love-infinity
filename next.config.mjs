@@ -57,6 +57,11 @@ const nextConfig = {
         source: '/sw.js',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
       },
+      {
+        // Fichiers sonores de l'interface et d'ambiance : des ressources, pas des pages.
+        source: '/sons/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
     ];
   },
 };
