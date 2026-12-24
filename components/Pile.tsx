@@ -4,12 +4,12 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ENFANTS, ETUDES, RELIGIONS, SITUATIONS_PRO, type LieuFavori } from '@/lib/profile';
 import type { SigneAstro } from '@/lib/astro';
-import { calculerAffinite, sejourEstActif, type MonProfilAffinite } from '@/lib/affinite';
+import type { MonProfilAffinite } from '@/lib/affinite';
 import { FicheProfil } from '@/components/FicheProfil';
 import { useDefilement } from '@/components/useDefilement';
 import { aMotif, themeEffectif } from '@/lib/themes';
-import { lieu, listePays, nomPays } from '@/lib/pays';
-import { LockIcon, CrownIcon, GiftIcon, HeartIcon, InfoIcon, MicIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, SparklesIcon, XIcon, SendIcon, UndoIcon, BoltIcon, BriefcaseIcon, CapIcon } from '@/components/Icons';
+import { lieu, listePays } from '@/lib/pays';
+import { LockIcon, CrownIcon, GiftIcon, HeartIcon, InfoIcon, MsgIcon, PinIcon, ShieldIcon, SlidersIcon, SparklesIcon, XIcon, SendIcon, UndoIcon, BoltIcon } from '@/components/Icons';
 import { SwitchFil } from '@/components/SwitchFil';
 import { FeuilleCadeau } from '@/components/FeuilleCadeau';
 import { CadeauPop, useCadeauPop } from '@/components/CadeauPop';
@@ -346,13 +346,6 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = tr
   const style: React.CSSProperties = { transform: `translateX(${dx}px) rotate(${rot}deg)`, opacity: mode === 'vole' ? 0 : 1 };
 
   const estCdc = Boolean(coupDeCoeurId && c.id === coupDeCoeurId);
-  const affinite = calculerAffinite(moi, c);
-  const sejourActif = Boolean(c.sejour_pays && (!c.sejour_fin || sejourEstActif(c.sejour_fin)));
-  const destSejour = sejourActif ? (c.sejour_ville?.trim() || nomPays(c.sejour_pays, t.lang)) : '';
-  // Pastilles de la carte : voix, séjour, intention, études, situation pro ; les centres d'intérêt comblent le reste (sans dépasser ~4 pastilles).
-  const situationPro = c.situation_pro && c.situation_pro !== 'Je préfère ne pas dire' ? t.v(c.situation_pro) : '';
-  const nbFixes = [Boolean(c.vocal_url), Boolean(destSejour), Boolean(c.intention), Boolean(c.etudes), Boolean(situationPro)].filter(Boolean).length;
-  const nbInterets = nbFixes >= 3 ? 0 : nbFixes === 2 ? 1 : c.vocal_url || destSejour ? 1 : 2;
 
   return (
     <div className="dk">
@@ -371,7 +364,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = tr
           onClick={toucher}
           role="group" aria-label={t('pile.profileOf', { name: c.prenom, age: c.age })}
         >
-          <div className="dk-ph" style={{ transform: `translate3d(${dx * 0.22}px, 0, 0)` }}>
+          <div className="dk-ph">
             {c.photos.map((src, n) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={src} className={`dk-img${n === photo ? ' on' : ''}`} src={src} alt={n === photo ? t('pile.photoN', { n: n + 1, name: c.prenom }) : ''} aria-hidden={n === photo ? undefined : true} draggable={false} decoding="async" />
@@ -382,9 +375,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = tr
             <span className="dk-cdc"><SparklesIcon size={13} />{t('dec.cdc')}</span>
           ) : th && !premium ? (
             <button type="button" className="dk-pill" onClick={(e) => { e.stopPropagation(); router.push('/abonnement#choix'); }}><CrownIcon size={12} />{t('th.premiumPill')}</button>
-          ) : (
-            <span className="dk-aff">{affinite.score} %</span>
-          )}
+          ) : null}
           {c.verification_level > 0 && <span className={`dk-verif${c.verification_level >= 3 ? ' certif' : ''}`}><ShieldIcon size={14} />{t(c.verification_level >= 3 ? 'badge.verif3' : c.verification_level === 2 ? 'badge.verif2' : 'lvl.1')}</span>}
           {c.anniversaire && <span className="dk-anniv">🎂 {t('anniv.badge')}</span>}
           <span className="dk-stamp l" style={{ opacity: dx > 0 ? p : 0 }}>{t('pile.like')}</span>
@@ -393,12 +384,8 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = tr
             <div className="dk-nom">{c.prenom}<span>{c.age}</span>{c.premium && <em className="badge-prem"><CrownIcon size={12} />{t('badge.premium')}</em>}</div>
             <div className="dk-ligne"><PinIcon size={15} />{lieu(c.ville, c.pays, t.lang)}{c.profession ? ` · ${c.profession}` : ''}</div>
             <div className="dk-chips">
-              {c.vocal_url && <span className="dk-chip-voc"><MicIcon size={12} /> {t('voc.title')}</span>}
-              {destSejour && <span className="dk-chip-dia">✈ {destSejour}</span>}
               {c.intention && <span>{t.v(c.intention)}</span>}
-              {c.etudes && <span className="dk-chip-ico"><CapIcon size={12} /> {t.v(c.etudes)}</span>}
-              {situationPro && <span className="dk-chip-ico"><BriefcaseIcon size={12} /> {situationPro}</span>}
-              {c.interets.slice(0, nbInterets).map((x) => <span key={x}>{t.v(x)}</span>)}
+              {c.interets.slice(0, 2).map((x) => <span key={x}>{t.v(x)}</span>)}
             </div>
           </div>
           <button className="dk-more" onClick={(e) => { e.stopPropagation(); setFiche(true); }} aria-label={t('pile.seeAll', { name: c.prenom })}><InfoIcon size={22} /></button>
