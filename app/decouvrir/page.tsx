@@ -96,9 +96,11 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
 
   type Ligne = Omit<Carte, 'photos'> & { photos: string[] | null };
   const liste = (profils ?? []) as Ligne[];
-  const [urls, extras] = await Promise.all([
+  const [urls, extras, { data: passes }] = await Promise.all([
     urlsPhotos(supabase, [...liste.flatMap((p) => p.photos ?? []), moiPhoto?.[0]?.path]),
     enrichirProfils([...liste.map((p) => p.id), user.id], supabase),
+    // Profils déjà passés que la base réaffiche : ils viennent après les nouveaux.
+    supabase.from('swipes').select('to_user').eq('from_user', user.id).eq('action', 'pass').in('to_user', liste.map((p) => p.id)),
   ]);
 
   const moiExtra = extras.get(user.id);
@@ -148,13 +150,17 @@ export default async function Decouvrir({ searchParams }: { searchParams: Promis
     cartes = cartes.filter((c) => calculerAffinite(moiAffinite, c).score >= 80);
   }
 
-  const coupDeCoeurId = choisirCoupDeCoeurId(user.id, moiAffinite, cartes);
+  const dejaPasses = new Set((passes ?? []).map((s) => s.to_user as string));
+  const nouvelles = cartes.filter((c) => !dejaPasses.has(c.id));
+  cartes = [...nouvelles, ...cartes.filter((c) => dejaPasses.has(c.id))];
+
+  const coupDeCoeurId = choisirCoupDeCoeurId(user.id, moiAffinite, nouvelles);
   if (coupDeCoeurId) {
     const idxCdc = cartes.findIndex((c) => c.id === coupDeCoeurId);
     if (idxCdc > 0) {
       const cdc = cartes[idxCdc];
       const sansCdc = cartes.filter((c) => c.id !== coupDeCoeurId);
-      const nbBoostes = sansCdc.filter((c) => c.booste).length;
+      const nbBoostes = sansCdc.filter((c) => c.booste && !dejaPasses.has(c.id)).length;
       cartes = [...sansCdc.slice(0, nbBoostes), cdc, ...sansCdc.slice(nbBoostes)];
     }
   }

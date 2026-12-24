@@ -102,6 +102,13 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = tr
   const depart = useRef<{ x: number } | null>(null);
   const bouge = useRef(false);
   const c = cartes[i];
+  // « Actualiser » en fin de pile : on repart de la première carte dès que la nouvelle liste arrive.
+  const relance = useRef(false);
+  useEffect(() => {
+    if (!relance.current) return;
+    relance.current = false;
+    setI(0); setPhoto(0); setReste(restants);
+  }, [cartes, restants]);
   // Précharge les 2 premières photos des 3 profils suivants : plus de carte vide entre deux profils.
   useEffect(() => {
     for (const suivante of cartes.slice(i + 1, i + 4)) for (const src of suivante.photos.slice(0, 2)) { const im = new Image(); im.decoding = 'async'; im.src = src; }
@@ -333,7 +340,7 @@ export function Pile({ cartes, restants, moi, filtres, peutEcrire, certifie = tr
           <p>{nbFiltres ? t('pile.seenFilters') : t('pile.seenNone')}</p>
           <div className="col" style={{ width: '100%', maxWidth: 300 }}>
             {nbFiltres > 0 && <button className="cta" onClick={() => setFiltreOuvert(true)}>{t('pile.editFilters')}</button>}
-            <button className={`cta${nbFiltres ? ' ghost' : ''}`} onClick={() => router.refresh()}>{t('pile.refresh')}</button>
+            <button className={`cta${nbFiltres ? ' ghost' : ''}`} onClick={() => { relance.current = true; router.refresh(); }}>{t('pile.refresh')}</button>
           </div>
         </div>
         {overlays}
