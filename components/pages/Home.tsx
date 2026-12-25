@@ -29,7 +29,7 @@ export async function Home({ lang }: { lang: Lang }) {
   return (
     <main className="lp lp2">
       <header className="lp2-hero">
-        <HeroVideo src={MEDIA.heroVideo} poster={MEDIA.heroPoster} />
+        <HeroVideo src={MEDIA.heroVideo} poster={MEDIA.heroPoster} labels={{ on: t('Écouter la mer', 'Hear the sea'), off: t('Couper le son', 'Mute') }} />
         <div className="lp-wrap">
           <SiteNav lang={lang} path="/" />
           <div className="lp2-hero-grille">
