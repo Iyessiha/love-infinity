@@ -2,6 +2,8 @@ import { getT } from '@/lib/lang';
 import { NextResponse, after } from 'next/server';
 import { emailMatch } from '@/lib/email';
 import { pousser } from '@/lib/push';
+import { interrupteurs } from '@/lib/reactivation';
+import { LIKE_RECU } from '@/lib/reactivationTextes';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -37,7 +39,10 @@ export async function POST(req: Request) {
     matchId = data?.id ?? null;
     const cible0 = p.data.to; const mid0 = matchId; const de = user.id;
     if (!match) {
-      after(() => pousser(cible0, 'likes', (l) => ({ titre: 'loveinfinity', corps: l === 'en' ? 'Someone liked your profile.' : 'Quelqu’un a aimé ton profil.', url: '/likes', tag: 'like' }), `like:${de}`));
+      after(async () => {
+        const { like } = await interrupteurs(supabaseAdmin());
+        await pousser(cible0, 'likes', (l) => ({ titre: 'loveinfinity', corps: like ? LIKE_RECU[l] : l === 'en' ? 'Someone liked your profile.' : 'Quelqu’un a aimé ton profil.', url: '/likes', tag: 'like' }), `like:${de}`);
+      });
     }
     if (match) {
       after(async () => {

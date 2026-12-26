@@ -3,6 +3,8 @@ import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { dateHeure, nombre, requireAdmin } from '@/lib/admin';
 import { envoyerOpportunites, OPPORTUNITES } from '@/lib/opportunites';
+import { INTERRUPTEURS, interrupteurs, type Interrupteur } from '@/lib/reactivation';
+import { LIKE_RECU, REACTIVATIONS, type Campagne } from '@/lib/reactivationTextes';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -21,6 +23,23 @@ async function envoyerMaintenant() {
   redirect(`/admin/notifications?m=ok&n=${r.total}`);
 }
 
+/** Allume ou éteint une notification de réactivation. */
+async function basculer(fd: FormData) {
+  'use server';
+  await requireAdmin();
+  const cle = String(fd.get('cle')) as Interrupteur;
+  if (!INTERRUPTEURS.includes(cle)) return;
+  const { error } = await supabaseAdmin().from('parametres').update({ valeur: fd.get('allumer') === '1' ? 1 : 0, modifie_le: new Date().toISOString() }).eq('cle', `reactivation_${cle}`);
+  if (error) throw new Error(error.message);
+  revalidatePath('/admin/notifications');
+}
+
+const LIGNES: { cle: Interrupteur; nom: string; quand: string; texte: string }[] = [
+  ...(Object.entries(REACTIVATIONS) as [Campagne, (typeof REACTIVATIONS)[Campagne]][]).map(([cle, r]) => ({ cle, nom: r.nom, quand: r.quand, texte: r.fr.join(' ') })),
+  { cle: 'like', nom: 'Un profil t’a remarqué', quand: 'à chaque like reçu', texte: LIKE_RECU.fr },
+  { cle: 'emails', nom: 'Email de secours', quand: 'si aucun téléphone n’est atteint', texte: 'Nouvel An, un mois d’absence et Saint-Valentin partent aussi par email.' },
+];
+
 export default async function NotificationsAdmin({ searchParams }: { searchParams: Promise<{ m?: string; n?: string }> }) {
   const { m, n } = await searchParams;
   await requireAdmin();
@@ -30,6 +49,7 @@ export default async function NotificationsAdmin({ searchParams }: { searchParam
     db.from('notif_envoyees').select('user_id, cle, created_at').like('cle', 'opp:%').order('created_at', { ascending: false }).limit(20),
     db.from('notif_envoyees').select('cle, created_at').like('cle', 'opp:%').gte('created_at', new Date(Date.now() - 7 * 864e5).toISOString()),
   ]);
+  const actif = await interrupteurs(db);
   const typeDe = (cle: string) => cle.split(':')[1] ?? cle;
   const candidats = (cands ?? []) as { user_id: string; type: string }[];
   const parType: Record<string, number> = {};
@@ -63,6 +83,24 @@ export default async function NotificationsAdmin({ searchParams }: { searchParam
         <div><small>Envoyées sur 7 jours</small><b>{nombre(totalSeptJours)}</b></div>
         <div><small>Types en attente</small><b>{nombre(Object.keys(parType).length)}</b></div>
       </div>
+
+      <section className="adm-card" aria-labelledby="h-react">
+        <div className="adm-card-head"><h2 id="h-react">Réactivation</h2><span className="adm-sp" /><span className="muted">Heure d’Abidjan. Au plus une relance par membre et par jour.</span></div>
+        <div className="adm-table-wrap">
+          <table>
+            <thead><tr><th>Notification</th><th>Quand</th><th>Texte</th><th>État</th><th></th></tr></thead>
+            <tbody>
+              {LIGNES.map((l) => (
+                <tr key={l.cle}>
+                  <td>{l.nom}</td><td>{l.quand}</td><td className="muted">{l.texte}</td><td>{actif[l.cle] ? 'Activée' : 'Éteinte'}</td>
+                  <td><form action={basculer}><input type="hidden" name="cle" value={l.cle} /><input type="hidden" name="allumer" value={actif[l.cle] ? '0' : '1'} />
+                    <button type="submit" className="adm-btn sm ghost" aria-label={`${actif[l.cle] ? 'Éteindre' : 'Activer'} : ${l.nom}`}>{actif[l.cle] ? 'Éteindre' : 'Activer'}</button></form></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <section className="adm-card" aria-labelledby="h-envoi">
         <div className="adm-card-head">

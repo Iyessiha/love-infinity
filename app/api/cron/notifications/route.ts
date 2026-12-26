@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { pousser, type Categorie, type ContenuNotif } from '@/lib/push';
 import { estAnniversaire } from '@/lib/anniversaire';
 import { envoyerOpportunites } from '@/lib/opportunites';
+import { envoyerReactivations } from '@/lib/reactivation';
 import { URL_SITE, emailRelanceInscription, envoyer, mailRelanceInscription, type Dest } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +24,7 @@ export async function GET(req: Request) {
   const db = supabaseAdmin();
   const now = Date.now();
   const iso = (ms: number) => new Date(ms).toISOString();
-  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0, anniversaires: 0, annivMatchs: 0, inscriptions: 0, pushInscriptions: 0, opportunites: 0 };
+  const stats = { rappels: 0, securite: 0, abo: 0, vues: 0, relances: 0, marketing: 0, anniversaires: 0, annivMatchs: 0, inscriptions: 0, pushInscriptions: 0, opportunites: 0, reactivations: 0, emailsReactivation: 0 };
 
   // 1) Sorties acceptées : rappel 24 h avant et 2 h avant ; vérification de sécurité 2 à 14 h après le début.
   const { data: sorties } = await db.from('sorties').select('id,match_id,lieu,quand').eq('statut', 'accepte').gte('quand', iso(now - 14 * H)).lte('quand', iso(now + 25 * H));
@@ -309,8 +310,12 @@ export async function GET(req: Request) {
     try { stats.opportunites = (await envoyerOpportunites(db, 500)).total; } catch { /* opportunités non critiques */ }
   }
 
-  // 8) Ménage : clés de dédoublonnage de plus de 10 jours, journal de la cloche de plus de 30 jours.
-  await db.from('notif_envoyees').delete().lt('created_at', iso(now - 10 * 24 * H));
+  // 7b) Réactivation (Nouvel An, dimanche, un mois d'absence, Saint-Valentin) : éteinte tant que l'admin ne l'allume pas.
+  try { const r = await envoyerReactivations(db); stats.reactivations = r.push; stats.emailsReactivation = r.emails; } catch { /* réactivation non critique */ }
+
+  // 8) Ménage : clés de dédoublonnage de plus de 10 jours (400 jours pour la réactivation, qui est annuelle), journal de la cloche de plus de 30 jours.
+  await db.from('notif_envoyees').delete().not('cle', 'like', 'react:%').lt('created_at', iso(now - 10 * 24 * H));
+  await db.from('notif_envoyees').delete().like('cle', 'react:%').lt('created_at', iso(now - 400 * 24 * H));
   try { await db.rpc('purger_notifications'); } catch { /* purge non critique */ }
   return NextResponse.json({ ok: true, ...stats });
 }

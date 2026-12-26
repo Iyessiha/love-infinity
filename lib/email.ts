@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { SITE } from '@/lib/site';
+import { REACTIVATIONS, type Campagne } from '@/lib/reactivationTextes';
 
 /** Envoi d'emails via Resend (API REST, sans SDK). Sans RESEND_API_KEY, rien n'est envoyé et rien ne casse. */
 export const URL_SITE = (): string => (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.loveinfinity.app').replace(/\/+$/, '');
@@ -21,6 +22,8 @@ export type Mail = {
   etapes?: string[]; astuce?: string; bouton?: { label: string; href: string };
   /** Aperçu affiché par la boîte mail après l'objet (sinon déduit du texte). */
   apercu?: string;
+  /** Lien « Se désinscrire » (relances) : affiché en pied de mail et transmis à la messagerie. */
+  desinscription?: string;
 };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
@@ -67,7 +70,7 @@ ${etapes}${astuce}${bouton}
 </td></tr>
 <tr><td style="padding:26px 36px 30px;background:${COUL.creme};border-top:1px solid #EFE3DA">
 <div style="color:${COUL.prune};font-weight:bold;font-size:13px">${en ? 'Here, everyone is real.' : 'Ici, tout le monde est vrai.'}</div>
-<div style="margin-top:8px;font-size:12px;line-height:1.6;color:${COUL.mute}">${en ? 'You are receiving this email because you have a loveinfinity account. Manage your email preferences in ' : 'Tu reçois cet email parce que tu as un compte loveinfinity. Gère tes préférences d’emails dans '}<a href="${URL_SITE()}/moi/parametres" style="color:${COUL.mute};text-decoration:underline">${en ? 'Settings' : 'Paramètres'}</a>.</div>
+<div style="margin-top:8px;font-size:12px;line-height:1.6;color:${COUL.mute}">${en ? 'You are receiving this email because you have a loveinfinity account. Manage your email preferences in ' : 'Tu reçois cet email parce que tu as un compte loveinfinity. Gère tes préférences d’emails dans '}<a href="${URL_SITE()}/moi/parametres" style="color:${COUL.mute};text-decoration:underline">${en ? 'Settings' : 'Paramètres'}</a>.${m.desinscription ? ` <a href="${esc(m.desinscription)}" style="color:${COUL.mute};text-decoration:underline">${en ? 'Unsubscribe from reminders' : 'Se désinscrire des relances'}</a>.` : ''}</div>
 <div style="margin-top:16px;font-size:12.5px">${liensSociaux}</div>
 <div style="margin-top:16px;font-size:11px;line-height:1.5;color:#A7959D">${esc(SITE.editeur)} · ${esc(SITE.siege.join(', '))}</div>
 </td></tr>
@@ -89,7 +92,8 @@ export async function envoyer(m: Mail): Promise<boolean> {
       body: JSON.stringify({
         from: DE(m.de ?? 'noreply'), reply_to: REPONDRE(), to: [m.to], subject: m.sujet,
         html: html(m),
-        text: `${m.titre}\n\n${m.texte}${etapesTexte}${astuceTexte}${m.bouton ? `\n\n${m.bouton.label} : ${m.bouton.href}` : ''}\n\n${sociauxTexte}\n${SITE.editeur} · ${SITE.siege.join(', ')}`,
+        ...(m.desinscription ? { headers: { 'List-Unsubscribe': `<${m.desinscription}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}),
+        text: `${m.titre}\n\n${m.texte}${etapesTexte}${astuceTexte}${m.bouton ? `\n\n${m.bouton.label} : ${m.bouton.href}` : ''}${m.desinscription ? `\n\n${(m.lang ?? 'fr') === 'en' ? 'Unsubscribe' : 'Se désinscrire'} : ${m.desinscription}` : ''}\n\n${sociauxTexte}\n${SITE.editeur} · ${SITE.siege.join(', ')}`,
       }),
     });
     if (!r.ok) console.error('[email] envoi refusé', r.status, await r.text().catch(() => ''));
@@ -308,6 +312,17 @@ export async function emailRelanceInscription(userId: string, etape: 'email' | '
   const a = await adresse(userId); if (!a) return false;
   return envoyer(mailRelanceInscription(a, etape));
 }
+
+/** Relance de réactivation (Nouvel An, un mois d'absence, Saint-Valentin) : textes de lib/reactivationTextes. */
+export function mailReactivation(a: Dest, type: Campagne, desinscription: string): Mail {
+  const r = REACTIVATIONS[type]; const [accroche, suite] = r[a.lang];
+  return { lang: a.lang, to: a.email, sujet: accroche.replace(/\.$/, ''), titre: accroche, texte: `${salut(a)}\n${suite}`, desinscription,
+    bouton: { label: choix(a, 'Ouvrir loveinfinity', 'Open loveinfinity'), href: `${URL_SITE()}${r.url}` } };
+}
+export async function emailReactivation(userId: string, type: Campagne, desinscription: string) {
+  const a = await adresse(userId); if (!a) return false;
+  return envoyer(mailReactivation(a, type, desinscription));
+}
 export type { Dest };
 
 /** Aperçus (admin) : un exemple de chaque email, pour vérifier la mise en forme réelle. */
@@ -324,4 +339,5 @@ export const APERCUS: { cle: string; nom: string; mail: (a: Dest) => Mail }[] = 
   { cle: 'relance-telephone', nom: 'Relance inscription · numéro (J+1 / J+3)', mail: (a) => mailRelanceInscription(a, 'telephone') },
   { cle: 'relance-identite', nom: 'Relance inscription · profil (J+1 / J+3)', mail: (a) => mailRelanceInscription(a, 'identite') },
   { cle: 'relance-photos', nom: 'Relance inscription · photos (J+1 / J+3)', mail: (a) => mailRelanceInscription(a, 'photos') },
+  ...(['nouvel_an', 'mois', 'saint_valentin'] as const).map((k) => ({ cle: `reactivation-${k}`, nom: `Réactivation · ${REACTIVATIONS[k].nom}`, mail: (a: Dest) => mailReactivation(a, k, `${URL_SITE()}/api/email/desinscription`) })),
 ];
