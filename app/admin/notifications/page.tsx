@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { dateHeure, nombre, requireAdmin } from '@/lib/admin';
 import { envoyerOpportunites, OPPORTUNITES } from '@/lib/opportunites';
 import { INTERRUPTEURS, interrupteurs, type Interrupteur } from '@/lib/reactivation';
-import { LIKE_RECU, REACTIVATIONS, type Campagne } from '@/lib/reactivationTextes';
+import { LIKE_RECU, REACTIVATIONS, VOEUX } from '@/lib/reactivationTextes';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -35,9 +35,11 @@ async function basculer(fd: FormData) {
 }
 
 const LIGNES: { cle: Interrupteur; nom: string; quand: string; texte: string }[] = [
-  ...(Object.entries(REACTIVATIONS) as [Campagne, (typeof REACTIVATIONS)[Campagne]][]).map(([cle, r]) => ({ cle, nom: r.nom, quand: r.quand, texte: r.fr.join(' ') })),
+  { cle: 'reveillon', nom: 'Vœux du 31 décembre', quand: '31 décembre 2026, 18 h', texte: VOEUX.reveillon.fr.push },
+  { cle: 'voeux', nom: 'Vœux du 1er janvier', quand: '1er janvier 2027, 12 h (remplace « Nouvel An », qui doit rester activée)', texte: VOEUX.nouvel_an.fr.push },
+  ...(Object.entries(REACTIVATIONS) as [keyof typeof REACTIVATIONS, (typeof REACTIVATIONS)[keyof typeof REACTIVATIONS]][]).map(([cle, r]) => ({ cle, nom: r.nom, quand: r.quand, texte: r.fr.join(' ') })),
   { cle: 'like', nom: 'Un profil t’a remarqué', quand: 'à chaque like reçu', texte: LIKE_RECU.fr },
-  { cle: 'emails', nom: 'Email de secours', quand: 'si aucun téléphone n’est atteint', texte: 'Nouvel An, un mois d’absence et Saint-Valentin partent aussi par email.' },
+  { cle: 'emails', nom: 'Email de secours', quand: 'si aucun téléphone n’est atteint', texte: 'Vœux, Nouvel An, un mois d’absence et Saint-Valentin partent aussi par email.' },
 ];
 
 export default async function NotificationsAdmin({ searchParams }: { searchParams: Promise<{ m?: string; n?: string }> }) {

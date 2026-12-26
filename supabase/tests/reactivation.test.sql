@@ -46,6 +46,10 @@ begin
   update public.notif_envoyees set created_at = now() - interval '2 hours' where user_id = f;
   perform pg_temp.ok(not pg_temp.vise('nouvel_an', f), 'au plus une relance par 20 h');
   delete from public.notif_envoyees where user_id = f;
+  insert into public.notif_envoyees (user_id, cle, created_at) values (f, 'react:reveillon:2026', now() - interval '18 hours');
+  perform pg_temp.ok(pg_temp.vise('nouvel_an', f), 'le 31 au soir ne bloque pas le 1er janvier');
+  perform pg_temp.ok(not pg_temp.vise('saint_valentin', f), 'le 31 au soir bloque les autres relances');
+  delete from public.notif_envoyees where user_id = f;
 
   update auth.users set last_sign_in_at = now() where id = f;
   foreach x in array h loop insert into public.swipes (from_user, to_user, action) values (f, x, 'pass'); end loop;

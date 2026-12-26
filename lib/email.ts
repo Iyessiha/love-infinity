@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { SITE } from '@/lib/site';
-import { REACTIVATIONS, type Campagne } from '@/lib/reactivationTextes';
+import { REACTIVATIONS, VOEUX, type Campagne } from '@/lib/reactivationTextes';
 
 /** Envoi d'emails via Resend (API REST, sans SDK). Sans RESEND_API_KEY, rien n'est envoyé et rien ne casse. */
 export const URL_SITE = (): string => (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.loveinfinity.app').replace(/\/+$/, '');
@@ -314,14 +314,18 @@ export async function emailRelanceInscription(userId: string, etape: 'email' | '
 }
 
 /** Relance de réactivation (Nouvel An, un mois d'absence, Saint-Valentin) : textes de lib/reactivationTextes. */
-export function mailReactivation(a: Dest, type: Campagne, desinscription: string): Mail {
+export function mailReactivation(a: Dest, type: Campagne, desinscription: string, voeux = false): Mail {
+  const bouton = { label: choix(a, 'Ouvrir loveinfinity', 'Open loveinfinity'), href: `${URL_SITE()}/decouvrir` };
+  if (type === 'reveillon' || (voeux && type === 'nouvel_an')) {
+    const v = VOEUX[type][a.lang];
+    return { lang: a.lang, to: a.email, sujet: v.objet, titre: v.titre, texte: `${salut(a)}\n\n${v.email}`, desinscription, bouton };
+  }
   const r = REACTIVATIONS[type]; const [accroche, suite] = r[a.lang];
-  return { lang: a.lang, to: a.email, sujet: accroche.replace(/\.$/, ''), titre: accroche, texte: `${salut(a)}\n${suite}`, desinscription,
-    bouton: { label: choix(a, 'Ouvrir loveinfinity', 'Open loveinfinity'), href: `${URL_SITE()}${r.url}` } };
+  return { lang: a.lang, to: a.email, sujet: accroche.replace(/\.$/, ''), titre: accroche, texte: `${salut(a)}\n${suite}`, desinscription, bouton };
 }
-export async function emailReactivation(userId: string, type: Campagne, desinscription: string) {
+export async function emailReactivation(userId: string, type: Campagne, desinscription: string, voeux = false) {
   const a = await adresse(userId); if (!a) return false;
-  return envoyer(mailReactivation(a, type, desinscription));
+  return envoyer(mailReactivation(a, type, desinscription, voeux));
 }
 export type { Dest };
 
@@ -339,5 +343,7 @@ export const APERCUS: { cle: string; nom: string; mail: (a: Dest) => Mail }[] = 
   { cle: 'relance-telephone', nom: 'Relance inscription · numéro (J+1 / J+3)', mail: (a) => mailRelanceInscription(a, 'telephone') },
   { cle: 'relance-identite', nom: 'Relance inscription · profil (J+1 / J+3)', mail: (a) => mailRelanceInscription(a, 'identite') },
   { cle: 'relance-photos', nom: 'Relance inscription · photos (J+1 / J+3)', mail: (a) => mailRelanceInscription(a, 'photos') },
+  { cle: 'voeux-reveillon', nom: 'Vœux · 31 décembre', mail: (a) => mailReactivation(a, 'reveillon', `${URL_SITE()}/api/email/desinscription`) },
+  { cle: 'voeux-nouvel-an', nom: 'Vœux · 1er janvier', mail: (a) => mailReactivation(a, 'nouvel_an', `${URL_SITE()}/api/email/desinscription`, true) },
   ...(['nouvel_an', 'mois', 'saint_valentin'] as const).map((k) => ({ cle: `reactivation-${k}`, nom: `Réactivation · ${REACTIVATIONS[k].nom}`, mail: (a: Dest) => mailReactivation(a, k, `${URL_SITE()}/api/email/desinscription`) })),
 ];

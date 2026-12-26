@@ -2,11 +2,11 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { emailReactivation } from '@/lib/email';
 import { pousser } from '@/lib/push';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { REACTIVATIONS, type Campagne } from '@/lib/reactivationTextes';
+import { REACTIVATIONS, VOEUX, type Campagne } from '@/lib/reactivationTextes';
 
 type Db = ReturnType<typeof supabaseAdmin>;
-export type Interrupteur = Campagne | 'like' | 'emails';
-export const INTERRUPTEURS: Interrupteur[] = ['nouvel_an', 'dimanche', 'mois', 'like', 'saint_valentin', 'emails'];
+export type Interrupteur = Campagne | 'voeux' | 'like' | 'emails';
+export const INTERRUPTEURS: Interrupteur[] = ['reveillon', 'nouvel_an', 'voeux', 'dimanche', 'mois', 'like', 'saint_valentin', 'emails'];
 
 /** État des interrupteurs. Réglage absent ou illisible = éteint : on n'envoie jamais par accident. */
 export async function interrupteurs(db: Db): Promise<Record<Interrupteur, boolean>> {
@@ -22,6 +22,7 @@ export async function interrupteurs(db: Db): Promise<Record<Interrupteur, boolea
 export function campagnesDuMoment(d: Date): Campagne[] {
   const h = d.getUTCHours(); const j = d.getUTCDate(); const m = d.getUTCMonth() + 1;
   const liste: Campagne[] = [];
+  if (d.getUTCFullYear() === 2026 && m === 12 && j === 31 && h >= 18) liste.push('reveillon');
   if (m === 1 && j === 1 && h >= 12 && h < 20) liste.push('nouvel_an');
   if (m === 2 && j === 7 && h >= 12 && h < 20) liste.push('saint_valentin');
   if (h >= 17 && h < 20) {
@@ -40,6 +41,13 @@ export async function envoyerReactivations(db: Db, maintenant = new Date()): Pro
   const fin = Date.now() + 25_000; // le cron a 60 s pour toutes ses tâches
   for (const type of prevues) {
     if (!actif[type]) continue;
+    // Les vœux 2027 remplacent la relance du Nouvel An quand ils sont allumés.
+    const voeux = type === 'reveillon' || (type === 'nouvel_an' && actif.voeux && maintenant.getUTCFullYear() === 2027) ? VOEUX[type] : null;
+    const contenu = (t: Campagne, l: 'fr' | 'en') => {
+      if (voeux) return { titre: voeux[l].titre, corps: voeux[l].push, url: '/decouvrir' };
+      const r = REACTIVATIONS[t as keyof typeof REACTIVATIONS];
+      return { titre: 'loveinfinity', corps: r[l].join(' '), url: r.url };
+    };
     const { data, error } = await db.rpc('reactivation_candidats', { p_type: type, p_limite: 200 });
     if (error) { console.error('[reactivation]', type, error.message); continue; }
     for (const c of (data ?? []) as { user_id: string; cle: string }[]) {
@@ -47,13 +55,12 @@ export async function envoyerReactivations(db: Db, maintenant = new Date()): Pro
       // La clé est réservée avant l'envoi : deux passages simultanés ne peuvent pas écrire deux fois au même membre.
       const { error: deja } = await db.from('notif_envoyees').insert({ user_id: c.user_id, cle: c.cle });
       if (deja) continue;
-      const r = REACTIVATIONS[type];
-      const atteints = await pousser(c.user_id, 'compte', (l) => ({ titre: 'loveinfinity', corps: r[l].join(' '), url: r.url, tag: `reactivation-${type}` }), undefined, { cloche: false });
+      const atteints = await pousser(c.user_id, 'compte', (l) => ({ ...contenu(type, l), tag: `reactivation-${type}` }), undefined, { cloche: false });
       if (atteints > 0) { total.push++; continue; }
       if (!actif.emails || type === 'dimanche') continue;
       const { data: prefs, error: illisible } = await db.from('notif_prefs').select('emails_relance').eq('user_id', c.user_id).maybeSingle();
       if (illisible || prefs?.emails_relance === false) continue;
-      if (await emailReactivation(c.user_id, type, lienDesinscription(c.user_id))) total.emails++;
+      if (await emailReactivation(c.user_id, type, lienDesinscription(c.user_id), Boolean(voeux))) total.emails++;
       await new Promise((ok) => setTimeout(ok, 600)); // limite de débit Resend
     }
   }
